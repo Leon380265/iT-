@@ -1,0 +1,407 @@
+================================================================================
+ 第六轮定点整改方案 —— desktop_process_monitor.ps1
+ 出具日期：2026-11-29
+ 状态：只读分析草案，等待龙娘审查批准；本轮未修改、未覆盖、未移动、未删除任何
+       文件；未运行监视器；未调用 Get-CimInstance；未枚举生产进程；未执行 C1-C6；
+       未启动小鱼。所有新增留档仅落在 D:\iT\ 目录内。
+================================================================================
+
+0. 基线指纹（被分析对象，现状复核，禁止凭记忆假设）
+--------------------------------------------------------------------------------
+  文件路径：D:\iT\记忆保真调查\观测临时_20261128\scripts\desktop_process_monitor.ps1
+  字节数 ：35849 B
+  行数   ：776 行（Read 通读；Measure-Object -Line 统计为 669，差异来自空行/换行口径，以文件实际行为准）
+  MD5    ：A210DDD8FC73F54176E1D0A43117F5E5
+  SHA256 ：8FE07FB4BB5C259DBA1C1AB87D0BB2B1D6AEDA32CF00E59F5C7962FFB0B04AF2
+  以上指纹与第五轮定稿留档一致；本方案所有行号均基于该基线版本。
+
+1. 问题总览
+--------------------------------------------------------------------------------
+ 编号  议题                         主要函数/位置                                  性质
+ R6-1 TestTag 参数边界（合法前缀、   Split-CommandLineArgs L181-239；             误识别 + 漏识别
+      Tab 等空白分隔）               Resolve-TestTagFromCmdLine L241-304
+ R6-2 命令行字段+值整体脱敏         SecretPattern L67；Redact-CmdLineSummary     敏感值残留
+                                     L306-336
+ R6-3 进程归属：脚本名 + TestTag     主流程 L534、L599-613；Get-AttributionCheck  纳入口径过宽
+      并列必要条件                   L373-430
+ R6-4 CreationDate 规范化后比较      Test-CimCreationDate L158-179；主流程         同一时刻被误判
+                                     L615-616；归属比较 L408
+ R6-5 summary/收尾异常资源与状态     JSONL L566-575、追加 L668-673、summary        句柄泄漏 + 状态/
+      收尾                           L712-724、Close L726、标记追加 L746-756、    退出码不准
+                                     状态机 L432-456、退出码 L766-769
+
+================================================================================
+ R6-1  TestTag 参数边界：合法前缀强制 + Tab/CR/LF 空白分隔
+================================================================================
+
+【真实源码位置】
+  - 分词器空白判定：Split-CommandLineArgs，L222 `if ($ch -eq ' ')`。
+  - 参数名归一化与匹配：Resolve-TestTagFromCmdLine，L271 `$eqIdx = $tok.IndexOf('=')`；
+    L272-273 切分 left/right；L276 `$normName = $left -replace '^[-–—]+', ''`；
+    L277 `if ($normName -ne 'TestTag') { continue }`。
+  - 无等号时取下一 token 为值：L279-285。
+
+【当前实现】
+  1) 分词器只把 ASCII 空格（0x20）当作参数分隔符；Tab（0x09）、回车（0x0D）、
+     换行（0x0A）及其他空白字符不参与切分。
+  2) 识别命名参数时，先按 '=' 把 token 切成 left/right，再用正则 `^[-–—]+` 剥掉
+     left 前导连字符，剥完与字符串 `TestTag` 比较。该正则不校验 left 是否原本就
+     带有合法参数前缀。
+  3) 无 '=' 的 `-TestTag` 形式，直接把下一 token 当作值。
+
+【问题原因】
+  a. 漏识别（Tab/换行分隔）：命令行写成 `-TestTag<Tab>abc123` 时，分词器不把 Tab
+     切开，整串成为一个 token；`IndexOf('=')` 找不到等号，left 为整串，剥前缀后
+     不等于 `TestTag`，结果判 nomatch。本应 match 的样本被漏掉。
+  b. 误识别（无前缀位置参数）：命令行里出现普通位置参数 `TestTag=abc123`（没有
+     `-`/`--`/`–`/`—` 前缀）时，left 恰为 `TestTag`，正则剥不到连字符，
+     `$normName` 仍为 `TestTag`，L277 判定匹配。即一个位置参数被误当成
+     命名参数 `-TestTag`，违背 PowerShell 命名参数必须以前缀引导的口径。
+  c. 附带边界（本轮建议澄清，不强制改）：`-TestTag` 无等号时，若下一 token 本身
+     是另一个参数名（如 `-Password`），当前会把该参数名当作 TestTag 的值。
+
+【最小修复方案】（限定纯函数改动，不新增进程枚举或外部调用）
+  1) 分词器空白判定改为按字符属性识别：使用 `[char]::IsWhiteSpace($ch)` 覆盖空格、
+     Tab、CR、LF 等空白；引号内部文本仍按既有规则并入所属参数值，不分割。
+  2) 参数识别增加"合法前缀前置校验"：在剥前缀之前，先判断 left 是否以合法前缀
+     开头——正则锚定 `^(-{1,2}|–|—)`；若 left 无前缀，该 token 视为位置参数，
+     直接 `continue`，不进入 TestTag 识别。剥前缀后再与 `TestTag` 做逐字比较。
+  3) 无等号取值时，若下一 token 自身以合法参数前缀开头，则记为空值/uncertain，
+     不把下一个参数名当作值（对应上面 c 的澄清项）。
+  4) 保持三态口径不变：match / nomatch / uncertain；引号未闭合、重复值冲突、
+     空值仍归 uncertain，不纳入样本。
+
+【隔离测试用例】（纯函数级，dot-source 加载后直接调用，不跑主流程、不调 CIM）
+  T1  `-TestTag abc123`（空格分隔）            -> match，值 abc123（回归基线）
+  T2  `-TestTag<Tab>abc123`（Tab 分隔）        -> match（修复后；当前漏识别）
+  T3  `-TestTag<CR><LF>abc123`（换行分隔）     -> match（修复后）
+  T4  `--TestTag abc123`                        -> match（回归基线）
+  T5  `–TestTag=abc123`（en-dash 前缀）        -> match（回归基线）
+  T6  `TestTag=abc123`（无前缀位置参数）        -> nomatch（修复后；当前误识别）
+  T7  `foo TestTag=abc123 bar`（夹在位置参数中）-> nomatch（修复后）
+  T8  `"-TestTag" abc123`（-TestTag 在引号内） -> 不作为独立参数识别（回归基线）
+  T9  `-TestTag` 后无下一 token                  -> uncertain，值为空（回归基线）
+  T10 `-TestTag -Password x`（下一 token 为参数名）-> uncertain/空值（澄清项）
+  T11 两个 `-TestTag` 给出不同值                -> uncertain，重复冲突（回归基线）
+  T12 引号未闭合                                 -> uncertain（回归基线）
+
+================================================================================
+ R6-2  命令行脱敏：敏感字段名称与其对应值整体脱敏
+================================================================================
+
+【真实源码位置】
+  - 敏感字段模式：L67 `$script:SecretPattern`。
+  - 脱敏替换：Redact-CmdLineSummary，L317-320（先 `$line -match` 命中，再
+    `[regex]::Replace($line, $script:SecretPattern, '<redacted>')`）。
+  - 落盘摘要对象：L328-335（hasScriptName / scriptName / tagStatus / tagReason /
+    argCount / redacted）。
+
+【当前实现】
+  1) SecretPattern 键名组：
+     `api[_-]?key|secret|token|password|passwd|cookie|sessionid|access[_-]?key|AKIA|sk-`，
+     大小写不敏感。
+  2) 替换动作只把"正则命中的键名片段"替换为 `<redacted>`；键名后面的分隔符
+     （`=`、`:`、空白、引号）以及跟随的值（含引号包裹值、裸值、URL 内嵌值）
+     原样保留。
+  3) 裸密钥前缀 `AKIA`、`sk-` 命中后，前缀之后的密钥尾部仍残留在行内。
+  4) 摘要对象当前不回存完整命令行正文（既有边界，需保留）；但脱敏函数自身对
+     字段+值的消费不完整，一旦该中间行被任何后续路径带出，值即泄漏。
+
+【问题原因】
+  a. 正则只捕获键名，未把"键名 + 分隔符 + 值"作为一个整体匹配单元；替换串只
+     回写固定占位符，没有消费值部分。
+  b. 值的形态未被覆盖：单/双引号包裹值、无引号连续 token、`--token xxx` 形式、
+     `cookie: xxx` 形式、URL 查询串内嵌 `?token=xxx` 等。
+  c. 裸密钥（AKIA 访问密钥前缀、sk- 风格前缀）只替换前缀，尾部 secret 残留。
+
+【最小修复方案】（不改变"不保存命令行正文"的既有边界）
+  1) 将脱敏正则扩展为整体匹配单元：
+     - 先匹配敏感键名组（保留现有键名覆盖，按 R6-2 测试用例补齐 api_key/api-key/
+       password/passwd/token/cookie/sessionid/access_key 等写法）；
+     - 后跟可选空白与分隔符（`=` 或 `:`，可含空白）；
+     - 再消费值：优先匹配引号内内容（双引号 / 单引号，含内部转义与重复引号），
+       无引号时消费到空白或命令行边界为止；
+     - 整体替换为 `<redacted>`。
+  2) 裸密钥整段匹配：`AKIA[0-9A-Z]{16}` 整段、`sk-[A-Za-z0-9_-]+` 整段，
+     命中即整体替换 `<redacted>`，不留尾部。
+  3) 执行顺序防护：归属判定（TestTag 解析、目标脚本名识别）应基于未被脱敏破坏
+     的原始分词结果；脱敏只作用于对外摘要展示。当前 L325 是对脱敏后的 `$line`
+     再做 tag 解析，修复时需保证脱敏正则不会误伤 TestTag/脚本名 token，或把
+     归属解析前置、脱敏后置到摘要阶段。
+  4) 摘要对象仍只输出既有字段（不含原文）；`redacted` 布尔保持 `$true`。
+
+【隔离测试用例】（纯函数级；断言脱敏后摘要行/中间变量中不出现下列敏感值）
+  T1  `-token abc123xyz`                -> 值 `abc123xyz` 不残留
+  T2  `--password "P@ssw0rd 2024"`       -> 引号内整体（含空格值）被替换
+  T3  `-passwd 'hunter2'`                -> 单引号值整体被替换
+  T4  `api_key=sk-abcdef123456`          -> 键、值与 sk- 尾段均不残留
+  T5  `api-key: topsecretvalue`          -> 冒号分隔形式整体被替换
+  T6  `Cookie: session=abc; uid=1`       -> cookie 段整体被替换
+  T7  `sessionid=abcdef012345`          -> 整体被替换
+  T8  `access_key=AKIAIOSFODNN7EXAMPLE`  -> AKIA 整段密钥不残留
+  T9  `?token=zzzz&from=start`          -> URL 查询串内嵌 token 值不残留
+  T10 普通命令行（无敏感词）             -> 不误脱敏；argCount、脚本名识别正常
+  T11 脱敏后仍能识别 `desktop-action.ps1` -> 脚本名摘要不受脱敏影响（回归）
+  T12 脱敏后 TestTag 解析状态             -> match/nomatch/uncertain 与基线一致（回归）
+
+================================================================================
+ R6-3  进程归属：目标脚本名与 TestTag 并列为纳入必要条件
+================================================================================
+
+【真实源码位置】
+  - 进程名集合：主流程 L534 `$targetNames = @('pwsh.exe', 'powershell.exe', 'pwsh')`。
+  - 进程名过滤：L600 `if ($targetNames -notcontains $p.Name) { continue }`。
+  - TestTag 纳入门槛：L604-605 `$tagRes = Resolve-TestTagFromCmdLine ...`；
+    `if ($tagRes.status -ne 'match') { continue }`。
+  - 脚本名仅用于摘要：Redact-CmdLineSummary L322-323
+    `if ($line -match 'desktop-action\.ps1') { $scriptName = 'desktop-action.ps1' }`。
+  - 四要素归属比对：Get-AttributionCheck L405-418。
+
+【当前实现】
+  纳入样本的现有条件是：①进程名属于既存 PowerShell 宿主集合；②命令行分词后
+  明确解析出本次 TestTag（status=match）。目标脚本名（desktop-action.ps1）只在
+  摘要里做字符串识别，不是纳入门槛。四要素归属（PID / CreationDate / PPID /
+  TestTag）在 Get-AttributionCheck 内与基线比对。
+
+【问题原因】
+  只要任意 pwsh/powershell 进程命令行里带了相同的 `-TestTag <本次标记>`，即使它
+  跑的是另一个无关脚本、或只是交互式宿主/其他工具恰好携带同标记，也会进入样本。
+  纳入口径缺少"目标脚本名"这一必要条件，归属边界偏宽。
+
+【最小修复方案】（方向为收紧，不放宽、不扩大匹配范围）
+  1) 在纳入判定中，把目标脚本名与 TestTag 并列为必要条件：命令行分词结果需同时
+     满足——进程名 ∈ 既存 `$targetNames`；命令行可识别出目标脚本名
+     `desktop-action.ps1`；TestTag 解析 status=match。任一不满足即 `continue`，
+     不纳入样本。
+  2) 脚本名识别复用 R6-1 修复后的同一分词结果，不另起裸字符串包含判断，避免
+     路径前缀/引号造成误判；识别不到脚本名时按不纳入处理，状态可在摘要中体现。
+  3) 不新增进程名、不新增目标脚本名；四要素归属函数的比对口径保持不变（基线
+     缺失/无效时仍为 unknown，不进入 match）。
+  4) 该收紧只作用于"是否纳入观测样本"，不产生任何终止/清理动作（既有只读边界）。
+
+【隔离测试用例】（纯函数/桩数据级，不枚举真实进程）
+  T1  `pwsh.exe desktop-action.ps1 -TestTag abc123`          -> 纳入
+  T2  `powershell.exe other-script.ps1 -TestTag abc123`       -> 不纳入（同名标记，非目标脚本）
+  T3  `pwsh.exe -TestTag abc123`（无脚本名）                  -> 不纳入
+  T4  `cmd.exe desktop-action.ps1 -TestTag abc123`            -> 不纳入（进程名不在集合）
+  T5  `pwsh.exe desktop-action.ps1`（缺 TestTag）            -> 不纳入
+  T6  `pwsh.exe desktop-action.ps1 -TestTag othertag`          -> 不纳入（标记不等）
+  T7  基线四要素 mismatch/unknown 判定                         -> 与基线一致（回归）
+
+================================================================================
+ R6-4  CreationDate：基线与样本日期规范化为统一时间表示后再比较
+================================================================================
+
+【真实源码位置】
+  - 日期可解析性校验：Test-CimCreationDate L158-179；基线有效性 L367。
+  - 样本侧日期格式化：主流程 L615-616
+    `$creationIso = ''; if ($p.CreationDate) { $creationIso = $p.CreationDate.ToString('o') }`。
+  - 归属日期比较：Get-AttributionCheck L408
+    `$creationMatch = [string]$Ref.CreationDate -eq $CreationDate`。
+
+【当前实现】
+  1) 样本侧把 CIM/CIM 对象的 CreationDate 用 `.ToString('o')` 格式化为 ISO 往返
+     字符串。
+  2) 基线侧 `$Ref.CreationDate` 保持其原始 JSON 字符串形态，比较时直接与样本
+     的 ISO 字符串做 `-eq` 字符串相等判断。
+  3) Test-CimCreationDate 只判断"能否解析"，不产出统一时间表示。
+
+【问题原因】
+  a. 两侧时间表示不一致：基线可能是 WMI/CIM 原始串 `yyyyMMddHHmmss.ffffff[±UUU]`，
+     样本侧是 ISO `o`（`yyyy-MM-ddTHH:mm:ss.fffffff±HH:mm`）；字符串形态不同，
+     即使代表同一时刻也 `-eq` 失败。
+  b. 小数位长度差异（6 位 vs 7 位）、分隔符差异、偏移格式差异（`+000` vs
+     `+00:00`）都会让纯字符串比较误判为不等。
+  c. 未把不可解析/缺失情形与"可解析但时刻不等"区分开，比较失败时统一落 mismatch。
+
+【最小修复方案】（纯函数，不新增 CIM 调用）
+  1) 新增纯函数 `Normalize-CimDateTime`：入参接受 DateTime 对象、标准 ISO 字符串、
+     WMI/CIM 原始串 `yyyyMMddHHmmss.ffffff[±UUU]`；统一解析为 DateTimeOffset
+     （保留 UTC 偏移）；解析失败/缺失返回 `$null`。
+  2) 归属比较时，基线与样本两侧都经 `Normalize-CimDateTime`：
+     - 任一侧返回 `$null` -> creationDate 判 unknown（不进 match 也不武断 mismatch）；
+     - 两侧成功 -> 比较统一后的时间戳（UtcDateTime 或 ToUnixTimeMilliseconds；
+       同一进程创建时刻按精确时刻比较，不引入模糊时间窗口，避免放宽归属）。
+  3) Test-BaselineValid 复用 `Normalize-CimDateTime` 判断可解析性，避免出现
+     "基线校验通过、到比较阶段又无法归一"的口径断层。
+  4) 三态口径沿用既有设计：match / mismatch / unknown。
+
+【隔离测试用例】（纯函数级）
+  T1  基线 `20261128055714.123000+000` vs 样本
+      `2026-11-28T05:57:14.1230000+00:00`            -> match（同刻，格式不同）
+  T2  同刻 6 位小数 vs 7 位小数                      -> match
+  T3  `+0800` 偏移与 UTC 表示同一时刻                -> match
+  T4  两个不同时刻                                   -> mismatch
+  T5  基线日期缺失/空                                -> unknown
+  T6  基线日期不可解析（乱码/越界）                  -> unknown
+  T7  PID/PPID/TestTag 三要素比较口径                -> 与基线一致（回归）
+
+================================================================================
+ R6-5  summary 异常收尾：资源释放、部分文件状态准确、退出码正确
+================================================================================
+
+【真实源码位置】
+  - JSONL 创建/首写：L566-575（FileStream L568；StreamWriter L569；WriteLine/Flush
+    L570-571；`$jsonlCreated=$true` L572；catch throw L573-575）。
+  - 采样事件追加写：L668-673（WriteLine/Flush L669-670；catch throw L671-673）。
+  - summary 创建/写/关闭：L712-724（FileStream L715；Writer L716；WriteLine/Flush/
+    Close L717-720；`$summaryCreated=$true` L721；catch L722-724）。
+  - JSONL 收尾 Close：L726 `$jsonlWriter.Close()`。
+  - 失败标记追加流：L746-756（Append FileStream L747；Writer L748；WriteLine/Flush/
+    Close L749-752；`$markerWritten=$true` L753；catch L754-756）。
+  - 完整性状态机：Resolve-ObservabilityStatus L432-456；首次推导 L734-735；
+    二次推导 L759-760。
+  - 退出码：L766-769。
+
+【当前实现】
+  1) 各 FileStream + StreamWriter 均未用 try/finally 或 using 方式保障释放；异常
+     路径下流/写器可能不被 Dispose。
+  2) `*Created` 标志在 Flush/Close 成功之后才置真；CreateNew 成功但 WriteLine /
+     Flush / Close 中途失败时，磁盘上已存在空文件或半写文件，但标志仍按"未创建"
+     表达，部分文件状态不准确。
+  3) L726 `$jsonlWriter.Close()` 未包异常保护；Close 抛异常会中断收尾流程，跳过
+     L729 之后的状态推导、标记写入与退出码判定。
+  4) summary 分支把 WriteLine、Flush、Close 失败合并记为同一 `$summaryWriteError`，
+     未细分失败环节；异常路径流未释放。
+  5) 标记追加流在写/Flush/Close 中途异常时，catch 只置 `$markerWritten=$false`，
+     未释放流。
+  6) 退出码规则：partial-failure / marker-unwritable / no-product -> exit 2；
+     complete / incomplete -> exit 0（当前方向正确，但受上面资源与标志问题影响，
+     触发路径可能不准）。
+
+【问题原因】
+  a. 缺少确定性的释放保障：异常路径不 Dispose，句柄/缓冲可能残留。
+  b. 状态标志语义混淆："文件已被 CreateNew 建出"与"写入/刷新/关闭全部成功"被
+     合并成一个布尔，无法准确表达半文件状态。
+  c. 收尾 Close 未受保护，异常会沿调用栈上抛，绕过状态机与退出码。
+  d. 失败环节（write / flush / close）未细分，不利于事后定位；且脱敏仍须经
+     Redact-Error，不得带出正文。
+
+【最小修复方案】（不新增工具调用；不改变只读观测性质）
+  1) 资源释放：每个 FileStream + Writer 配对用 try/finally（或 using/Dispose）
+     包裹；finally 中 Dispose，Dispose 本身异常单独捕获记录，不掩盖原始错误。
+     覆盖四处：JSONL 创建流、采样追加（复用同一 JSONL 写器）、summary 流、
+     标记追加流。
+  2) 拆分状态标志：
+     - `jsonlFileCreated`（CreateNew 成功即置真）/ `jsonlWriteOk`（首写、各次
+       追加、Flush、Close 全部成功才真）；
+     - summary 同理 `summaryFileCreated` / `summaryWriteOk`；
+     - 状态机输入按上述标志判定 complete / incomplete / partial-failure /
+       marker-unwritable / no-product，准确表达"已建出但未写完"的半文件状态。
+  3) 收尾 Close 纳入保护：Close/Dispose 失败记录为收尾失败，但流程继续执行状态
+     推导与标记写入，不得中断到跳过退出码判定。
+  4) 失败环节细分：在 summaryWriteError / 收尾错误中标注 write / flush / close
+     环节；错误信息仍走 Redact-Error 收紧（仅类型名 + 固定类别），不落命令行、
+     路径或凭据正文。
+  5) 退出码复核：no-product / partial-failure / marker-unwritable -> 非零
+     （沿用 exit 2）；complete / incomplete -> 0；incomplete（产物齐全但枚举
+     有失败）保持退出 0 并在状态中注明枚举失败计数。
+  6) 标记追加流同样在 finally 释放；标记写不进时按 marker-unwritable 降级。
+
+【隔离测试用例】（纯函数 + 异常桩注入；不跑真实 CIM、不枚举进程）
+  T1  summary CreateNew 成功、WriteLine 抛          -> 流已 Dispose；
+     标记可写=partial-failure / 标记不可写=marker-unwritable；exit 2
+  T2  summary Flush 抛                              -> 同上；半文件存在标志准确；exit 2
+  T3  summary Close 抛                              -> 不中断收尾；状态按失败落；exit 2
+  T4  标记追加流 WriteLine/Flush/Close 抛           -> marker-unwritable；流释放；exit 2
+  T5  全部成功、枚举 0 失败                          -> complete；exit 0
+  T6  产物齐全、枚举存在失败                          -> incomplete；exit 0（回归基线口径）
+  T7  JSONL CreateNew 目标已存在（竞争/重复）        -> 不覆盖；no-product；exit 2
+  T8  JSONL 首写/Flush 抛                            -> 半文件标志准确；流释放；状态不伪装成功
+  T9  Dispose 自身抛异常                             -> 原始错误不被掩盖；收尾状态仍可推导
+
+================================================================================
+ 2. 关联影响分析
+================================================================================
+
+  A. R6-1 与 R6-3 共用分词链路：Split-CommandLineArgs 的空白修复会同时影响
+     TestTag 识别、目标脚本名识别、以及摘要 argCount 统计（当前 L326 用
+     `-split '\s+'`，与分词器是两套口径）。建议统一以修复后的分词器 token 为准
+     计算参数个数，避免两套分词结果不一致。
+
+  B. R6-2 与 R6-1/R6-3 的顺序耦合：当前先脱敏 `$line`、再对脱敏后行解析 TestTag
+     （L318-325）。脱敏正则若改动 token 边界，可能影响归属判定。修复时归属解析
+     应基于原始分词结果，脱敏仅作用于对外摘要；上线前需回归 T11/T12（R6-2）与
+     R6-3 全部用例。
+
+  C. R6-4 与 R6-3 归属三态：日期归一函数需与基线校验（Test-BaselineValid）复用
+     同一解析入口，避免"基线校验通过、比较阶段归一失败"的断层；creationDate
+     unknown 与 PID/PPID/TestTag 各要素独立标注，不互相覆盖。
+
+  D. R6-5 状态机与前四项联动：纳入口径（R6-3）与归属判定（R6-4）的结果写入
+     样本事件；收尾状态（R6-5）只依据产物落盘与枚举成败推导，不反向放宽归属。
+     退出码必须在任何收尾异常下都能被正确计算。
+
+  E. 共享纯函数清单（改动需回归全部调用方）：
+     Split-CommandLineArgs、Resolve-TestTagFromCmdLine、Redact-CmdLineSummary、
+     Test-CimCreationDate（拟替换/扩展为 Normalize-CimDateTime）、
+     Test-BaselineValid、Get-AttributionCheck、Resolve-ObservabilityStatus。
+
+================================================================================
+ 3. 必须保留的既有安全边界（整改不得删除、不得削弱）
+================================================================================
+
+  1) 只读观测：脚本不含任何进程清理/终止路径；不调用 Stop-Process、taskkill、
+     kill、Remove-Item 进程终止路径；归属存疑进程只记录、不动作。
+  2) 输出目录强制位于 D:\iT\ 内，逐级复查 junction / 符号链接 / reparse point；
+     越界或无法确认即拒绝。
+  3) 产物文件以 CreateNew 原子方式创建，目标已存在即失败，禁止覆盖。
+  4) 命令行不落正文；不读取、不落盘环境变量；不记录 stdin/stdout/stderr 正文；
+     异常信息经 Redact-Error 收紧为类型名 + 固定类别。
+  5) CIM 仅取必要属性（ProcessId, ParentProcessId, CreationDate, Name,
+     CommandLine）；-OperationTimeoutSec 语义保持为单次 CIM 服务请求交互超时。
+  6) 三态归属口径 match / mismatch / unknown 与完整性状态机五态保持不变；
+     缺少 summary 的 JSONL 不得视为 complete。
+  7) 不扩大生产进程匹配范围：不新增进程名、不新增目标脚本名、不放宽归属条件。
+
+================================================================================
+ 4. 本轮禁止事项复核（已遵守，后续实施阶段同样适用）
+================================================================================
+
+  - 不修改、不覆盖、不移动、不删除任何既有文件；本方案仅为新增留档草案。
+  - 不运行监视器；不调用 Get-CimInstance；不枚举生产进程。
+  - 不执行 C1-C6；不启动小鱼。
+  - 不读取、不索取任何账号凭据 / Token / 密码。
+  - 不新增任何生产工具调用；纯函数改动不得引入外部命令或新的系统接口。
+
+================================================================================
+ 5. 待龙娘审查批准事项（批准前不实施）
+================================================================================
+
+  1) 是否采纳 R6-1 前缀强制 + 空白分词修复，以及 T10（下一 token 为参数名）的
+     澄清口径。
+  2) 是否采纳 R6-2 字段+值整体脱敏正则与裸密钥整段匹配规则。
+  3) 是否采纳 R6-3 将目标脚本名设为纳入必要条件（收紧方向）。
+  4) 是否采纳 R6-4 日期归一为 DateTimeOffset 后按精确时刻比较、失败归 unknown。
+  5) 是否采纳 R6-5 资源 finally 释放、拆分创建/写入标志、Close 受保护与退出码
+     复核方案。
+  6) 实施前须按既有流程：独立备份原脚本并记录大小/行数/MD5/SHA256，逐字节核验
+     备份一致性；改后跑隔离纯函数测试用例，自测通过后方可进入受控观测阶段。
+
+================================================================================
+ 6. 大白话总结
+================================================================================
+
+  这份方案只做"挑毛病 + 给修法"，没动监视器脚本本身。一共五项：
+
+  1) TestTag 认参数：现在分词只认空格，Tab/换行切不开；而且不带横杠前缀的
+     `TestTag=值` 会被错当成命名参数。修法：空白都能切；参数必须带 -/--/–/—
+     前缀，没前缀的位置参数不认。
+  2) 命令行脱敏：现在只把"token/password"这种键名换成 <redacted>，后面跟的
+     密码、密钥值还留在原地。修法：键名 + 分隔符 + 值整段一起抹掉，sk-、AKIA
+     这类密钥前缀也整段抹掉。
+  3) 进程归属：现在只要 PowerShell 进程带了同样的标记就进样本，不管跑的是不是
+     目标脚本。修法：必须同时满足"PowerShell 宿主 + 目标脚本名 + 标记对上"，
+     缺一个都不收。这是收紧，不是放宽。
+  4) 建进程时间：基线是 WMI 老格式字符串，样本是 ISO 格式字符串，直接比文本，
+     同一时刻也会被判不一样。修法：两边都先解析成统一的时间表示再比；解析不出
+     来就记 unknown，不硬判不等。
+  5) 收尾异常：现在文件流没做兜底释放，创建成功但写/刷/关失败时，"文件建没建、
+     写没写完"的标志不准；Close 一报错还会中断后面的状态判定和退出码。修法：
+     所有流用 finally 保证释放；把"已建文件"和"写入成功"拆成两个标志；Close
+     失败也走完收尾、按失败退出码结束；失败环节分清是写、刷还是关。
+
+  边界一条没动：还是只读、不杀进程、不覆盖文件、目录不出 D:\iT、命令行不落
+  正文、不扩大进程匹配。方案等龙娘批了再动手；动手前先备份、记哈希、跑隔离
+  测试自测。
+================================================================================
