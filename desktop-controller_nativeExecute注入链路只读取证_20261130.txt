@@ -1,0 +1,123 @@
+只读取证报告：desktop-controller 的 nativeExecute 注入链路核查
+================================================================
+
+取证日期：2026-11-30（Asia/Shanghai 基准；设备时钟以本机为准）
+选中设备：client:582478:3950990851843482（Windows）
+取证性质：只读取证。未修改任何源码；未编写方案；未运行监视器；未调用 Get-CimInstance；
+未枚举生产进程；未执行 C1–C6；未启动小鱼；未上传整份 index.js。
+
+一、结论摘要
+------------------------------------------------------------------------
+1. desktopController 在 index.js L11263 由 createDesktopController 创建；
+   nativeExecute 选项在同一处内联传入，其值为 createNativeDesktop(...) 的返回函数。
+2. nativeExecute 确由 createNativeDesktop 创建（已确认），工厂入参 getTools/getAgent
+   在 L11263 内联给出。
+3. 注入层（L11263）对 nativeExecute 没有外层 if 条件分支；是否为空/被弃用，取决于
+   nativeExecute 内部运行时返回，以及 controller 内 L21 的回落判断。
+4. 桌面操作优先走 nativeExecute（形态 B，经宿主 pwsh 工具）；仅当 nativeExecute
+   为 falsy 或其返回 falsy 时，才进入 desktop-controller.js L21 之后、L22 的直接
+   spawn（形态 A）。
+5. tools.execute 最终拉起 pwsh.exe 的适配仍在不可读宿主基座中（沿用上一轮结论，本轮
+   未取得新证据）。
+
+二、调用链节点（文件 / 函数 / 行号 / 原文）
+------------------------------------------------------------------------
+
+| 节点 | 文件 | 函数/位置 | 行号 | 事实与原文要点 |
+|------|------|-----------|------|----------------|
+| N1 | agent-capabilities.js | register('bridge_device',...) 的 async(args,context) | L71 注册；L73 执行 | L73：`},['target','action'],async(args,context)=>{const target=args.target==='phone'?'phone':'desktop';check(context,target);await services.gate?.(args,context,target);if(target==='phone'){...return getPhone().act({...args,source:'agent'},context);}return desktop.act(args,context);},90000);` |
+| N2 | index.js | createAgentCapabilities 注入 desktop 引用 | L11370 | L11370：`agencyTools=createAgentCapabilities({ctx,...,desktop:desktopController,...})`，把 L11263 创建的 desktopController 作为 desktop 传入。 |
+| N3 | index.js | desktopController 创建处（控制器工厂） | L11263 | `desktopController=createDesktopController({getCacheDir:()=>cacheRoot,authorize:c=>agencyAuthorized(c,'desktop'),nativeExecute:createNativeDesktop({getTools:()=>ctx.get('tools'),getAgent:id=>ctx.get('agents')?.get(id)}),beforeAction:async(args,c,observed)=>{...}});` |
+| N4 | desktop-controller.js | createDesktopController 工厂签名 | L6 | `export function createDesktopController({getCacheDir,authorize=()=>true,spawnImpl=spawn,platform=process.platform,nativeExecute,beforeAction}={}){`，nativeExecute 为可选解构项，无默认值。 |
+| N5 | desktop-controller.js | act(args,context) 内 nativeExecute 先试 | L21 | `try{if(nativeExecute){const native=await nativeExecute(input,context);if(native){if(!authorize(context))throw Error('权限已改变，旧桌面结果停止');return native;}}return await new Promise((resolve,reject)=>{` |
+| N6 | desktop-controller.js | 直接 spawn（形态 A） | L22 | `let output='',error='',done=false;const child=spawnImpl('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',fileURLToPath(new URL('./tools/desktop-action.ps1',import.meta.url))],{windowsHide:true,stdio:['pipe','pipe','pipe']});`；L28 `child.stdin.on('error',()=>{});child.stdin.end(JSON.stringify(input));` |
+
+三、nativeExecute 的创建与传入（逐项确认）
+------------------------------------------------------------------------
+- 创建位置：index.js L11263，`createNativeDesktop({getTools:()=>ctx.get('tools'),getAgent:id=>ctx.get('agents')?.get(id)})`。
+- 传入位置：同一对象字面量中作为 `nativeExecute` 键，传入 createDesktopController；
+  controller 在 desktop-controller.js L6 解构为 nativeExecute。
+- 是否由 createNativeDesktop 创建：是，已确认（无其他工厂或备选构造在注入点提供
+  nativeExecute；index.js 内 createNativeDesktop 仅在 L94 导入、L11263 调用一次）。
+- getTools 取宿主工具服务对象；getAgent 按 sessionId 取当前 agent；两者在运行时的
+  实际返回属运行时状态，本轮静态取证无法确认（见第六节）。
+
+四、条件分支：nativeExecute 有无 / 启用 / 返回 null
+------------------------------------------------------------------------
+
+4.1 注入层条件（index.js L11263）
+- 该创建语句外层无 if/三元开关；当前实际启动配置下，nativeExecute 被无条件内联
+  注入控制器。已确认注入动作本身不做条件判断。
+
+4.2 nativeExecute 内部返回 null 的条件（native-desktop.js L17）
+- L17：`if(!tools?.execute||!agent||!tools.schemas(agent).some(t=>t.name==='pwsh'))return null;`
+- 任一条件成立即返回 null：
+  1) 宿主工具服务对象缺少 execute 方法；
+  2) 当前 sessionId 取不到 agent；
+  3) agent 的工具 schema 列表中不存在名为 pwsh 的工具。
+- 条件不成立时，继续 L18–L29：构造 Base64 入参与 command 串，L22 调
+  tools.execute({name:'pwsh',arguments:{command,...,timeout_ms:40000},agent,signal,parent,callId})，
+  成功后返回 `{...JSON.parse(line),backend:'dsh-native-pwsh',nativeTool:'pwsh'}`。
+
+4.3 controller 回落判断（desktop-controller.js L21）
+- `if(nativeExecute)`：nativeExecute 本身为 null/undefined 才跳过；当前配置已注入，
+  正常不为空。
+- `const native=await nativeExecute(input,context);if(native){...return native;}`：
+  nativeExecute 返回值为真值才走形态 B；返回 falsy（含 L17 的 null）则不返回 native，
+  流程落到 L21 之后的直接 spawn Promise（形态 A，L22）。
+- 注意：若 nativeExecute 内部抛错（native-desktop.js L23 工具失败、L25 非零退出、
+  L29 结果解析失败），异常沿 act 向上冒泡，不属于“返回 falsy 后回落 spawn”的路径；
+  直接 spawn 仅在未取到 native 真值时执行。
+
+五、正常桌面操作的优先级与进入直接 spawn 的条件
+------------------------------------------------------------------------
+- 优先级：bridge_device（手机除外）→ desktop.act → controller.act → 先试
+  nativeExecute（形态 B）；nativeExecute 不可用或返回 falsy 时，才由 L22 直接 spawn
+  powershell.exe -File desktop-action.ps1（形态 A）。
+- 进入形态 A 直接 spawn 的静态条件：
+  1) nativeExecute 未被注入（当前配置已注入，不属于此情形）；或
+  2) nativeExecute 被调用但返回 falsy（对应 4.2 的三类 null 条件命中）。
+- 不属于回落 spawn 的情形：nativeExecute 执行抛错（异常上抛，不回落）。
+
+六、其他中间层调用点（同一 act 入口）
+------------------------------------------------------------------------
+| 文件 | 行号 | 调用 | 用途 |
+|------|------|------|------|
+| index.js | L11285 | `desktopController.act({action:'observe'},{...context,localDesktopObservation:true})` | 面板只读诊断端点 /im-bridge/agency/desktop-check |
+| index.js | L11297 | `desktopController.act({action:'launch-shortcut',shortcut:args.shortcut},c)` | gameSessions 打开回调 |
+| index.js | L11370 | createAgentCapabilities 注入 desktop:desktopController | 桥接 bridge_device 工具引用 |
+| index.js | L11434 | `desktop:desktopController.status()` | 能力上报 |
+
+与本链路平行的宿主工具层：index.js L10858 `ctx.on('tools/execute',...)` 中间件对
+SHELL_TOOL_NAMES（pwsh/bash/shell/powershell/cmd）做 guard、审计与 180s 超时，
+随后经 `next()` 交宿主基座；该层不负责控制器注入，也不拉起桌面脚本进程。
+
+七、已确认 / 无法确认清单
+------------------------------------------------------------------------
+已确认（静态源码可核实）：
+- N1–N6 调用链节点、文件、函数、行号与原文要点。
+- nativeExecute 由 createNativeDesktop 创建并在 L11263 注入控制器。
+- 注入层无外层开关；null 条件在 native-desktop.js L17；回落条件在
+  desktop-controller.js L21；形态 A spawn 在 L22。
+- 形态 B 经 tools.execute 宿主 pwsh 工具；形态 A 直拉 powershell.exe -File。
+
+无法确认（本轮边界外 / 运行时状态 / 不可读基座）：
+- 运行时 `ctx.get('tools')` 是否实际注册了 pwsh schema、`ctx.get('agents').get(sessionId)`
+  是否返回有效 agent：属运行时状态，本轮不枚举进程、不运行会话，静态不可确认；只能
+  记录对应的静态判定分支（4.2）。
+- tools.execute 最终如何调用 pwsh.exe、argv/arguments 构造、子进程等待/退出码/
+  取消信号传播：位于不可读宿主基座（@deepseek-ai/dsh-base、dsh-web-app），本轮未
+  取得新证据，沿用既有结论。
+- 未对生产进程做任何 CIM/进程枚举；未读取运行中的实际命令行。
+
+八、敏感信息扫描结论
+------------------------------------------------------------------------
+- 本报告由静态源码摘录汇编，未写入任何 API Key、Token、密码、私钥、连接串。
+- 摘录原文中不含凭据；未读取 .credentials.yaml、.env 等秘密文件内容。
+- 上传前将再次对待上传文件做凭据模式扫描。
+
+九、边界与未决
+------------------------------------------------------------------------
+- 本报告仅陈述静态事实与原文，不构成代码修改授权，未提出或实施任何改法。
+- 两条桌面路径在现有 TestTag 归属约束下维持既有冻结结论：不可观测，不纳入本轮
+  监视器覆盖范围；独立受控诊断关联机制待新技术路线审查后再定。
