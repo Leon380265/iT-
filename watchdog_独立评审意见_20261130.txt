@@ -1,0 +1,211 @@
+================================================================================
+Watchdog 长任务误杀修复 · 独立评审意见（外部模型，只读留档）
+生成时间：2026-11-30（CST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+性质：独立评审留档。本轮未修改生产源码/配置/状态；未启动小鱼；未运行生产任务或监视器。
+================================================================================
+
+0. 评审通道与可信度说明（务必先读）
+--------------------------------------------------------------------------------
+- 任务原始要求：将问题与第二轮设计报告、补丁草案、原始源码取证报告提交 DeepSeek 独立评审，
+  要求针对实际源码给出独立意见，不要只认可现有方案。
+- 本机环境现状：未接入 DeepSeek 官方端点，环境中无 DeepSeek 直连密钥；探测到的唯一可用外部
+  模型通道为 OpenAI 兼容网关 https://api.agnes-ai.cn/v1（密钥取自环境变量 AG_API_KEY，
+  不在本文留档）。本轮独立评审由该网关完成，模型为 agnes-2.5-flash。
+- 模型可用性记录：agnes-2.5-pro 调用返回 HTTP 403（无权访问该模型），故回退配置默认的
+  agnes-2.5-flash；finish_reason=stop，非截断。
+- 重要声明：以下意见为外部模型基于评审报文所附源码事实给出的独立判断，并非 DeepSeek 原文；
+  模型未直接读取本机源码，其结论中涉及“源码可证明”的部分，一律以本机两份取证报告
+  （queue stale 定点核查报告、bridge 工具逐项核查表、原始源码取证报告）为准。
+- 评审中提出的改动建议（含保护期取值、安全阀、最小改动集等）仅供龙娘参考；是否采纳、
+  最终修改哪些地方、完整替换代码，均由龙娘读取源码后亲自决定，豆包不据此实施补丁。
+
+1. 评审元信息
+--------------------------------------------------------------------------------
+- 通道：https://api.agnes-ai.cn/v1/chat/completions（OpenAI 兼容）
+- 评审模型：agnes-2.5-flash
+- 响应 created：1795967042（2026-11-29 23:44:02 CST）
+- finish_reason：stop
+- 意见正文字符数：7840
+- 提交给评审的材料摘要：第二轮设计报告要点、补丁草案要点、本机静态取证事实
+  （runtime 状态机/Watchdog 三分支/工具登记旁路/各工具 definition.timeoutMs/policy 语义）。
+
+2. 提交给评审的五个问题
+--------------------------------------------------------------------------------
+- 1. 使用 sweepStale 的 300 秒/1800 秒作为 protectionUntil 硬上限，是否合理？
+- 2. sweepStale 与 Watchdog 并发处理同一登记时，是否存在状态错误或误清理？
+- 3. 如果登记保护只覆盖 noprogress，而 queue stale 仍然独立运行，能否真正防止长任务被砍？
+- 4. 将 bridge 工具纳入 begin() 是否可能改变 ADMIN 之外的原有许可语义？
+- 5. 是否存在比第二轮方案更小、更安全的修改方式？
+
+--------------------------------------------------------------------------------
+3. 评审模型返回完整原文（逐字转留档，未做润色/改写）
+--------------------------------------------------------------------------------
+
+**总体结论**
+
+第二轮草案**部分成立但存在严重逻辑冗余与竞态风险，不建议按原样实施**。
+
+1.  **核心误判**：草案假设 Bridge 工具需要“新增”白名单放行以纳入保护。但**源码事实（三.2）明确指出**：除 `bridge_qq_read` 和 `bridge_context` 外，所有经 `register` 注册的桥接工具（包括 browser, device, art, comfyui 等 13 个目标工具）**已经**通过注入的 `services.beforeTool` 调用了 `executionRuntime.begin`。因此，这些工具**已经**存在于 `startedRegistry` 中。草案在 `beginHost` 增加白名单放行是**完全冗余**的，且由于 `beginHost` 通常处理的是“非注册工具”或特定宿主代理，强行介入可能导致对同一 Exec 对象的重复/冲突处理，尽管 `begin` 有幂等保护，但语义混淆风险极高。
+2.  **保护窗口过宽**：使用 `staleReadMs` (1800s/30分钟) 作为非支付类工具的统一保护上限，对于 `read`/`search`/`mcp` (60-90s 超时) 而言，意味着即使工具挂起 5-10 分钟，Watchdog 也不会因“无进度”触发清理。这在长任务场景可能过于宽容，导致系统“假死”时间延长。
+3.  **队列分支盲区未解决**：草案仅修改了 `noprogress` 分支的判定。`queue` 分支（stale 判定）**完全不查** `startedSnapshot`。如果一个长任务阻塞了主循环，导致新的 turn 入队时间被记录为旧，或者 `oldest.at` 逻辑因阻塞而异常，`queue` 分支仍可能在 300s/600s 后强制清理会话，导致长任务被误杀。草案声称“不改 queue”，但未评估此盲区是否足够。
+4.  **竞态与一致性**：`sweepStale` 与 Watchdog 并发操作 `startedRegistry` 和 `entries` 存在潜在的“孤儿”状态。如果 `sweepStale` 删除了 registry 条目但尚未删除 `entries`，或 Watchdog 读取了快照但随后条目被 `sweepStale` 移除，状态可能不一致。
+
+---
+
+### 逐题评审
+
+#### 1. 用 sweepStale 的 300s/1800s 作为 protectionUntil 硬上限是否合理？
+
+**结论**：**不合理，过宽。** 保护期应与工具定义层的 `timeoutMs` 对齐，而非复用回收期的 `stale` 阈值。
+
+**源码依据**：
+*   工具定义层 `timeoutMs`：`read`/`search`/`mcp` 为 60-90s；`art`/`social_image` 为 300s；`comfyui` 为 900s。
+*   `sweepStale` 阈值：`staleReadMs` 默认 1800s。
+*   草案提议：非 send/gesture 工具统一用 1800s。
+
+**风险/反例**：
+*   **误判“假死”**：若 `read` 工具因网络抖动挂起 5 分钟，按草案 1800s 保护期，Watchdog 认为其“仍在合法执行”，不触发 `noprogress` 清理。但用户感知已是长时间无响应。
+*   **资源浪费**：30 分钟才允许回收，对于高并发的 Bridge 场景，大量挂起的短超时工具会占用内存槽位过久。
+
+**建议**：
+*   不应在 `begin` 中静态计算 `protectionUntil` 为 1800s。
+*   应利用 `register` 时传入的 `definition.timeoutMs` 作为保护上限。例如，`read` 的保护期设为 `timeoutMs + buffer` (如 10s)，而非 1800s。
+*   `sweepStale` 是“最后防线”回收机制，Watchdog 是“活性检测”机制，两者语义不同，不应共用阈值。
+
+---
+
+#### 2. sweepStale 与 Watchdog 并发处理同一登记时，是否存在状态错误或误清理？
+
+**结论**：**存在竞态，`finish` 幂等性不足以覆盖 `sweepStale` 的删除操作。**
+
+**源码依据**：
+*   `sweepStale`：遍历 `startedRegistry`，超期则 `delete startedRegistry.get(exec)` 并 `delete entries.get(exec)`，并调用 `life.settleStep`。
+*   `Watchdog`：读取 `startedSnapshot`，若判定 `noprogress`，执行 `sessionController.cancel` 及清理逻辑。
+*   `finish`：幂等检查 `if (item.finished || !item.started) return;`。
+
+**风险/反例**：
+*   **孤儿 Promise (Orphan)**：假设工具 A 在 299s 时正在执行。
+    1.  `sweepStale` 扫描到 A，认为超 300s（假设边界），从 `startedRegistry` 和 `entries` 删除 A，标记 `unknown`。
+    2.  此时，工具 A 的 Promise 尚未 resolve/reject（宿主仍可能在处理）。
+    3.  Watchdog 随后扫描，发现 A 不在 `startedSnapshot` 中（因为被 sweep 删了）。
+    4.  如果 Watchdog 仅依赖快照判断“是否有活跃工具”，它会误认为“无活跃工具”，从而可能触发其他分支或忽略保护。
+    5.  更严重的是，如果工具 A 此时才 `resolve`，回调中调用 `executionRuntime.finish(exec...)`。
+        *   `finish` 检查 `item`：`entries.get(exec)` 已为 `undefined`。
+        *   `finish` 逻辑：`const item = entries.get(exec); if (!item || ... || !item.started || item.finished) { delete... return; }`。
+        *   由于 `item` 为 undefined，`finish` 直接返回。
+        *   **结果**：`life.settleStep` 在 `sweepStale` 中已被调用一次。`finish` 中未调用。状态可能不一致（取决于 `life` 实现是否幂等）。
+*   **状态不一致**：`sweepStale` 强制删除 `entries`，但宿主侧的工具可能仍在运行。Watchdog 的 `noprogress` 判定依赖 `startedSnapshot`。如果 sweep 删除了正在运行的长任务（如 10 分钟的 art 生成），Watchdog 会认为“无工具”，可能导致后续逻辑误判。
+
+**建议**：
+*   `sweepStale` 删除 `entries` 时，应确保宿主侧的 Promise 也被 abort 或标记为 stale，避免“僵尸”回调。
+*   或者，`sweepStale` 仅清理 `startedRegistry` 中的标记，不直接删除 `entries`，而是标记 `swept=true`，让 `finish` 和 `Watchdog` 协同判断。
+*   需明确 `life.settleStep` 的幂等性。
+
+---
+
+#### 3. 若登记保护只覆盖 noprogress，而 queue stale 仍独立运行，能否真正防止长任务被砍？
+
+**结论**：**不能。Queue 分支是主要误杀风险点。**
+
+**源码依据**：
+*   `queue` 分支条件：`!stuckAudit && !openProgressing && oldest && now-(oldest.at||now)>=staleLimit`。
+*   `oldest.at` 是入队时刻。
+*   `staleLimit` 默认 300s (或 600s)。
+
+**风险/反例**：
+*   **场景**：用户发送长任务指令（如“生成一个复杂的 ComfyUI 图，耗时 5 分钟”）。
+    1.  该 Turn 入队，`oldest.at` 被设置为 `T0`。
+    2.  宿主开始执行 `comfyui` 工具，`begin` 登记，`startedAt` 为 `T0`。
+    3.  由于 `comfyui` 正在执行，`openProgressing` 可能为 `false`（取决于进度指纹是否变化，长等待任务可能指纹不变）。
+    4.  当 `now - T0 > 300s` 时，`queue` 分支触发。
+    5.  `queue` 分支**不检查** `startedSnapshot`，也不检查 `protectionUntil`。
+    6.  结果：Watchdog 判定“队列陈旧”，执行清理：`pendingTurns=[]`，`abort`，`sessionController.cancel`。
+    7.  **后果**：正在运行的 5 分钟长任务被强行中断，用户体验极差。
+*   **“执行中 turn 不在 pendingTurns”的前提不可靠**：如果宿主侧工具执行阻塞了事件循环，导致入队逻辑未及时更新 `oldest.at`，或者 `pendingTurns` 数组在长任务期间未正确维护，该前提失效。
+
+**建议**：
+*   **必须**在 `queue` 分支中增加保护检查：若 `startedSnapshot` 中存在 `protectionUntil > now` 的条目，则跳过 `queue` 清理，或延长 `staleLimit` 至 `max(protectionUntil)`。
+*   长任务的保护不仅是 `noprogress` 分支的事，必须贯穿所有 Watchdog 分支。
+
+---
+
+#### 4. 把 bridge 工具纳入 begin() 是否可能改变 ADMIN 之外的原有许可语义？
+
+**结论**：**草案在此点存在严重前提错误（冗余），但若强行实施可能引入键不一致。**
+
+**源码依据**：
+*   **事实**：三.2 明确指出，`register` 包装器已注入 `beforeTool`，除 `qq_read`/`context` 外，**所有** 桥接工具（包括 13 个白名单）在 `execute` 入口**已经**调用了 `executionRuntime.begin`。
+*   `beginHost` 的作用：处理**未通过** `register` 包装或特定宿主直接调用的工具。三.1 指出 `beginHost` 对 `^bridge_` 命中直接 `return`。
+
+**风险/反例**：
+*   **冗余与冲突**：草案在 `beginHost` 中增加“白名单命中→begin”。
+    *   如果这些工具是通过 `register` 调用的，`begin` 已在 `beforeTool` 执行过。`beginHost` 再次执行 `begin`，虽然 `begin` 幂等（`if (item.started) return`），但 `beginHost` 的逻辑路径可能与 `beforeTool` 不同（如 context 构造方式）。
+    *   **键不一致**：`beginHost` 传入的 `context` 可能与 `beforeTool` 中注入的 `context` 不完全一致（例如 `context.key` 生成逻辑）。若 `startedRegistry` 以 `exec` 为键，影响较小；但若涉及 `context` 相关的去重或日志，可能产生分裂视图。
+    *   **ADMIN 语义**：`beginHost` 原本排除 `^bridge_`，草案修改后放行白名单。若未来新增 `bridge_x` 工具但未加入白名单，行为将不一致（被排除）。维护成本高。
+
+**建议**：
+*   **移除** `beginHost` 中的白名单放行逻辑。
+*   确认 `register` 包装器是否覆盖了所有 13 个工具。若是，则无需修改 `beginHost`。
+*   若有工具未通过 `register`（如直接由宿主内部调用），应修复调用路径，而非在 `beginHost` 打补丁。
+
+---
+
+#### 5. 是否存在比第二轮方案更小、更安全的修改方式？
+
+**结论**：**是。推荐“最小改动集”：仅修正 Watchdog 的判定窗口，并扩展至 Queue 分支，利用现有 timeoutMs 数据。**
+
+**推荐的最小改动集合**：
+
+1.  **数据源对齐**：
+    *   在 `register` 时，将 `definition.timeoutMs` 存入 `entry` 或 `startedRegistry` 的值中（如 `entry.timeoutMs`）。
+    *   `begin` 时，若 `entry.timeoutMs` 存在，计算 `protectionUntil = startedAt + entry.timeoutMs + BUFFER_MS` (BUFFER 建议 5000ms，覆盖网络延迟)。
+    *   若 `entry.timeoutMs` 缺失（如 shell 工具），回退到默认值：`send` 类 300s，`read` 类 180s（原 180s 硬编码改为基于类型或默认 180s）。
+    *   *理由*：避免 1800s 的过宽保护，贴合实际工具超时。
+
+2.  **Watchdog 判定修正**：
+    *   `noprogress` 分支：将 `now - startedAt < 180000` 改为 `now < protectionUntil`。
+    *   `queue` 分支：**新增**保护检查。在触发清理前，检查 `startedSnapshot`。若存在 `protectionUntil > now` 的条目，则**不触发** `queue` 清理，或将 `staleLimit` 动态提升至 `max(protectionUntil) - now`。
+    *   *理由*：防止长任务在 Queue 分支被误杀。
+
+3.  **移除冗余逻辑**：
+    *   不修改 `beginHost`。
+    *   不引入 `REGISTERED_BRIDGE_TOOLS` 白名单。
+    *   不修改 `sweepStale` 的删除逻辑（保持原状，但需监控 `life.settleStep` 幂等性）。
+
+**每条改动的风险与回退**：
+
+| 改动 | 风险 | 回退方式 |
+| :--- | :--- | :--- |
+| **基于 timeoutMs 计算 protectionUntil** | 若 `timeoutMs` 定义错误（过小），长任务可能被误判为“完成”而失去保护，导致 Watchdog 提前清理。 | 增加全局 `PROTECTION_BUFFER_MS` 配置项。若发现误判，增大 Buffer 或忽略 `timeoutMs` 回退到默认 180s。 |
+| **Queue 分支增加保护检查** | 若 `protectionUntil` 计算错误导致无限期保护，系统可能无法从真正的死锁中恢复。 | 保留 `EXEC_STALE_MS` (900s) 作为**绝对上限**。若 `now - startedAt > 900s`，无论 `protectionUntil` 如何，均强制允许清理。将 900s 作为“安全阀”。 |
+| **移除 beginHost 白名单** | 若有非 `register` 路径的工具未登记，将无法获得保护。 | 监控 `startedRegistry` 覆盖率。若发现大量工具未登记，再针对性修复注册路径，而非在 `beginHost` 打补丁。 |
+
+**源码可证明 vs 宿主不可读分界**：
+
+*   **源码可证明**：
+    *   `register` 包装器已注入 `beforeTool`/`afterTool`。
+    *   `begin`/`finish` 的幂等逻辑。
+    *   `sweepStale` 的删除逻辑。
+    *   Watchdog 三分支的判定条件及 `queue` 分支不查 `startedSnapshot`。
+    *   工具 `definition.timeoutMs` 的存在及数值。
+*   **宿主不可读/需运行期观测**：
+    *   宿主是否真的对 `definition.timeoutMs` 执行了 `Promise.race`（源码注释称“桥接层未据此做 race，宿主是否执行不可读”）。**这是关键风险**：若宿主未执行 race，则 `timeoutMs` 仅是声明，实际工具可能运行远超 `timeoutMs`。此时基于 `timeoutMs` 的保护期会过短，导致误清理。
+    *   宿主侧工具挂起的具体原因（网络、计算、锁竞争）。
+
+**最终建议**：
+鉴于宿主是否执行 `timeoutMs` race 不可知，**最安全的做法**是：
+1.  保护期 = `min(entry.timeoutMs + 10s, staleReadMs)`。即取定义超时和默认回收超时的**较小值**，防止宿主未 race 时保护期过长，也防止宿主 race 时保护期过短（10s Buffer 覆盖）。
+2.  在 `queue` 分支中，若存在活跃 `startedRegistry` 条目，**禁止**清理，除非 `now - startedAt > 120s`（`EXEC_STALE_MS` 的一半）或 超过 `staleReadMs`。
+3.  **不要**在 `beginHost` 做白名单放行。
+
+================================================================================
+4. 取证备注
+--------------------------------------------------------------------------------
+- 评审意见与本机源码事实如有出入，以本机源码取证报告为准。
+- 评审提到 “EXEC_STALE_MS(900s) 作为安全阀”：本机源码实证 EXEC_STALE_MS=900000 为
+  定义后全文件无引用的死常量（见 queue 核查报告第 6 节），现行 Watchdog 并无执行轮次
+  15 分钟独立超时分支；该建议落地前需由龙娘复核常量现状。
+- 评审反复指出的核心盲区：queue 分支不查 startedSnapshot / 工具保护，与本机源码核查结论
+  （queue 核查报告第 4、7 节）一致。
+================================================================================
