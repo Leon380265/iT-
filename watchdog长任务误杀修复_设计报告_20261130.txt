@@ -1,0 +1,238 @@
+================================================================================
+Watchdog 长任务误杀修复 · 第二轮补丁设计报告（仅草案，未实施）
+生成时间：2026-11-30（KST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+性质：只读取证 + 补丁草案设计。本轮未修改任何源码/配置/生产状态；未启动小鱼；
+      未运行生产任务；未运行监视器；未调用 Get-CimInstance；未枚举进程；未执行 C1-C6。
+基准：以本机 D:\iT\dsh-im-bridge 当前实际修改版源码为准，不以 GitHub 原版替代。
+关联上轮：《watchdog第一轮补丁复核_只读取证_20261130.txt》。
+================================================================================
+
+0. 本轮目标
+--------------------------------------------------------------------------------
+第一目标（P1）：修复非 shell 长任务工具执行超过 180 秒后，因 startedAt 固定保护
+   窗口失效、叠加 240 秒无进度阈值，而被 Watchdog 误判清理的问题。
+第二目标（P2）：补上 bridge_ 前缀工具未进入 startedRegistry 的保护覆盖缺口。
+
+本轮只设计，不实施；不删除现有 ADMIN 名单与 /^bridge_/ 排除条件；不破坏现有
+许可校验与工具策略；不延长所有任务的生命周期；不凭空制造活动心跳。
+
+1. 基线源码指纹（本轮设计依据，本机当前修改版，已复核未变动）
+--------------------------------------------------------------------------------
+index.js
+  字节 951455 / 行尾 CRLF(LF11931,CR11931)
+  MD5    026077082ABCEC25D9D580EA14FC0D69
+  SHA256 BB8895F3CB57F51789097743CF940A7187DFCEA8431C29466B6B9A4C3B6B06EB
+execution-runtime.js
+  字节 9971 / 行尾 LF(113,CR0)
+  MD5    70F74448245833642941F4CB9A067957
+  SHA256 A0A59D9F68420E73D7FA6FACBF0A793A9300FF858E18E92D82EF7FCB18197DC2
+
+2. 现有阈值全表（源码实证，含行号）
+--------------------------------------------------------------------------------
+常量/口径                数值            位置                          语义
+----------------------  --------------  ----------------------------  ----------------------------
+HOST_TOOL_TIMEOUT_MS    180000          index.js L10833               仅 shell 工具桥接 Promise.race 超时
+NO_PROGRESS_MS          240000          index.js L6557                Watchdog 对话无可见进度阈值
+STALE_MS                300000          index.js L6547                队列陈旧线
+staleSendMs（默认）     300000          execution-runtime.js L79       sweepStale 回收 send/gesture 许可槽
+staleReadMs（默认）     1800000         execution-runtime.js L80       sweepStale 回收其余许可槽
+EXEC_STALE_MS           900000          index.js L6555                执行 turn 15min 口径（noprogress 判定未使用）
+local idle 阈值         600000          index.js L6609                本地轮次卡死阈值
+staleLimit 短轮         600000          index.js L6554                旋转后 10min 内队列陈旧线
+lateExecWatch 窗口      1800000         index.js L6630                清锁后补发工具结果窗口
+sweepIntervalMs（默认） 30000           execution-runtime.js L92       许可槽回收扫描周期
+注册层 timeoutMs        60000~1800000   agent-capabilities.js L47-95  各工具定义层超时（宿主是否据此取消，不可见）
+                        （按工具）      index.js L11113/L11138
+
+补充事实：
+- settings.reliability 当前仅含 mergeMs/replyDelayMs（index.js L1754/L1885/L8768）；
+  staleSendMs/staleReadMs/sweepIntervalMs 未在配置中覆盖，走 runtime 默认值。
+- Watchdog 主扫描周期 10000ms（index.js L11423）。
+
+3. P1 分析：可证明的事实、心跳来源盘点、可实现保护边界
+--------------------------------------------------------------------------------
+
+3.1 桥接层可获得的客观事实（源码可证明）
+  [A] 登记存在：startedRegistry 中 item.started===true 且 item.finished===false。
+  [B] 桥接 Promise 尚未在本层 settle：finish() 未被调用（成功/失败/超时/取消四条
+      路径均在收尾时调 finish，见 index.js L10889/L10898/L10900）。
+  [C] exec.signal 未 abort（取消会使 next() reject AbortError，走 catch 收尾）。
+
+3.2 桥接层不可获得的事实（宿主基座不可读，本轮不能证明）
+  [X] 底层子进程/远程调用是否仍在真实执行、是否在产出进度。
+  [Y] AbortSignal/取消是否真正传播到底层并终止执行。
+  [Z] 宿主侧是否另有心跳、超时或保活机制。
+
+3.3 活动心跳来源盘点（结论：无执行中真实心跳，不得凭空制造）
+  - tools/result（index.js L10900）：终态事件，工具返回后才回调，不是中间进度。
+  - onActivity（agent-capabilities.js L51；index.js L11370 注入）：仅在包装器
+    成功终态、失败终态与 finally 触发；执行期间不调用。
+  - chat.__toolAt / turnRec.__toolAt（index.js L10886）：工具开始时写一次，
+    不是执行中心跳；心跳安抚（index.js L11919）读取的也是该开始时刻。
+  - apiModelScope / serviceMediaScope（index.js L1306/L977）：异步请求上下文，
+    不承载进度心跳，也不跨进程传递。
+  结论：不存在可用于“续期保护”的真实活动心跳。因此本方案不引入 lastActiveAt
+  心跳字段；保护判定只依赖 3.1 的客观登记状态 + 硬上限，不声称识别底层真实进度。
+
+3.4 必须区分的三类状态
+  - protected（执行中受保护）：登记未结束，且当前时刻未超过该笔登记的保护硬上限
+    protectionUntil。此状态下 Watchdog 不因“无可见文本”清理。
+  - expired（保护到期）：登记未结束，但 now ≥ protectionUntil。不再受工具保护，
+    交回 Watchdog 原 noprogress 阈值 / sweepStale 处置；不无限占用执行状态。
+  - orphan（已结束但回调未到）：底层 Promise 可能已 settle，finish 未到达；
+    由 sweepStale 按 staleSendMs/staleReadMs 回收许可槽，本方案不新增孤儿判定逻辑。
+
+3.5 保护硬上限的取值原则（不延长所有任务生命周期）
+  - protectionUntil 与 sweepStale 回收线同口径分层，保护期不得长于回收期：
+      send/gesture 类：宽限 = staleSendMs（默认 300000）；
+      其余（read/local/input/command 等）：宽限 = staleReadMs（默认 1800000）。
+  - 宽限可由 settings.reliability 同名键覆盖，沿用现有配置通道，不新增配置面。
+  - shell 工具原 180000ms Promise.race 超时语义保持不变；本方案不改 shell 路径。
+  - 保护是“避免误判清理”，不是“允许任务无限挂起”；到期后仍由既有阈值与回收兜底。
+
+3.6 阈值关系复核
+  - 工具保护线与对话无进度线是两条独立判定：工具在保护期内，即使无文本输出也
+    不判卡死；保护到期后，回到 NO_PROGRESS_MS=240s 的原判定。
+  - 原 180s 写死窗口（index.js L6586）与 240s 阈值之间存在 60s 空档；新方案以
+    protectionUntil 取代写死 180s，空档按工具分层宽限计算，不再因“满 180s”
+    一刀切失去保护。
+  - protectionUntil 上限 ≤ 对应 sweepStale 回收线，避免保护比许可回收更久。
+
+4. P2 分析：bridge_ 工具调用路径与分类
+--------------------------------------------------------------------------------
+
+4.1 当前排除口径（execution-runtime.js）
+  - L6 ADMIN 名单：bridge_capabilities, bridge_operation_request, bridge_life_request,
+    bridge_life_checkpoint, bridge_task, bridge_life_finish, bridge_life_adjust,
+    bridge_qq_read, bridge_qq_api, bridge_context, bridge_video, bridge_screen_share,
+    bridge_workspace, bridge_recharge, bridge_game, bridge_storage, bridge_drawing。
+  - L59-63 beginHost：delegated 走 preview；ADMIN 命中或 /^bridge_/ 前缀命中直接
+    return，不调用 begin；其余原生工具才 begin 入注册表。
+  - 现状：所有 bridge_ 前缀工具均未进入 startedRegistry（前缀判断优先于 ADMIN）。
+
+4.2 工具分类（依据 agent-capabilities.js register 清单 L56-95 与 index.js 注册段）
+
+  A 类 · 建议纳入登记（长等待 / 重操作；纳入后仍走原许可校验）：
+    bridge_browser        浏览器导航/等待播放/观察（agent-capabilities L68-70）
+    bridge_device         桌面/手机设备操作（L71-73）
+    bridge_audio         音频分析，注册 300000ms（L74）
+    bridge_watch         连续视频读取，180000ms（L80）
+    bridge_bilibili      B站浏览/读帧，180000ms（L76）
+    bridge_search        搜索，90000ms（L77）
+    bridge_read          网页正文读取，90000ms（L79）
+    bridge_website_mcp   网站 MCP 调用，60000ms（L78）
+    bridge_art           数字画作生成，360000ms（L84）
+    bridge_comfyui       本地 ComfyUI，900000ms（L85）
+    bridge_social_image  社交配图准备，360000ms（L91）
+    bridge_drawing       画笔绘图，120000ms（L81；当前在 ADMIN 名单内被排除）
+    bridge_game          游戏会话，90000ms（L82；当前在 ADMIN 名单内被排除）
+
+  B 类 · 不纳入（管理 / 许可 / 状态 / 记录 / 短操作 / 委托）：
+    bridge_capabilities  只读能力状态（L56）
+    bridge_native        原生通道转发；父工具不登记，被转发的子原生工具按原生路径登记（L57-64）
+    bridge_life_adjust / bridge_life_finish / bridge_life_request /
+    bridge_life_checkpoint / bridge_task / bridge_operation_request
+                          日程任务/许可/检查点/任务控制（L65,L86-90）
+    bridge_workspace / bridge_recharge / bridge_storage
+                          环境/充值/媒体管理（L66,L67,L83）
+    bridge_qq_profile / bridge_screen_share / bridge_life_qq /
+    bridge_life_share / bridge_life_artifact
+                          社交发送/截图分享/日常互动/作品登记（L75,L92-95）
+    bridge_context / bridge_qq_read / bridge_qq_api / bridge_write_file
+                          上下文/QQ读取/原生目录/受控写文件（index.js L11034/L11227/L11072/L11134）
+
+  C 类 · 暂不纳入，单独评估：
+    bridge_video         长任务（1800000ms），走独立 videoTasks 队列，自带
+                         status/resume 生命周期（index.js L11113-11117）；其排队与
+                         补发由独立状态机管理，建议本轮不纳入 runtime 注册表，
+                         待评估其队列心跳与 Watchdog 交互后再定。
+
+4.3 纳入登记不绕过许可（必须保留的现有校验）
+  - register 包装器内 check(context)（agent-capabilities L27/L51）、services.gate、
+    beforeTool/afterTool、withEvidence 授权复核，全部保持不变。
+  - runtime begin() 内 policy.check / policy.consume 原路径保留；纳入登记只是把
+    执行状态纳入 Watchdog 可见范围，不改变授权结论。
+  - bridge_native 父子关系保留：父不登记，子工具 parent 复用 receipt 逻辑不变
+    （execution-runtime.js L36 同 parent 指纹复用）。
+
+5. 最小修改文件清单
+--------------------------------------------------------------------------------
+文件 1：execution-runtime.js
+  - 新增 A 类桥接工具白名单常量 REGISTERED_BRIDGE_TOOLS（Set）。
+  - begin()：为登记项计算并写入 protectionUntil（按 effect 分层宽限）。
+  - startedSnapshot()：快照行回传 protectionUntil（与 startedAt 一并）。
+  - beginHost()：白名单命中的桥接工具放行 begin；ADMIN 与 /^bridge_/ 原排除
+    条件保留，仅在排除前增加白名单放行分支。
+
+文件 2：index.js
+  - Watchdog 工具保护判定（L6582-6588）：由“startedAt 后 180s 内”改为
+    “登记未结束且 now < protectionUntil”；缺 protectionUntil 时回退默认宽限。
+  - 不改动工具包装、超时、取消、收尾、并发与 sweepStale 既有逻辑。
+
+不新增 LLM 调用；不新增持久化状态文件；不新增 IPC/本机控制通道。
+
+6. 补丁草案要点（完整 before/after 与 diff 见独立草案文件）
+--------------------------------------------------------------------------------
+6.1 runtime 白名单与保护上限
+  - 宽限计算：send/gesture → staleSendMs；其余 → staleReadMs（默认值同现有）。
+  - protectionUntil = now() + 宽限；写入 item。
+  - 快照回传 { startedAt, protectionUntil }。
+
+6.2 beginHost 放行顺序
+  1) delegated 委托 → 原 preview 分支；
+  2) REGISTERED_BRIDGE_TOOLS 命中 → begin(exec,context)；
+  3) 原 ADMIN / /^bridge_/ 排除 → return；
+  4) 其余原生工具 → begin(exec,context)（原逻辑）。
+
+6.3 Watchdog 判定替换
+  - 原：now - startedAt < 180000。
+  - 新：now ≥ startedAt 且 now < (protectionUntil ?? startedAt + 默认宽限)。
+  - 其余指纹进度判定、queue/local 分支、清理动作保持原样。
+
+7. 修改前后行为对照
+--------------------------------------------------------------------------------
+场景                         修改前                                  修改后
+--------------------------  --------------------------------------  --------------------------------
+非 shell 工具跑 180–240s     保护已失效；指纹无变化则 240s 误清      未过 protectionUntil 仍受保护；到期才交原阈值
+非 shell 工具跑 >240s       180s 后即无保护                        保护到 protectionUntil；超期由原阈值/sweep 兜底，不永久占用
+bridge_browser/device 等    不进注册表，无工具保护                  A 类纳入登记，受同一保护上限约束
+bridge 管理/许可/记录工具    不进注册表                              维持不登记，行为不变
+shell 工具 180s 超时         Promise.race reject + finish 收尾       不变
+工具成功/失败/取消收尾       finish 删注册表，幂等                   不变
+并发多工具                  各记各的，快照按 key 命中任一           不变
+卡死工具                    依赖 sweepStale 长回收                  增加 protectionUntil 到期不再保护；回收线不变
+回调未到孤儿                sweepStale 回收                         不变
+
+8. 离线测试覆盖（详见独立测试草案文件）
+--------------------------------------------------------------------------------
+必覆盖 9 类：工具 >180s、工具 >240s、工具真实结束、工具卡死、工具超时但底层可能
+仍在运行、bridge_ 长等待、多工具并发、finish 重复调用、sweepStale 回收。
+每类标注：可在桥接层用 mock 模拟 / 依赖不可读宿主而无法验证。
+
+9. 设计边界与当前无法验证事项
+--------------------------------------------------------------------------------
+- 本方案只能保证“桥接层登记未结束且未到期”期间不被 Watchdog 误清；不能证明
+  底层真实进度，也不能替代宿主侧的真实健康检查。
+- 无法验证：宿主 tools.execute 生命周期、取消传播、tools/result 回调可靠性、
+  非 shell 工具宿主侧超时/心跳、宿主层鉴权（同首轮复核 V1–V5）。
+- bridge_video 等 C 类长任务队列是否纳入，需在其独立状态机评估后另行决定。
+- 所有补丁均为草案；实施前需经授权、备份与离线验证，本轮未触碰生产源码。
+
+10. 核心问题回答（本轮唯一问题）
+--------------------------------------------------------------------------------
+问：怎样以最小、可靠的代码修改，让小鱼执行真正的长任务时不被误杀，同时又不会
+    让已经卡死的任务永久占用执行状态？
+
+答：分两处最小改动：
+  1) 把 Watchdog 的工具保护判定从“startedAt 后写死 180 秒”改为“登记未结束且
+     未超过该笔登记的 protectionUntil 硬上限”；保护上限按工具类型对齐既有
+     sweepStale 回收线（send/gesture 300s、其余 1800s，可配置），到期即不再
+     保护，卡死任务由原阈值与回收兜底，不永久占用状态。
+  2) 在 runtime 内用显式白名单把 A 类长等待桥接工具（browser/device/audio/
+     watch/bilibili/search/read/website_mcp/art/comfyui/social_image/drawing/
+     game）纳入登记；不删 ADMIN 与前缀排除，许可校验与工具策略原样保留。
+
+  关键边界：桥接层没有执行中的真实活动心跳，方案不制造心跳、不引入 lastActiveAt
+  续期；可证明的只有“登记仍在、Promise 未在本层 settle、signal 未 abort”，
+  底层是否真在动属宿主不可读范围，不在本轮声称可识别。
