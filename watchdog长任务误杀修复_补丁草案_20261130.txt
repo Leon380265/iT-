@@ -1,0 +1,211 @@
+================================================================================
+Watchdog 长任务误杀修复 · 补丁草案（UNIMPLEMENTED DRAFT，未应用到生产源码）
+生成时间：2026-11-30（KST）
+基准指纹：
+  index.js             MD5 026077082ABCEC25D9D580EA14FC0D69
+  execution-runtime.js MD5 70F74448245833642941F4CB9A067957
+说明：本文件为设计草案，所有代码块仅供评审；本轮未修改任何生产文件。
+      行号引用以本轮复核的本机源码为准，实施前需重新对齐。
+================================================================================
+
+一、修改文件清单
+--------------------------------------------------------------------------------
+1. execution-runtime.js
+   - 新增 REGISTERED_BRIDGE_TOOLS 白名单常量。
+   - begin() 计算并写入 protectionUntil。
+   - startedSnapshot() 回传 protectionUntil。
+   - beginHost() 增加白名单放行分支（原 ADMIN / 前缀排除保留）。
+2. index.js
+   - Watchdog L6582-6588 工具保护判定改用 protectionUntil。
+
+不改动：shell 180s Promise.race、finish 收尾、sweepStale 回收、取消/并发语义、
+许可校验、工具策略、持久化与 IPC。
+
+================================================================================
+二、execution-runtime.js 补丁草案
+================================================================================
+
+【2.1 顶部常量区】（参考现有 L5 OBSERVE / L6 ADMIN 定义位置）
+
+--- 新增 ---
+// A 类长等待/重操作桥接工具：纳入执行状态登记，供 Watchdog 识别为受保护执行中。
+// 纳入登记不绕过许可校验；register 包装器 check/gate 与 runtime policy.check/consume 原样保留。
+const REGISTERED_BRIDGE_TOOLS=new Set([
+  'bridge_browser','bridge_device','bridge_audio','bridge_watch','bridge_bilibili',
+  'bridge_search','bridge_read','bridge_website_mcp','bridge_art','bridge_comfyui',
+  'bridge_social_image','bridge_drawing','bridge_game'
+]);
+
+--- 复用现有配置（不改通道）---
+// 宽限默认值与 sweepStale 回收线同口径，保护期不得长于回收期。
+// staleSendMs / staleReadMs 继续从 getConfig()() 读取，默认值沿用 L79/L80。
+
+--------------------------------------------------------------------------------
+
+【2.2 begin() 写入 protectionUntil】（现有 L51-58）
+
+=== BEFORE（现有原文）===
+  function begin(exec,context,args,extra={}){
+  const item=entry(exec,context,args,extra);if(item.delegate)return item;if(item.started)return item;
+  item.idempotent=(item.effect==='read');
+  if(item.parent?.started){item.started=true;item.inherited=true;item.startedAt=now();startedRegistry.set(exec,item);return item;}
+  policy.consume(item.receipt);item.started=true;item.startedAt=now();startedRegistry.set(exec,item);emit(item,'started');
+  const life=getLife(),jobId=context.meta?.lifeJobId;if(life&&jobId){const read=item.effect==='read';try{const begun=life.beginStep(jobId,{accountId:context.accountId,personaId:context.personaId},{key:item.id,effect:item.effect,target:describeOperation(item.args,item.trusted).operation.target,details:{fingerprint:item.fingerprint},idempotent:read});item.stepId=begun.step.id;}catch(e){if(!read)throw e;}}
+  return item;
+}
+
+=== AFTER（草案）===
+  function begin(exec,context,args,extra={}){
+  const item=entry(exec,context,args,extra);if(item.delegate)return item;if(item.started)return item;
+  item.idempotent=(item.effect==='read');
+  const cfg=getConfig()||{};
+  const protectMs=['send','gesture'].includes(item.effect)
+    ? (Number(cfg.staleSendMs)||300000)
+    : (Number(cfg.staleReadMs)||1800000);
+  item.protectionUntil=now()+protectMs;
+  if(item.parent?.started){item.started=true;item.inherited=true;item.startedAt=now();startedRegistry.set(exec,item);return item;}
+  policy.consume(item.receipt);item.started=true;item.startedAt=now();startedRegistry.set(exec,item);emit(item,'started');
+  const life=getLife(),jobId=context.meta?.lifeJobId;if(life&&jobId){const read=item.effect==='read';try{const begun=life.beginStep(jobId,{accountId:context.accountId,personaId:context.personaId},{key:item.id,effect:item.effect,target:describeOperation(item.args,item.trusted).operation.target,details:{fingerprint:item.fingerprint},idempotent:read});item.stepId=begun.step.id;}catch(e){if(!read)throw e;}}
+  return item;
+}
+
+说明：
+- protectionUntil 只做保护硬上限，不代表底层仍在产出进度。
+- 父项 inherited 分支同样写入 protectionUntil，但 inherited 项仍被快照排除（见 2.4）。
+
+--------------------------------------------------------------------------------
+
+【2.3 beginHost() 白名单放行】（现有 L59-63）
+
+=== BEFORE（现有原文）===
+  function beginHost(exec,context){
+  const delegated=nativeDesktopDelegation(exec);if(delegated){const denial=preview(exec,context);if(denial)throw Error(denial);return entries.get(exec);}
+  if(ADMIN.has(exec.name)||/^bridge_/.test(exec.name))return;
+  return begin(exec,context);
+}
+
+=== AFTER（草案）===
+  function beginHost(exec,context){
+  const delegated=nativeDesktopDelegation(exec);if(delegated){const denial=preview(exec,context);if(denial)throw Error(denial);return entries.get(exec);}
+  if(REGISTERED_BRIDGE_TOOLS.has(exec.name))return begin(exec,context);
+  if(ADMIN.has(exec.name)||/^bridge_/.test(exec.name))return;
+  return begin(exec,context);
+}
+
+说明：
+- 未删除 ADMIN，未删除 /^bridge_/ 排除；白名单仅在排除前显式放行 A 类。
+- B 类管理/许可/记录工具与 C 类 bridge_video 维持不登记。
+
+--------------------------------------------------------------------------------
+
+【2.4 startedSnapshot() 回传 protectionUntil】（现有 L94-111）
+
+=== BEFORE（现有原文，关键行）===
+     const startedAt=Number(item.startedAt);
+     if(!Number.isFinite(startedAt)||startedAt<=0)continue;
+     rows.push({startedAt});
+
+=== AFTER（草案）===
+     const startedAt=Number(item.startedAt);
+     if(!Number.isFinite(startedAt)||startedAt<=0)continue;
+     rows.push({startedAt,protectionUntil:Number(item.protectionUntil)||0});
+
+说明：
+- 既有过滤条件（started===true、finished===false、非 inherited、非 delegate、
+  context.key 匹配）保持不变。
+
+================================================================================
+三、index.js 补丁草案
+================================================================================
+
+【3.1 Watchdog 工具保护判定】（现有 L6582-6588）
+
+=== BEFORE（现有原文）===
+                const __activeTools = executionRuntime?.startedSnapshot?.(key);
+                if (Array.isArray(__activeTools)) {
+                  __hasRecentTool = __activeTools.some(function (__tool) {
+                    const __startedAt = Number(__tool?.startedAt);
+                    return Number.isFinite(__startedAt) && __startedAt > 0 && now >= __startedAt && now - __startedAt < 180000;
+                  });
+                }
+
+=== AFTER（草案）===
+                const __activeTools = executionRuntime?.startedSnapshot?.(key);
+                if (Array.isArray(__activeTools)) {
+                  const __PROTECT_FALLBACK_MS = 180000;
+                  __hasRecentTool = __activeTools.some(function (__tool) {
+                    const __startedAt = Number(__tool?.startedAt);
+                    if (!Number.isFinite(__startedAt) || __startedAt <= 0 || now < __startedAt) return false;
+                    const __until = Number(__tool?.protectionUntil);
+                    const __deadline = Number.isFinite(__until) && __until > 0
+                      ? __until
+                      : __startedAt + __PROTECT_FALLBACK_MS;
+                    return now < __deadline;
+                  });
+                }
+
+说明：
+- 去除写死的 180000 窗口；判定基准改为 protectionUntil。
+- 旧登记项缺 protectionUntil 时回退 startedAt + 180s，避免兼容期误判。
+- 未改动 __progWatch 指纹判定、queue/local 分支、清理动作 L6618-6636。
+
+================================================================================
+四、Unified diff 草案（参考行号，实施前以实际基线重新生成）
+================================================================================
+
+--- a/execution-runtime.js
++++ b/execution-runtime.js
+@@
+ const OBSERVE=new Set([...]);
+ const ADMIN=new Set([...]);
++const REGISTERED_BRIDGE_TOOLS=new Set([
++  'bridge_browser','bridge_device','bridge_audio','bridge_watch','bridge_bilibili',
++  'bridge_search','bridge_read','bridge_website_mcp','bridge_art','bridge_comfyui',
++  'bridge_social_image','bridge_drawing','bridge_game'
++]);
+@@
+   function begin(exec,context,args,extra={}){
+   const item=entry(exec,context,args,extra);if(item.delegate)return item;if(item.started)return item;
+   item.idempotent=(item.effect==='read');
++  const cfg=getConfig()||{};
++  const protectMs=['send','gesture'].includes(item.effect)
++    ? (Number(cfg.staleSendMs)||300000)
++    : (Number(cfg.staleReadMs)||1800000);
++  item.protectionUntil=now()+protectMs;
+   if(item.parent?.started){...}
+@@
+   function beginHost(exec,context){
+   const delegated=nativeDesktopDelegation(exec);if(delegated){...}
++  if(REGISTERED_BRIDGE_TOOLS.has(exec.name))return begin(exec,context);
+   if(ADMIN.has(exec.name)||/^bridge_/.test(exec.name))return;
+   return begin(exec,context);
+ }
+@@
+-    rows.push({startedAt});
++    rows.push({startedAt,protectionUntil:Number(item.protectionUntil)||0});
+
+--- a/index.js
++++ b/index.js
+@@
+-                  __hasRecentTool = __activeTools.some(function (__tool) {
+-                    const __startedAt = Number(__tool?.startedAt);
+-                    return Number.isFinite(__startedAt) && __startedAt > 0 && now >= __startedAt && now - __startedAt < 180000;
+-                  });
++                  const __PROTECT_FALLBACK_MS = 180000;
++                  __hasRecentTool = __activeTools.some(function (__tool) {
++                    const __startedAt = Number(__tool?.startedAt);
++                    if (!Number.isFinite(__startedAt) || __startedAt <= 0 || now < __startedAt) return false;
++                    const __until = Number(__tool?.protectionUntil);
++                    const __deadline = Number.isFinite(__until) && __until > 0 ? __until : __startedAt + __PROTECT_FALLBACK_MS;
++                    return now < __deadline;
++                  });
+
+================================================================================
+五、不纳入本草案的改动（明确排除）
+================================================================================
+- 不为续期引入定时心跳或 lastActiveAt 中间活动字段（无真实来源）。
+- 不放宽/删除 sweepStale 回收线，不延长任务最大挂起时间。
+- 不改动 shell 工具 180s 超时与 reject 语义。
+- 不把 bridge_video 纳入本轮登记（独立队列状态机，另行评估）。
+- 不新增配置文件、状态文件、IPC 通道或管理端点。
+- 不调整许可校验、工具策略、白名单联系人与会话授权口径。
