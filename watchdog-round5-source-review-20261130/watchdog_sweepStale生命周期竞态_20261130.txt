@@ -1,0 +1,200 @@
+================================================================================
+Watchdog 补查 · sweepStale 生命周期竞态独立报告（只读，源码实证）
+生成时间：2026-11-30（CST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+性质：只读取证。未修改生产源码/配置/状态；未启动小鱼；未运行生产任务或监视器。
+基线指纹（复核未变）：
+  index.js             951455 B  MD5 026077082ABCEC25D9D580EA14FC0D69
+                       SHA256 BB8895F3CB57F51789097743CF940A7187DFCEA8431C29466B6B9A4C3B6B06EB
+  execution-runtime.js 9971  B  MD5 70F74448245833642941F4CB9A067957
+                       SHA256 A0A59D9F68420E73D7FA6FACBF0A793A9300FF858E18E92D82EF7FCB18197DC2
+================================================================================
+
+0. 目的与范围
+--------------------------------------------------------------------------------
+本报告专门核查 execution-runtime.js 的 sweepStale() 回收机制与 index.js 的
+Watchdog（watchdogSweep）判定/清理之间，对同一执行登记（startedRegistry / entries）
+并发处理时是否存在状态错误、误清理或孤儿条目。
+
+只描述源码可证实的时序与状态转移；宿主基座（tools 框架、子进程/远程调用真实
+生命周期、回调到达率、AbortSignal 传播）不可读部分在第 7 节单列，不作推定。
+
+--------------------------------------------------------------------------------
+1. 共享状态与两个定时器（源码位置）
+--------------------------------------------------------------------------------
+1.1 共享状态（execution-runtime.js L20）
+  - entries：WeakMap，键=exec，值=条目 item（含 context/args/receipt/started/
+    finished/startedAt/at/effect/stepId/inherited/delegate 等）。
+  - startedRegistry：Map，键=exec，值=item；begin 成功后写入，finish/sweep 删除。
+  - observations / screens：按 sessionId 记录最近观测，不参与陈旧判定。
+
+1.2 定时器 A：Watchdog 扫描（index.js）
+  - L11423 `const pendingWatchdog = setInterval(watchdogSweep, 10000);` 周期 10s。
+  - watchdogSweep（L6545）逐会话判定 stuckWhere ∈ {noprogress, queue, local}，
+    命中后走统一清理（清 pendingCalls/pendingTurns、abort、清 turns、cancel 等）。
+  - 读取登记状态的唯一入口：L6582 `executionRuntime?.startedSnapshot?.(key)`，
+    仅在 noprogress 分支调用；queue（L6599）、local（L6600）不读快照。
+
+1.3 定时器 B：runtime 陈旧回收（execution-runtime.js）
+  - L92 `const sweepIntervalMs = Number((getConfig()||{}).sweepIntervalMs) || 30000;`
+  - L93 `const sweepTimer = setInterval(sweepStale, sweepIntervalMs);` 周期 30s，
+    且 `unref()`。sweepStale 在 index.js 中无直接调用点，仅由该内部定时器触发。
+
+1.4 单实例
+  - index.js L10826 仅调用一次 createExecutionRuntime；Watchdog 与 sweepStale
+    共用同一个 runtime 实例的同一份 startedRegistry / entries。
+
+--------------------------------------------------------------------------------
+2. 时钟基准不一致（关键事实）
+--------------------------------------------------------------------------------
+2.1 sweepStale 的陈旧基准 = item.at（条目创建时刻）
+  - runtime L38 构造 item：`at: now()`。
+  - runtime L85 `if (nowAt-(item.at||nowAt) <= limit) continue;` —— 回收判定用
+    item.at，不是 startedAt。
+  - 阈值分流（runtime L84）：effect ∈ {send, gesture} 用 staleSendMs（默认 300000），
+    其余用 staleReadMs（默认 1800000）。
+
+2.2 Watchdog 快照的活跃基准 = startedAt
+  - runtime L54/L55 begin 成功后写 `startedAt=now()`。
+  - runtime L103-105 startedSnapshot 仅回传 `{startedAt}`。
+  - index.js L6585-6586 判定：`now >= startedAt && now - startedAt < 180000`
+    （180s 窗口写死）。
+
+2.3 差异后果
+  - sweepStale 以“条目创建”起算，Watchdog 以“开始执行”起算；两者起点不同。
+  - 快照里没有 at、没有 effect、没有回收剩余时间；Watchdog 无法从快照得知该条目
+    距离 sweep 回收还有多久。
+  - 一个 read 类长任务：sweep 1800s 才回收，而 Watchdog 工具窗口 180s；两个机制
+    对“多久算陈旧”的口径完全不同，且互不通报状态。
+
+--------------------------------------------------------------------------------
+3. 阈值全表（源码实证，便于对照两套机制）
+--------------------------------------------------------------------------------
+机制            | 分支/分类        | 阈值              | 源码位置
+----------------|------------------|-------------------|----------------------------
+sweepStale      | send / gesture   | 300000ms(默认)    | runtime L79/L84
+sweepStale      | 其余 read/local  | 1800000ms(默认)   | runtime L80/L84
+Watchdog noprogress | 无进度空闲  | NO_PROGRESS_MS 240000ms | index L6557/L6590
+Watchdog 工具窗口 | 快照活跃判定    | 180000ms 写死     | index L6586
+Watchdog queue  | 排队陈旧         | 300000ms；换本子后 600000ms | index L6547/L6554/L6599
+Watchdog local  | 本地轮次卡死     | 600000ms          | index L6609
+（未使用）      | EXEC_STALE_MS 900000ms | 全文件无引用，死常量 | index L6555
+
+--------------------------------------------------------------------------------
+4. 竞态窗口逐条分析
+--------------------------------------------------------------------------------
+4.1 窗口一：sweep 先删条目，后到的 finish 静默空返回
+  时序：
+  (1) 工具 begin 登记：items 进入 startedRegistry + entries（runtime L55）。
+  (2) 长任务仍在执行，Promise 未 settle。
+  (3) sweepStale 按 item.at 超过 limit，执行 L86
+      `startedRegistry.delete(exec); entries.delete(exec);`，并在 L88 对 life
+      step settleStep(unknown, staleReclaimed=true)，L89 emit unknown。
+  (4) 工具 Promise 稍后 settle，afterTool / tools-result / 包装链调用
+      runtime.finish(exec,...)（index L11534 / L10889 / L10900 等）。
+  (5) finish 进入 runtime L68：`const item=entries.get(exec);` —— entries 已被
+      sweep 删除，item 为 undefined → 命中 `if(!item ...){startedRegistry.delete(exec);return;}`
+      直接返回。
+  状态后果：
+  - life step 已由 sweep 置为 unknown；后到的 finish 不会再次 settleStep，
+    本次工具最终结果（成功/失败/回执）无法回写该 step。
+  - 条目不在 registry，Watchdog 快照读不到；但宿主侧 Promise 可能仍在收尾。
+  - finish 幂等检查（runtime L68）只保护“重复 finish”，不覆盖“条目已被 sweep
+    强制删除”这一路径。
+
+4.2 窗口二：快照读取与 sweep 删除交错，Watchdog 误判“无活跃工具”
+  时序 A（sweep 先，快照后）：
+  (1) sweepStale 删掉正在执行长任务的条目。
+  (2) 下一次 watchdogSweep（10s 周期）调 startedSnapshot，该 exec 已不在
+      registry，快照为空 → __hasRecentTool=false。
+  (3) 若同时 openProgressing=false（长等待期间进度指纹不变），noprogress 分支
+      可能在 240s 后命中清理；queue 分支不看快照，按排队时间独立判定。
+  后果：已被 sweep 回收、但宿主尚未真正结束的任务，在 Watchdog 视角变成“无活跃
+  工具”，存在二次误清理风险。
+
+  时序 B（快照先，sweep 后）：
+  (1) Watchdog 先读到含该条目的快照（旧视图）。
+  (2) 随后 sweepStale 删除条目。
+  (3) 本次 Watchdog 判定基于删除前快照；条目真实状态已变，快照与 registry 之间
+      存在一个周期内的不一致。当前代码无版本号/时间戳回传供 Watchdog 校验快照
+      新鲜度。
+
+4.3 窗口三：长任务被 sweep 按创建时间提前回收，与工具自身 timeoutMs 脱钩
+  - sweepStale 只按 effect 分两档（300s / 1800s），不读取工具定义层
+    definition.timeoutMs（agent-capabilities.js register 第 5 参数）。
+  - 例：read/search/mcp 类定义 timeoutMs 60–90s，却套 1800s 回收线；
+    comfyui 定义 900000ms、art/social_image 360000ms。回收档与工具真实超时
+    并不对齐。
+  - 若宿主未按 definition.timeoutMs 做强制 race（宿主不可读，见第 7 节），条目
+    会一直滞留 registry，直到 sweep 到点被标 unknown 回收。
+
+4.4 窗口四：孤儿条目（Promise 已 settle 但 finish 未到达）
+  - 若宿主回调丢失、异常未走 afterTool、或 tools/result 未送达，条目不会被
+    finish 移除，滞留 startedRegistry。
+  - 归宿：等待 sweepStale 到点回收（L86 删 registry+entries，L88 settleStep
+    unknown）；在此之前快照一直能读到该条目。
+  - 反方向：sweep 回收后才迟到的 finish，走 4.1(5) 空返回，无二次副作用。
+
+4.5 inherited / delegate 条目的处置差异
+  - 快照排除：runtime L101 `if(item.inherited===true||item.delegate===true)continue;`。
+  - sweepStale 遍历（runtime L82）未排除 inherited/delegate；delegate 条目
+    无 started/registry 记录（runtime L42/L60 路径），inherited 子项在
+    runtime L54 登记进 registry。
+  - 父项 finish 后，inherited 子项的移除/归宿未在本文件见到独立清理分支；
+    该边界需结合宿主调用顺序进一步观测（列入不可证实边界）。
+
+4.6 并发模型说明
+  - Node 单线程事件循环：sweepStale 本体为同步遍历（L82-90），执行期间不会被
+    begin/finish 打断；begin/finish/快照读取在不同 tick 交错。
+  - 代码内无锁、无版本号、无“条目正在被回收”标记；Map 迭代中 delete 由 JS
+    规范保证安全，但生命周期先后没有屏障，上述窗口均为跨 tick 时序问题，
+    不是真并行数据竞争。
+
+--------------------------------------------------------------------------------
+5. finish 幂等与删除边界（逐条对照 runtime L67-75）
+--------------------------------------------------------------------------------
+进入 finish 后顺序：
+  1) observe(exec,context,result) 先记录观测（L68 首句）。
+  2) `const item=entries.get(exec)`；无 item / delegate → 删 registry 返回。
+  3) 未 started / 已 finished / inherited → 删 registry 返回（幂等短路）。
+  4) 正常项：删 registry → finished=true → 判 failed/queued/verified →
+     emit 终态 → 有 stepId 则 settleStep + deliveryReceipt。
+要点：
+  - 幂等短路保护“重复 finish”和“非执行类条目”，不识别“条目已被 sweep 删除”。
+  - 被 sweep 删除的条目，finish 走第 2 步空返回，life step 不会在 finish 侧结算。
+  - sweep 与 finish 都可能调 life.settleStep；是否幂等取决于 life 实现（宿主/
+    业务模块，本文件不可见，见第 7 节）。
+
+--------------------------------------------------------------------------------
+6. 与 Watchdog 三分支的交互结论
+--------------------------------------------------------------------------------
+- noprogress：唯一读取 startedSnapshot 的分支；快照与 sweep 之间存在 4.2 两种
+  交错方向；180s 工具窗口与 sweep 300s/1800s 回收线口径不同。
+- queue：完全不读快照/不读 registry；即使条目受 noprogress 快照保护，queue 仍
+  可独立命中（详见 queue stale 定点核查报告第 7 节）。sweep 删除条目不会、也
+  无法阻断 queue 路径。
+- local：只读 localTurns 的 phase/deliveryKey 指纹，不读 registry。
+- 两套机制最终都可能导致同一长任务被清理：sweep 先回收许可槽/条目，Watchdog
+  再按各自分支判定并执行会话级清理；当前代码没有跨机制的状态协调。
+
+--------------------------------------------------------------------------------
+7. 可证实 / 不可证实边界
+--------------------------------------------------------------------------------
+可由本机源码证实：
+- 共享状态结构、两个定时器周期、单实例共用同一 runtime。
+- sweepStale 用 item.at 起算、分 send/gesture 与其余两档；快照用 startedAt。
+- sweep 删除 registry+entries 后，迟到 finish 空返回的代码路径（runtime L68）。
+- 快照排除 inherited/delegate；sweep 遍历未排除 inherited。
+- Watchdog 仅 noprogress 读快照；queue/local 不读；阈值全表见第 3 节。
+
+不可由桥接层源码证实（宿主基座不可读，不作推定）：
+- 宿主 tools 框架是否按 definition.timeoutMs 真正取消工具执行；Promise 何时
+  settle、是否存在不回调的悬挂 Promise。
+- AbortSignal/取消是否传播到底端子进程或远程调用并真正终止。
+- life.settleStep / deliveryReceipt 自身是否幂等；重复结算的业务后果。
+- tools/result 终态回调对各类工具的可靠到达率；afterTool 是否必然被调用。
+- inherited 子项在父项 finish 后的完整移除时序。
+- sweep 回收与 Watchdog 清理在真实运行中的实际触发频率与先后顺序（需运行期
+  观测，本轮不启动生产任务/监视器）。
+
+================================================================================
