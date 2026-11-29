@@ -1,0 +1,264 @@
+================================================================================
+Watchdog 补查 · bridge 工具逐项核查表（只读，按源码实证）
+生成时间：2026-11-30（CST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+基线指纹同 queue 核查报告，复核未变。
+说明：本表只核对源码现状，不判断“该不该登记”；纳入/排除取舍由龙娘与独立评审决定。
+================================================================================
+
+0. 判定口径（先读，避免误读表格）
+--------------------------------------------------------------------------------
+0.1 两条登记路径
+- 路径甲（tools/execute 包装链，index.js L10858–10899）：
+  L10889 对非“前置 7 读取类”工具调用 `executionRuntime.beginHost(exec,context)`；
+  beginHost（execution-runtime.js L59–63）对 `ADMIN.has(name) || /^bridge_/` 前缀命中
+  直接 return，不在此路径登记。
+- 路径乙（能力注册包装器，agent-capabilities.js L47–54 execute 包装）：
+  入口 `await services.beforeTool?.(...)`；收尾 `services.afterTool?.(...)`。
+  本桥接注入：
+  · beforeTool（index.js L11490）：
+    `if(['bridge_qq_read','bridge_context'].includes(args.toolName))return null;
+     return executionRuntime.begin(exec,context,args);`
+  · afterTool（index.js L11534）：
+    `executionRuntime.finish(outcome.exec,context,outcome.result,{error:outcome.error});`
+  即：除 qq_read/context 外，经 register 注册的桥接工具在包装器内已走 begin/finish。
+- 另有直接 begin 旁路：
+  · browserController.beforeAction → runtime.begin（index.js L11262，toolName bridge_browser）
+  · desktopController.beforeAction → runtime.begin（index.js L11271，toolName bridge_device）
+  · gate（index.js L11584）：browser/desktop 直接 return；phone 分支才 runtime.begin
+  · lifeChat 内直接 begin/finish（index.js L11566 / L11579，bridge_life_qq，不在本表）
+
+0.2 前置 7 读取类名单（L10889，先于 beginHost 排除，不进 beginHost）：
+  bridge_qq_read, bridge_qq_api, bridge_context, bridge_video,
+  bridge_capabilities, bridge_life_qq, bridge_life_share。
+
+0.3 ADMIN 名单（execution-runtime.js L6）：
+  bridge_capabilities, bridge_operation_request, bridge_life_request,
+  bridge_life_checkpoint, bridge_task, bridge_life_finish, bridge_life_adjust,
+  bridge_qq_read, bridge_qq_api, bridge_context, bridge_screen_share,
+  bridge_workspace, bridge_recharge, bridge_game, bridge_storage, bridge_drawing。
+
+0.4 policy 语义（operation-policy.js 实证）
+- check（L96–106）：非 payment 操作直接返回 `{ok:true,ordinary:true,...}`，不要求许可决定；
+  仅 payment 才查批准记录并可能抛 DECISION_REQUIRED。
+- consume（L109）：receipt.ordinary 为真直接返回，不扣减许可；仅 payment 批准单置 consumed。
+- life step：begin 内 L56 若 context.meta.lifeJobId 存在则 life.beginStep 取 stepId；
+  finish 内 L74 settleStep 结算。纳入 begin 即会产生该 life step 登记/结算副作用。
+- begin 幂等：item 已 started 直接返回（execution-runtime.js L52），重复 begin 不会二次 consume。
+
+0.5 超时口径说明
+- definition.timeoutMs：register 第 5 参数（agent-capabilities.js L47），登记在工具定义上；
+  桥接层未对其做 Promise.race 消费；该值是否被宿主 tools 框架用于真正取消，属不可读宿主范围。
+- 桥接层唯一显式 Promise.race 超时：shell 五工具（pwsh/bash/shell/powershell/cmd）180000ms
+  （index.js L10833/L10889）；本表桥接工具均非 shell。
+
+================================================================================
+1. 逐项核查表
+================================================================================
+列含义：
+- 经 beginHost：tools/execute 链是否调用 beginHost（结果均为前缀排除，不在此登记）。
+- 前置7排除：是否被 L10889 名单先行排除。
+- 命中 ADMIN：是否在 runtime L6 名单。
+- 现状登记：实际进入 startedRegistry 的路径（源码实证）。
+- policy/life 副作用：begin 内 check/consume/life step 现状。
+- 长等待：是否存在分钟级等待（依据服务描述与 timeoutMs，底层真实时长不可读）。
+- 独立超时/取消：桥接层/模块内可见的超时或取消机制；“不可读”指宿主/底层服务侧。
+
+--------------------------------------------------------------------------
+1.1 bridge_browser
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L68–70；definition.timeoutMs 未传 → 默认 60000ms。
+- 经 beginHost：是（L10889 调用），L61 前缀命中 return，不由此登记。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin（L11490，非排除名单）；另控制器 beforeAction L11262 再 begin（幂等）。收尾 afterTool.finish。
+- policy/life：check 非 payment 放行；consume ordinary 空过；有 lifeJobId 时登记 life step。
+- 长等待：单步 navigate/播放/观察中短；连续观察靠多步动作，单笔调用通常不长。
+- 独立超时/取消：playwright 动作自带超时（goto 30000、click/fill 12000、wait ≤8000；browser-controller L91/93/94/106）；check() 内 signal.throwIfAborted（L25）；无整工具级 Promise.race；宿主是否按 timeoutMs 取消不可读。
+
+--------------------------------------------------------------------------
+1.2 bridge_device
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L71–73；timeoutMs 90000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin；控制器 beforeAction L11271；gate L11584 phone 分支。收尾 afterTool.finish。
+- policy/life：同上 ordinary；life step 按 lifeJobId。
+- 长等待：手机 Pilot / 电脑桌面操作，可能多步连续。
+- 独立超时/取消：电脑子进程 35000ms 超时 kill（desktop-controller L23）；signal abort → child.kill（L24）；手机 getPhone().act 侧超时/取消不可读。
+
+--------------------------------------------------------------------------
+1.3 bridge_audio
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L74；timeoutMs 300000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin；无控制器旁路。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：音频分析/转写/波形频谱，存在分钟级等待（中高风险）。
+- 独立超时/取消：services.listen || audio.analyze；桥接层未见独立 race；底层 HTTP/本地进程超时与取消传播不可读。
+
+--------------------------------------------------------------------------
+1.4 bridge_watch
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L80；timeoutMs 180000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：连续视频取帧/音轨，start/next 多步，单笔可能较长。
+- 独立超时/取消：videoReader / addVideoContent 维护 sessionId/cursor 状态；模块内超时与取消不可读。
+
+--------------------------------------------------------------------------
+1.5 bridge_bilibili
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L76；timeoutMs 180000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：登录扫码/搜索/读帧读评论，单笔中长。
+- 独立超时/取消：bilibiliService.act；HTTP 超时与取消不可读。
+
+--------------------------------------------------------------------------
+1.6 bridge_search
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L77；timeoutMs 90000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：打开搜索引擎结果页读链接，中短。
+- 独立超时/取消：browserController.read；浏览器动作超时同 1.1；底层网络超时不可读。
+
+--------------------------------------------------------------------------
+1.7 bridge_read
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L79；timeoutMs 90000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：网页正文读取，中短。
+- 独立超时/取消：websiteReader.read；HTTP 超时与取消不可读。
+
+--------------------------------------------------------------------------
+1.8 bridge_website_mcp
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L78；timeoutMs 60000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：MCP 站点接口/表单调用，中短。
+- 独立超时/取消：websiteMcp.agent；HTTP 超时与取消不可读。
+
+--------------------------------------------------------------------------
+1.9 bridge_art
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L84；timeoutMs 360000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：AI 生图，分钟级等待（高风险）。
+- 独立超时/取消：generatePhoto 生图服务；桥接层无 race；底层生图排队/超时/取消不可读。
+
+--------------------------------------------------------------------------
+1.10 bridge_comfyui
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L85；timeoutMs 900000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：本地 ComfyUI 出图 / 本地 LLM chat，串行排队，长等待（最高风险）。
+- 独立超时/取消：模块内 waitFor 轮询超时（comfyui-runtime.js L279/L293/L430，spec.timeoutMs||600000）；HTTP requestSignal 超时（L195/L200）；本地队列调度与底层进程取消不可读。
+
+--------------------------------------------------------------------------
+1.11 bridge_social_image
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L91；timeoutMs 360000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：否。
+- 现状登记：路径乙 beforeTool.begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：prepareSocialImage 复合 search/generate/screenshot/drawing，可能叠加长等待（高风险）。
+- 独立超时/取消：取决于子源（生图/搜索/截图/画布）；桥接层无统一 race；子源超时不可读。
+
+--------------------------------------------------------------------------
+1.12 bridge_drawing
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L81；timeoutMs 120000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：是（runtime L6）。
+- 现状登记：路径乙 beforeTool.begin。注意：beforeTool 不查 ADMIN；ADMIN 判断只存在于
+  beginHost/preview，不阻断路径乙的 begin。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：逐笔画 / render 导出 PNG，中短。
+- 独立超时/取消：drawingStudio.act；本地画布操作，超时与取消不可读。
+
+--------------------------------------------------------------------------
+1.13 bridge_game
+--------------------------------------------------------------------------
+- 注册位置：agent-capabilities.js L82；timeoutMs 90000ms。
+- 经 beginHost：是 → 前缀排除。
+- 前置 7 排除：否。
+- 命中 ADMIN：是（runtime L6）。
+- 现状登记：路径乙 beforeTool.begin（ADMIN 不阻断路径乙）。收尾 afterTool.finish。
+- policy/life：ordinary；life step 按 lifeJobId。
+- 长等待：play 打开后靠 status/progress 多步循环；单笔调用中短，会话级偏长。
+- 独立超时/取消：gameSessions.act；游戏会话状态与底层取消不可读。
+
+================================================================================
+2. 汇总矩阵（速查）
+================================================================================
+工具              | timeoutMs | 前置7 | ADMIN | 现状登记路径        | 长等待 | 桥接层可见超时/取消
+------------------|-----------|-------|-------|---------------------|--------|----------------------------
+bridge_browser    | 60000(默认)|  否   |  否   | beforeTool+控制器   |  中短  | 浏览器动作超时+signal检查
+bridge_device     |  90000    |  否   |  否   | beforeTool+控制器+gate|  中长 | 电脑子进程35s+signal kill
+bridge_audio      |  300000   |  否   |  否   | beforeTool         |  中高  | 桥接层无race，底层不可读
+bridge_watch      |  180000   |  否   |  否   | beforeTool         |  中长  | 模块状态机，超时不可读
+bridge_bilibili   |  180000   |  否   |  否   | beforeTool         |  中长  | HTTP 不可读
+bridge_search     |   90000   |  否   |  否   | beforeTool         |  中短  | 浏览器动作超时
+bridge_read       |   90000   |  否   |  否   | beforeTool         |  中短  | HTTP 不可读
+bridge_website_mcp|   60000   |  否   |  否   | beforeTool         |  中短  | HTTP 不可读
+bridge_art        |  360000   |  否   |  否   | beforeTool         |  高    | 桥接层无race，生图不可读
+bridge_comfyui    |  900000   |  否   |  否   | beforeTool         |  最高  | 模块waitFor轮询超时
+bridge_social_image| 360000   |  否   |  否   | beforeTool         |  高    | 子源各自，无统一race
+bridge_drawing    |  120000   |  否   |  是   | beforeTool         |  中短  | 本地画布，不可读
+bridge_game       |   90000   |  否   |  是   | beforeTool         |  会话长| 会话状态，不可读
+
+================================================================================
+3. 与第二轮草案前提的核对纠偏（重要）
+================================================================================
+- 第二轮设计报告 4.1 节表述“现状：所有 bridge_ 前缀工具均未进入 startedRegistry”，
+  与本轮源码复核不一致：除 qq_read/context 外，经 register 注册的桥接工具已由
+  beforeTool（L11490）调用 runtime.begin 进入注册表，afterTool（L11534）收尾。
+- 因此草案在 beginHost 增加“白名单命中 → begin”放行分支，对这些已在路径乙登记的工具
+  属于重复 begin；按 begin 幂等语义（L52）不会二次 consume，但两条登记路径并存是否
+  必要、是否会造成 exec/context 键不一致，需独立评审与龙娘判定。
+- 草案白名单 13 个与本表 1.1–1.13 一一对应；其中 drawing/game 同时在 ADMIN 名单，
+  路径乙不受 ADMIN 阻断（见 1.12/1.13）。
+- 未纳入本表的 C 类：bridge_video 走独立 videoTasks 队列（index.js L11113 起，
+  timeoutMs 1800000，自带 status/resume），其登记与 Watchdog 交互另行评估。
+
+================================================================================
+4. 不可读边界（不作推定）
+================================================================================
+- 宿主 tools 框架是否按 definition.timeoutMs 真正中断工具执行。
+- AbortSignal/取消是否传播到底端子进程或远程调用并终止。
+- 各底层服务（生图、ComfyUI、音频、视频、B站、MCP）内部排队、超时与重试。
+- tools/result 终态回调对各类工具的可靠到达率。
+================================================================================
