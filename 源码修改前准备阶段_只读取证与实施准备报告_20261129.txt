@@ -1,0 +1,360 @@
+================================================================================
+ 源码修改前准备阶段 —— 只读取证与实施准备报告
+ 出具日期：2026-11-29
+ 阶段定性：准备阶段（只读分析 + 实施预案）。本轮不是源码修改授权；未经龙娘提供
+           精确补丁并完成后续明确授权，不得修改任何代码。
+ 依据方案：《第六轮整改补充说明·修订版 v4_20261129.txt》（龙娘已正式通过审查）
+ 核验对象：监视器脚本 desktop_process_monitor.ps1 及其引用的生产源码基线
+ 本轮动作：只读核对指纹、静态分析脚本结构、编制修改影响清单与隔离测试设计；
+           未修改任何文件，未创建补丁，未运行监视器。
+================================================================================
+
+一、只读取证：基线指纹核验结果
+--------------------------------------------------------------------------------
+ 取证方式：只读读取文件字节，计算大小、行数、MD5、SHA256、行尾与 BOM；
+           未调用 Get-CimInstance，未枚举生产进程，未运行监视器。
+
+ 1.1 监视器脚本（被整改对象）
+   路径  D:\iT\记忆保真调查\观测临时_20261128\scripts\desktop_process_monitor.ps1
+   大小  35849 B
+   行数  775 行（LF 775 / CR 0 / 无 BOM）
+   MD5   A210DDD8FC73F54176E1D0A43117F5E5
+   SHA256 8FE07FB4BB5C259DBA1C1AB87D0BB2B1D6AEDA32CF00E59F5C7962FFB0B04AF2
+   对照  与已确认基线（35849 B / 775 行 / 该 MD5 / 该 SHA256）完全一致  -> match
+
+ 1.2 生产源码 desktop-controller.js
+   路径  D:\iT\dsh-im-bridge\desktop-controller.js
+   大小  3726 B；行尾 CRLF（LF 32 / CR 32）；无 BOM
+   MD5   674B940938445A3A281C956BCCF22E20
+   SHA256 BAB5C6F8090198EDA89865F55C77DF05EF4CBA57558B28FEBE802B125D1E70A7
+   对照  与 v4 方案记录的 MD5 一致  -> match（基线未记录 SHA256，SHA 为本轮只读补测）
+
+ 1.3 生产源码 native-desktop.js
+   路径  D:\iT\dsh-im-bridge\native-desktop.js
+   大小  2921 B；行尾 LF 31 / CR 0；无 BOM
+   MD5   7E406226D776D6284EA53FF921E97BB7
+   SHA256 198D1998DC36D46F3475E5A682497E6E08EF1B118234E4A1A6B5DD9AEF8A44EC
+   对照  与 v4 方案记录的 MD5 一致  -> match（SHA 为本轮只读补测）
+
+ 1.4 辅助脚本 tools/desktop-action.ps1
+   路径  D:\iT\dsh-im-bridge\tools\desktop-action.ps1
+   大小  10944 B；行尾 LF 258 / CR 0；UTF-8 带 BOM
+   MD5   F803D89D03892B28EFF065823825F2AC
+   SHA256 68893A60A61DA6D3C30AE45FD97879796F1E3AFC190832BABA3104F3F5EDDA76
+   对照  与基线 MD5 一致  -> match
+
+ 取证结论：四份文件指纹与基线/v4 方案记录一致，未发现被篡改或漂移；
+           继续后续静态分析。若任一指纹不一致，应立即停止，不得猜测或继续准备。
+
+二、监视器脚本静态地图（17 个函数，按行号）
+--------------------------------------------------------------------------------
+ 行号   函数                          职责                                        本轮是否涉及
+ ------ ----------------------------- ------------------------------------------- ------------
+ 69     Test-TestTag                  TestTag 字符集/长度校验（防路径注入）        否
+ 76     Test-ReparseComponent         单路径组件 reparse/junction/链接检查        否
+ 95     Test-PathReparseChain         逐级路径链路复查（TOCTOU 缩小窗口）         否
+ 119    Resolve-SafePath              路径规范化、强制位于 D:\iT\ 内、链接复查     否
+ 140    Try-ParseLong                 long 安全转换（失败 Ok=$false，不抛异常）    间接
+ 151    Test-NonNegInteger            非负整数（long 范围）判定                    否
+ 158    Test-CimCreationDate          CIM/标准日期可解析判定（不做比较）          是（R6-4）
+ 181    Split-CommandLineArgs         命令行参数边界分词扫描器（引号/反引号转义）  是（R6-3）
+ 241    Resolve-TestTagFromCmdLine    -TestTag 参数三态识别（match/nomatch/uncertain） 是（R6-3）
+ 306    Redact-CmdLineSummary         命令行最小化脱敏摘要（不落命令行正文）        是（R6-2）
+ 338    Redact-Error                  异常收紧脱敏（仅留类型名+固定类别）          是（R6-2）
+ 353    Test-BaselineValid            四要素基线完整性/格式校验                    间接
+ 373    Get-AttributionCheck          四要素归属核验三态（match/mismatch/unknown） 是（R6-3/R6-4）
+ 432    Resolve-ObservabilityStatus   产物完整性状态机（complete/incomplete/…）    否
+ 458    Get-StatSet                   gapMs / elapsedMs 统计（min/avg/max）        否
+ 475    Invoke-ValidateParameters    参数前置校验（先于任何枚举/写入）            否
+ 502    Invoke-MonitorMain            主流程（枚举循环、产物落盘、收尾标记）        是（调用点）
+
+ 主流程调用链（现状）：
+   Invoke-MonitorMain(502)
+     ├─ Invoke-ValidateParameters(475) → Resolve-SafePath(119) → Test-PathReparseChain(95)
+     │                                                          → Test-ReparseComponent(76)
+     ├─ 采样循环(583)
+     │    ├─ Get-CimInstance(596) 枚举 Win32_Process
+     │    ├─ 进程名过滤：$targetNames(534)，600 行 -notcontains 跳过
+     │    ├─ Resolve-TestTagFromCmdLine(604) → Split-CommandLineArgs(181)
+     │    ├─ 非 match 则 continue(605)
+     │    ├─ Try-ParseLong(608/609) 转 PID/PPID
+     │    ├─ Get-AttributionCheck(618) → Test-BaselineValid(388)
+     │    └─ Redact-CmdLineSummary(611/627)；Redact-Error(634/723)
+     ├─ 收尾：Resolve-ObservabilityStatus(734/759)；Get-StatSet(704/705)
+     └─ 落盘：JSONL(570/669)、summary(717)、exit-note(749)
+
+三、R6-3 形态 A：现有识别链路与需调整位置
+--------------------------------------------------------------------------------
+ 3.1 现状识别链路
+   · 枚举过滤：534 行 `$targetNames = @('pwsh.exe', 'powershell.exe', 'pwsh')`；
+     600 行 `if ($targetNames -notcontains $p.Name) { continue }`。
+   · 命令行归属：604 行调用 Resolve-TestTagFromCmdLine；605 行仅当 status=match
+     才继续；该函数内部经 Split-CommandLineArgs 分词后定位 -TestTag 参数值。
+   · 归属核验：618 行 Get-AttributionCheck，输出四要素三态结论。
+   · 现状缺口（对照 v4 规则，待后续授权后才落地）：
+     (a) 映像名未做形态 A 白名单限定：当前形态 A 纳入判定未把映像名收紧为
+         powershell.exe（大小写不敏感）；pwsh.exe / pwsh 仅由 534 枚举集合覆盖，
+         缺少纳入层的映像名白名单断言。
+     (b) 缺少固定启动结构匹配：当前没有任何函数按本机真实启动结构做参数顺序、
+         固定参数值与 -File 位置的严格断言；分词器仅服务于 TestTag 解析。
+     (c) 形态 B 缺少显式排除标注：当前未对 native 外层 pwsh 的整段 command 串
+         给出 unsupported/excluded 的显式记录口径；内层 powershell 调用本就不会
+         被外层命令行的 TestTag 解析命中，但排除结论未被显式标注。
+
+ 3.2 需调整的位置（预案，非已改）
+   · 纳入判定层：在 604 行 TestTag match 之后、618 行归属核验之前，新增两道
+     形态 A 前置断言：映像名白名单断言 + 固定启动结构断言；任一不满足即不纳入。
+   · 新增纯函数（候选命名，最终以龙娘补丁为准）：
+     - 校验映像名是否为 powershell.exe（大小写不敏感）；
+     - 校验命令行是否符合固定启动结构（顺序/参数值/-File 位置）；
+     - 路径归一化后与基线完整绝对路径比对。
+   · 枚举过滤集合（534 行）按 v4 规则 1) 保持基线不变：pwsh.exe / powershell.exe /
+     pwsh 不新增、不删减；白名单限定只作用于形态 A 纳入判定层，不改动枚举集合。
+
+四、powershell.exe 映像名限定口径（D2）
+--------------------------------------------------------------------------------
+ · 形态 A 纳入条件中的映像名仅认 `powershell.exe`，比较大小写不敏感
+   （OrdinalIgnoreCase / -ieq）。
+ · `pwsh.exe`、`pwsh` 不得经形态 A 规则纳入；native 分支外层 pwsh 继续按形态 B
+   整体 unsupported/excluded 处理。
+ · 实现边界：映像名断言只出现在形态 A 纳入判定；不扩大进程名集合，不把其他宿主
+   进程名（如 cmd.exe）纳入识别。
+ · 对应反例：S6（pwsh.exe 无脚本路径）、S19（pwsh.exe 直接 -File 与目标路径）
+   均不得进入形态 A 纳入条件。
+
+五、固定参数顺序、参数值与 -File 位置严格匹配口径（D1 / 规则 2)）
+--------------------------------------------------------------------------------
+ 5.1 目标固定结构（本机源码确认）：
+     powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File <完整绝对路径>
+   · desktop-controller.js L22：spawn('powershell.exe',
+     ['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File', <脚本绝对路径>])
+   · native-desktop.js L19：内层同结构（外层为形态 B，整串排除，不解析内层）。
+
+ 5.2 匹配断言要点（预案）：
+   · 固定参数齐全：-NoLogo、-NoProfile、-NonInteractive、-ExecutionPolicy、
+     Bypass、-File 缺一不可。
+   · 参数顺序与真实结构一致；-File 必须位于 Bypass 之后、路径之前。
+   · 在固定结构内取 -File 后继第一个 token 作为脚本路径；不得退化为在 token
+     序列任意位置查找 -File。
+   · 参数形式只接受单横杠 -File；参数名大小写不敏感（-File/-file/-FILE 等价）；
+     --File（双横杠）一律不纳入（S15）。
+   · 路径归一化：去包裹引号、`/` 归一为 `\`、大小写不敏感、去首尾空白；归一后
+     必须与完整绝对路径 `D:\iT\dsh-im-bridge\tools\desktop-action.ps1` 完全一致
+     （规则 3)）。尾段、目录名、部分文件名、其他盘符/目录/项目的同名脚本一律不纳入。
+   · 结构不符、引号未闭合或无法无歧义确定时，记不纳入（uncertain/不纳入），
+     不做裸子串包含判定。
+
+六、形态 B 整体排除口径（规则 2-b）
+--------------------------------------------------------------------------------
+ · 识别对象：native 分支外层 pwsh 进程，命令行为 native-desktop.js L19 整段
+   command 串（含 base64 解码管道与内层 powershell 调用）。
+ · 处置：对该外层 command 字符串不尝试解析、提取或匹配内层 powershell 调用；
+   直接标注 unsupported/excluded，不纳入观测样本，不产生 match 归属结论。
+ · 明确禁止：不对命令串中的 base64 输入做解码；不叠加正则/分词规则/模板反例
+   去证明识别器可靠；不把 R6-1 通用分词器当作完整 PowerShell 语法解析器；
+   不新增进程名，不扩大匹配范围，不新增生产工具调用，不引入复杂解析器。
+ · 语义边界：排除形态 B 不等于目标进程不存在；该排除仅作用于归属判定口径。
+ · 对应用例：S2（外层 pwsh command 串）整体排除，不逐条解析内层。
+
+七、R6-2 双向脱敏：现有函数与测试入口
+--------------------------------------------------------------------------------
+ 7.1 现有脱敏函数/模式
+   · SecretPattern（67 行）：敏感片段正则（api_key/secret/token/password/passwd/
+     cookie/sessionid/access_key/AKIA/sk-，大小写不敏感）。
+   · Redact-CmdLineSummary（306 行）：命令行只保留 hasScriptName、scriptName、
+     tagStatus、tagReason、argCount、redacted 标记；不落完整命令行正文；命中敏感
+     片段替换为 <redacted>。
+   · Redact-Error（338 行）：异常只保留类型名与固定类别枚举
+     （enumeration/filesystem/parameter/unknown），不保存原始 Exception.Message。
+
+ 7.2 落盘产物写入位置（回读扫描对象）
+   · JSONL 逐采样事件：570 行（header）、669 行（sample event）。
+   · summary 窗口汇总：717 行。
+   · exit-note 收尾标记：749 行。
+
+ 7.3 测试入口
+   · 隔离层：直接对 Redact-CmdLineSummary / Redact-Error 喂桩命令行/异常对象，
+     检查返回字段（仅辅助断言）。
+   · 落盘层（通过依据，规则 D14）：离线构造桩样本跑通写入后，回读最终落盘的
+     JSONL、summary、exit-note 文件全文，逐字段扫描：
+       正向：D1–D9 各类敏感键/值/sk- 尾段/AKIA/cookie/URL 内嵌 token 均不残留；
+       反向：D10 动作/坐标/shortcut 可见，D11 TestTag 标记原文保留于摘要，
+             D12 脚本名可识别，D13 普通非敏感参数不被误替换、argCount 与基线一致。
+   · 断言对象必须是读回的落盘文件内容；函数中间对象断言仅作辅助，不作为通过依据。
+
+八、R6-4 UTC ticks 与 Local DST：现有函数、待改造位置与测试入口
+--------------------------------------------------------------------------------
+ 8.1 现状
+   · Test-CimCreationDate（158 行）：仅判断 CreationDate 是否可成功解析
+     （DateTime 对象 / 标准 ISO 字符串 / DMTF yyyyMMddHHmmss.ffffff[±UUU]），
+     解析异常返回 $false，不抛出；本身不做两侧比较。
+   · Get-AttributionCheck（408 行）：当前 $creationMatch =
+     [string]$Ref.CreationDate -eq $CreationDate，为字符串直接相等；
+     尚未按 UTC ticks 精确比较，也未实现 Local 无效/歧义、Unspecified、无偏移、
+     越界偏移、格式无效等归一口径。
+
+ 8.2 待改造位置（预案，授权后落地）
+   · 新增两侧时间归一 + UTC ticks 比较纯函数：两侧解析 → 转带偏移的 UTC 表示 →
+     取 UtcDateTime.Ticks 精确比较；无效/歧义/无法唯一映射 UTC 的一侧判 unknown。
+   · Test-CimCreationDate 保留“可解析性判定”职责；不把比较逻辑塞进解析函数。
+   · 比较失败不中断采样：异常/无效输入归入 unknown 三态，不抛出。
+
+ 8.3 必须覆盖的时间规则（对应 v4 R6-4）
+   · 两侧归一后用 UTC ticks（UtcDateTime.Ticks）精确比较，不用毫秒时间戳。
+   · 500 微秒差必须判 mismatch（T15）。
+   · 偏移合法区间 ±840 分钟；端点 +840/-840 可解析归一（T13），越界 +999/-900
+     判 unknown（T6/T11）；偏移格式无效判 unknown（T12）。
+   · 无偏移（T3/T4）、Kind=Unspecified（T5）、基线缺失/空/不可解析（T8）判 unknown。
+   · Kind=Local 与等价 UTC 同刻可 match（T9）；Local 落在夏令时跳过区间为无效
+     时间、回拨区间为歧义时间，均无法唯一映射 UTC，判 unknown（T16/T17）。
+
+ 8.4 测试入口
+   · 隔离层：桩数据直接调用 ticks 比较纯函数，断言 match/mismatch/unknown 三态。
+   · 回归层：T10 回归 PID/PPID/TestTag 三要素既有口径不变；T1/T2/T7 覆盖同刻
+     等价格式、不同时刻 mismatch。
+   · 不枚举真实进程；全部在离线桩数据上完成。
+
+九、预计修改函数 / 代码区间 / 调用关系 / 潜在副作用（预案清单）
+--------------------------------------------------------------------------------
+ 说明：以下为准备阶段的影响预判，不代表已授权改动；函数名、行号区间以最终
+       龙娘批准的精确补丁为准。
+
+ 序号  候选改造点                      现状位置(行号)          调用关系                            潜在副作用
+ ----  ------------------------------ ----------------------- ---------------------------------- ----------------------------------
+ P1   形态 A 映像名白名单断言         纳入判定层（604 后/618 前） 被 618 归属核验前的纳入门槛调用 收窄纳入样本；不影响枚举本身；误判风险为合法 powershell 直启被拒（需白名单测试兜底）
+ P2   固定启动结构匹配纯函数          新增纯函数；纳入判定层调用 供 P1 同层调用；不读 CIM/不写盘 仅在判定层生效；结构过严可能拒收等价写法（须靠 S1/S8 等价用例回归）
+ P3   脚本路径归一化比对             新增纯函数；被 P2 调用      输出归一后路径与基线是否完全一致 归一规则须覆盖引号/斜杠/大小写/空白；过度归一可能放宽尾段匹配（须反例 S10/S11 兜底）
+ P4   形态 B 显式排除标注            枚举循环内（599-630 区间） 对判定为外层 pwsh command 串的进程标注 unsupported/excluded 仅记录字段变化；不改进程行为；不解析内层、不解码 base64
+ P5   时间归一 + UTC ticks 比较      改造 Get-AttributionCheck(373/408) 附近；可抽出纯函数 供四要素核验的 creationDate 项调用 两侧口径必须一致；无效输入归 unknown 不得抛异常；回归 T10 三要素口径
+ P6   （可选）日期可解析性复用       Test-CimCreationDate(158)  被 Test-BaselineValid(367) 调用 职责保持纯判定；比较逻辑不混入此函数
+
+ 不涉及改动的既有边界：
+   · 路径安全（Resolve-SafePath / Test-PathReparseChain）、参数校验
+     （Invoke-ValidateParameters）、完整性状态机（Resolve-ObservabilityStatus）、
+     统计（Get-StatSet）、异常脱敏（Redact-Error）、产物原子创建与不覆盖语义，
+     本轮预案均不改动。
+   · 脚本不含任何 Stop-Process/taskkill/kill/Remove-Item 终止路径；预案不引入
+     任何清理/终止动作。
+
+十、隔离测试设计（桩数据级，不枚举真实进程）
+--------------------------------------------------------------------------------
+ 设计原则：全部使用离线桩命令行/桩基线/桩时间字符串，在纯函数层与构造样本落盘
+           回读层验证；不调用 Get-CimInstance，不接触生产进程，不启动小鱼。
+
+ 10.1 形态识别用例（S1–S19，对应 v4 方案 2.5）
+  编号  桩命令行 / 场景                                                 预期结果
+  ----  --------------------------------------------------------------- --------------------------
+  S1    powershell.exe + 固定结构 + -File 基线绝对路径 + TestTag match  纳入（形态 A）
+  S2    外层 pwsh 整段 command 串（base64 解码管道 + 内层 powershell）   整体 unsupported/excluded，不纳入
+  S3    仅注释/帮助文本提及 desktop-action.ps1，无 -File 引导路径        不纳入
+  S4    其他脚本 other-script.ps1 经 -File 启动，命令行另提及目标文件名   不纳入
+  S5    外层命令串 base64 解码后才含脚本名（明文无 -File 路径）          不纳入
+  S6    pwsh.exe -TestTag abc123（无脚本路径）                          不纳入
+  S7    cmd.exe … -File …desktop-action.ps1（进程名不在集合）           不纳入
+  S8    基线绝对路径等价写法（正斜杠/大小写混杂/双引号包裹，归一后相等）   纳入（形态 A，回归等价口径）
+  S9    基线四要素 mismatch/unknown 判定                                与基线一致（回归）
+  S10   -File D:\other-project\tools\desktop-action.ps1（他项目同名）    不纳入
+  S11   -File C:\sandbox\tools\desktop-action.ps1（他盘符同名）           不纳入
+  S12   命令串内 Write-Host 'D:\iT\…\desktop-action.ps1'（文本字面量）   不纳入
+  S13   某参数值字符串内嵌 -File 字样（非真实 -File 参数位）              不纳入
+  S14   -file 小写参数名 + 基线路径                                     纳入（大小写等价，回归）
+  S15   --File 双横杠引导路径                                            不纳入
+  S16   powershell.exe 固定参数顺序与真实结构不一致                      不纳入
+  S17   powershell.exe 缺少 -NoLogo、-NoProfile 等固定参数                不纳入
+  S18   powershell.exe 用 -Command 启动，文本夹带 -File 与目标路径        不纳入
+  S19   pwsh.exe 直接 -File 与目标路径                                   不纳入形态 A
+
+ 10.2 脱敏用例（D1–D14，断言针对读回落盘文件）
+  编号  场景                                                                 预期结果
+  ----  -------------------------------------------------------------------- --------------------------
+  D1    -token abc123xyz                                                     JSONL/summary/exit-note 均无 abc123xyz
+  D2    --password "P@ssw0rd 2024"                                           引号内含空格值整体不残留
+  D3    -passwd 'hunter2'                                                    单引号值整体不残留
+  D4    api_key=sk-abcdef123456                                              键、值、sk- 尾段均不残留
+  D5    api-key: topsecretvalue                                               冒号分隔值不残留
+  D6    Cookie: session=abc; uid=1                                            cookie 段不残留
+  D7    sessionid=abcdef012345                                                不残留
+  D8    access_key=AKIAIOSFODNN7EXAMPLE                                       AKIA 整段不残留
+  D9    ?token=zzzz&from=start                                               URL 内嵌 token 值不残留
+  D10   action=click x=123 y=456 shortcut=Calc                                动作/坐标/shortcut 保留可见（不过度脱敏）
+  D11   TestTag 本次标记（如 abc123）                                         标记原文保留于 tagStatus 对应摘要
+  D12   脚本名 desktop-action.ps1                                             scriptName 仍可识别
+  D13   普通参数名/值（非敏感词）                                             不被替换；argCount 与基线一致
+  D14   上述断言针对读回的落盘文件内容；函数中间对象断言仅作辅助              口径约束（非用例断言）
+
+ 10.3 时间精度用例（T1–T17）
+  编号  场景                                                                 预期结果
+  ----  -------------------------------------------------------------------- --------------------------
+  T1    DMTF 20261128055714.123000+480 vs 等价 ISO（UTC+8）                 match
+  T2    同一时刻 6 位 vs 7 位小数（均带确定偏移）                             match
+  T3    DMTF 无偏移 20261128055714.123000                                    unknown
+  T4    ISO 无 offset 2026-11-28T05:57:14.123                                 unknown
+  T5    DateTime Kind=Unspecified                                            unknown
+  T6    偏移越界 +999（> +840）                                              unknown
+  T7    两侧均带确定偏移但时刻不同                                            mismatch
+  T8    基线日期缺失/空/不可解析                                               unknown
+  T9    Kind=Local 与等价 UTC 同刻（同机运行）                                match
+  T10   PID/PPID/TestTag 三要素比较口径                                      与基线一致（回归）
+  T11   偏移越界 -900（< -840）                                              unknown
+  T12   偏移格式无效（+abc / 缺分钟位 / 非数值）                               unknown
+  T13   合法边界 +840 / -840（区间端点，可解析）                              按确定偏移归一
+  T14   偏移 +720（区间内示例值，非通用最大范围）                             按确定偏移归一
+  T15   两侧归一后仅差 500 微秒（同一毫秒刻度内，UTC ticks 不等）             mismatch
+  T16   Kind=Local，wall-clock 落在夏令时跳过区间（无效时间）                 unknown
+  T17   Kind=Local，wall-clock 落在夏令时回拨区间（歧义时间）                 unknown
+
+十一、现状与 v4 方案一致性核对
+--------------------------------------------------------------------------------
+ · desktop-controller.js L22：spawn 回退分支 powershell.exe + 固定参数数组 +
+   -File + fileURLToPath 脚本绝对路径；业务输入经 stdin 传入（L28），命令行不带
+   业务参数。与 v4 形态 A 记录一致。
+ · native-desktop.js L18-L22：L18 base64(input) + script 路径；L19 command 串
+   内嵌内层 powershell.exe 同结构；L22 外层经 tools.execute 的 pwsh 工具执行，
+   arguments.command 为 L19 整段。与 v4 形态 B 记录一致。
+ · desktop-action.ps1 L7：$request=[Console]::In.ReadToEnd()|ConvertFrom-Json，
+   从 stdin 读输入。与基线一致。
+ · 未发现脚本实际结构与 v4 方案记录偏离；若后续复核发现结构不一致，应立即停止
+   实施并上报。
+
+十二、本轮合规边界与未执行事项
+--------------------------------------------------------------------------------
+ 已遵守：
+   · 未修改监视器脚本，未修改任何生产源码。
+   · 未创建补丁文件；未运行监视器；未调用 Get-CimInstance；未枚举生产进程。
+   · 未执行 C1–C6；未启动小鱼。
+   · 未覆盖、移动、删除任何既有文件；新增内容仅为本报告（落于 D:\iT\ 内）。
+   · 未读取/索取任何账号凭据、Token、密码；未绕过登录或验证。
+
+ 未做事项（后续阶段才可能涉及）：
+   · 未编写、未落地任何代码补丁；未改动枚举过滤集合；未接入结构匹配/白名单/ticks
+     比较逻辑。
+   · 未对真实进程做归属核验；未产生任何清理/终止动作。
+
+十三、待龙娘确认与后续授权
+--------------------------------------------------------------------------------
+ 1. 确认本报告对监视器脚本的函数定位、调用关系与影响预判与实际一致。
+ 2. 后续若进入实施阶段，须由龙娘提供精确补丁（函数名、代码区间、断言口径）并
+    完成明确授权；补丁落地前须先备份、记哈希、三端（源码/运行副本/备份）一致性
+    校验，离线自测通过后再受控执行。
+ 3. 本报告不构成对监视器脚本或生产源码的修改授权；在上述授权完成前，保持
+    只读现状。
+
+================================================================================
+ 大白话总结
+================================================================================
+ 这一轮只做修改前的准备工作，没动任何代码。先把监视器脚本和三份生产源码的
+ 指纹对了一遍：监视器 35849 字节、775 行，MD5、SHA256 跟基线完全一致；
+ controller.js、native-desktop.js、action.ps1 的大小和 MD5 也都对得上，没被
+ 改过。
+
+ 然后把监视器脚本从头到尾读了一遍，列清了 17 个函数各自干什么、主流程怎么串
+ 起来的。对照 v4 方案，目前还差三块：一是形态 A 只认 powershell.exe，要在纳入
+ 判定层加映像名白名单，pwsh.exe/pwsh 不算；二是要按源码里那套固定参数顺序、
+ 固定值和 -File 位置做严格匹配，不能再随便在哪找到 -File 就算；三是外层 pwsh
+ 那串命令要整体标成排除，不往里解析内层、不解码 base64。脱敏和时间比对的测试
+ 入口也都标到了具体函数和落盘文件（JSONL、summary、exit-note）。
+
+ 报告里列了预计要动的候选点、调用关系和可能的副作用，还有一套离线桩数据测试
+ 设计，覆盖 S1–S19 形态识别、D1–D14 脱敏正反例、T1–T17 时间精度。本轮没跑
+ 监视器、没查真实进程、没起小鱼、没碰凭据。真正改代码要等龙娘给精确补丁并明确
+ 授权之后，按备份—记哈希—离线自测—受控执行的顺序再来。
