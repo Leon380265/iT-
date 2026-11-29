@@ -1,0 +1,362 @@
+================================================================================
+Watchdog 第一轮补丁 · 源码级只读取证复核报告
+生成时间：2026-11-30（KST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+取证性质：只读静态复核。未修改任何源码或配置；未启动小鱼；未运行生产任务；
+          未运行监视器；未调用 Get-CimInstance；未枚举生产进程；未执行 C1-C6。
+取证基准：以本机 D:\iT\dsh-im-bridge 当前实际修改版源码为准，不以 GitHub 原版替代。
+================================================================================
+
+0. 本轮范围与排除项
+--------------------------------------------------------------------------------
+- 仅复核第一轮 Watchdog 补丁（无进度误判清理链路），不调查桌面进程归属、TestTag、
+  不设计关联标记、不扩展 PowerShell 监控。
+- 未上传整份 index.js；报告仅引用必要片段与行号。
+- 宿主基座（@deepseek-ai/dsh-base、dsh-web-app，打包于 Electron 宿主）不可读，
+  其内部生命周期结论在第 6 节单独标注“当前无法验证”。
+
+1. 基线源码指纹（本机当前修改版，字节级计算）
+--------------------------------------------------------------------------------
+文件 A：D:\iT\dsh-im-bridge\index.js
+  字节数：951455
+  行尾：LF 11931 / CR 11931（CRLF）
+  MD5    026077082ABCEC25D9D580EA14FC0D69
+  SHA256 BB8895F3CB57F51789097743CF940A7187DFCEA8431C29466B6B9A4C3B6B06EB
+
+文件 B：D:\iT\dsh-im-bridge\execution-runtime.js
+  字节数：9971
+  行尾：LF 113 / CR 0（LF）
+  MD5    70F74448245833642941F4CB9A067957
+  SHA256 A0A59D9F68420E73D7FA6FACBF0A793A9300FF858E18E92D82EF7FCB18197DC
+
+执行运行时实例：单实例。
+  - index.js L934  `let operationPolicy=null,executionRuntime=null;`
+  - index.js L10826 `executionRuntime=createExecutionRuntime({...});`（仅此处创建一次）
+  - 登记（startedRegistry）与快照（startedSnapshot）同属这一实例，不存在多实例错位。
+
+2. Watchdog 主判定链路（index.js L6545–6644，周期 L11423）
+--------------------------------------------------------------------------------
+调度：
+  - L11423 `const pendingWatchdog = setInterval(watchdogSweep, 10000);`
+    主扫描周期 10 秒；本轮未发现第二套“无进度”判定定时器。
+
+常量：
+  - L6557 `const NO_PROGRESS_MS = 240000;`            // 无进度阈值 240s
+  - L6555 `const EXEC_STALE_MS = 900000;`           // 执行 turn 15min（本段未用于 noprogress 判定）
+  - L6547 `const STALE_MS = 300000;`                 // 队列陈旧 5min
+  - L6586 工具保护窗口内联常量 `180000`（180s）
+
+进度指纹（不依赖工具活动，只看可见文本结构）：
+  - L6558–6567 `__fpOf`：取 turn.parts 数量、visibleParts 数量、末段 JSON/字符串长度，
+    拼成 `p.v.tail` 指纹。
+  - L6573 `const __fp = __turns.map(__fpOf).join('|');`
+  - L6574–6577：指纹与上一次不同则刷新 __progWatch.at；`__idle = now - at`；
+    `if (__idle < NO_PROGRESS_MS) openProgressing = true;`
+
+工具活动保护（仅在“指纹已判定无进度”时才查询）：
+  - L6578 `if (!openProgressing) {`
+  - L6582 `const __activeTools = executionRuntime?.startedSnapshot?.(key);`
+  - L6583–6588：
+    ```
+    if (Array.isArray(__activeTools)) {
+      __hasRecentTool = __activeTools.some(function (__tool) {
+        const __startedAt = Number(__tool?.startedAt);
+        return Number.isFinite(__startedAt) && __startedAt > 0 && now >= __startedAt
+               && now - __startedAt < 180000;
+      });
+    }
+    ```
+  - L6590 触发清理条件：
+    ```
+    if (!__hasRecentTool && now - __oldestTurn.startedAt >= NO_PROGRESS_MS) {
+      stuckAudit = ...; stuckAgeMs = ...; stuckWhere = 'noprogress';
+    }
+    ```
+  - 即：必须同时满足“快照里没有 180s 内开始的工具”且“turn 已挂起 ≥240s”才判卡死。
+
+清理动作（L6618–6636）：清 pendingCalls 并 reject、清空 pendingTurns、
+调用 __turnAborts/localTurns 控制器 abort、清空 turns、cancel 会话、补发安抚文本。
+
+3. 登记、快照与生命周期（execution-runtime.js）
+--------------------------------------------------------------------------------
+注册表：
+  - L20 `const entries=new WeakMap(),startedRegistry=new Map(),...;`
+  - startedRegistry 为该 runtime 实例闭包内的 Map；键为 exec 对象，值为 item。
+
+登记入口 begin()（L51–58）：
+  - L52 `const item=entry(exec,context,args,extra);if(item.delegate)return item;if(item.started)return item;`
+  - L54 父已 started 的子项：`item.started=true;item.inherited=true;item.startedAt=now();startedRegistry.set(exec,item);`
+  - L55 普通项：`policy.consume(item.receipt);item.started=true;item.startedAt=now();startedRegistry.set(exec,item);emit(item,'started');`
+
+宿主入口 beginHost()（L59–63）：
+  ```
+  function beginHost(exec,context){
+    const delegated=nativeDesktopDelegation(exec);if(delegated){...}
+    if(ADMIN.has(exec.name)||/^bridge_/.test(exec.name))return;
+    return begin(exec,context);
+  }
+  ```
+  - 所有 `bridge_` 前缀工具、以及 ADMIN 名单内工具，在此直接 return，不进入 begin，
+    即不写入 startedRegistry。
+  - ADMIN 名单见 L6：bridge_capabilities, bridge_operation_request, bridge_life_request,
+    bridge_life_checkpoint, bridge_task, bridge_life_finish, bridge_life_adjust,
+    bridge_qq_read, bridge_qq_api, bridge_context, bridge_video, bridge_screen_share,
+    bridge_workspace, bridge_recharge, bridge_game, bridge_storage, bridge_drawing。
+
+快照 startedSnapshot()（L94–111）：
+  - L98–106 逐条过滤：
+    - `item.started!==true || item.finished!==false` → 跳过；
+    - `item.inherited===true || item.delegate===true` → 跳过；
+    - `String(item.context?.key??'')!==key` → 跳过；
+    - startedAt 非有限值或 ≤0 → 跳过；
+  - L105 `rows.push({startedAt});` 快照行只回传 startedAt，不含最后活动时间。
+
+收尾 finish()（L67–75）：
+  - L68 各分支先 `startedRegistry.delete(exec);`：
+    - 无 item / delegate → 删除并返回；
+    - 未 started / 已 finished / inherited → 删除并返回；
+    - 正常项删除注册表后，置 `item.finished=true`。
+  - finish 可幂等重复调用（第二次走“已 finished”分支，仅删除注册表）。
+
+陈旧回收 sweepStale()（L77–91）：
+  - L79 `staleSendMs = cfg.staleSendMs || 300000;`（send/gesture 300s）
+  - L80 `staleReadMs  = cfg.staleReadMs  || 1800000;`（其余 1800s）
+  - L82–86 超限期从 startedRegistry 与 entries 移除，并补发 unknown 事件。
+
+4. 工具执行包装中的登记/收尾覆盖（index.js L10858–10900）
+--------------------------------------------------------------------------------
+入口：
+  - L10858 `ctx.on('tools/execute',async(exec,next)=>{...})`
+  - L10860–10881 shell 前置规则拦截（无超时 HTTP、无超时 curl、拷贝禁止、重复失败拦截），
+    命中即直接 return 错误结果；这些属“拒绝执行”路径，不登记，合理。
+  - L10883–10884 找不到 chat → `return next();`，不登记。
+
+context 构造与键匹配：
+  - L10889 先构造 context；7 个 qq 读取类工具用 qqReadScope，其余走 agencyContext(exec)。
+  - L10792–10801 agencyContext：L10798 `context={...,key:chat.key,chat,meta,signal,...}`。
+  - Watchdog 遍历 chatByKey（L5867/L7206 均以 chat.key 为键）。
+  - 已确认：context.key 与 Watchdog 遍历键同源，快照按 key 匹配链路成立。
+
+登记调用：
+  - L10889 `if(!['bridge_qq_read',...7 项].includes(exec.name))executionRuntime.beginHost(exec,context);`
+
+超时名单与超时值：
+  - L10832 `ECHO_TOOL_NAMES=new Set(['glob','read','grep','pwsh','bash','shell','ls','cat','find']);`
+  - L10833 `const HOST_TOOL_TIMEOUT_MS=180_000;`
+  - L10834 `SHELL_TOOL_NAMES=new Set(['pwsh','bash','shell','powershell','cmd']);`
+
+桥接侧超时兜底（仅 shell 工具）：
+  - L10889：
+    ```
+    const rawHost=hostToolCall();rawHost.catch(()=>{});
+    let toolTimer=null;
+    const result=shellHostTool
+      ? await Promise.race([rawHost, new Promise((_,reject)=>{toolTimer=setTimeout(
+          ()=>reject(Object.assign(new Error('工具执行超时 180 秒'),{code:'TOOL_TIMEOUT'})),
+          HOST_TOOL_TIMEOUT_MS);})])
+      : await rawHost;
+    if(toolTimer)clearTimeout(toolTimer);
+    executionRuntime.finish(exec,context,result);
+    ```
+  - 已确认：Promise.race 的 180s 超时只挂在 shellHostTool（5 个 shell 工具）上；
+    非 shell 工具走 `await rawHost`，桥接层不设 180s 超时。
+
+收尾路径：
+  - 成功：L10889 `executionRuntime.finish(exec,context,result)`。
+  - TOOL_TIMEOUT：L10898 `if(context)executionRuntime.finish(exec,context,null,{error:'工具执行超时 180 秒'});`
+  - 其他异常：L10898 `if(context)executionRuntime.finish(exec,context,null,{error:...});` 随后 `throw error;`
+  - 事件双保险：L10900 `ctx.on('tools/result',(exec,result)=>{...executionRuntime.finish(...);})`。
+
+5. 八个重点问题逐项结论
+--------------------------------------------------------------------------------
+
+(1) execution-runtime.js 中 startedSnapshot 的登记、筛选和生命周期是否可靠？
+  已确认：
+  - 登记只在 begin() 写入；快照与注册表同实例、同 key 口径，键匹配链路成立。
+  - 筛选条件明确：started===true、finished===false、非 inherited、非 delegate、
+    context.key 一致、startedAt 有效。
+  - 收尾 finish() 各分支都会从注册表删除；sweepStale() 做超时兜底回收。
+  局限：
+  - 快照行只含 startedAt，没有“最后活动时间”；注册表是内存 Map，进程重启即失。
+  - 若 finish() 未被调用且 tools/result 未回调，登记会滞留到 sweepStale 回收
+    （send/gesture 300s，其余 1800s）。
+
+(2) index.js 中工具活动保护是否确实覆盖目标工具执行期间？
+  部分覆盖，存在两类未覆盖：
+  - 未覆盖 A：`bridge_` 前缀工具在 beginHost L61 直接 return，不进注册表；
+    其内部长等待（含 bridge_device 桌面、bridge_browser、bridge_life_qq/share 等）
+    不会出现在快照中，工具活动保护对它们不生效。
+  - 未覆盖 B：仅当“指纹已无进度”才查快照；若工具执行期间有任何可见文本增量
+    刷新指纹，根本不会进入工具保护分支（这部分由指纹进度兜底，不依赖快照）。
+  - 已覆盖：非 bridge_ 前缀、登记成功的原生工具，在开始后 180s 内可被快照识别。
+
+(3) 180s 保护窗口与原有 240s 无进度阈值之间的关系是否正确？
+  已确认数值关系：保护窗口 180s < 无进度阈值 240s，中间存在 60s 空档（180–240s）。
+  判定顺序：先看指纹 idle；指纹无进度时再看快照；快照里工具必须满足
+  `now - startedAt < 180000` 才算 recent。
+  结论：窗口与阈值方向一致（保护先于阈值），但窗口比阈值短 60s，且窗口从 startedAt
+  固定起算、不随工具内活动续期；这 60s 空档内工具在跑也不被保护。
+
+(4) 工具执行超过 180s 后，是否仍可能在工具尚未结束时被误判并清理？
+  已证实：存在该可能。
+  - 非 shell 工具：桥接侧无 180s 超时兜底，登记在 finish 前一直留在注册表；
+    但 Watchdog 只认 startedAt 后 180s。180s 之后即使快照仍返回该行，
+    L6586 的时间差判定已为 false，不再算作 recent tool；此时若指纹无变化，
+    到 240s 即按 noprogress 清理。
+  - shell 工具：桥接 180s Promise.race reject，finish 删除登记；拒绝瞬间起快照
+    看不到该工具。底层是否已停止见第 6 节（无法验证）。
+  - 结论：超过 180s 仍未结束的工具，存在“保护已失效、工具仍在跑”的区间。
+
+(5) 工具结束、失败、超时、取消、并发调用下，started/finished 是否可能残留或提前消失？
+  已确认路径：
+  - 结束/失败/超时/异常：均在 L10889 成功路径或 L10898 catch 路径调用 finish；
+    finish 删除注册表并置 finished=true；tools/result 事件二次 finish 幂等。
+  - 取消：exec.signal 中止使 next() reject AbortError，走 L10898 catch 收尾。
+  残留风险：
+  - 若宿主既不 resolve/reject、也不回调 tools/result，登记滞留至 sweepStale 回收。
+  提前消失风险：
+  - shell 工具 180s reject 后登记被清，而底层进程/远程调用可能仍在运行
+    （L10898 返回文案自述“后台命令可能仍在运行”）；此后快照看不到在跑的底层。
+  并发：
+  - 同会话并发多个工具，注册表按 exec 分别登记；快照按 key 命中任一未结束项即保护。
+  - begin() L34：同一 exec 目标变化且未 finished 时抛“不能复用执行许可”；
+    未观察到跨并发覆盖同一 exec 键的现象。
+
+(6) 是否存在工具仍在实际执行，但 startedSnapshot 已经看不到它的情况？
+  已证实存在，路径有三：
+  - 前缀排除：bridge_ 前缀工具根本不进注册表（beginHost L61）。
+  - 时间窗排除：非 bridge_ 工具开始超过 180s 后，注册表虽有该行，快照虽返回，
+    但 Watchdog 的 180s 判定已将其排除（L6586）。
+  - 收尾提前删除：shell 超时 reject 后 finish 先删注册表，底层可能仍跑。
+  另：inherited/delegate 项被快照显式跳过（L101）；子继承项与桌面委托项不参与保护。
+
+(7) 保护窗口结束后，Watchdog 是否存在立即触发清理的边界问题？
+  已确认：
+  - 保护窗口是“固定 startedAt + 180s”，不续期；窗口结束后不立即清理，仍需再满足
+    turn age ≥240s 且指纹无进度。
+  - 边界空档：180s 起保护失效，240s 起可清理；180–240s 之间工具在跑但无保护。
+  - 扫描粒度：10s 一轮，判定与清理之间无二次确认/宽限；一旦满足条件即进入
+    L6614 清理流程（watchdogClearing 互斥仅防重入，不延长宽限）。
+
+(8) 宿主 tools.execute 生命周期不可见：哪些可由现有源码证明，哪些不能？
+  现有源码可证明：
+  - 桥接侧包装、登记、收尾、超时名单、快照口径、Watchdog 判定与清理动作。
+  - 桥接只对 5 个 shell 工具挂 180s Promise.race；非 shell 工具桥接无超时兜底。
+  - 桥接超时只 reject 桥接 Promise，并删除本地登记；代码未对底层句柄做显式 kill。
+  当前无法验证（位于不可读宿主基座）：
+  - tools.execute 实际拉起的子进程/远程调用的真实生命周期与退出时机。
+  - AbortSignal/取消是否真正传播到底层并终止执行。
+  - tools/result 是否对所有原生工具可靠触发回调。
+  - 非 shell 工具在宿主侧是否另有超时上限或心跳。
+
+6. 问题分级清单
+--------------------------------------------------------------------------------
+【已证实问题】
+
+P1（高）非 shell 长任务工具在 180–240s 空档失去保护，仍可能被误判清理。
+  依据：L10889 非 shell 走 `await rawHost` 无桥接超时；L6586 保护固定 180s 不续期；
+  L6590 240s 无指纹进度即清理。工具仍在执行、保护已失效。
+
+P2（高）bridge_ 前缀工具整体未纳入 startedRegistry，工具活动保护对其内部长等待不生效。
+  依据：execution-runtime.js L61 `if(ADMIN.has(exec.name)||/^bridge_/.test(exec.name))return;`
+  不调用 begin。bridge_device、bridge_browser、bridge_life_qq、bridge_life_share 等
+  长等待只靠指纹进度兜底，无工具快照保护。
+
+P3（中）保护窗口用固定 startedAt，不按工具内活动续期；快照行无最后活动时间字段。
+  依据：L105 仅回传 {startedAt}；L6586 以 startedAt 固定计时，无 lastActiveAt 心跳。
+
+P4（中）shell 工具超时 reject 后登记提前删除，底层可能仍在运行而快照不可见。
+  依据：L10898 超时 finish 删除注册表；返回文案承认“后台命令可能仍在运行”；
+  桥接未持有/取消底层句柄（底层行为见第 6 节无法验证项）。
+
+P5（低）拒绝执行与无 chat 分支不登记。
+  依据：L10860–10881 前置拦截直接 return；L10883–10884 无 chat 直接 next()。
+  属合理拒绝路径，记录以明确覆盖边界，不计为缺陷。
+
+【潜在风险】
+
+Q1（中）并发同会话多工具：快照按 key 命中任一未结束项即保护；单个 finish 不影响
+  另一项登记。begin L34 复用冲突会抛错，未见键覆盖。
+
+Q2（中）sweepStale 回收后登记消失：send/gesture 300s、其余 1800s；超限期长等待
+  工具将不再出现在快照中。
+
+Q3（中）指纹口径偏粗：仅比较 parts/visibleParts 数量与末段长度；流式增量被去重/合并时，
+  指纹可能不变，导致 idle 误累计。
+
+Q4（中）若 tools/result 未对某类原生工具回调，且 Promise 不 settle，登记滞留至
+  sweepStale 回收；该期间快照能看到登记，但实际底层状态未知。
+
+【当前无法验证事项（宿主基座不可读）】
+
+V1 tools.execute 底层子进程/远程调用的真实生命周期、退出时机与是否被真正取消。
+V2 AbortSignal/取消信号是否传播到底层并终止执行。
+V3 tools/result 对各类原生工具的回调可靠性。
+V4 非 shell 工具在宿主侧是否另有超时上限、心跳或保活机制。
+V5 宿主 webServer/工具层是否另有鉴权或超时（不在本轮桥接源码范围内）。
+
+7. 核心结论（直接回答本轮唯一核心问题）
+--------------------------------------------------------------------------------
+问：第一轮 Watchdog 补丁是否真正避免了工具执行期间被误判为无进度？如果没有，还差哪一处？
+
+答：没有完全避免。补丁只对“非 bridge_ 前缀、登记成功、开始未满 180s”的工具提供
+快照保护；在现有源码下仍存在工具实际在跑、却被判定无进度并清理的路径。
+
+最关键的一处缺口：
+  保护窗口是“自 startedAt 起固定 180s、不续期”，而非 shell 长任务工具在桥接侧
+  没有 180s 超时兜底。于是在 180–240s 空档内：工具仍在执行，快照保护已经失效；
+  只要可见文本指纹无变化，满 240s 就按 noprogress 清理。
+  叠加第二个缺口：bridge_ 前缀工具根本未进入注册表，其内部长等待完全不在工具
+  快照保护范围内。
+
+8. 最小修复建议（零新增 LLM 调用、最小代码改动，按优先级）
+--------------------------------------------------------------------------------
+说明：以下仅为建议方向，本轮未改动任何代码；是否实施、如何实施等待授权与评审。
+
+R1（首选·改动最小）放宽 Watchdog 对“未结束工具”的活动判定：
+  - 只要 startedSnapshot 返回该会话存在 started===true、finished===false 的登记，
+    即视为工具活动中，去掉/拉长 L6586 的 180s 固定时间窗；时间兜底继续由
+    sweepStale 与宿主超时负责。
+  - 改动面：index.js L6584–6588 判定条件；不新增 LLM 调用。
+
+R2（配套·快照补心跳）在登记项上记录最后活动时间（lastActiveAt），快照回传该字段，
+  Watchdog 按最后活动时间续期判定，而不是按固定 startedAt 计时。
+  - 改动面：execution-runtime.js begin/快照结构 + index.js 判定；不新增 LLM 调用。
+
+R3（补覆盖）让 bridge_device / bridge_browser 等桥接内部长等待工具也进入登记，
+  或在其控制器长等待处上报活动心跳；不再在 beginHost 对 bridge_ 前缀一刀切 return。
+  - 需复核 ADMIN 名单与许可校验语义，避免把纯读/管理类工具误纳入。
+
+R4（兜底·改动较大，不优先）为非 shell 工具也补桥接侧超时兜底（Promise.race），
+  与 shell 工具对齐；需评估取消语义与底层句柄释放，谨慎实施。
+
+9. 取证边界与留痕
+--------------------------------------------------------------------------------
+- 本轮未修改 index.js、execution-runtime.js 及任何配置；未运行小鱼/生产任务/监视器；
+  未调用 Get-CimInstance；未枚举生产进程；未执行 C1–C6。
+- 基线指纹见第 1 节；后续若源码被修改，应以新指纹重新复核，不得沿用本报告结论。
+- 宿主基座相关结论（V1–V5）在可读源码范围内无法证明，本报告未做推定。
+
+================================================================================
+大白话总结
+================================================================================
+这次只查了“小鱼跑长任务时，Watchdog 会不会以为它卡死、提前把它清掉”这一件事，
+没碰桌面归属、TestTag 那些旧话题，也没改任何代码、没启动程序。
+
+结论是：第一轮补丁只护住了一小部分情况。一个工具刚开头的头 180 秒里，Watchdog
+能从内存登记表里看到它还在跑，就不会判它卡死；但有两个漏洞：
+
+1. 普通长任务工具（不是命令行那 5 个 shell 工具）在桥接这边没有 180 秒超时保护，
+   而 Watchdog 的保护也只认开头 180 秒、中间不续期。也就是说，一个工具要是跑了
+   180 到 240 秒之间还没完，保护已经没了，可它其实还在跑；这期间要是没冒出新的
+   可见文字，满 240 秒就会被当成卡死清掉。这是最主要的缺口。
+
+2. 所有 bridge_ 开头的工具（包括桌面、浏览器、QQ 那批）压根没进这张登记表，
+   它们内部等多久，Watchdog 的工具保护都看不见，只能靠“有没有新文字”来判断。
+
+另外几点能确认：正常结束、失败、超时、取消都会把登记清掉，重复收尾是安全的；
+并发几个工具各记各的。但宿主后台到底有没有真把底层进程停掉、tools/result 会不会
+一定回调，这些在不可读的宿主基座里，本轮没法证实，报告里单独标成“无法验证”。
+
+最省事的修法：把 Watchdog 的判定从“开头 180 秒内”改成“只要登记表里还有没结束的
+工具，就算在干活”；再给登记表补一个最后活动时间做续期。全程不需要新增大模型调用。
