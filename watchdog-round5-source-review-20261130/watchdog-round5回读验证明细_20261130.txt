@@ -1,0 +1,386 @@
+================================================================================
+第五轮 · 上传后回读验证明细记录（Raw 逐字节比对）
+生成时间：2026-11-30（CST）  验证设备：client:582478:3950990851843482
+仓库：https://github.com/Leon380265/iT-  分支 main  批次目录：watchdog-round5-source-review-20261130
+================================================================================
+
+验证方法：对每个 Raw 直链 GET 下载全部字节，与本机生产版本文件逐项比对
+字节数 / MD5 / SHA256；三项全部相等记 BYTE_IDENTICAL=true（MATCH）。
+
+一、完整源码（32 份，批次目录 sources/）
+--------------------------------------------------------------------------------
+● [A_core] index.js
+  文件：index.js
+  字节：本地 951455 / 远端 951455
+  MD5  本地 026077082ABCEC25D9D580EA14FC0D69
+       远端 026077082ABCEC25D9D580EA14FC0D69
+  SHA256 本地 BB8895F3CB57F51789097743CF940A7187DFCEA8431C29466B6B9A4C3B6B06EB
+         远端 BB8895F3CB57F51789097743CF940A7187DFCEA8431C29466B6B9A4C3B6B06EB
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/index.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [A_core] execution-runtime.js
+  文件：execution-runtime.js
+  字节：本地 9971 / 远端 9971
+  MD5  本地 70F74448245833642941F4CB9A067957
+       远端 70F74448245833642941F4CB9A067957
+  SHA256 本地 A0A59D9F68420E73D7FA6FACBF0A793A9300FF858E18E92D82EF7FCB18197DC2
+         远端 A0A59D9F68420E73D7FA6FACBF0A793A9300FF858E18E92D82EF7FCB18197DC2
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/execution-runtime.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [A_core] agent-capabilities.js
+  文件：agent-capabilities.js
+  字节：本地 35337 / 远端 35337
+  MD5  本地 2577B8BCCF8550005B225A6086E9B33E
+       远端 2577B8BCCF8550005B225A6086E9B33E
+  SHA256 本地 4B74D5761753505DE27937F6228FEC0CD686558569C04E848528B3D5BA6DDFCB
+         远端 4B74D5761753505DE27937F6228FEC0CD686558569C04E848528B3D5BA6DDFCB
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/agent-capabilities.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [A_core] operation-policy.js
+  文件：operation-policy.js
+  字节：本地 11248 / 远端 11248
+  MD5  本地 93E2F052B9443105E99B30EB13B98E4C
+       远端 93E2F052B9443105E99B30EB13B98E4C
+  SHA256 本地 D26B2306596384234AE20DB3A223399B6D9B77AE3ED56E08AFED11A0DB368C17
+         远端 D26B2306596384234AE20DB3A223399B6D9B77AE3ED56E08AFED11A0DB368C17
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/operation-policy.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [B_host] browser-controller.js
+  文件：browser-controller.js
+  字节：本地 20317 / 远端 20317
+  MD5  本地 FD4E37A3509CAB84424CCEDE024AE339
+       远端 FD4E37A3509CAB84424CCEDE024AE339
+  SHA256 本地 7371B8F32F124872DA601FD8A0A4CC89BBC44DB1F1641F0BF8B11082D794BBD3
+         远端 7371B8F32F124872DA601FD8A0A4CC89BBC44DB1F1641F0BF8B11082D794BBD3
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/browser-controller.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [B_host] desktop-controller.js
+  文件：desktop-controller.js
+  字节：本地 3726 / 远端 3726
+  MD5  本地 674B940938445A3A281C956BCCF22E20
+       远端 674B940938445A3A281C956BCCF22E20
+  SHA256 本地 BAB5C6F8090198EDA89865F55C77DF05EF4CBA57558B28FEBE802B125D1E70A7
+         远端 BAB5C6F8090198EDA89865F55C77DF05EF4CBA57558B28FEBE802B125D1E70A7
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/desktop-controller.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [B_host] native-desktop.js
+  文件：native-desktop.js
+  字节：本地 2921 / 远端 2921
+  MD5  本地 7E406226D776D6284EA53FF921E97BB7
+       远端 7E406226D776D6284EA53FF921E97BB7
+  SHA256 本地 198D1998DC36D46F3475E5A682497E6E08EF1B118234E4A1A6B5DD9AEF8A44EC
+         远端 198D1998DC36D46F3475E5A682497E6E08EF1B118234E4A1A6B5DD9AEF8A44EC
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/native-desktop.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [B_host] device-platform.js
+  文件：device-platform.js
+  字节：本地 2289 / 远端 2289
+  MD5  本地 DB5356CFF653A36294561ACAF799CE3C
+       远端 DB5356CFF653A36294561ACAF799CE3C
+  SHA256 本地 C89AB541A8BC6FB1B025967984415FED497C1F7106CCE49CD9F8FA661A72A2A8
+         远端 C89AB541A8BC6FB1B025967984415FED497C1F7106CCE49CD9F8FA661A72A2A8
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/device-platform.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [B_host] phone-controller.js
+  文件：phone-controller.js
+  字节：本地 12933 / 远端 12933
+  MD5  本地 F563D76090B3D660838B4A4306BCA0B4
+       远端 F563D76090B3D660838B4A4306BCA0B4
+  SHA256 本地 EC4E4C822DA9717BCA3A87F394283643D1594B0D411E361E53CEBB29CF708C52
+         远端 EC4E4C822DA9717BCA3A87F394283643D1594B0D411E361E53CEBB29CF708C52
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/phone-controller.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] audio-analysis.js
+  文件：audio-analysis.js
+  字节：本地 2590 / 远端 2590
+  MD5  本地 EA4FED1E1C24EE864EA85684DB69771F
+       远端 EA4FED1E1C24EE864EA85684DB69771F
+  SHA256 本地 6BD539985C613476E2417428B55CE612D6F68EC3F9B4A1E5EA2A0D19813450BF
+         远端 6BD539985C613476E2417428B55CE612D6F68EC3F9B4A1E5EA2A0D19813450BF
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/audio-analysis.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] watch-live.js
+  文件：watch-live.js
+  字节：本地 2812 / 远端 2812
+  MD5  本地 6E58026B85574A58EF6E9D3D8DEE9632
+       远端 6E58026B85574A58EF6E9D3D8DEE9632
+  SHA256 本地 9A99645B0146DB276912E8116ABD2A4C4753FD037159DC5D266DED337A1D9ABE
+         远端 9A99645B0146DB276912E8116ABD2A4C4753FD037159DC5D266DED337A1D9ABE
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/watch-live.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] video-reader.js
+  文件：video-reader.js
+  字节：本地 28317 / 远端 28317
+  MD5  本地 CFF8E76EC64C54BCA6FFE5077A800F44
+       远端 CFF8E76EC64C54BCA6FFE5077A800F44
+  SHA256 本地 22C7F895BF76B6E7DF9EB9CE6DAD2D9A0A4884CC2E4A9883F508204D14BFFB59
+         远端 22C7F895BF76B6E7DF9EB9CE6DAD2D9A0A4884CC2E4A9883F508204D14BFFB59
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/video-reader.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] video-tasks.js
+  文件：video-tasks.js
+  字节：本地 3359 / 远端 3359
+  MD5  本地 B50351D1A422347E5B0EC79097E0FA5F
+       远端 B50351D1A422347E5B0EC79097E0FA5F
+  SHA256 本地 A493D84B753B95021367B982EFC13DB551603FBBBFC3F65C96E59DEAC7C67196
+         远端 A493D84B753B95021367B982EFC13DB551603FBBBFC3F65C96E59DEAC7C67196
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/video-tasks.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] video-runtime.js
+  文件：video-runtime.js
+  字节：本地 4986 / 远端 4986
+  MD5  本地 5F6D059D580BE100240EEAD7EDF3039F
+       远端 5F6D059D580BE100240EEAD7EDF3039F
+  SHA256 本地 48E1A7A3EE2AB2300F52AEBE32D453D13F4A6C3B1D792F0749CE2601A37FE11A
+         远端 48E1A7A3EE2AB2300F52AEBE32D453D13F4A6C3B1D792F0749CE2601A37FE11A
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/video-runtime.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] bilibili-service.js
+  文件：bilibili-service.js
+  字节：本地 32459 / 远端 32459
+  MD5  本地 B7656327BAF03B76474FFB96D344BA1F
+       远端 B7656327BAF03B76474FFB96D344BA1F
+  SHA256 本地 41CC5780BCCDA505625384333D816B00E2D51DE6A54E2088BC6EDDF81E31520E
+         远端 41CC5780BCCDA505625384333D816B00E2D51DE6A54E2088BC6EDDF81E31520E
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/bilibili-service.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] bilibili-tool.js
+  文件：bilibili-tool.js
+  字节：本地 1983 / 远端 1983
+  MD5  本地 D51629CA95DA7BB58BC69D2249E80245
+       远端 D51629CA95DA7BB58BC69D2249E80245
+  SHA256 本地 A0B5CBBEEE3213243B4FE8CFDD059773775E449A4F98C08880005F663221FBB4
+         远端 A0B5CBBEEE3213243B4FE8CFDD059773775E449A4F98C08880005F663221FBB4
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/bilibili-tool.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] bilibili-login.js
+  文件：bilibili-login.js
+  字节：本地 3567 / 远端 3567
+  MD5  本地 7FC146BC3132BF0D14FEAEE030210A14
+       远端 7FC146BC3132BF0D14FEAEE030210A14
+  SHA256 本地 01F9647E3DBAB296B16943FF0AC8CB1090F0BF558339CFA9C49A45231A0BE484
+         远端 01F9647E3DBAB296B16943FF0AC8CB1090F0BF558339CFA9C49A45231A0BE484
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/bilibili-login.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] bilibili-video-link.js
+  文件：bilibili-video-link.js
+  字节：本地 1275 / 远端 1275
+  MD5  本地 656D839E2C25A2701041E0B7AE0BF140
+       远端 656D839E2C25A2701041E0B7AE0BF140
+  SHA256 本地 86F9EDFEAD820D94D03F2087EC9D6A2063919A460E8231A4ACE558847C0A3E61
+         远端 86F9EDFEAD820D94D03F2087EC9D6A2063919A460E8231A4ACE558847C0A3E61
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/bilibili-video-link.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] website-reading.js
+  文件：website-reading.js
+  字节：本地 10179 / 远端 10179
+  MD5  本地 8ED29427D54090B9B06E2300740337CC
+       远端 8ED29427D54090B9B06E2300740337CC
+  SHA256 本地 29A1CE545DB1297136A2F1614ECA8D06ED51BB2B5FCEF54CEC4F4C083F4D4DFE
+         远端 29A1CE545DB1297136A2F1614ECA8D06ED51BB2B5FCEF54CEC4F4C083F4D4DFE
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/website-reading.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] website-mcp.js
+  文件：website-mcp.js
+  字节：本地 9011 / 远端 9011
+  MD5  本地 22DF86AE08901E0107E72C9DF3C2900A
+       远端 22DF86AE08901E0107E72C9DF3C2900A
+  SHA256 本地 24A05C5DF4CDF4DDD15FD3B58279AB478B97B6E155357ADEC5E600846C85BE03
+         远端 24A05C5DF4CDF4DDD15FD3B58279AB478B97B6E155357ADEC5E600846C85BE03
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/website-mcp.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] website-mcp-plugin.js
+  文件：website-mcp-plugin.js
+  字节：本地 3527 / 远端 3527
+  MD5  本地 E74485F582FEB672F302E70312208CE9
+       远端 E74485F582FEB672F302E70312208CE9
+  SHA256 本地 740F69310FB1E4A9412BEB9B4A8D485AE486C00B2E7617602E180B3C758B1494
+         远端 740F69310FB1E4A9412BEB9B4A8D485AE486C00B2E7617602E180B3C758B1494
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/website-mcp-plugin.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] website-mcp-http.js
+  文件：website-mcp-http.js
+  字节：本地 3207 / 远端 3207
+  MD5  本地 46546D13D1C7D95E112809C89CC3C231
+       远端 46546D13D1C7D95E112809C89CC3C231
+  SHA256 本地 547FB9FCBE3C49F79DEFBCFCB92E32295F25F5987AFEC91D3A181F07398E6615
+         远端 547FB9FCBE3C49F79DEFBCFCB92E32295F25F5987AFEC91D3A181F07398E6615
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/website-mcp-http.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] website-mcp-discovery.js
+  文件：website-mcp-discovery.js
+  字节：本地 11057 / 远端 11057
+  MD5  本地 4B127E56BC2DD45DE18E84CBE58503D6
+       远端 4B127E56BC2DD45DE18E84CBE58503D6
+  SHA256 本地 73333F4285F7ED104D735BBA734C53D6595C4432A36AEB6DE5E7AA357A4A328B
+         远端 73333F4285F7ED104D735BBA734C53D6595C4432A36AEB6DE5E7AA357A4A328B
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/website-mcp-discovery.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] website-mcp-protocol.js
+  文件：website-mcp-protocol.js
+  字节：本地 2250 / 远端 2250
+  MD5  本地 4F64B60E902AF72750496C2E23717997
+       远端 4F64B60E902AF72750496C2E23717997
+  SHA256 本地 4A2690691ADA57E302E11DB3B9F4E3C9C02BCC58B8D1AB865A7F2018A0BC4512
+         远端 4A2690691ADA57E302E11DB3B9F4E3C9C02BCC58B8D1AB865A7F2018A0BC4512
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/website-mcp-protocol.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] image-studio.js
+  文件：image-studio.js
+  字节：本地 44347 / 远端 44347
+  MD5  本地 209E5DBE6E66508A4C7EF15B0B9938F2
+       远端 209E5DBE6E66508A4C7EF15B0B9938F2
+  SHA256 本地 20805CE4637239A7EB1D7CD74A39B4B25AF9DA92FB2B93C1C1BF0BE1E8844F75
+         远端 20805CE4637239A7EB1D7CD74A39B4B25AF9DA92FB2B93C1C1BF0BE1E8844F75
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/image-studio.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] image-workflows.js
+  文件：image-workflows.js
+  字节：本地 7376 / 远端 7376
+  MD5  本地 F9F8785AD73B3923FAE83B29A7173B47
+       远端 F9F8785AD73B3923FAE83B29A7173B47
+  SHA256 本地 0F53225D0C0ABA98BE72647F34FFE462281DB92F407775776D650DFABB67A80A
+         远端 0F53225D0C0ABA98BE72647F34FFE462281DB92F407775776D650DFABB67A80A
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/image-workflows.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] comfyui-runtime.js
+  文件：comfyui-runtime.js
+  字节：本地 32117 / 远端 32117
+  MD5  本地 940694065B48ECCB98D3411A7331139C
+       远端 940694065B48ECCB98D3411A7331139C
+  SHA256 本地 62BE87D48CF997672F44515289DB33F1479452040BFFAC7968BEB6C375033F4B
+         远端 62BE87D48CF997672F44515289DB33F1479452040BFFAC7968BEB6C375033F4B
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/comfyui-runtime.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] comfyui-client.js
+  文件：comfyui-client.js
+  字节：本地 11823 / 远端 11823
+  MD5  本地 A9665F7BD42C30DA74744A8EBE07252F
+       远端 A9665F7BD42C30DA74744A8EBE07252F
+  SHA256 本地 11BE23BAB26F9A4819BF80294F526BDC44C16195F1155BFB66E6EE9EDAE193CC
+         远端 11BE23BAB26F9A4819BF80294F526BDC44C16195F1155BFB66E6EE9EDAE193CC
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/comfyui-client.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] social-images.js
+  文件：social-images.js
+  字节：本地 1976 / 远端 1976
+  MD5  本地 FFB5A0A1836FD05220B0B32B3CC8B474
+       远端 FFB5A0A1836FD05220B0B32B3CC8B474
+  SHA256 本地 974656EF34731DFD54ACC3D3EAFD745A4D7FE198573B46BE5EFE4E531C531ECB
+         远端 974656EF34731DFD54ACC3D3EAFD745A4D7FE198573B46BE5EFE4E531C531ECB
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/social-images.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] social-assets.js
+  文件：social-assets.js
+  字节：本地 3554 / 远端 3554
+  MD5  本地 5DB6CBB7BE06205678F98BE705E66486
+       远端 5DB6CBB7BE06205678F98BE705E66486
+  SHA256 本地 F5AFEE7B4AC14A94EF9695B0EF1D1EE2D08601E4017DFBC53D08B3F663D5BA5E
+         远端 F5AFEE7B4AC14A94EF9695B0EF1D1EE2D08601E4017DFBC53D08B3F663D5BA5E
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/social-assets.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] drawing-studio.js
+  文件：drawing-studio.js
+  字节：本地 7053 / 远端 7053
+  MD5  本地 93A6465AC96937E536CE371374B53638
+       远端 93A6465AC96937E536CE371374B53638
+  SHA256 本地 85CFDD8DD395CBD6FF7518BA54803169F5662A15D70C0FC5C4990302B465AAAA
+         远端 85CFDD8DD395CBD6FF7518BA54803169F5662A15D70C0FC5C4990302B465AAAA
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/drawing-studio.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [C_impl] game-session.js
+  文件：game-session.js
+  字节：本地 3284 / 远端 3284
+  MD5  本地 EE8DC8ED26E4CA81C0FB3CB61B26A4C3
+       远端 EE8DC8ED26E4CA81C0FB3CB61B26A4C3
+  SHA256 本地 D6FB15DDE3C9B905BABC0C91592F29711D8F9E8143A9B416CFA4FB4AA23E42E8
+         远端 D6FB15DDE3C9B905BABC0C91592F29711D8F9E8143A9B416CFA4FB4AA23E42E8
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/sources/game-session.js
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+二、核查报告（4 份）
+--------------------------------------------------------------------------------
+● [前轮复核] watchdog_queue_stale定点核查_20261130.txt
+  文件：watchdog_queue_stale定点核查_20261130.txt
+  字节：本地 12089 / 远端 12089
+  MD5  本地 748C08E1E9407E1350FC59435795E374
+       远端 748C08E1E9407E1350FC59435795E374
+  SHA256 本地 AB836743671670A7B54576753BF6207044E00324EA082898AFA0FBD720D36418
+         远端 AB836743671670A7B54576753BF6207044E00324EA082898AFA0FBD720D36418
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog_queue_stale%E5%AE%9A%E7%82%B9%E6%A0%B8%E6%9F%A5_20261130.txt
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [前轮复核] watchdog_bridge工具逐项核查表_20261130.txt
+  文件：watchdog_bridge工具逐项核查表_20261130.txt
+  字节：本地 17237 / 远端 17237
+  MD5  本地 D371C184ABCBDAEFE516CBA046633DAD
+       远端 D371C184ABCBDAEFE516CBA046633DAD
+  SHA256 本地 94F9C24169D1C75546E1C8ED9E84C62C2E6DEB84243E146A974E25E676CA2645
+         远端 94F9C24169D1C75546E1C8ED9E84C62C2E6DEB84243E146A974E25E676CA2645
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog_bridge%E5%B7%A5%E5%85%B7%E9%80%90%E9%A1%B9%E6%A0%B8%E6%9F%A5%E8%A1%A8_20261130.txt
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [前轮复核] watchdog_独立评审意见_20261130.txt
+  文件：watchdog_独立评审意见_20261130.txt
+  字节：本地 17416 / 远端 17416
+  MD5  本地 F3A2C584284CEECCCD65B5141C8B9777
+       远端 F3A2C584284CEECCCD65B5141C8B9777
+  SHA256 本地 6954DDC479C36106FFEF9FF012F53790329BE6C1ACD6F01E31E9D926FE81AFD6
+         远端 6954DDC479C36106FFEF9FF012F53790329BE6C1ACD6F01E31E9D926FE81AFD6
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog_%E7%8B%AC%E7%AB%8B%E8%AF%84%E5%AE%A1%E6%84%8F%E8%A7%81_20261130.txt
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [本轮新增] sweepStale 生命周期竞态报告
+  文件：watchdog_sweepStale生命周期竞态_20261130.txt
+  字节：本地 13251 / 远端 13251
+  MD5  本地 92C56322A5D81464C5F5E9B03775F2DA
+       远端 92C56322A5D81464C5F5E9B03775F2DA
+  SHA256 本地 A73F8D02A19F0B8BA3E5841B465B8ED294B936AB610D2FAA4F4A2EA90D9FC3D2
+         远端 A73F8D02A19F0B8BA3E5841B465B8ED294B936AB610D2FAA4F4A2EA90D9FC3D2
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/watchdog_sweepStale%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AB%9E%E6%80%81_20261130.txt
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+● [索引自身] 完整源码交付索引
+  文件：watchdog-round5源码交付索引_20261130.txt
+  字节：本地 15336 / 远端 15336
+  MD5  本地 3B9024F472E8BB8CE6B093FC97B7FA82
+       远端 3B9024F472E8BB8CE6B093FC97B7FA82
+  SHA256 本地 4F98A29FAF42CC45306676797B8E7751F59B5F8D7FB8D62E9A9E75C918D35B60
+         远端 4F98A29FAF42CC45306676797B8E7751F59B5F8D7FB8D62E9A9E75C918D35B60
+  Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/watchdog-round5%E6%BA%90%E7%A0%81%E4%BA%A4%E4%BB%98%E7%B4%A2%E5%BC%95_20261130.txt
+  一致性：MATCH (BYTE_IDENTICAL=true)
+
+--------------------------------------------------------------------------------
+汇总：源码 32/32 MATCH；报告 5/5 MATCH；DIFF=0。
+================================================================================
