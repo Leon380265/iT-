@@ -1,0 +1,115 @@
+================================================================================
+Watchdog 长任务误杀修复 · 离线测试草案（DRAFT，未执行）
+生成时间：2026-11-30（KST）
+配套：设计报告《watchdog长任务误杀修复_设计报告_20261130.txt》
+      补丁草案《watchdog长任务误杀修复_补丁草案_20261130.txt》
+说明：本轮未运行任何生产任务/监视器；以下为离线验证设计，实施补丁后再执行。
+================================================================================
+
+0. 测试口径与可模拟性分级
+--------------------------------------------------------------------------------
+桥接层可模拟（mock 即可）：
+  - createExecutionRuntime 注入 fake now / policy / metaFor / trustedFor / journal /
+    getLife / getDelivery / getConfig；
+  - 构造 fake exec / context / chat / turn，直接驱动 begin/finish/startedSnapshot/
+    sweepStale；
+  - 复刻 Watchdog L6571-6590 的判定片段（指纹 + 快照保护）做断言。
+依赖不可读宿主、本轮无法验证：
+  - 底层子进程/远程调用真实生命周期与退出时机；
+  - 取消信号是否传播到底层；tools/result 是否对各类原生工具可靠回调；
+  - 宿主侧超时/心跳/保活；宿主层鉴权。
+  此类场景在桥接层只能验证“登记与收尾状态”，不能验证底层真实状态。
+
+测试公共夹具（草案）：
+  - now 可控时钟，便于推进 180s/240s/300s/1800s。
+  - policy.check/consume 用空实现放行；journal 收集 emit 行供断言。
+  - context 固定 key='private:10001'，accountId/personaId 满足 agencyContext 口径。
+
+--------------------------------------------------------------------------------
+1. 场景清单与断言
+--------------------------------------------------------------------------------
+
+T1 工具执行超过 180 秒（仍在保护期内）
+  前置：登记一笔 read 类工具，startedAt=T0，protectionUntil=T0+1800000。
+  操作：时钟推进到 T0+181000（>180s，未超 protectionUntil），跑 Watchdog 判定片段。
+  期望：快照命中该行；__hasRecentTool=true；不进入 noprogress 清理。
+  可模拟性：桥接层 mock 可验证。
+  对照旧行为：旧写死 180s 窗口在此刻已判 recent=false（误杀风险点）。
+
+T2 工具执行超过 240 秒（仍在保护期内）
+  前置：同 T1，protectionUntil=T0+1800000。
+  操作：时钟推进到 T0+241000（>240s 无进度阈值，未超 protectionUntil），指纹无变化。
+  期望：__hasRecentTool=true；不因 NO_PROGRESS_MS=240s 判 stuck。
+  可模拟性：桥接层 mock 可验证。
+
+T3 工具真实结束
+  前置：登记一笔工具并 finish(exec,context,result)。
+  操作：再次 startedSnapshot(key)；跑 Watchdog 判定。
+  期望：快照不含该行；__hasRecentTool=false；finish 置 finished=true，注册表已删除。
+  可模拟性：桥接层 mock 可验证。
+
+T4 工具卡死（登记超保护上限）
+  前置：登记一笔工具，protectionUntil=T0+300000（send/gesture 口径）。
+  操作：时钟推进到 T0+301000；先查快照保护判定，再触发 sweepStale。
+  期望：保护判定 now≥protectionUntil → 不再视为 recent；sweepStale 按对应
+        staleSendMs/staleReadMs 回收登记与 entries；补发 unknown 事件（staleReclaimed）。
+  可模拟性：回收与状态转移桥接层可 mock；“底层是否真卡死”不可验证。
+
+T5 工具超时但底层可能仍在运行（shell 路径）
+  前置：shell 工具进入 Promise.race 180s 超时路径（复刻 L10889/L10898）。
+  操作：模拟 TOOL_TIMEOUT reject；断言收尾调用 finish(...,{error})。
+  期望：桥接 Promise 以 TOOL_TIMEOUT 拒绝；登记被 finish 删除；返回错误文案；
+        不残留 started 登记。
+  不可验证项：底层命令/远程调用是否仍在运行、是否被真正取消（宿主基座不可读）。
+  可模拟性：桥接收尾与登记清理可 mock；底层状态不可验证。
+
+T6 bridge_ 长等待工具分类登记
+  前置：分别构造 A 类（bridge_browser/bridge_device/bridge_audio/bridge_watch/
+        bridge_bilibili/bridge_search/bridge_read/bridge_website_mcp/bridge_art/
+        bridge_comfyui/bridge_social_image/bridge_drawing/bridge_game）与
+        B 类（bridge_capabilities/bridge_native/bridge_life_*/bridge_workspace/
+        bridge_recharge/bridge_storage/bridge_qq_profile/bridge_screen_share/
+        bridge_life_qq/bridge_life_share/bridge_context/bridge_qq_read/
+        bridge_qq_api/bridge_write_file）exec，走 beginHost。
+  期望：A 类命中白名单 → begin 入注册表；B 类维持排除、不入注册表；
+        纳入登记不触发 policy 拒绝（许可校验路径仍被调用）。
+  可模拟性：桥接层 mock 可验证。
+
+T7 多工具并发（同会话）
+  前置：同一会话并发登记两笔不同 exec。
+  操作：finish 其中一笔，查询快照与 Watchdog 判定。
+  期望：快照按 key 命中另一笔未结束项即保护；先 finish 的一笔不影响另一笔登记；
+        两笔各自收尾，无键覆盖。
+  可模拟性：桥接层 mock 可验证。
+
+T8 finish 重复调用幂等
+  前置：登记一笔工具，首次 finish 成功。
+  操作：对同一 exec 再次 finish（复刻 tools/result 二次回调场景）。
+  期望：第二次走“已 finished”分支，仅删除注册表（已不存在则空操作）；
+        不重复 emit 终态事件；不抛错。
+  可模拟性：桥接层 mock 可验证。
+
+T9 sweepStale 回收口径
+  前置：分别登记 send/gesture 类与 read/其余类各一笔。
+  操作：时钟分别推进过 staleSendMs(300s) 与 staleReadMs(1800s)，触发 sweepStale。
+  期望：send/gesture 超 300s 回收；其余超 1800s 回收；未超期项保留；
+        回收后 entries 同步移除；life 步骤按 unknown 结算（若有 stepId）。
+  可模拟性：桥接层 mock 可验证。
+
+--------------------------------------------------------------------------------
+2. 附加回归项（不改语义，防止补丁回归）
+--------------------------------------------------------------------------------
+R1 shell 工具 180s Promise.race 超时路径不变（HOST_TOOL_TIMEOUT_MS=180000）。
+R2 前置规则拦截（无超时 HTTP/curl、重复失败、拷贝禁止）直接 return，不登记。
+R3 无 chat 的 exec 走 next()，不登记。
+R4 inherited 子项、delegate 桌面委托项仍被快照排除。
+R5 取消路径：signal abort → next() reject AbortError → catch finish 收尾。
+R6 settings.reliability 可覆盖 staleSendMs/staleReadMs；缺省默认值不变。
+
+--------------------------------------------------------------------------------
+3. 明确不在本轮离线测试范围
+--------------------------------------------------------------------------------
+- 宿主 tools.execute 真实子进程/远程调用行为；
+- 宿主层心跳、超时、鉴权；
+- bridge_video 独立队列状态机（C 类，另行评估）；
+- 生产环境端到端长任务观察（需授权后另行安排，本轮禁止启动小鱼）。
