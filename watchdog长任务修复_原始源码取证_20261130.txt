@@ -1,0 +1,458 @@
+================================================================================
+Watchdog 长任务修复 · 原始源码只读取证报告（第三轮，仅取证）
+生成时间：2026-11-30（KST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+性质：只读静态取证。本轮未修改任何生产源码/配置/状态；未启动小鱼；未运行生产任务；
+      未运行监视器；未调用 Get-CimInstance；未枚举生产进程；未执行 C1-C6。
+基准：以本机 D:\iT\dsh-im-bridge 当前实际修改版源码为准，不以 GitHub 原版替代。
+分工说明：本轮只取证与摘录原始代码；补丁设计、ADMIN/白名单取舍、保护期限调整
+      均由龙娘决定，本报告不编写第四轮补丁、不自行修改白名单或期限。
+================================================================================
+
+0. 基线源码指纹（本机当前修改版，已复核与上轮一致，未变动）
+--------------------------------------------------------------------------------
+index.js
+  字节 951455 / 行尾 CRLF(LF11931,CR11931)
+  MD5    026077082ABCEC25D9D580EA14FC0D69
+  SHA256 BB8895F3CB57F51789097743CF940A7187DFCEA8431C29466B6B9A4C3B6B06EB
+execution-runtime.js
+  字节 9971 / 行尾 LF(113,CR0)
+  MD5    70F74448245833642941F4CB9A067957
+  SHA256 A0A59D9F68420E73D7FA6FACBF0A793A9300FF858E18E92D82EF7FCB18197DC2
+
+================================================================================
+A. execution-runtime.js 原始源码（含行号，照抄本机文件）
+================================================================================
+
+A1. 模块导入与容器定义（L1–L6, L19–L21）
+--------------------------------------------------------------------------------
+L1  import {createHash,randomUUID} from 'node:crypto';
+L2  import {describeOperation} from './operation-policy.js';
+L3  import {nativeDesktopDelegation} from './native-desktop.js';
+L4  const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+L5  const OBSERVE=new Set(['observe','windows','snapshot','screenshot','scroll','wait','tabs','switch','back','focus','navigate','launch','capabilities','status','get','list','read','recent','targets','schema']);
+L6  const ADMIN=new Set(['bridge_capabilities','bridge_operation_request','bridge_life_request','bridge_life_checkpoint','bridge_task','bridge_life_finish','bridge_life_adjust','bridge_qq_read','bridge_qq_api','bridge_context','bridge_screen_share','bridge_workspace','bridge_recharge','bridge_game','bridge_storage','bridge_drawing']);
+
+L19 export function createExecutionRuntime({policy,metaFor,trustedFor=()=>({}),journal=()=>{},getLife=()=>null,getDelivery=()=>null,now=()=>Date.now(),getConfig=()=>({})}={}){
+L20  const entries=new WeakMap(),startedRegistry=new Map(),observations=new Map(),screens=new Map();
+L21  function trusted(args,context,extra={}){return {...trustedFor(args,context,observations.get(context.sessionId)),...extra};}
+
+容器生命周期说明（源码实证）：
+- entries：WeakMap，键=exec 对象，值=许可/操作条目 item。
+- startedRegistry：Map，键=exec 对象，值=item；登记“已开始未结束”的执行。
+- observations / screens：Map，按 sessionId 存上一步观测与画面。
+- 单实例：index.js 仅在 L10826 调用一次 createExecutionRuntime（见 B2）。
+
+A2. ADMIN 名单中 bridge_drawing、bridge_game 的原始处理路径
+--------------------------------------------------------------------------------
+名单归属（L6 原文）：
+- 'bridge_game' 在 ADMIN 内；'bridge_drawing' 也在 ADMIN 内。
+
+在 beginHost（L59–L63，见 A5）中的实际判定顺序：
+  1) 先做桌面委托 delegated 分支；
+  2) 再判断 `ADMIN.has(exec.name) || /^bridge_/.test(exec.name)`，命中即 return（不调用 begin）；
+  3) 其余原生工具才 begin。
+事实：由于 `/^bridge_/` 前缀判断与 ADMIN 判断是“或”关系且在同一行，所有
+      bridge_ 前缀工具（含 bridge_game、bridge_drawing）在 beginHost 阶段即被排除，
+      不会写入 startedRegistry。ADMIN 名单对这两个工具的额外排除，在当前前缀判断
+      之下不产生独立效果。
+
+在 preview（L40–L49）中的处理：
+L43  `if(ADMIN.has(exec.name)||exec.name==='bridge_native'&&exec.arguments?.action==='schema')return;`
+L46  `if(['bridge_browser','bridge_device','bridge_life_qq','bridge_life_share'].includes(exec.name))return;`
+（preview 仅做执行前目标检查，不写 startedRegistry。）
+
+A3. entry() 许可条目构造（L22–L39，完整原文）
+--------------------------------------------------------------------------------
+L22  function entry(exec,context,args,extra={}){
+L23   const actual=args||executableOperation(exec.name,exec.arguments||{});
+L24   const t=trusted(actual,context,extra);
+L25   // 修复：指纹只认"操作本身"，不要算进 observations[sessionId]（上一步工具观测，会变）
+L26   const d=describeOperation(actual,{});
+L27   const contentHash=hash({text:actual.text||'',command:actual.command||actual.code||actual.script||'',file:actual.file||actual.image||''});
+L28   const old=entries.get(exec);
+L29   if(old){
+L30     const sameTarget=old.target===d.operation.target;
+L31     const reusable=old.finished===true&&old.idempotent===true&&!['send','gesture'].includes(old.effect)&&old.contentHash===contentHash&&sameTarget;
+L32     if(reusable)return old;
+L33     if(old.fingerprint===d.fingerprint&&!(old.finished&&['send','gesture'].includes(old.effect)))return old;
+L34     if(old.started&&!old.finished)throw Error('一次执行的实际目标已变化，不能复用执行许可');
+L35   }
+L36   const parent=exec.parent&&entries.get(exec.parent),sameParent=parent?.fingerprint===d.fingerprint;
+L37   const receipt=sameParent?parent.receipt:policy.check(metaFor(context),actual,t,{allowMatchingGrant:true});
+L38   const item={id:randomUUID(),exec,context,args:actual,trusted:t,fingerprint:d.fingerprint,target:d.operation.target,contentHash,receipt,effect:operationEffect(actual,t),idempotent:false,started:false,finished:false,at:now(),parent:sameParent?parent:null};entries.set(exec,item);return item;
+L39  }
+
+许可校验要点（源码实证）：
+- L37 非同父子项走 `policy.check(...)` 取 receipt；同父子项复用 parent.receipt。
+- item 初始：started=false, finished=false, idempotent=false, at=now()。
+
+A4. begin() 许可校验与状态登记（L51–L58，完整原文）
+--------------------------------------------------------------------------------
+L51  function begin(exec,context,args,extra={}){
+L52   const item=entry(exec,context,args,extra);if(item.delegate)return item;if(item.started)return item;
+L53   item.idempotent=(item.effect==='read');
+L54   if(item.parent?.started){item.started=true;item.inherited=true;item.startedAt=now();startedRegistry.set(exec,item);return item;}
+L55   policy.consume(item.receipt);item.started=true;item.startedAt=now();startedRegistry.set(exec,item);emit(item,'started');
+L56   const life=getLife(),jobId=context.meta?.lifeJobId;if(life&&jobId){const read=item.effect==='read';try{const begun=life.beginStep(jobId,{accountId:context.accountId,personaId:context.personaId},{key:item.id,effect:item.effect,target:describeOperation(item.args,item.trusted).operation.target,details:{fingerprint:item.fingerprint},idempotent:read});item.stepId=begun.step.id;}catch(e){if(!read)throw e;}}
+L57   return item;
+L58  }
+
+状态登记要点：
+- L52 delegate / 已 started 短路返回，不重复登记。
+- L54 父项已 started：子项置 inherited=true，写 startedAt 与注册表后返回。
+- L55 普通项：`policy.consume(item.receipt)` 消费许可 → started=true、startedAt=now()、
+  写入 startedRegistry → emit('started')。
+- L56 关联 life 任务步骤：beginStep 取得 stepId 存 item.stepId（read 类失败不抛，其余抛）。
+
+A5. beginHost() 宿主入口与放行/排除顺序（L59–L63，完整原文）
+--------------------------------------------------------------------------------
+L59  function beginHost(exec,context){
+L60   const delegated=nativeDesktopDelegation(exec);if(delegated){const denial=preview(exec,context);if(denial)throw Error(denial);return entries.get(exec);}
+L61   if(ADMIN.has(exec.name)||/^bridge_/.test(exec.name))return;
+L62   return begin(exec,context);
+L63  }
+
+当前判定先后（源码实证）：
+  ① 桌面委托 → preview 校验，失败抛错，返回 entries 项；
+  ② ADMIN 命中 或 bridge_ 前缀命中 → 直接 return（不登记）；
+  ③ 其余 → begin(exec,context) 登记。
+当前源码中【不存在】白名单常量，也【不存在】protectionUntil 字段（对照草案见 C 节）。
+
+A6. finish() 完整收尾过程（L67–L75，完整原文）
+--------------------------------------------------------------------------------
+L67  function finish(exec,context,result,{error}={}){
+L68   observe(exec,context,result);const item=entries.get(exec);if(!item||item.delegate){startedRegistry.delete(exec);return;}if(!item.started||item.finished||item.inherited){startedRegistry.delete(exec);return;}startedRegistry.delete(exec);
+L69   item.finished=true;const value=result?.value??result,failed=!!error||result?.isError===true||value?.ok===false;
+L70   const loginGesture=item.args.toolName==='bridge_browser'&&item.trusted.loginPage===true&&['credential','submit'].includes(item.trusted.loginControl)&&!item.trusted.oauthConsent&&['login','privacy'].includes(item.effect);
+L71   const unsafe=!loginGesture&&!['read','local','input','gesture'].includes(item.effect),queued=value?.queued===true,verified=value?.verified===true||(item.effect!=='send'&&!value?.deliveryId&&!value?.deliveryIds?.length&&(value?.status==='sent'||!!value?.messageId||!!value?.message_id));
+L72   const status=failed?'unknown':queued?'unknown':unsafe&&!verified?'accepted':'confirmed';
+L73   emit(item,status,{verified:!failed&&(verified||!unsafe),deliveryIds:value?.deliveryIds||[value?.deliveryId].filter(Boolean),error:error?String(error).slice(0,200):'',coverage:queued?'已排队，尚未取得平台确认':String(value?.coverage||'').slice(0,350)});
+L74   if(item.stepId){const life=getLife();try{const deliveryIds=value?.deliveryIds||[value?.deliveryId].filter(Boolean);life?.settleStep(context.meta.lifeJobId,{accountId:context.accountId,personaId:context.personaId},item.stepId,{status:failed||queued||unsafe&&!verified?'unknown':'confirmed',evidence:{operationId:item.id,verified:!failed&&(verified||!unsafe),deliveryId:value?.deliveryId||'',deliveryIds}});for(const id of deliveryIds){const delivery=getDelivery(id);if(delivery)life?.deliveryReceipt(id,delivery);}}catch{}}
+L75  }
+
+收尾分支（L68）：
+- 无 item 或 delegate：删注册表后返回；
+- 未 started / 已 finished / inherited：删注册表后返回；
+- 正常项：先删注册表，再置 finished=true。
+后续：L69 计算 failed；L70–71 判定登录手势/unsafe/queued/verified；L72 定状态；
+L73 emit 终态；L74 settleStep 结算 life 步骤并登记 deliveryReceipt。
+幂等性：第二次 finish 走“已 finished”分支，仅空删注册表，不重复 emit。
+
+A7. sweepStale() 登记与状态回收完整过程（L77–L93，完整原文）
+--------------------------------------------------------------------------------
+L77  function sweepStale(){
+L78   const cfg=getConfig()||{};
+L79   const staleSendMs=Number(cfg.staleSendMs)||300000;
+L80   const staleReadMs=Number(cfg.staleReadMs)||1800000;
+L81   const nowAt=now();
+L82   for(const [exec,item] of startedRegistry){
+L83     if(item.finished){startedRegistry.delete(exec);continue;}
+L84     const limit=['send','gesture'].includes(item.effect)?staleSendMs:staleReadMs;
+L85     if(nowAt-(item.at||nowAt)<=limit)continue;
+L86     startedRegistry.delete(exec);entries.delete(exec);
+L87     const life=getLife(),jobId=item.context?.meta?.lifeJobId;
+L88     if(life&&item.stepId&&jobId){try{life.settleStep(jobId,{accountId:item.context.accountId,personaId:item.context.personaId},item.stepId,{status:'unknown',evidence:{operationId:item.id,staleReclaimed:true,error:'执行超时未复位，已回收许可槽'}});}catch{}}
+L89     try{emit(item,'unknown',{verified:false,error:'执行超时未复位，已回收许可槽',staleReclaimed:true});}catch{}
+L90   }
+L91  }
+L92  const sweepIntervalMs=Number((getConfig()||{}).sweepIntervalMs)||30000;
+L93  const sweepTimer=setInterval(sweepStale,sweepIntervalMs);if(typeof sweepTimer.unref==='function')sweepTimer.unref();
+
+回收口径（源码实证）：
+- L79/L80 宽限：send/gesture 300000ms，其余 1800000ms；均可被 cfg 同名键覆盖。
+- L83 已 finished 先清注册表；L84 按 effect 选 limit；L85 未超期保留。
+- L86 超期：删 startedRegistry 与 entries；L88 life 步骤按 unknown 结算；L89 emit unknown。
+- L92/L93 扫描周期默认 30000ms，定时器 unref。
+
+A8. startedSnapshot() 快照筛选（L94–L111，完整原文）
+--------------------------------------------------------------------------------
+L94  const startedSnapshot=function(contextKey){
+L95   try{
+L96    const key=String(contextKey??'');
+L97    const rows=[];
+L98    for(const item of startedRegistry.values()){
+L99     if(!item)continue;
+L100    if(item.started!==true||item.finished!==false)continue;
+L101    if(item.inherited===true||item.delegate===true)continue;
+L102    if(String(item.context?.key??'')!==key)continue;
+L103    const startedAt=Number(item.startedAt);
+L104    if(!Number.isFinite(startedAt)||startedAt<=0)continue;
+L105    rows.push({startedAt});
+L106    }
+L107    return rows;
+L108   }catch{
+L109    return [];
+L110   }
+L111  };
+
+筛选条件（源码实证）：started===true、finished===false、非 inherited、非 delegate、
+context.key 与入参 key 一致、startedAt 有限且 >0。快照行当前只回传 startedAt（L105），
+不回传 protectionUntil（该字段当前不存在）。
+
+L112  return {preview,begin,beginHost,finish,observe,requested,trusted,startedSnapshot,entryFor:exec=>entries.get(exec),observationFor:id=>observations.get(id),screenFor:id=>screens.get(id)};
+
+================================================================================
+B. index.js 原始源码（含行号，照抄本机文件）
+================================================================================
+
+B1. executionRuntime 声明与初始化注入
+--------------------------------------------------------------------------------
+L934  let operationPolicy=null,executionRuntime=null;
+
+L10826  executionRuntime=createExecutionRuntime({now:()=>Date.now(),policy:operationPolicy,metaFor:operationMeta,trustedFor:operationTrusted,getLife:()=>lifeExecution,getConfig:()=>settings.reliability||{},getDelivery:id=>featureState.outbox.find(j=>j.id===id),journal:row=>{appendActionEvidence({kind:'tool',...row});featureState.operations=Array.isArray(featureState.operations)?featureState.operations:[];const old=featureState.operations.find(x=>x.id===row.id);if(old)Object.assign(old,row);else featureState.operations.push(row);featureState.operations=featureState.operations.slice(-600);saveFeatures();}});
+
+注入要点：
+- getConfig 桥接为 `()=>settings.reliability||{}`，runtime 的 staleSendMs/staleReadMs/
+  sweepIntervalMs 均从该对象读取（见 B6）。
+- getLife 桥接为 lifeExecution；getDelivery 从 outbox 按 id 查找。
+
+B2. 超时与 shell 工具名单常量（L10832–L10835）
+--------------------------------------------------------------------------------
+L10832  const ECHO_TOOL_NAMES=new Set(['glob','read','grep','pwsh','bash','shell','ls','cat','find']);
+L10833  const HOST_TOOL_TIMEOUT_MS=180_000;
+L10834  const SHELL_TOOL_NAMES=new Set(['pwsh','bash','shell','powershell','cmd']);
+L10835  function echoToolCapSettings(){const r=settings.reliability||{};const max=Number(r.echoCallMax);const resultMax=Number(r.toolResultMaxChars);const arr=Number(r.valueArrayMax);return{echoCallMax:Number.isFinite(max)&&max>0?Math.floor(max):40,toolResultMaxChars:Number.isFinite(resultMax)&&resultMax>0?Math.floor(resultMax):10000,valueArrayMax:Number.isFinite(arr)&&arr>0?Math.floor(arr):200};}
+
+B3. tools/execute 工具包装（登记/超时/收尾调用点，L10858–L10899）
+--------------------------------------------------------------------------------
+入口与前置拦截：
+L10858 ctx.on('tools/execute',async(exec,next)=>{
+L10859   try {
+L10860     if (SHELL_TOOL_NAMES.has(exec.name)) {
+L10861       const __ga = typeof exec.arguments === 'string' ? exec.arguments : JSON.stringify(exec.arguments ?? {});
+L10862       const __gk = String(exec.name) + '|' + String(__ga || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+L10863       const __paCmd = String(__ga || '');
+L10864       if (/\b(Invoke-RestMethod|Invoke-WebRequest|iwr|irm)\b/i.test(__paCmd) && !/-TimeoutSec\b/i.test(__paCmd)) { ...拦截 return ... }
+L10868       if (/\bcurl(\.exe)?\b/i.test(__paCmd) && !/(-m\s|--max-time)/i.test(__paCmd)) { ...拦截 return ... }
+L10872       if (/\bCopy-Item\b/i.test(__paCmd) && /comfyui[\\\/]+output/i.test(__paCmd) && /life-artifacts/i.test(__paCmd)) { ...拦截 return ... }
+L10876       const __gh = __toolFailGuard.get(__gk);
+L10877       if (__gh && __gh.n >= 2 && (Date.now() - __gh.t) < 600000) { ...重复失败拦截 return ... }
+L10881     }
+L10882   } catch (e) { ... }
+L10883   const chat=chats.get(String(exec.agent?.id||''));
+L10884   if(!chat){ ...recordInvocation missing_chat...; return next(); }
+L10885   const id=randomUUID(),scope={...};recordInvocation({...status:'started'},scope);
+L10886   const echoTool=ECHO_TOOL_NAMES.has(exec.name);const cap=echoToolCapSettings();const turnRec=chat.turns?.get(exec.turn);if(turnRec){try{turnRec.__toolAt=Date.now();}catch(e){}}try{chat.__toolAt=Date.now();}catch(e){}
+L10887   ...熔断 veto 分支（tripped 时 return 错误结果，不登记）...
+L10888   ...回显上限分支（达上限 return 错误结果，不登记）...
+
+登记调用点（L10889 单行内，照抄关键片段）：
+L10889  let context;try{if(chat.backendRetired||...)throw Error('当前模式已停止旧的宿主 API 会话工具');const denial=currentOwnerToolDenial(chat,exec);if(denial)throw Error(denial);context=[...7 个读取类工具...].includes(exec.name)?{...qqReadScope(chat.key),...}:agencyContext(exec);if(![...同 7 个...].includes(exec.name))executionRuntime.beginHost(exec,context);const shellHostTool=SHELL_TOOL_NAMES.has(exec.name);const hostToolCall=()=>apiModelScope.run({complement:chat.apiComplement===true,recordScope:scope},()=>next());...const rawHost=hostToolCall();rawHost.catch(()=>{});let toolTimer=null;const result=shellHostTool?await Promise.race([rawHost,new Promise((_,reject)=>{toolTimer=setTimeout(()=>reject(Object.assign(new Error('工具执行超时 180 秒'),{code:'TOOL_TIMEOUT'})),HOST_TOOL_TIMEOUT_MS);})]):await rawHost;if(toolTimer)clearTimeout(toolTimer);executionRuntime.finish(exec,context,result);recordInvocation({...status:'returned'/'failed'...},scope);return capEchoToolResult(...);}catch(error){if(error?.code==='TOOL_TIMEOUT'){
+
+超时/异常收尾（L10898 单行内，照抄关键片段）：
+L10898    } catch (e) {} ...log TOOL_TIMEOUT...;if(context)executionRuntime.finish(exec,context,null,{error:'工具执行超时 180 秒'});recordInvocation({id,status:'failed',error:'工具执行超时 180 秒'},scope);return{isError:true,...'后台命令可能仍在运行...'};}if(context)executionRuntime.finish(exec,context,null,{error:String(error.message)});recordInvocation({id,status:error.name==='AbortError'?'cancelled':'failed',...});throw error;}
+L10899  });
+
+超时逻辑要点（源码实证）：
+- 仅 shellHostTool（SHELL_TOOL_NAMES 5 个）挂 Promise.race 180000ms 超时；
+  非 shell 工具走 `await rawHost`，桥接侧无该 180s Promise.race。
+- 成功：finish(exec,context,result)；TOOL_TIMEOUT：finish(...,{error})；
+  其他异常：finish(...,{error}) 后 throw error。
+- L10889 登记排除的 7 个读取类工具：bridge_qq_read、bridge_qq_api、bridge_context、
+  bridge_video、bridge_capabilities、bridge_life_qq、bridge_life_share
+  （在 beginHost 调用前先被该名单跳过；其余再交 beginHost 二次判定）。
+
+B4. tools/result 事件二次收尾（L10900，照抄关键片段）
+--------------------------------------------------------------------------------
+L10900  ctx.on('tools/result',(exec,result)=>{...lateExecWatch 补发逻辑...;try{executionRuntime.finish(exec,[...同 7 个读取类工具...].includes(exec.name)?{...qqReadScope(chat.key),chat}:agencyContext(exec),result);}catch{}});
+
+要点：终态事件再次调用 finish（幂等，见 A6）；lateExecWatch 仅在清理后窗口内补发结果。
+
+B5. Watchdog 无进度判定 → 实际清理完整调用链（L6540–L6644）
+--------------------------------------------------------------------------------
+调度：
+L11423  const pendingWatchdog = setInterval(watchdogSweep, 10000);
+L11424  pendingWatchdog.unref?.();
+L11425  ctx.effect(() => () => clearInterval(pendingWatchdog));
+
+判定函数（L6545–L6612，完整原文）：
+L6545  function watchdogSweep() {
+L6546    if (stopped || watchdogClearing) return;
+L6547    const STALE_MS = 300000;   // queue stale = 5min (old comment said 90s - that was wrong)
+L6548    try {
+L6549      for (const [key, chat] of chatByKey) {
+L6550        const pending = chat.pendingTurns || [];
+L6551        const now = Date.now();
+L6552        const oldest = pending.length ? pending.reduce((a, b) => (a.at || 0) <= (b.at || 0) ? a : b) : null;
+L6553        const rotatedAt = justRotatedAt.get(key) || 0;
+L6554        const staleLimit = (now - rotatedAt < 600000) ? 600000 : STALE_MS;
+L6555        const EXEC_STALE_MS = 900000;   // [patch 2026-11-24] executing turn stale after 15min
+L6556        // [P1 2026-11-26] stuck means NO MOVEMENT, not long runtime
+L6557        const NO_PROGRESS_MS = 240000;
+L6558        const __fpOf = function (_t) {
+L6559          try {
+L6560            const p = Array.isArray(_t.parts) ? _t.parts.length : 0;
+L6561            const v = Array.isArray(_t.visibleParts) ? _t.visibleParts.length : 0;
+L6562            const last = (Array.isArray(_t.parts) && _t.parts.length) ? _t.parts[_t.parts.length - 1] : null;
+L6563            let tail = 0;
+L6564            if (last) { try { tail = String(typeof last === 'string' ? last : JSON.stringify(last)).length; } catch { tail = 0; } }
+L6565            return p + '.' + v + '.' + tail;
+L6566          } catch { return 'err'; }
+L6567        };
+L6568        let stuckAudit = null, stuckAgeMs = 0, stuckWhere = '';
+L6569        let openProgressing = false;
+L6570        if (chat.turns && chat.turns.size) {
+L6571          const __turns = [...chat.turns.values()].filter(function (_t) { return _t && _t.startedAt; });
+L6572          if (__turns.length) {
+L6573            const __fp = __turns.map(__fpOf).join('|');
+L6574            const __prev = __progWatch.get(key);
+L6575            if (!__prev || __prev.fp !== __fp) __progWatch.set(key, { fp: __fp, at: now });
+L6576            const __idle = now - ((__progWatch.get(key) || {}).at || now);
+L6577            if (__idle < NO_PROGRESS_MS) openProgressing = true;
+L6578            if (!openProgressing) {
+L6579              const __oldestTurn = __turns.reduce(function (a, b) { return (a.startedAt || 0) <= (b.startedAt || 0) ? a : b; });
+L6580              let __hasRecentTool = false;
+L6581              try {
+L6582                const __activeTools = executionRuntime?.startedSnapshot?.(key);
+L6583                if (Array.isArray(__activeTools)) {
+L6584                  __hasRecentTool = __activeTools.some(function (__tool) {
+L6585                    const __startedAt = Number(__tool?.startedAt);
+L6586                    return Number.isFinite(__startedAt) && __startedAt > 0 && now >= __startedAt && now - __startedAt < 180000;
+L6587                  });
+L6588                }
+L6589              } catch (e) { }
+L6590              if (!__hasRecentTool && now - __oldestTurn.startedAt >= NO_PROGRESS_MS) {
+L6591                stuckAudit = __oldestTurn.meta ? __oldestTurn.meta.auditId : null;
+L6592                stuckAgeMs = now - __oldestTurn.startedAt;
+L6593                stuckWhere = 'noprogress';
+L6594                log('[stall] chat=' + key + ' idle=' + Math.round(__idle / 1000) + 's age=' + Math.round(stuckAgeMs / 1000) + 's');
+L6595              }
+L6596            }
+L6597          } else { __progWatch.delete(key); }
+L6598        } else { __progWatch.delete(key); }
+L6599        if (!stuckAudit && !openProgressing && oldest && now - (oldest.at || now) >= staleLimit) { stuckAudit = oldest.auditId; stuckAgeMs = now - (oldest.at || now); stuckWhere = 'queue'; }
+L6600        if (!stuckAudit && !openProgressing && typeof localTurns !== 'undefined' && localTurns) {
+L6601          try {
+L6602            const __lt = localTurns.get(key);
+L6603            if (__lt && __lt.startedAt) {
+L6604              const __lk = 'local:' + key;
+L6605              const __lfp = String(__lt.phase || '') + '|' + String(__lt.deliveryKey || '');
+L6606              const __lp = __progWatch.get(__lk);
+L6607              if (!__lp || __lp.fp !== __lfp) __progWatch.set(__lk, { fp: __lfp, at: now });
+L6608              const __lidle = now - ((__progWatch.get(__lk) || {}).at || now);
+L6609              if (__lidle >= 600000) { stuckAgeMs = __lidle; stuckWhere = 'local'; log('[stall] local chat=' + key + ' idle=' + Math.round(__lidle / 1000) + 's'); }
+L6610            }
+L6611          } catch (e) { }
+L6612        }
+
+清理流程（L6613–L6639，完整原文）：
+L6613        if (!stuckWhere) continue;
+L6614        watchdogClearing = true;
+L6615        try {
+L6616          log('watchdog: chat ' + key + ' turn ' + stuckWhere + ' ' + Math.round(stuckAgeMs / 1000) + 's stale, force clear');
+L6617          // [patch 2026-11-18] 清锁时同步掐断底层 onebot 超时悬挂的 Promise
+L6618          try {
+L6619            for (const [echo, call] of pendingCalls.entries()) {
+L6620              if (call && call.timer) clearTimeout(call.timer);
+L6621              if (call && call.reject) call.reject(Object.assign(new Error('watchdog force cleared'), { submitted: false, deliveryUnknown: true }));
+L6622            }
+L6623            pendingCalls.clear();
+L6624          } catch (e) { log('[patch] watchdog pendingCalls cleanup failed: ' + String(e && e.message || e)); }
+L6625          chat.pendingTurns = [];
+L6626          try { const __ab2 = __turnAborts.get(key); if (__ab2 && __ab2.abort) __ab2.abort(new Error('watchdog: no progress')); } catch (e) { log('[stall-abort] ' + String(e && e.message || e)); }
+L6627          try { if (typeof localTurns !== 'undefined' && localTurns) { const __lt2 = localTurns.get(key); if (__lt2 && __lt2.controller && __lt2.controller.abort) __lt2.controller.abort(); } } catch (e) { log('[stall-abort-local] ' + String(e && e.message || e)); }
+L6628          try { __progWatch.delete(key); __progWatch.delete('local:' + key); } catch (e) { }
+L6629          chat.inboundVersion = (chat.inboundVersion || 0) + 1;
+L6630          try { if (stuckWhere === 'exec') { lateExecWatch.set(key, { auditId: stuckAudit, at: Date.now(), until: Date.now() + 1800000 }); log('late-result watch armed audit=' + String(stuckAudit) + ' chat=' + key); } } catch (e) { log('late-result arm error: ' + String(e && e.message || e)); }
+L6631          if (chat.turns?.size) chat.turns.clear();
+L6632          try { for (const [tid, b] of turnOwner) if (b?.chat === chat) turnOwner.delete(tid); } catch {}
+L6633          try { const a = auditById(stuckAudit); if (a && ['queued','running'].includes(a.status)) { a.status='failed'; a.error='看门狗判定网络假死，已重置'; saveFeatures(); } } catch {}
+L6634          try { chat.sendChain = Promise.resolve(); } catch {}
+L6635          try { const __wsc = ...sessionController...; const __wsid = ...sessionId...; if (__wsc && __wsc.cancel && __wsid) { Promise.resolve(__wsc.cancel({ sessionId: __wsid })).catch(...); } ... } catch (e) { ... }
+L6636          try { const _wdId = sendSegments({ ...chat, turnKind: 'proactive', manualInitiative: true }, [{ type: 'text', data: { text: '网络卡顿已重置，请重发刚才那句～' } }]); ... } catch (e) { ... }
+L6637        } finally {
+L6638          watchdogClearing = false;
+L6639        }
+L6640      }
+L6641    } catch (e) {
+L6642      log('watchdog sweep 异常: ' + String(e?.message || e));
+L6643    }
+L6644  }
+
+判定链要点（源码实证）：
+1) 指纹进度：parts/visibleParts 数量 + 末段长度；指纹变则刷新 __progWatch.at；
+   __idle<240000 → openProgressing=true。
+2) 仅当 !openProgressing 才查工具快照；快照命中条件 L6586：startedAt 有效且
+   `now - startedAt < 180000`（写死 180s 窗口）。
+3) 清理条件 L6590：!__hasRecentTool 且 `now - oldestTurn.startedAt >= 240000` →
+   stuckWhere='noprogress'。
+4) 另有 queue（L6599，staleLimit）与 local（L6609，600000ms）两条独立分支。
+5) 清理动作：清 pendingCalls 并 reject → 清 pendingTurns → abort 取消 → 清指纹缓存 →
+   增 inboundVersion → 清 turns → 清 turnOwner → 审计置 failed → 重置 sendChain →
+   会话 cancel → 补发安抚文本。
+注：L6630 lateExecWatch 仅在 stuckWhere==='exec' 时挂载；本流程 stuckWhere 取值为
+    noprogress/queue/local，未出现 'exec' 取值，该挂载分支在当前流程中不触发。
+
+B6. settings.reliability 配置来源与结构（L1754 / L1885 / L8768）
+--------------------------------------------------------------------------------
+默认值 L1754：
+L1754  reliability: { mergeMs: 650, replyDelayMs: 3000 },
+
+持久化加载归一 L1885：
+L1885  reliability: { mergeMs: Number.isFinite(Number(parsed.reliability?.mergeMs)) ? Math.min(2000,Math.max(0,Number(parsed.reliability.mergeMs))) : 650, replyDelayMs: Number.isFinite(Number(parsed.reliability?.replyDelayMs)) ? Math.min(15000,Math.max(0,Number(parsed.reliability.replyDelayMs))) : 3000 },
+
+端点写入 L8768：
+L8768  if(route==='reliability'){const mergeMs=...;replyDelayMs=...;settings.reliability={mergeMs:...,replyDelayMs:...};saveSettings();return{ok:true};}
+
+结构实证：settings.reliability 实际仅含 mergeMs、replyDelayMs 两字段；
+不存在 staleSendMs、staleReadMs、sweepIntervalMs 配置项，runtime 相应值走代码默认
+（300000 / 1800000 / 30000）。echoCallMax/toolResultMaxChars/valueArrayMax 也从
+settings.reliability 读取但未在该对象结构内固化（L10835 缺省回退）。
+
+================================================================================
+C. 对照第二轮补丁草案（草案文件留存于同目录，此处仅做落点对照，不实施）
+================================================================================
+草案名称：watchdog长任务误杀修复_补丁草案_20261130.txt（已上传，指纹见下）。
+
+C1. REGISTERED_BRIDGE_TOOLS 白名单
+- 草案拟在 runtime 新增白名单 Set，含 13 个 A 类长等待工具：
+  bridge_browser, bridge_device, bridge_audio, bridge_watch, bridge_bilibili,
+  bridge_search, bridge_read, bridge_website_mcp, bridge_art, bridge_comfyui,
+  bridge_social_image, bridge_drawing, bridge_game。
+- 当前源码状态：runtime 中【不存在】该白名单；beginHost 只有 ADMIN + 前缀排除（A5）。
+- 草案落点：在 beginHost 排除判断之前增加“白名单命中 → begin”放行分支。
+
+C2. protectionUntil 计算与使用
+- 草案拟在 begin() 计算 `protectionUntil = now() + protectMs`，protectMs 按 effect 分层：
+  send/gesture 用 staleSendMs（默认 300000），其余用 staleReadMs（默认 1800000）。
+- 草案拟在 startedSnapshot() 回传 `{startedAt, protectionUntil}`。
+- 当前源码状态：item 无 protectionUntil 字段；快照行仅回传 startedAt（A8 L105）。
+
+C3. beginHost 白名单放行顺序（草案拟改 vs 当前现状）
+- 草案拟顺序：① delegated 委托 → ② 白名单命中 begin → ③ ADMIN/前缀排除 return → ④ 原生 begin。
+- 当前现状：① delegated 委托 → ② ADMIN/前缀排除 return → ③ 原生 begin（无白名单步）。
+- 约束（本轮取证复述）：草案不删除 ADMIN、不删除 /^bridge_/ 排除；纳入登记不绕过
+  register 包装器 check/gate 与 runtime policy.check/consume。
+
+C4. Watchdog 180s 固定窗口替换（草案拟改 vs 当前现状）
+- 当前：L6586 `now - __startedAt < 180000` 写死 180s。
+- 草案拟：改为 `now < protectionUntil`（缺字段回退 startedAt+180s），不再写死 180s。
+- 其余指纹进度判定、queue/local 分支、清理动作草案明确保持原样。
+
+================================================================================
+D. 已证实事实 与 当前无法验证事项
+================================================================================
+D1. 本机源码可证实
+- runtime 登记/收尾/回收/快照的完整状态机（A3–A8）。
+- Watchdog 从指纹判定、工具快照保护到清理的完整调用链（B5）。
+- 工具包装的登记调用点、shell 180s Promise.race、成功/超时/异常/取消收尾（B3/B4）。
+- settings.reliability 实际字段与缺省回退（B6）。
+- 7 个读取类工具在 L10889 先于 beginHost 被排除；其余再交 beginHost 二次判定。
+
+D2. 当前无法验证（宿主基座不可读，本轮不作推定）
+- tools.execute 底层子进程/远程调用真实生命周期与退出时机。
+- AbortSignal/取消是否真正传播到底层并终止执行。
+- tools/result 是否对各类原生工具可靠回调。
+- 非 shell 工具在宿主侧是否另有超时/心跳/保活；宿主层鉴权与超时。
+
+================================================================================
+E. 本轮取证结论（不下补丁结论）
+--------------------------------------------------------------------------------
+- 现有保护判定在 L6586 使用写死 180s 固定窗口；非 shell 工具桥接侧无对应 Promise.race
+  超时；bridge_ 前缀工具在 beginHost L61 统一排除，未进入 startedRegistry。
+- runtime 许可槽回收（sweepStale）按 send/gesture 300s、其余 1800s 分层；保护期限
+  若需调整，须由龙娘在设计评审中确定，本轮不自行设定。
+- 待龙娘读取本报告原始代码段后，给出可直接复制粘贴的实施指令；豆包侧仅按指令逐字
+  实施，不自行编写第四轮补丁、不改动 ADMIN/白名单/保护期限。
+================================================================================
