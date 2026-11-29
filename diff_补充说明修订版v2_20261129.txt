@@ -1,0 +1,178 @@
+原件: D:\iT\记忆保真调查\第六轮整改补充说明_修订版_20261129.txt
+修订版: D:\iT\记忆保真调查\第六轮整改补充说明_修订版v2_20261129.txt
+生成时间: 2026-11-29（第三轮反馈收紧 A：-File 参数；B：形态B 真实模板；C：UTC ticks 与 Local 边界）
+rawDiff=173（trim 后同口径，纯空格差异已归零）
+================================================================================
+-  第六轮整改补充说明·修订版（R6-2 / R6-3 / R6-4；第二轮反馈收紧 R6-3、R6-4）
++  第六轮整改补充说明·修订版 v2（R6-2 / R6-3 / R6-4；第三轮反馈收紧 R6-3 参数识别、
++  R6-3 形态 B 模板、R6-4 时间精度与 Local 边界）
+-  前序版本：第六轮整改补充说明_20261129.txt（原件保留，未覆盖、未删除）
+-  本轮修订：R6-3 取消路径尾段兜底，仅认完整绝对路径；R6-4 明确 DateTimeOffset
+-           偏移合法边界 -840~+840 分钟，偏移越界/格式无效/不可靠解析一律 unknown。
++  前序版本链：第六轮整改补充说明_20261129.txt（原件）→
++           第六轮整改补充说明_修订版_20261129.txt（第二轮修订，保留未覆盖、未删除）；
++           本版为修订版 v2，旧版本与旧 diff 均保留。
++  本轮修订（第三轮反馈，A/B/C 三项）：
++   A. R6-3 参数收紧：剔除 --File 识别形式，只认单横杠 -File（参数名大小写不敏感），
++      --File 列为反例；不得无依据扩大兼容范围。
++   B. R6-3 形态 B：按 native-desktop.js L18-22 实际生成的命令结构定义严格模板，
++      只识别符合真实模板的内层 powershell.exe … -File '<完整路径>' 调用；字符串、
++      注释、here-string、反引号转义、其他命令、多嵌套调用、--File 均为反例；不解码
++      base64，不扩大进程名集合与匹配范围。
++   C. R6-4 时间精度：删除 ToUnixTimeMilliseconds 比较方案，两侧归一后用 UTC ticks
++      （UtcDateTime.Ticks）精确比较；增加 500 微秒差必须 mismatch、Local 无效时间
++      与歧义时间无法唯一映射 UTC 一律 unknown 的隔离测试；保留 ±840 分钟边界、无
++      偏移 unknown、Unspecified unknown 与不设模糊容差全部规则。
+-   来源 2：native-desktop.js L18-19（DSH 原生 pwsh 委派分支），原文：
+-     const data=Buffer.from(JSON.stringify(input),'utf8').toString('base64'),
+-       script=fileURLToPath(new URL('./tools/desktop-action.ps1',import.meta.url));
+-     const command="[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"
+-       +data+"')) | & powershell.exe -NoLogo -NoProfile -NonInteractive "
+-       +"-ExecutionPolicy Bypass -File "+psQuote(script);
+-     外层经 tools.execute 的 pwsh 工具执行（L22）；输入以 base64 出现在命令串中，
+-     脚本路径以单引号包裹绝对路径，内嵌于 `-File` 之后。
++   来源 2：native-desktop.js L18-22（DSH 原生 pwsh 委派分支），原文：
++     L18 const data=Buffer.from(JSON.stringify(input),'utf8').toString('base64'),
++           script=fileURLToPath(new URL('./tools/desktop-action.ps1',import.meta.url));
++     L19 const command="[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"
++           +data+"')) | & powershell.exe -NoLogo -NoProfile -NonInteractive "
++           +"-ExecutionPolicy Bypass -File "+psQuote(script);
++     L22 外层经 tools.execute 的 pwsh 工具执行（arguments.command 为 L19 整段命令串）。
++     输入以 base64 出现在命令串中；脚本路径经 psQuote 以单引号包裹绝对路径，内嵌于
++     单横杠 `-File` 之后。内层被调用进程的真实命令模板固定为：
++       & powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File '<脚本绝对路径>'
+-   形态 B（native 分支外层 pwsh 进程；脚本路径嵌在 -Command 字符串内）：
+-     pwsh … -Command "… | & powershell.exe -NoLogo -NoProfile -NonInteractive
+-       -ExecutionPolicy Bypass -File '<脚本绝对路径>' …"
++   形态 B（native 分支外层 pwsh 进程；命令行为 L19 整段 command 串，内层套形态 A）：
++     pwsh … "<base64 解码管道> | & powershell.exe -NoLogo -NoProfile -NonInteractive
++       -ExecutionPolicy Bypass -File '<脚本绝对路径>'"
+-   command 文本，含 base64 输入串）与内层 powershell.exe（形态 A）。
++   command 文本，含 base64 输入串）与内层 powershell.exe（形态 A）。形态 B 的识别
++   对象是外层 pwsh 命令串中嵌套的内层 `powershell.exe … -File '<完整路径>'` 片段，
++   不得把外层整段 command 文本当作一条独立的脚本启动命令来匹配。
+-   2) 脚本识别必须按参数边界定位真实的 PowerShell 脚本执行参数 `-File`（前缀归一：
+-      `-File`/`--File`）及其后继路径参数：
++   2) 脚本识别必须按参数边界定位真实的 PowerShell 脚本执行参数，参数形式收紧为：
++        - 只接受单横杠 `-File`；参数名大小写不敏感（`-File`/`-file`/`-FILE` 等
++          仅大小写不同的写法等价）。本机实际调用源码（desktop-controller.js L22、
++          native-desktop.js L19）生成的均为 `-File`，不得无依据扩大兼容范围。
++        - 【删除 `--File` 识别形式】：`--File` 不是合法脚本执行参数；凡以 `--File`
++          引导其后路径的调用，一律不纳入，列入反例测试。
+-        - 形态 B：在 `-Command` 命令串内，按引号与分词边界识别真实的 `-File`
++        - 形态 B：在 L19 整段 command 串内，按引号与分词边界识别真实的 `-File`
+-        - 禁止对 `-Command` 整段文本做裸子串包含判定，也禁止把普通文本、
+-          其他参数值里出现的 `-File` 字样当作脚本执行参数。
++        - 禁止对整段 command 文本做裸子串包含判定，也禁止把普通文本、其他参数值
++          里出现的 `-File`/`--File` 字样当作脚本执行参数。
++   2-b) 形态 B 必须按真实命令模板严格识别（不得把 R6-1 通用命令行分词器当作完整
++      PowerShell 语法解析器）：
++        - 先依据 native-desktop.js L18-22 实际生成的命令结构定义严格模板，内层被
++          调用进程须符合：
++            `& powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy
++             Bypass -File '<完整绝对路径>'`
++        - 只识别符合上述实际生成模板的内层 `powershell.exe … -File '<完整路径>'`
++          调用；模板片段顺序、参数位、进程名任一不符，即不按形态 B 纳入。
++        - 不符合模板、含义不确定、无法安全解析的片段，一律不纳入观测样本。
++        - 不对命令串中的 base64 输入做解码；不扩大进程名集合，不扩大匹配范围。
+-        d. 被 base64/编码包裹、需解码后才出现脚本名的内容。
++        d. 被 base64/编码包裹、需解码后才出现脚本名的内容；
++        e. 单/双引号字符串字面量内出现的脚本路径或 `-File` 字样（非真实参数位）；
++        f. 注释（`#` 行注释或行内注释）中提及脚本名/路径/参数字样；
++        g. here-string（`@' ... '@` / `@" ... "@`）文本内的脚本路径或参数字样；
++        h. 反引号转义/续行（`` ` ``）拼接出的伪参数位，无法还原为真实 `-File` 位；
++        i. 其他命令或其他可执行文件（非模板内 powershell.exe 调用）提及目标脚本；
++        j. 多个嵌套调用/嵌套命令串中无法定位唯一真实 `-File` 参数位的情形；
++        k. `--File`（双横杠）引导其后路径的调用（见 2) 剔除形式）。
+-   S2  外层 pwsh `-Command "... -File 'D:\iT\dsh-im-bridge\tools\desktop-action.ps1'"`
+-        + TestTag match                                                  -> 纳入（形态 B）
++   S2  外层 pwsh command 串 `"<base64 解码管道> | & powershell.exe -NoLogo
++        -NoProfile -NonInteractive -ExecutionPolicy Bypass -File
++        'D:\iT\dsh-im-bridge\tools\desktop-action.ps1'"` + TestTag match
++                                                                         -> 纳入（形态 B，符合真实模板）
+-   S5  `-Command` 字符串内 base64 解码后才含脚本名（明文命令串无 -File 路径）  -> 不纳入
++   S5  外层命令串内 base64 解码后才含脚本名（明文命令串无 -File 路径）          -> 不纳入
+-   S12 `-Command "Write-Host 'D:\iT\dsh-im-bridge\tools\desktop-action.ps1'"`
++   S12 命令串内 `Write-Host 'D:\iT\dsh-im-bridge\tools\desktop-action.ps1'`
++   S14 `-file D:\iT\dsh-im-bridge\tools\desktop-action.ps1`（参数名小写，
++        大小写不敏感）+ TestTag match                                          -> 纳入（等价 -File）
++   S15 `--File D:\iT\dsh-im-bridge\tools\desktop-action.ps1`（双横杠形式）
++        + TestTag match                                                        -> 不纳入（--File 已剔除）
++   S16 内层 powershell 片段参数顺序错乱/缺少模板固定参数，不符合 L19 真实模板  -> 不纳入
++   S17 here-string（`@' ... '@`）内出现目标脚本路径与 `-File` 字样             -> 不纳入
++   S18 反引号续行/转义拼接出的伪 `-File` 参数位，无法还原为真实参数位           -> 不纳入
++   S19 多个嵌套调用/嵌套命令串，无法定位唯一真实 `-File` 参数位                  -> 不纳入
++   S20 字符串字面量（如 `Write-Host '-File <path>'`）内的 `-File` 与路径        -> 不纳入
+-          Kind=Local 这一事实）；
++          Kind=Local 这一事实）；换算前先检查本机时区中的无效时间与歧义时间：
++          · 无效时间：夏令时跳过区间内的 wall-clock 在本机时区不存在，无法映射
++            到唯一 UTC 时刻；
++          · 歧义时间：夏令时回拨区间内的同一 wall-clock 可映射到两个不同 UTC
++            偏移；
++          · 上述无法唯一映射到 UTC 的情形一律判 $null（unknown），不得擅自选取
++            其中某一偏移完成换算；
+-   5) 两侧都成功归一为带确定偏移的 DateTimeOffset 后，比较 UTC 时刻
+-      （UtcDateTime 或 ToUnixTimeMilliseconds 精确比较；不设模糊容差窗口，避免
+-      放宽归属）。
++   5) 两侧都成功归一为带确定偏移的 DateTimeOffset 后，比较 UTC 时刻：
++      - 删除 ToUnixTimeMilliseconds 作为精确比较方案（毫秒截断会把亚毫秒差
++        掩盖成相等）；两侧统一归一后，使用 UTC ticks 精确比较
++        （`UtcDateTime.Ticks` 完全相等方为 match）。
++      - 不设模糊容差窗口，避免放宽归属；ticks 不等即 mismatch。
++   T15 两侧归一后时刻仅相差 500 微秒（落在同一毫秒刻度内、UTC ticks 不等）  -> mismatch；
++        不得因毫秒精度相同而判 match
++   T16 Kind=Local，wall-clock 落在本机时区夏令时跳过区间（无效时间，不存在
++        唯一 UTC 映射）                                                          -> unknown
++   T17 Kind=Local，wall-clock 落在本机时区夏令时回拨区间（歧义时间，同一
++        wall-clock 对应两个 UTC 偏移）                                          -> unknown
+-   A. R6-3 脚本路径识别复用 R6-1 修复后的分词器；形态 B 的 `-Command` 字符串内
+-      按参数边界识别真实 `-File '<path>'` 片段（不做整段命令行裸子串包含，不引入
+-      base64 解码）；路径比对仅认完整绝对路径基线。
++   A. R6-3 脚本路径识别复用 R6-1 修复后的分词器；分词器仅承担参数边界切分，
++      不作为完整 PowerShell 语法解析器。形态 B 按 native-desktop.js L18-22 真实
++      命令模板，在 L19 整段 command 串内按参数边界识别真实 `-File '<path>'` 片段
++      （不做整段命令行裸子串包含，不引入 base64 解码）；参数只认单横杠 `-File`
++      （大小写不敏感），`--File` 不纳入；路径比对仅认完整绝对路径基线。
+-   C. R6-4 归一函数与 Test-BaselineValid、Get-AttributionCheck 共享；creationDate
+-      unknown 与 PID/PPID/TestTag 各要素独立标注，互不覆盖。
++   C. R6-4 归一函数与 Test-BaselineValid、Get-AttributionCheck 共享；两侧归一后用
++      UTC ticks（UtcDateTime.Ticks）精确比较，不用毫秒时间戳；Local 无效/歧义时间
++      判 unknown；creationDate unknown 与 PID/PPID/TestTag 各要素独立标注，互不
++      覆盖。
+-      真实命令行形式均纳入识别；路径比对仅认完整绝对路径
++      真实命令行形式均纳入识别；参数只认单横杠 `-File`（大小写不敏感），`--File`
++      剔除不纳入；形态 B 按 native-desktop.js L18-22 真实命令模板识别，分词器不作
++      完整 PowerShell 语法解析器；路径比对仅认完整绝对路径
+-      `tools\desktop-action.ps1` 兜底；其他盘符/目录/项目同名脚本、普通文本提及、
+-      参数值内嵌 `-File` 字样一律不纳入；不做命令行裸子串包含。
++      `tools\desktop-action.ps1` 兜底；其他盘符/目录/项目同名脚本、普通文本/字符串/
++      注释/here-string/反引号转义提及、其他命令、多嵌套调用、参数值内嵌 `-File`
++      字样一律不纳入；不做命令行裸子串包含；不解码 base64。
+-      不把 ±720 当通用最大范围；Kind=Local 换算 UTC 归一；Kind=Unspecified、
+-      无偏移输入、偏移越界、格式无效/不可靠解析一律 unknown；不设模糊时间容差。
++      不把 ±720 当通用最大范围；Kind=Local 换算 UTC 归一，无效时间/歧义时间无法
++      唯一映射 UTC 判 unknown；Kind=Unspecified、无偏移输入、偏移越界、格式无效/
++      不可靠解析一律 unknown；两侧归一后用 UTC ticks 精确比较，不用毫秒时间戳；
++      不设模糊时间容差；500 微秒差必须 mismatch。
+-      有两种形态（直接 powershell -File、外层 pwsh -Command 里套 -File）。以后
+-      只按参数边界认 `-File` 后面跟的脚本路径，而且必须跟完整绝对路径
+-      `D:\iT\dsh-im-bridge\tools\desktop-action.ps1` 完全对上才算；别的盘、
+-      别的目录、别的项目里同名的脚本不算，光在命令行随便哪个位置看到这个文件名
+-      或路径也不算，参数值里夹带 `-File` 字样同样不算。进程名单子不加，匹配不放宽。
++      有两种形态（直接 powershell -File、外层 pwsh 命令串里套内层 powershell
++      -File）。以后只按参数边界认单横杠 `-File` 后面跟的脚本路径（参数名大小写
++      无所谓，但双横杠 `--File` 不算），而且必须跟完整绝对路径
++      `D:\iT\dsh-im-bridge\tools\desktop-action.ps1` 完全对上才算；形态 B 只认
++      源码里真实生成的那套命令模板，分词器不当成完整 PowerShell 解析器。别的盘、
++      别的目录、别的项目里同名的脚本不算；光在命令行随便哪个位置看到文件名或
++      路径不算；字符串、注释、here-string、反引号转义、别的命令、多层嵌套里夹带
++      的 `-File` 字样，以及参数值里夹带的 `-File`/`--File` 字样同样不算。进程名
++      单子不加，匹配不放宽，base64 不解码。
+-      先统一换算成带时区的时间再比 UTC 时刻；偏移越界、格式写坏、解析不出来，
+-      以及没给偏移、时间类型是 Unspecified 的，一律记 unknown，绝不擅自当成本地
+-      时间，也不硬判不等。
++      先统一换算成带时区的时间，再用 UTC ticks（时钟刻度）一根一根对，不用毫秒
++      时间戳凑整；只差 500 微秒也算不等（mismatch）。偏移越界、格式写坏、解析
++      不出来，以及没给偏移、时间类型是 Unspecified 的，一律记 unknown；本机时区里
++      不存在的无效时间、会重复出现的歧义时间，没法唯一换算到 UTC，也记 unknown，
++      绝不擅自挑一个偏移，也不硬判不等。
