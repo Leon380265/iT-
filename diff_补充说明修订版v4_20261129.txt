@@ -1,0 +1,71 @@
+原件: D:\iT\记忆保真调查\第六轮整改补充说明_修订版v3_20261129.txt
+修订版: D:\iT\记忆保真调查\第六轮整改补充说明_修订版v4_20261129.txt
+生成时间: 2026-11-29（第五轮反馈：R6-3 形态 A 启动参数结构限定与映像名 powershell.exe 限定；保留已通过的 R6-2、形态 B 排除、R6-4 与既有安全边界）
+rawDiff=66（trim 后同口径，纯空格差异已归零）
+================================================================================
+-  第六轮整改补充说明·修订版 v3（R6-2 / R6-3 / R6-4；第四轮反馈：R6-3 形态 B 整体
+-  排除，保留已通过的 R6-3 参数收紧、R6-4 时间精度与 R6-2 双向脱敏口径）
++  第六轮整改补充说明·修订版 v4（R6-2 / R6-3 / R6-4；第五轮反馈：R6-3 形态 A 启动
++  参数结构与进程映像名限定，保留已通过的 R6-2、形态 B 排除与 R6-4 时间精度口径）
+-           第六轮整改补充说明_修订版v2_20261129.txt（第三轮修订，保留未覆盖、未删除）；
+-           本版为修订版 v3，旧版本与旧 diff 均保留。
+-  本轮修订（第四轮反馈，仅 R6-3 形态 B 口径调整；A、C、R6-2 维持 v2 已通过结论）：
++           第六轮整改补充说明_修订版v2_20261129.txt（第三轮修订）→
++           第六轮整改补充说明_修订版v3_20261129.txt（第四轮修订，保留未覆盖、未删除）；
++           本版为修订版 v4，旧版本与旧 diff 均保留。
++  本轮修订（第五轮反馈，仅 R6-3 形态 A 两个识别边界；R6-2、形态 B、R6-4 维持已通过结论）：
++   D. 形态 A 两个识别边界收紧（本轮新增）：
++     D1. 启动参数结构限定：不得只凭 token 序列任意位置出现 -File 且后继路径匹配即
++         纳入；必须符合本机真实源码确认的直接启动结构
++         `powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy
++         Bypass -File <完整绝对路径>`；参数顺序、固定参数及 -File 位置须符合实际
++         结构；结构不符或无法确定时不纳入，不得退化为任意位置查找 -File。
++     D2. 进程映像名限定：形态 A 的映像名仅认 powershell.exe（大小写不敏感）；
++         pwsh.exe / pwsh 不得经形态 A 规则纳入；native 分支外层 pwsh 继续按形态 B
++         整体 unsupported/excluded 处理；不扩大进程名集合。
+-        边界识别。
++        边界识别。映像名仅认 powershell.exe（大小写不敏感）；命令行必须符合上述
++        固定参数顺序与 -File 位置，结构不符或无法确定时不纳入。
+-   1) 进程名集合保持基线不变：pwsh.exe / powershell.exe / pwsh；不新增任何进程名。
++   1) 进程名枚举集合保持基线不变：pwsh.exe / powershell.exe / pwsh；不新增任何
++      进程名。形态 A 纳入规则的映像名白名单仅认 powershell.exe（大小写不敏感）；
++      pwsh.exe / pwsh 不得经形态 A 规则纳入，native 分支外层 pwsh 继续按形态 B
++      整体 unsupported/excluded 处理。
+-        - 形态 A：按命令行分词后的 token 序列，取 `-File` 后继第一个 token 作为
+-          脚本路径；
++        - 形态 A：命令行必须符合本机真实源码确认的直接启动结构
++          `powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy
++          Bypass -File <完整绝对路径>`；固定参数齐全、参数顺序与 `-File` 位置均须
++          与实际结构一致；在此结构内取 `-File` 后继第一个 token 作为脚本路径。
++          不得退化为在 token 序列任意位置查找 `-File`；结构不符或无法确定时不纳入。
+-        进程名 ∈ 既存集合  ∧  形态 A 命令行中 `-File` 引导的完整绝对路径与基线
+-        完全一致  ∧  TestTag match。形态 B 外层 pwsh 进程不进入该纳入条件。
++        映像名 = powershell.exe（大小写不敏感）  ∧  命令行符合 2) 的固定启动参数
++        结构  ∧  `-File` 引导的完整绝对路径与基线完全一致  ∧  TestTag match。
++        pwsh.exe / pwsh 不进入该纳入条件；形态 B 外层 pwsh 进程不进入该纳入条件。
++   S16 `powershell.exe -NoProfile -NoLogo -NonInteractive -ExecutionPolicy Bypass
++        -File D:\iT\dsh-im-bridge\tools\desktop-action.ps1`（固定参数顺序与真实
++        结构不一致）                                                          -> 不纳入
++   S17 `powershell.exe -NonInteractive -ExecutionPolicy Bypass -File
++        D:\iT\dsh-im-bridge\tools\desktop-action.ps1`（缺少 -NoLogo、-NoProfile
++        等固定参数）                                                           -> 不纳入
++   S18 `powershell.exe -Command "Write-Host '-File D:\iT\dsh-im-bridge\tools\
++        desktop-action.ps1'"`（使用 -Command 启动方式，文本中夹带 -File 与目标
++        路径）                                                                 -> 不纳入
++   S19 `pwsh.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File
++        D:\iT\dsh-im-bridge\tools\desktop-action.ps1`（pwsh.exe 直接 -File 与
++        目标路径）                                                             -> 不纳入形态 A
+-      `--File` 不纳入；路径比对仅认完整绝对路径基线。
++      `--File` 不纳入；路径比对仅认完整绝对路径基线。形态 A 映像名仅认
++      powershell.exe（大小写不敏感），pwsh.exe / pwsh 不经形态 A 纳入；命令行须
++      符合 `-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File` 的
++      固定参数顺序与 `-File` 位置。
+-   2) 是否确认 R6-3 仅形态 A 纳入：按参数边界定位真实 `-File` 引导参数及其路径；
++   2) 是否确认 R6-3 仅形态 A 纳入：映像名仅认 powershell.exe（大小写不敏感），
++      pwsh.exe / pwsh 不经形态 A 纳入；命令行须符合
++      `-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File` 的固定
++      参数顺序与 `-File` 位置；按参数边界定位真实 `-File` 引导参数及其路径；
++      而且只认 powershell.exe 这个映像名（大小写无所谓），pwsh.exe、pwsh 走
++      不了形态 A；命令行还得是源码里那套固定参数顺序（-NoLogo -NoProfile
++      -NonInteractive -ExecutionPolicy Bypass -File），参数缺了、顺序乱了，或者
++      用 -Command 启动、文本里夹带 -File 和路径，都不算。
