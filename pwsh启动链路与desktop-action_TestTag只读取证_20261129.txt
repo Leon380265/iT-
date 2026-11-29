@@ -1,0 +1,163 @@
+只读复核取证记录：pwsh 工具启动链路 + desktop-action.ps1 TestTag 核查
+========================================================================
+
+取证日期：2026-11-29（Asia/Shanghai）
+选中设备：client:582478:3950990851843482（Windows，pwsh 7.6.4）
+取证性质：只读取证。未修改任何代码；未编写方案；未运行监视器；未调用 Get-CimInstance；
+未枚举生产进程；未执行 C1–C6；未启动小鱼。
+
+一、合规边界与可读范围
+------------------------------------------------------------------------
+- 本轮只读对象：D:\iT 内自有源码、profiles/desktop/node_modules 内已安装业务包、
+  dsh-runtimes 运行时目录、dsh-home 配置/会话目录。
+- 未复制/修改/访问禁区（宿主注册表、第三方 vendor 内部、D:\大肥鱼保护 等）。
+- 秘密文件（.credentials.yaml、.env 等）未读取内容、未纳入上传。
+
+二、任务一：tools.execute({name:'pwsh'}) 对应工具的注册/实现/启动适配
+------------------------------------------------------------------------
+
+2.1 可读源码内可定位的调用点（D:\iT\dsh-im-bridge）
+
+| 序号 | 文件 | 函数/位置 | 行号 | 原文 |
+|------|------|-----------|------|------|
+| C1 | native-desktop.js | createNativeDesktop({getTools,getAgent}) 返回的 async(input,context) | L14 | export function createNativeDesktop({getTools,getAgent}){ |
+| C2 | 同上 | 校验 schema 含 pwsh | L17 | if(!tools?.execute\|\|!agent\|\|!tools.schemas(agent).some(t=>t.name==='pwsh'))return null; |
+| C3 | 同上 | base64 编码入参 + 解析 ps1 路径 | L18 | const data=Buffer.from(JSON.stringify(input),'utf8').toString('base64'),script=fileURLToPath(new URL('./tools/desktop-action.ps1',import.meta.url)); |
+| C4 | 同上 | 构造 command 串 | L19 | const command="[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"+data+"')) \| & powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "+psQuote(script); |
+| C5 | 同上 | 调宿主 tools.execute | L22 | let result;try{result=await tools.execute({name:'pwsh',arguments:{command,description:'Observe or operate the desktop through DSH',timeout_ms:40000},agent,signal:context.signal\|\|new AbortController().signal,parent,callId:'bridge-desktop-'+randomUUID()});}finally{delegations.delete(command);if(!delegations.size)desktopDelegations.delete(parent);} |
+| C6 | agent-capabilities.js | register('bridge_native',...) 内 async(args,context,exec) | L59 | const tools=ctx.get('tools'),schema=tools.schemas(exec.agent).find(t=>t.name===args.name);if(!schema)throw Error('当前DSH会话没有这个原生工具'); |
+| C7 | 同上 | 调宿主 tools.execute | L62 | const result=await tools.execute({name:args.name,arguments:args.arguments\|\|{},agent:exec.agent,signal:exec.signal,parent:exec,callId:'bridge-native-'+randomUUID()}); |
+
+tools 对象来源：C1 中 getTools() 即 index.js L11263 传入的 getTools:()=>ctx.get('tools')；
+C6/C7 直接 ctx.get('tools')。该对象由宿主基座注入，桥接层只拿到其
+register/schemas/execute 方法引用。
+
+2.2 桥接中间件：ctx.on('tools/execute')（index.js）
+
+- L10833 HOST_TOOL_TIMEOUT_MS=180_000
+- L10834 SHELL_TOOL_NAMES=new Set(['pwsh','bash','shell','powershell','cmd'])
+- L10858 ctx.on('tools/execute',async(exec,next)=>{
+- L10860–10881 对 shell 工具做 guard：
+  - L10864 Invoke-RestMethod/Invoke-WebRequest/iwr/irm 无 -TimeoutSec 拦截；
+  - L10868 curl 无 -m/--max-time 拦截；
+  - L10872 Copy-Item 拷图到 life-artifacts 拦截；
+  - L10876–10880 重复失败（≥2 次/600s）熔断拦截。
+- L10885 recordInvocation started。
+- L10889 hostToolCall=()=>apiModelScope.run({...},()=>next())；shellHostTool 用
+  Promise.race([rawHost, 180s 超时计时器])。
+- L10898 超时/异常收尾，recordInvocation failed。
+
+关键事实：中间件在 guard 与审计之后，通过 next() 把执行交回宿主基座链路；
+桥接自有代码不在此把 command 落成 pwsh.exe 子进程。
+
+2.3 桥接自有代码中直接 spawn/execFile 的进程（穷尽清单，非 shell 工具执行适配）
+
+| 序号 | 文件 | 行号 | 拉起对象 |
+|------|------|------|----------|
+| S1 | desktop-controller.js | L22 | spawnImpl('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',<desktop-action.ps1 绝对路径>],{windowsHide:true,stdio:['pipe','pipe','pipe']})；L28 child.stdin.end(JSON.stringify(input))。形态 A，不经 tools.execute。 |
+| S2 | index.js | L1192 | spawn local-model-server.mjs（本地模型服务） |
+| S3 | index.js | L1430 / L3495 | spawnSync python（图像处理） |
+
+除上述外，dsh-im-bridge 自有源码内未检出 spawn pwsh.exe / powershell.exe 落
+shell 命令的适配代码；未检出名为 pwsh 的工具注册 handler。
+
+2.4 可读范围内同名 pwsh 相关、但不属于执行适配的代码
+
+| 位置 | 性质 | 结论 |
+|------|------|------|
+| dsh-pet/lib/app.js L6682 pwshDetail(args)；L6703 if(name==='pwsh')return pwshDetail(args)（源码区 src/host/tool-detail/detail.ts） | 工具事件通知的展示文案查表：解析 args.command 的命令名/子命令返回前端文案 | 不注册工具、不 spawn 进程、不参与执行等待 |
+| dsh-pet/lib/app.js L7117 createDesktopSpawn(...)；L1197 HelperProcess.start()（L1217 spawn(command,args,{cwd,env,stdio,windowsHide})） | 拉起 Electron 桌面宠物 Helper 进程（electronPath + helperPath） | 与 pwsh 命令工具无关 |
+
+- dsh-volcengine-plugin：无 pwsh/powershell/spawn 命中。
+- dshmarket/lib/dsh-cli.js、gist.js：spawn 全部为 pnpm/git/gh 插件管理进程。
+- dsh-whale-widget：无 spawn/spawnSync 落命令进程。
+
+2.5 不可读 / 不在当前可读源码树的部分（边界事实）
+
+- tools 服务对象的 execute 本体、内置 pwsh/shell 工具的 schema 注册、最终如何
+  调用 pwsh.exe、argv/arguments 构造、子进程等待/退出码/取消信号传播逻辑：
+  属于基座 @deepseek-ai/dsh-base、@deepseek-ai/dsh-web-app
+  （profiles/desktop/package.json bundles L15–16），打包在 Electron 宿主应用内。
+
+可读范围核查结果：
+- profiles/desktop/node_modules 下无 @deepseek-ai 作用域目录（已列 scoped：
+  @andresaya、@anthropic-ai、@babel、@electron、@electron-internal、
+  @opentelemetry、@stablelib）。
+- dsh-runtimes/dsh-primary-runtime 仅含 node 24.21.0、pnpm 11.28.5、
+  python 3.12.14 运行时二进制与依赖，无基座工具执行 JS。
+- dsh-home/electron/resources 仅 default_app.asar（111073 B，Electron 默认壳）。
+- D:\iT 顶层 launcher/script/digital-life-core 自有目录：
+  digital-life-core/index.ts L4612 registerTool 注册自有器官工具
+  （organ_<器官>_<工具>，经 ctx.tools.register(defineTool(...))），
+  L4683 callTool 经宿主 ctx.tools.execute 调用其他工具；均无 pwsh 子进程拉起适配。
+
+- 宿主 Electron 应用安装目录本轮未做进程枚举或路径探查（合规：不枚举生产进程、
+  不访问禁区）。
+- 既有留档同一结论：
+  - Watchdog宿主运行时受控观测方案_20261128_v3.txt L18：execute 方法本体与
+    内置 pwsh/shell 工具的子进程等待逻辑不在当前可读源码树。
+  - DeepSeek终审材料_20261128/工具生命周期审查上下文.txt L246：未能在本文件
+    完整展开的调用链（如 tools.execute…）。
+- 本轮未用任何推测命令行代替真实实现；可读源码内未检出的部分，明确标注为
+  不可读/不在可读树，不补造 argv。
+
+2.6 可读源码内相关辅助函数/工具
+
+| 函数/标识 | 文件 | 行号 | 作用 |
+|-----------|------|------|------|
+| psQuote | native-desktop.js | L3 | 单引号转义：s=>"'"+String(s).replaceAll("'","''")+"'" |
+| desktopDelegations | native-desktop.js | L4 | WeakMap；parent→command→委托项；L7 nativeDesktopDelegation(exec) 校验身份 |
+| spawnImpl | desktop-controller.js | L6（参数，默认 spawn） | 可注入的子进程拉起器；L1 import {spawn} from 'node:child_process' |
+| echoToolCapSettings | index.js | L10835 | 回显限额配置（echoCallMax/toolResultMaxChars/valueArrayMax） |
+| capEchoValue | index.js | L10836 | 截断 value 内数组/长字符串 |
+| capEchoToolResult | index.js | L10845 | 截断工具结果 content/value |
+
+三、任务二：desktop-action.ps1 原始文件与 TestTag 核查
+------------------------------------------------------------------------
+
+3.1 文件指纹（原件与留档副本逐字节一致，match=True）
+
+- 路径：D:\iT\dsh-im-bridge\tools\desktop-action.ps1
+- 大小：10944 字节；LF 258；CR 0；UTF-8 BOM=True
+- MD5：F803D89D03892B28EFF065823825F2AC
+- SHA256：68893A60A61DA6D3C30AE45FD97879796F1E3AFC190832BABA3104F3F5EDDA76
+
+3.2 输入 JSON 读取字段
+
+- L7：$request=[Console]::In.ReadToEnd()|ConvertFrom-Json
+- 脚本读取并使用的字段：windowId、action、shortcut、x、y、button、double、
+  amount、text、key、focusWindowId、app、url、file。逐项对应行号：
+  - L73 windowId/action；L75 action；L107 shortcut；L157 app；L159 url；
+    L177 x/y；L179 button；L183 double；L189 x/y；L191 amount；L199 text；
+    L207 key；L225 focusWindowId；L243 file；L257 file/windowId。
+
+3.3 TestTag 核查结论
+
+- 对全文检索 TestTag / testTag / test_tag / Tag：0 命中。
+- 脚本既未读取输入 JSON 中的 TestTag 字段，也未在任何分支写入、比较、透传
+  TestTag。
+- 监视器脚本侧的 TestTag 解析（Resolve-TestTagFromCmdLine 等）不经过本脚本；
+  本脚本与 TestTag 归属判定无字段交集。
+
+3.4 完整原始文件
+
+- 原文独立文件：源码留档_20261129/desktop-action.ps1（字节级 Copy-Item，未做
+  文本重写；指纹同 3.1）。
+- 本记录不重复誊抄全文，以独立 ps1 文件为完整原文交付物；如需逐行复核，按
+  3.1 指纹回读原件/副本。
+
+四、秘密信息扫描结论
+------------------------------------------------------------------------
+- 本轮拟交付：desktop-action.ps1 原文副本、本取证记录 txt。
+- desktop-action.ps1 通读：无 API Key、Token、密码、私钥、连接串；L121 为快捷
+  方式目标可执行文件黑名单（cmd/powershell/pwsh/wscript/cscript/mshta/
+  rundll32/regsvr32），非凭据。
+- 本记录撰写过程未写入任何令牌/凭据；未读取 .credentials.yaml、.env 等秘密
+  文件内容。
+
+五、边界与未决
+------------------------------------------------------------------------
+- 本记录仅陈述事实与原文，不构成任何代码修改授权；未提出或实施代码改法。
+- 基座层 pwsh 工具 execute 本体与子进程等待/退出/取消传播逻辑，在获得明确授权
+  并取得基座可读产物之前，本轮不下结论。
+- 监视器脚本与生产源码的实际修改，仍须等待龙娘提供精确补丁并完成明确授权。
