@@ -1,0 +1,176 @@
+================================================================================
+Watchdog 补查 · pendingTurns / queue stale 定点源码核查报告（只读）
+生成时间：2026-11-30（CST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+性质：只读取证。未修改生产源码/配置/状态；未启动小鱼；未运行生产任务或监视器；
+      未调用 CIM、未枚举进程。
+基线指纹（复核未变）：
+  index.js             951455 B  MD5 026077082ABCEC25D9D580EA14FC0D69
+                       SHA256 BB8895F3CB57F51789097743CF940A7187DFCEA8431C29466B6B9A4C3B6B06EB
+  execution-runtime.js 9971  B  MD5 70F74448245833642941F4CB9A067957
+                       SHA256 A0A59D9F68420E73D7FA6FACBF0A793A9300FF858E18E92D82EF7FCB18197DC2
+================================================================================
+
+0. 术语与定位
+--------------------------------------------------------------------------------
+- pendingTurns：挂在 chat 对象上的排队元数据数组（不是已开始执行的 turn）。
+- chat.turns：Map，键=宿主 turn id，值=已被 turn/start 事件接纳的执行中轮次记录。
+- Watchdog 扫描周期：10000ms（index.js L11423 `setInterval(watchdogSweep,10000)`）。
+- 三条卡死分支：noprogress（执行轮次无进度）、queue（排队项陈旧）、local（本地轮次卡死）。
+
+--------------------------------------------------------------------------------
+1. pendingTurns 在哪里创建、加入、删除？（完整调用链）
+--------------------------------------------------------------------------------
+
+1.1 初始化 / 兜底建数组
+- L10786 面板 chat 构造：`pendingTurns:[]`。
+- L7205 通用兜底：`chat.turns ??= new Map(); chat.pendingTurns ??= []; chat.sendChain ??= Promise.resolve();`
+- L6710 user 入队前：`live.pendingTurns = live.pendingTurns || [];`
+- L7232 proactive 入队前：`chat.pendingTurns = chat.pendingTurns || [];`
+
+1.2 加入（push）——共三处
+(A) 用户消息入队（L6711–L6723，user 类，带 at 字段）：
+L6711  live.pendingTurns.push({
+L6712    kind: 'user',
+L6713    speakerId: String(payload.user_id || chat.userId || ''),
+L6714    routeKey: chat.key,
+L6715    sessionId,
+L6716    inboundVersion: live.inboundVersion || 0,
+L6717    text,
+L6718    userWords: payload._bridgeMemoryUserText || '',
+L6719    at: Date.now(),
+L6720    auditId: audit.id,
+L6721    allowSideEffects: true,
+L6722    mediaVerification: null,
+L6723  });
+
+(B) 主动发言入队（L7235，proactive 类，**不带 at 字段**）：
+L7235  chat.pendingTurns.push({ kind: 'proactive', text: cue, routeKey: chat.key,
+        speakerId: String(chat.userId || ''), lifeJobId: options.lifeJob?.id || '',
+        finalDeliveryReview: ..., mediaIntent, sharingPlan, allowSideEffects: false,
+        inboundVersion: chat.inboundVersion || 0, manualInitiative: ...,
+        qzoneOnly: ..., qzoneVisitToken: ..., contactEpisode: randomUUID(),
+        initiativeAccountId: ..., initiativePersonaId: ... });
+
+(C) 面板只读检测入队（L11282，user 类，**不带 at 字段**）：
+L11282  meta={kind:'user',...};chat.pendingTurns||=[];chat.pendingTurns.push(meta);
+
+1.3 取出 / 删除（shift / filter / pop / 清空）
+- 出队（turn/start 接纳）：L6848
+  `if (chat.pendingTurns?.length) { meta = chat.pendingTurns.shift(); owner = chat; }`
+- 失败回滚 filter（按 auditId 移除本笔）：
+  L6759（TURN_TIMEOUT）：`liveT.pendingTurns = liveT.pendingTurns.filter(meta => meta.auditId !== queuedAuditId);`
+  L6776（prompt 失败）：`live?.pendingTurns = liveT.pendingTurns.filter(meta => meta.auditId !== queuedAuditId);`
+- proactive 失败回滚 pop：L7259 `if (chat.pendingTurns?.at(-1)?.kind === 'proactive') chat.pendingTurns.pop();`
+- 面板检测 finally 清理：L11287 `chat.pendingTurns = chat.pendingTurns.filter(x=>x!==meta);`
+- 整队清空：
+  L6625（Watchdog 清理）：`chat.pendingTurns = [];`
+  L5643（换本子释放旧锁）：`oldChat.pendingTurns = []; oldChat.turns = new Map();`
+  L2052（切本地/API 模式）：`chat.pendingTurns=[]; chat.turns?.clear();`
+  L2101（停止/清空）：`chat.pendingTurns=[]; chat.turns?.clear(); ...`
+  L11713（睡眠/取消）：`chat.pendingTurns=[];`
+
+--------------------------------------------------------------------------------
+2. 正在执行的 turn 是否仍然存在于 pendingTurns？
+--------------------------------------------------------------------------------
+结论：正常路径下，执行中的 turn **不在** pendingTurns。
+- 时序：user/proactive 消息先 push 进 pendingTurns（排队）→ 调用 sessionController.prompt
+  （L6739 / L7253）→ 宿主随后回调 `turn/start` 事件 → L6848 立即 `shift()` 取出 meta，
+  并在 L6860 `chat.turns.set(event.data.turn, turn)` 登记到执行轮次 Map。
+- 即：pendingTurns 保存“已入队、尚未被 turn/start 接纳”的排队项；一旦 turn/start 到达，
+  该项即出队，后续执行状态由 chat.turns 承载。
+- 反例（滞留条件）：若 turn/start 事件未到达（宿主假死、事件丢失、会话未就绪），消息会
+  滞留在 pendingTurns 中；此时它既不在 chat.turns，又停在排队数组，属于“排队卡死”。
+- 并发守卫：L7220 主动发言前置 `chat.turns?.size || chat.pendingTurns?.length` 为真即返回；
+  user 入队所在 admit 路径受 single-flight 守卫约束，正常同会话不堆积第二项执行中任务。
+
+--------------------------------------------------------------------------------
+3. queue stale 分支的 oldest.at 代表排队时间还是执行时间？
+--------------------------------------------------------------------------------
+源码：
+L6550  const pending = chat.pendingTurns || [];
+L6552  const oldest = pending.length ? pending.reduce((a,b)=>(a.at||0)<=(b.at||0)?a:b):null;
+L6599  if (!stuckAudit && !openProgressing && oldest && now - (oldest.at || now) >= staleLimit) { ... }
+
+- oldest.at 语义 = **入队（排队）时刻**，不是执行开始时间。
+  - user 项：L6719 `at: Date.now()`，push 当时的入队时间。
+  - proactive 项：L7235 **无 at 字段**；L6599 `oldest.at || now` 回退为当前 now，
+    于是 `now - (oldest.at||now) ≈ 0`，恒不满足陈旧阈值（该项在 queue 口径下永不过期）。
+  - 面板检测项：L11282 同样无 at，回退 now。
+- 因此 queue 分支度量的是“排队项在队列里挂了多久”，与该项后来是否开始执行、执行了多久无关。
+
+--------------------------------------------------------------------------------
+4. queue stale 的 300s / 600s 判断是否可能清理正在执行的长任务？
+--------------------------------------------------------------------------------
+阈值口径：
+L6547  const STALE_MS = 300000;
+L6553  const rotatedAt = justRotatedAt.get(key) || 0;
+L6554  const staleLimit = (now - rotatedAt < 600000) ? 600000 : STALE_MS;
+
+- 正常执行中：执行轮次在 chat.turns，不在 pendingTurns（见第 2 节）；queue 分支遍历的是
+  pendingTurns，不会直接命中正在执行的那一笔。
+- 风险情形（需如实标注）：
+  (a) 事件滞留：turn/start 未到达，排队项滞留 pendingTurns 超过 staleLimit（默认 300s；
+      换本子后 10 分钟内为 600s），会被 queue 分支判陈旧并清理。这是设计针对“排队卡死”，
+      但在“宿主已开始执行、仅事件链路丢包”的情形下，可能误伤已开始的长任务。
+  (b) 同会话后续排队消息：执行中若另有新消息排队，oldest.at 是新消息自身入队时间，
+      不受旧长任务执行时长影响；queue 判定不回溯到 chat.turns 里的执行轮次。
+- 关键事实：queue 分支判定条件（L6599）**不读取 startedSnapshot / 工具登记状态**，
+  工具快照保护（noprogress 分支 L6582–6588）对 queue 分支没有任何抑制作用（见第 7 节）。
+
+--------------------------------------------------------------------------------
+5. noprogress、queue、local 三条路径之间的相互影响
+--------------------------------------------------------------------------------
+短路与互斥（源码顺序）：
+- 公共前置：三条都先要求 `!openProgressing`（L6577 指纹有进度则 openProgressing=true）。
+- 顺序短路：
+  1) noprogress：L6578 `if (!openProgressing)` 内查工具快照；L6590 满足则置
+     stuckAudit/stuckAgeMs/stuckWhere='noprogress'。
+  2) queue：L6599 `if (!stuckAudit && !openProgressing && oldest && ...)`；仅当 noprogress
+     未命中时才评估。
+  3) local：L6600 `if (!stuckAudit && !openProgressing && typeof localTurns... )`；仅当前两者
+     未命中才评估。
+- 先命中者占据 stuckWhere；L6613 `if (!stuckWhere) continue;` 之后进入统一清理。
+- 清理动作三条共用同一套（L6615–L6636）：清 pendingCalls 并 reject → pendingTurns=[] →
+  abort 取消 → 清 __progWatch 指纹 → inboundVersion+1 → 清 turns → 清 turnOwner →
+  审计置 failed → 重置 sendChain → sessionController.cancel → 补发安抚文本。
+- 相互影响要点：
+  - openProgressing=true 时，三条全部跳过。
+  - 一条命中后，其余两条不再评估（stuckAudit 已存在）。
+  - 三条共用清理副作用；清理后 turns/pendingTurns 被清空，后续轮次需重新入队。
+
+--------------------------------------------------------------------------------
+6. EXEC_STALE_MS=900000 是否实际使用？
+--------------------------------------------------------------------------------
+- 定义：L6555 `const EXEC_STALE_MS = 900000; // [patch 2026-11-24] executing turn stale after 15min`
+- 全文件检索：除 L6555 定义处外，**无任何引用**。
+- 结论：EXEC_STALE_MS 当前是死常量，未参与 noprogress/queue/local 任何判定。执行轮次的
+  陈旧判定实际走 NO_PROGRESS_MS=240000（noprogress）与 local 600000（local），不存在
+  “执行轮次 15 分钟独立超时”的现行分支。
+
+--------------------------------------------------------------------------------
+7. 若工具快照保护生效，queue stale 分支是否仍能触发清理？
+--------------------------------------------------------------------------------
+结论：**仍能独立触发。**
+- noprogress 分支的工具保护：L6582–6588 取 `executionRuntime.startedSnapshot?.(key)`，
+  `__hasRecentTool` 为真则在 L6590 阻止 noprogress 命中。
+- queue 分支：L6599 条件为 `!stuckAudit && !openProgressing && oldest && now-(oldest.at||now)>=staleLimit`，
+  全程**未查询** `__hasRecentTool` 或 startedSnapshot。
+- 因此：即使某长任务工具登记仍在、受 noprogress 快照保护，只要 pendingTurns 中存在
+  滞留超过 staleLimit 的排队项，queue 分支仍可独立进入清理；快照保护不会阻断 queue 路径。
+- 补充：local 分支同样不查工具快照（L6600–6612 只读 localTurns 的 phase/deliveryKey 指纹）。
+
+--------------------------------------------------------------------------------
+8. 本轮可证实 / 不可证实边界
+--------------------------------------------------------------------------------
+可由本机源码证实：
+- pendingTurns 的创建、三处入队、各取出/回滚/清空路径与字段口径（第 1、3 节）。
+- 执行中 turn 与 pendingTurns 的分离时序（第 2 节）。
+- queue/local 分支不消费工具快照保护；EXEC_STALE_MS 未被引用（第 6、7 节）。
+
+不可由桥接层源码证实（宿主基座不可读，不作推定）：
+- turn/start 事件是否一定会到达、到达延迟；宿主事件链路可靠性。
+- 排队项滞留期间底层是否已开始执行、是否在产出进度。
+- 宿主 tools 框架是否按 definition.timeoutMs 真正取消；取消信号是否传播到底层子进程/远程调用。
+- 宿主侧是否另有独立的执行轮次超时/心跳/保活。
+================================================================================
