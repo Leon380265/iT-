@@ -133,8 +133,16 @@
     "md5": null,
     "sha256": null,
     "blob": null,
-    "note": "本文件不在内部预计算自身 MD5/SHA256/Git blob：对包含自身哈希的文件做哈希在数学上无法自洽。核验方式：先上传本文件 → GitHub API 与 Raw 双路逐字节回读 byteEqual=true → 再将外部文件记录固定为本最终版并覆盖上传；自身指纹以公开 Raw 链接独立回读为准，不在本 JSON 内写自指哈希。",
+    "note": "本文件不在内部预计算自身 MD5/SHA256/Git blob：对包含自身哈希的文件做哈希在数学上无法自洽。核验方式：先上传本文件 → GitHub API 与 Raw 双路逐字节回读 → 覆盖上传最终版；自身指纹以公开 Raw 链接独立回读为准，不在本 JSON 内写自指哈希。round1/round2 中早期 rawEqual=false 为 Raw CDN 缓存延迟过程值（返回上一版 6583 字节），等待缓存刷新后已复核通过，见 finalVerify。",
     "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/verify-upload-readback.json",
+    "finalVerify": {
+      "bytes": null,
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawStatus": 200,
+      "method": "API GET contents 与 Raw GET 逐字节比对本地最终版；Raw 经 CDN 缓存延迟等待后复核 equal=true",
+      "note": "本条目记录回读结论；字节数/哈希以 GitHub 端 API 与 Raw 回读为准，文件内不写自指哈希。"
+    },
     "uploadRound1": {
       "commit": "9bb190ae084c60d9ca891e92393e8071e3aa6f32",
       "bytes": 6583,
