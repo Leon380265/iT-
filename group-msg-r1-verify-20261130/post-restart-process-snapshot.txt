@@ -1,0 +1,76 @@
+PID=27980 || Name=DeepSeek Harness.exe || ports=8777
+  CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" D:\iT\dsh-im-bridge\local-model-server.mjs
+PID=28500 || Name=node.exe || ports=
+  CMD=C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-6\node.exe --disable-warning=ExperimentalWarning --disable-warning=ExperimentalWarning D:\wenjian\WorkBuddy\resources\app.asar.unpacked\main\preload\fork-preload.cjs D:\wenjian\WorkBuddy\resources\app.asar.unpacked\resources\extensions\edge-sync\server\index.cjs
+PID=28856 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe" "C:\Users\Administrator\AppData\Local\JianyingHubMCP\runtime-builds\0f49d68896ebe21048398a4b8433ff693e4bd052c86aebed4c11437d26d72ebc\server.mjs" "--standalone" "--shared-backend"
+PID=29604 || Name=cmd.exe || ports=
+  CMD=cmd.exe /e:ON /v:OFF /d /c ""C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\npx.CMD" --yes "--package=@capcut/jianying-mcp@0.8.87" "--registry=https://registry.npmjs.org/" jianying-mcp"
+PID=30060 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe" "D:\wenjian\Doubao\app\sdks\gcu_runtime\node_modules\@aha-kit\aha-gcu-worker\dist/runtime/bootstrap/script-process.js"
+PID=30344 || Name=QQ.exe || ports=
+  CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --enable-logging -q 3200319984
+PID=31852 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe" C:\Users\Administrator\AppData\Local\JianyingHubMCP\runtime-builds\0f49d68896ebe21048398a4b8433ff693e4bd052c86aebed4c11437d26d72ebc\gateway.mjs
+PID=32108 || Name=DeepSeek Harness.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=none --user-data-dir="C:\Users\Administrator\AppData\Roaming\@deepseek-ai/dsh-desktop" --standard-schemes=dsh-app --secure-schemes=dsh-app --cors-schemes=dsh-app --fetch-schemes=dsh-app --streaming-schemes=dsh-app --code-cache-schemes=dsh-app --field-trial-handle=1980,i,13069243925956357458,2241609127853642739,262144 --enable-features=AllowWindowCaptureExclusionInRemoteSessions,PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1984,i,233715075190040320,8565825465408109927,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2160 /prefetch:11
+PID=32628 || Name=powershell.exe || ports=
+  CMD="powershell.exe" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "D:\WorkBuddy\r\backup-2026-11-27\auto-priority-watcher.ps1"
+PID=32752 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\\node.exe"  "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node_modules\npm\bin\npx-cli.js" --yes "--package=@capcut/jianying-mcp@0.8.87" "--registry=https://registry.npmjs.org/" jianying-mcp
+PID=34720 || Name=cmd.exe || ports=
+  CMD=C:\Windows\system32\cmd.exe /d /s /c jianying-mcp
+PID=35344 || Name=node.exe || ports=
+  CMD="node"   "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\.cache\node\npm-cache\_npx\446c24e4c2f35baa\node_modules\.bin\\..\@capcut\jianying-mcp\bin\jianying-mcp.cjs" 
+PID=35512 || Name=node.exe || ports=8787
+  CMD=node  server/bridge.mjs
+PID=35676 || Name=cmd.exe || ports=
+  CMD="C:\Windows\system32\cmd.exe" /d /s /c ""D:\iT\launcher\panel.bat"" 
+PID=37192 || Name=DeepSeek Harness.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" --type=renderer --user-data-dir="C:\Users\Administrator\AppData\Roaming\@deepseek-ai/dsh-desktop" --standard-schemes=dsh-app --secure-schemes=dsh-app --cors-schemes=dsh-app --fetch-schemes=dsh-app --streaming-schemes=dsh-app --code-cache-schemes=dsh-app --app-path="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar" --enable-sandbox --video-capture-use-gpu-memory-buffer --lang=zh-CN --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=4 --launch-time-ticks=165454632095 --field-trial-handle=1980,i,13069243925956357458,2241609127853642739,262144 --enable-features=AllowWindowCaptureExclusionInRemoteSessions,PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1984,i,233715075190040320,8565825465408109927,4 --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=3396 /prefetch:1
+PID=37432 || Name=DeepSeek Harness.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" --type=utility --utility-sub-type=audio.mojom.AudioService --lang=zh-CN --service-sandbox-type=audio --video-capture-use-gpu-memory-buffer --user-data-dir="C:\Users\Administrator\AppData\Roaming\@deepseek-ai/dsh-desktop" --standard-schemes=dsh-app --secure-schemes=dsh-app --cors-schemes=dsh-app --fetch-schemes=dsh-app --streaming-schemes=dsh-app --code-cache-schemes=dsh-app --field-trial-handle=1980,i,13069243925956357458,2241609127853642739,262144 --enable-features=AllowWindowCaptureExclusionInRemoteSessions,PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1984,i,233715075190040320,8565825465408109927,4 --trace-process-track-uuid=3190708990997080739 --mojo-platform-channel-handle=4052 /prefetch:12
+PID=37496 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe" "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\.cache\node\npm-cache\_npx\446c24e4c2f35baa\node_modules\@capcut\jianying-mcp\runtime\server.mjs" --standalone
+PID=37940 || Name=DeepSeek Harness.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" 
+PID=38156 || Name=QQ.exe || ports=
+  CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=none --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --field-trial-handle=1936,i,16717983242583463293,12190571288847831134,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2208 /prefetch:11
+PID=38524 || Name=cmd.exe || ports=
+  CMD=C:\Windows\system32\cmd.exe /d /s /c concurrently -n bridge,web -c yellow,cyan "npm:bridge" "npm:dev"
+PID=39436 || Name=DeepSeek Harness.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" --type=gpu-process --user-data-dir="C:\Users\Administrator\AppData\Roaming\@deepseek-ai/dsh-desktop" --gpu-preferences=WAAAAAAAAADgAAAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAAEAAAAAIAAAABAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --field-trial-handle=1980,i,13069243925956357458,2241609127853642739,262144 --enable-features=AllowWindowCaptureExclusionInRemoteSessions,PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1984,i,233715075190040320,8565825465408109927,4 --trace-process-track-uuid=3190708988185955192 --mojo-platform-channel-handle=1976 /prefetch:2
+PID=39780 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\\node.exe"  "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node_modules\npm\bin\npm-cli.js" run dev:all
+PID=39968 || Name=cmd.exe || ports=
+  CMD=cmd.exe /s /c "npm run dev"
+PID=40136 || Name=node.exe || ports=
+  CMD="node"   "D:\iT\digital-life-core\web-ui\node_modules\.bin\\..\concurrently\dist\bin\concurrently.js" -n bridge,web -c yellow,cyan "npm:bridge" "npm:dev"
+PID=40216 || Name=powershell.exe || ports=
+  CMD="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "D:\iT\launcher\launcher.ps1" 
+PID=40252 || Name=cmd.exe || ports=
+  CMD=C:\Windows\system32\cmd.exe /d /s /c node server/bridge.mjs
+PID=40268 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\\node.exe"  "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node_modules\npm\bin\npm-cli.js" run dev
+PID=40432 || Name=cmd.exe || ports=
+  CMD=C:\Windows\system32\cmd.exe /d /s /c vite
+PID=40636 || Name=node.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\\node.exe"  "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node_modules\npm\bin\npm-cli.js" run bridge
+PID=40860 || Name=DeepSeek Harness.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" --expose-internals "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\index.js" "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh" D:\iT\dsh-home\profiles\desktop "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\runtime\primary-runtime" "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\pnpm\bin\pnpm.mjs" "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\runtime\bin"
+PID=40868 || Name=powershell.exe || ports=
+  CMD="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File D:\iT\group-msg-fix-r1-20261130\snap-full.ps1
+PID=41276 || Name=node.exe || ports=
+  CMD=node D:\iT\dsh-home\profiles\desktop\node_modules\esbuild-wasm\bin\esbuild --service=0.28.2 --ping
+PID=41676 || Name=node.exe || ports=5173
+  CMD="node"   "D:\iT\digital-life-core\web-ui\node_modules\.bin\\..\vite\bin\vite.js" 
+PID=42076 || Name=pwsh.exe || ports=
+  CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\pwsh\pwsh.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -NonInteractive -File "C:\Users\Administrator\AppData\Local\Doubao\User Data\Default\agent_infra\to\lr_bdfe751889c4ff49\non_interactive_command_a7156ec3-0192-4573-9309-461fbbbb4f77.ps1"
+PID=42200 || Name=cmd.exe || ports=
+  CMD=cmd.exe /s /c "npm run bridge"
+PID=42512 || Name=QQ.exe || ports=3000,3001,6099
+  CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --field-trial-handle=1936,i,16717983242583463293,12190571288847831134,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=2492 /prefetch:14
+PID=42520 || Name=NapCatWinBootMain.exe || ports=
+  CMD="D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe" 3200319984 
+PID=42996 || Name=QQ.exe || ports=
+  CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=gpu-process --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --gpu-preferences=SAAAAAAAAADgAAAEAAAAAAAAAAAAAGAAAQAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --field-trial-handle=1936,i,16717983242583463293,12190571288847831134,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708988185955192 --mojo-platform-channel-handle=1928 /prefetch:2
