@@ -1,0 +1,70 @@
+Watchdog 第一轮正式修复补丁 · 交付索引
+================================================
+批次目录：watchdog-round5-patch-implementation-20261130/
+仓库：https://github.com/Leon380265/iT- （分支 main）
+日期：2026-11-30
+回读校验：7/7 文件 Raw 回读 MATCH（大小 / MD5 / SHA256 逐字节一致）。
+
+一、交付清单（Raw 直链 + 指纹）
+------------------------------------------------
+
+1. index.js（改后完整源码）
+   大小：954580 B  行数：12032  行尾：CRLF
+   MD5：    1774EDF3DCFAD12E8CBFBED7DBC166AF
+   SHA256： 308115B4591514FE5A76EE0491425685A80211259D100333FCA84CDFF1DC7DD0
+   Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-implementation-20261130/index.js
+
+2. agent-capabilities.js（改后完整源码）
+   大小：35363 B  行数：122  行尾：LF
+   MD5：    F05CA5E90D1BE0CF43D4B28FCA942A39
+   SHA256： DE04AC2687E5025EBE0A6FA61A91BD258014A66DE5B9B5ADCEA44A633B841312
+   Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-implementation-20261130/agent-capabilities.js
+
+3. diff-index.js.diff（index.js 修改前后完整 unified diff）
+   大小：15381 B
+   MD5：    3134407A80DF09E5A1CA2B2C3E2E6892
+   SHA256： 873E56F16144C02D40CB9BE5320E08336CC2D5B4560A38C4DD452A7E2D6FA08C
+   Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-implementation-20261130/diff-index.js.diff
+
+4. diff-agent-capabilities.js.diff（capabilities 修改前后完整 unified diff）
+   大小：4825 B
+   MD5：    600275C1C13039043C1B24BB2DDD4465
+   SHA256： 91BBD14B85EF5EFCF4D9A27032C5BB07B5CBAA82ABECF309A9366C2862B071BA
+   Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-implementation-20261130/diff-agent-capabilities.js.diff
+
+5. 修改实施报告_20261130.txt
+   大小：8655 B
+   MD5：    C4B13CEBB29D9F282F4DC36A8C27217F
+   SHA256： 0667B0B12BD1341F8D7FE91ED29006DB4C615E543ECE18316655F3D59C3E7087
+   Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-implementation-20261130/修改实施报告_20261130.txt
+
+6. 离线测试报告_20261130.txt
+   大小：5438 B
+   MD5：    8B24B2A8794A93749DF91F18CB5551BB
+   SHA256： F670969AB9D9F406A59396C408AB4B0CB148026524DD0BFCF75A82885C6EB771
+   Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-implementation-20261130/离线测试报告_20261130.txt
+
+7. 指纹清单_20261130.txt（修改前基线/备份 与 修改后指纹对照）
+   大小：1276 B
+   MD5：    FCC549F8395736D9D7BC527D5C383AAE
+   SHA256： F19EEA9591F7B57404AEF2C95441053F4B0F25E7A5BFF22EE9B776BB63FA8AD2
+   Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-implementation-20261130/指纹清单_20261130.txt
+
+二、本地备份（修改前逐字节副本）
+------------------------------------------------
+D:\iT\watchdog-round5-patch-20261130\backup\
+  - index.js（基线指纹 MD5 026077082ABCEC25D9D580EA14FC0D69）
+  - agent-capabilities.js（基线指纹 MD5 2577B8BCCF8550005B225A6086E9B33E）
+
+三、测试与验收结论
+------------------------------------------------
+  - 语法检查：node --check 两文件均通过。
+  - 保护/队列离线用例：19/19 通过。
+  - 登记收尾 + ComfyUI signal 静态检查：25/25 通过。
+  - Diff 统计：index.js +110 -9；agent-capabilities.js +1 -1；合计 +111 -10。
+  - 凭据扫描：0 命中；无补丁范围外改动；UTF-8 无 BOM，行尾保持原样。
+  - 第五轮只读取证目录 watchdog-round5-source-review-20261130/ 未被覆盖。
+
+四、边界声明
+------------------------------------------------
+本轮未启动小鱼、未部署、未运行生产任务、未发起真实 ComfyUI 请求。等待龙娘终审。
