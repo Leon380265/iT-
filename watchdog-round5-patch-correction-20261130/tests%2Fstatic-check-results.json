@@ -1,0 +1,163 @@
+{
+  "total": 26,
+  "passed": 26,
+  "failed": 0,
+  "results": [
+    {
+      "name": "D1 登记 set 仅一处",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "D2 移除登记 delete 共三处(release闭包/F成功/G非超时catch)",
+      "actual": 3,
+      "expected": 3,
+      "pass": true
+    },
+    {
+      "name": "D3a 声明初始化一处",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "D3b 登记 ID 清空三处(release闭包/F成功/G非超时catch)",
+      "actual": 3,
+      "expected": 3,
+      "pass": true
+    },
+    {
+      "name": "D3c rawHost.then 挂载 release 成功/失败双回调",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "D4 无旧回调残留 (args)=>services.comfyui(args)",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "name": "D5 登记块不含 arguments",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "D6 登记块含 key 字段",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "D7 登记块含 turn 字段",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "D8 登记块含 tool 字段",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "D9 登记块含 startedAt",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "D10 登记块含 signal",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "D11 catch 开头先移除登记",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "D12 catch 移除登记在 TOOL_TIMEOUT 分支之前",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "D13 删 idA 后 idA 不在登记",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "D14 删 idA 不影响 idB",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "E1 capabilities 回调收到 context/exec",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "E2 index 服务读取 exec.signal 或 context.signal",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "E3 interruptOnAbort:true 传三处(caption/chat/image)",
+      "actual": 3,
+      "expected": 3,
+      "pass": true
+    },
+    {
+      "name": "E4 release 透传 {signal}",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "E5 status 原功能保留",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "E6 queue 原功能保留",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "name": "E7 未在 index 读取/改写 targetedInterrupt 配置",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "name": "E8 caption 调用带 signal 选项",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "E9 chat run 带 signal 选项",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "E10 image run 带 signal 选项",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    }
+  ]
+}
