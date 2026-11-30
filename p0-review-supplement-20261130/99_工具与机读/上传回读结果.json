@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-30T12:14:06.840Z",
+  "verifiedAt": "2026-11-30T12:17:53.222Z",
   "repo": "Leon380265/iT-",
   "branch": "main",
   "total": 49,
@@ -8,15 +8,15 @@
     {
       "repoPath": "p0-review-supplement-20261130/00_资料索引.md",
       "local": "D:\\iT\\p0-review-supplement-20261130\\00_资料索引.md",
-      "bytes": 41698,
-      "md5": "DDBB0646668A357E99C45204A76FA0BF",
-      "sha256": "F76B2E129A86B72F29D53D6B7578F9DB84E7ADB689C439848D9DD2F70E6E514C",
-      "gitBlob": "835f26a47534ac63159de2d0a99a9f4c7e9b4bef",
+      "bytes": 41699,
+      "md5": "499A6806894402030E6A4B90544AB3D9",
+      "sha256": "AF22753D199BDC5E17650910BF2E5BF7800FDD55D8028F4975C8A6354AB9E8C7",
+      "gitBlob": "b918182c0d2fae3772c9d5edf75da80efabcb4ca",
       "apiStatus": 200,
       "apiEqual": true,
       "rawStatus": 200,
-      "rawEqual": true,
-      "rawBustEqual": null,
+      "rawEqual": false,
+      "rawBustEqual": true,
       "final": true
     },
     {
@@ -554,10 +554,10 @@
     {
       "repoPath": "p0-review-supplement-20261130/08_上传回读验证记录.md",
       "local": "D:\\iT\\p0-review-supplement-20261130\\08_上传回读验证记录.md",
-      "bytes": 7649,
-      "md5": "34E85354D63778529381728F9B65399A",
-      "sha256": "6FE796E13E30BFA09CC365D33C93482E29C3D26F93F35E4ED8B49AA93071EFF6",
-      "gitBlob": "47dd52a0972bce2b0e902fe3e635d89fb5f90559",
+      "bytes": 7659,
+      "md5": "EAC9F16073B385958D5957B80DFF83D4",
+      "sha256": "71A8B0D75E3DFA64E93733ECC0A2AB9FA9AEA1E34D108ABF09B6EBB8C1228748",
+      "gitBlob": "3897cdbdea1ef46bc5f7114ab01f144d963b160f",
       "apiStatus": 200,
       "apiEqual": true,
       "rawStatus": 200,
