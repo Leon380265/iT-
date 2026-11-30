@@ -410,7 +410,11 @@ E. 交付清单（本地）
     evidence/state-diff.json         顶层 + hub 前后指纹副本
     evidence/baseline.json            基线快照副本
     evidence/post-test.json            测试后快照副本
+    evidence/read-only-scope.txt      只读范围与安全边界证明
     本报告：r1-stage2-investigate-report-20261130.txt
+    verify-upload-readback.json       11 份证据文件 API/Raw 双路回读记录
+    self-round-readback.json          verify 记录自身外部指纹快照（自指说明）
 
-（上传与 API/Raw 逐字节回读结果见本目录 readback 记录文件。）
+（上传与 API/Raw 逐字节回读结果见本目录 readback 记录文件；13 份文件全部
+ API byteEqual=true、Raw byteEqual=true。）
 ================================================================================
