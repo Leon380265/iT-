@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-11-30T07:26:54.153Z",
+  "repo": "Leon380265/iT-",
+  "branch": "main",
+  "directory": "group-msg-r1-stage2-exec-20261130",
+  "boundary": "本轮仅测试后只读取证；未执行 bridge_context 或任何其他工具，未改源码/配置/记忆/人格/状态/日志，未重启，未压测。",
+  "note": "外部交付文件逐一记录字节/MD5/SHA256/blob/commit/API 回读/Raw 回读/byteEqual。本 readback 文件自身存在自指哈希不可自洽问题：不写入自身 md5/sha256/blob；其上传后指纹与双路回读结果另见 self-round2-readback.json，核验方式为 API GET contents 与 Raw GET 逐字节比对本地最终版。",
+  "files": [
+    {
+      "file": "r1-stage2-exec-test-report-20261130.txt",
+      "bytes": 13015,
+      "md5": "CF02114667222A7C06CCFC79D7F03875",
+      "sha256": "0AA485AE8AC82108F3594C9FA06C23BB6DE076794F328EC9356F4B9CCB59A7F2",
+      "blob": "6695c1f4daabb8c90df95a94006a226560e43395",
+      "commit": "f64dce962e3529a77aa41c325820c7590a191fef",
+      "apiReadback": {
+        "byteEqual": true
+      },
+      "rawReadback": {
+        "byteEqual": true,
+        "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-exec-20261130/r1-stage2-exec-test-report-20261130.txt"
+      },
+      "byteEqual": true
+    },
+    {
+      "file": "baseline.json",
+      "bytes": 13207,
+      "md5": "92A1D473489CC971D8607FFF4AD69354",
+      "sha256": "6AA0C0E109A9BB2652E3C3CA96CB464E7F0E5C6FA90B64D57ED4F5307330A9C2",
+      "blob": "6fbe10bb9903baf275afdcaa9aae307642350b96",
+      "commit": "be5b44e587af04d1ee4ef5869a67daed043c8ae0",
+      "apiReadback": {
+        "byteEqual": true
+      },
+      "rawReadback": {
+        "byteEqual": true,
+        "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-exec-20261130/baseline.json"
+      },
+      "byteEqual": true
+    },
+    {
+      "file": "post-test.json",
+      "bytes": 15023,
+      "md5": "358713DABD958850B2A5887E19613ABA",
+      "sha256": "35433629751AF6FD6B2C38A25F26C260BC8D2BA2FBEF51776A5BD12A532E965B",
+      "blob": "6e734076eb4ad3887f8b5c9dc4e17c0371eea43d",
+      "commit": "880ac4e4e50d3b120d98bd53f6af6f8c3ed69017",
+      "apiReadback": {
+        "byteEqual": true
+      },
+      "rawReadback": {
+        "byteEqual": true,
+        "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-exec-20261130/post-test.json"
+      },
+      "byteEqual": true
+    },
+    {
+      "file": "evidence/turn-records.json",
+      "bytes": 26599,
+      "md5": "9D56809D71D7B0B130CD4F7327A47993",
+      "sha256": "E6F68DB49A59A72FCF860632FE27AF47D06BE79E39881B907AF2F10C1BBEC710",
+      "blob": "4ce5bbf2b6f424567b8a8a9dfba166f5d387b94a",
+      "commit": "a2e5d6af4ed29a498b2cfcbb5b7cb161d4e534f7",
+      "apiReadback": {
+        "byteEqual": true
+      },
+      "rawReadback": {
+        "byteEqual": true,
+        "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-exec-20261130/evidence/turn-records.json"
+      },
+      "byteEqual": true
+    },
+    {
+      "file": "evidence/new-log-snippet.txt",
+      "bytes": 6948,
+      "md5": "C7DF979DAB57ED5B68A9434E5FBCE871",
+      "sha256": "037FF68B2C9D80D8ABE41B4CD1FC45176979E75D0AAAB143CD6D8980A004A4FC",
+      "blob": "fedee7527e6ed054efe5547b634b292a1c87f354",
+      "commit": "5dfe18051066379f1d5b3fc385d5cb37ffe14e5f",
+      "apiReadback": {
+        "byteEqual": true
+      },
+      "rawReadback": {
+        "byteEqual": true,
+        "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-exec-20261130/evidence/new-log-snippet.txt"
+      },
+      "byteEqual": true
+    },
+    {
+      "file": "evidence/hp-entry-evidence.json",
+      "bytes": 16801,
+      "md5": "E666349AC1DB041BD0F39DF59C265B02",
+      "sha256": "8B51CA3BF9A91277429594C5B9E92A7732CA6A00B74DEB2DD6A46062E3DDD96C",
+      "blob": "bc0dfe3f4917f9ba3e0dd66dd71d75a7046a387c",
+      "commit": "27bb945cd578d58b9402a65c5df8d1748eaf5e92",
+      "apiReadback": {
+        "byteEqual": true
+      },
+      "rawReadback": {
+        "byteEqual": true,
+        "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-exec-20261130/evidence/hp-entry-evidence.json"
+      },
+      "byteEqual": true
+    },
+    {
+      "file": "evidence/state-diff.json",
+      "bytes": 8481,
+      "md5": "91DA5AE0B9CA69D01D7BC491D26FAEC6",
+      "sha256": "FCD0C08A382FD2FBD2582ACED6178A558B973ED8E2739E5D4F470F00D57FBD12",
+      "blob": "ff1d336c7112720e6ea54d3224c41910cc5acefa",
+      "commit": "83526ff5e8cc5657f7e926b2624de98149ad6ae1",
+      "apiReadback": {
+        "byteEqual": true
+      },
+      "rawReadback": {
+        "byteEqual": true,
+        "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-exec-20261130/evidence/state-diff.json"
+      },
+      "byteEqual": true
+    }
+  ],
+  "self": {
+    "file": "verify-upload-readback.json",
+    "hashSelfReferential": true,
+    "verifyMethod": "上传后由 self-round2-readback.json 记录 commit/blob/本地指纹/API 与 Raw 逐字节比对结果；本文件内不预先写入自身指纹。"
+  }
+}
