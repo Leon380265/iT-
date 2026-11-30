@@ -1,0 +1,130 @@
+R1 第二阶段真实专项测试 · 事后只读取证报告
+生成时间: 2026-11-30T07:25:34.094Z
+设备: client:582478:3950990851843482 (Windows)  生产目录: D:\iT\dsh-im-bridge  数据目录: D:\iT\dsh-home\im-bridge
+基线快照: 2026-11-30T07:11:03.690Z
+========================================================================
+
+0. 边界声明
+- 本轮为测试后只读取证: 未执行 bridge_context 或任何其他工具, 未改源码/配置/记忆/人格/状态/日志, 未重启服务, 未做 Watchdog 压测, 未清理或覆盖既有日志与记录, 未补造记录。
+- 本报告只陈述落盘证据与可复核事实, 不自行宣布专项验收通过; 结论留待龙娘独立终审。
+
+1. 授权场景与唯一工具
+- 指定唯一工具: bridge_context, 参数 action=get, topics=["memory"], query="本轮用户问起的上次约定"。
+- 唯一测试话术(号主 QQ 私聊): "你帮我回忆一下，我们之前聊过的小鱼工具调用时正文不能丢这件事。你先告诉我准备怎么查，再查一下相关记忆，最后用自己的话告诉我你记得的重点。"
+- 禁止: 其他 bridge 工具、宿主内置工具、第二次调用/失败重试。
+
+2. 真实回合时间线(均取自 bridge.log / features.json 落盘记录, UTC)
+- 07:15:35.873  RAW 入站 private:3042249573, message_id=1922298840 (话术 admitted, 68 chars)
+- 2026-11-30T07:15:46.161Z  tools/result: tool=organ_memory_v2_recall status=returned args={"query":"小鱼 工具调用 正文不能丢 回复格式 只发工具不说人话","topK":6}
+- 2026-11-30T07:15:52.408Z  tools/result: tool=organ_memory_v2_detail status=returned args={"id":"hp-158"}
+- 2026-11-30T07:15:52.506Z  tools/result: tool=organ_memory_v2_recall status=returned args={"query":"小鱼 桥 回复两条气泡 内心OS 正文气丢失 规则","topK":6}
+- 2026-11-30T07:15:57.548Z  tools/result: tool=organ_memory_v2_detail status=returned args={"id":"hp-144"}
+- 2026-11-30T07:16:15.811Z  tools/result: tool=qq.message.verify status=returned args={"deliveryId":"b7adf5b1-1b79-457b-ab21-dbf1c2b6904d","messageId":"527936809","target":"private:3042249573"}
+- 2026-11-30T07:16:17.016Z  tools/result: tool=qq.message.verify status=returned args={"deliveryId":"873f2b4d-db63-4fea-831c-64ce94a172e0","messageId":"114072633","target":"private:3042249573"}
+- 2026-11-30T07:16:14.445Z  outbox b7adf5b1 status=sent messageId=527936809
+- 2026-11-30T07:16:15.442Z  outbox 873f2b4d status=sent messageId=114072633
+- audit d3b531e1-b90a-4d78-9917-40294faada04 status=completed at=2026-11-30T07:15:35.877Z endedAt=2026-11-30T07:16:14.415Z deliveryState=sent
+
+3. 工具调用核对(授权十问之 1 / 6)
+- bridge_context 调用次数: 0 次; started/returned 配对: 无(未产生该工具的 invocation 记录)。
+- 宿主内置 organ_memory_v2_* 调用: 4 次 (recall 2, detail 2)。
+- qq.message.verify 发送回执: 2 次 (对应两条出站气泡的送达读回, 非业务工具)。
+- 其他业务工具调用: 0 次。
+- bridge 源码全量检索 organ_memory: 0 处注册; 判定 organ_memory_v2_recall/detail 为宿主 DSH 内置原生工具, 不在 bridge 工具注册表内。
+- 异常定性: 本轮真实回合未调用授权指定的 bridge_context, 模型改用宿主内置记忆工具 organ_memory_v2_recall/detail 共 4 次; 该类工具在授权禁止清单(宿主内置工具)之列。
+
+4. 正文聚合与发送链路核对(授权十问之 2 / 3 / 4 / 5 / 6)
+4.1 audit ↔ outbox ↔ messageId 一致性
+- audit.id: d3b531e1-b90a-4d78-9917-40294faada04
+- audit.outboxIds: ["b7adf5b1-1b79-457b-ab21-dbf1c2b6904d","873f2b4d-db63-4fea-831c-64ce94a172e0"]
+- audit.messageIds: ["527936809","114072633"]
+- audit.answer 长度: 331 字; deliveryState=sent; status=completed
+
+4.2 两条出站气泡逐条对照
+- 气泡1  outboxId=b7adf5b1-1b79-457b-ab21-dbf1c2b6904d
+    messageId=527936809  status=sent  verification=observed  at=2026-11-30T07:16:14.445Z
+    正文(69 字): 先说打算怎么查：我用海马体召回，按「小鱼·工具调用·正文不能丢·回复格式」这几个词去翻，先看最相关的三四条摘要，点中哪条再取全文核对原话。
+- 气泡2  outboxId=873f2b4d-db63-4fea-831c-64ce94a172e0
+    messageId=114072633  status=sent  verification=observed  at=2026-11-30T07:16:15.442Z
+    正文(259 字): 刚才说要怎么查，估计又没显示出来：我先用海马体按「工具调用、正文丢失、回复格式」拉摘要，点中再取全文。翻到 hp-158 和 hp-144 两条。重点：桥的 collectAssistantMessage 见到一条助手消息里带工具调用，就清空 visibleParts、只发最后那条纯文字；所以我写完正文紧接着去调工具（查记忆、记账这些），正文就被当中间过程扔了，只剩末尾括号内心OS漂出去。对策是先调工具再开口，或调完工具回来把正文完整重说一遍，正文和OS必须成对。
+（内心OS：这坑我自己踩过，说的时候有点脸红。）
+
+4.3 调用前说明与最终回复的对应
+- 第一条(工具调用前准备说明): outbox b7adf5b1 / messageId 527936809; 内容为"先说打算怎么查…"。
+- 第二条(工具返回后最终回复): outbox 873f2b4d / messageId 114072633; 内容为"刚才说要怎么查…hp-158/hp-144…重点…(内心OS…)"。
+- 两条 outbox 的 at 均晚于末次 organ_memory_v2_detail 结果(07:15:57.548Z); 落盘可见最终 answer 同时包含调用前说明段与返回后段, 两段均已进入发送队列, 未出现正文整段丢失。
+
+4.4 pendingToolParts 内存态可核验性说明
+- collectAssistantMessage 中 pendingToolParts 为 turn 内存字段(group-conversation.js:68-95), 回合结束后不持久化到 features.json / state.json。
+- 本轮未做运行时内存转储(授权边界内不重启、不注入); 因此 pendingToolParts 数组本身无法从落盘记录直接观测。可落盘核验的是其聚合结果: 最终 answer 与两条 outbox segments 同时保留了调用前说明段与返回后段。
+
+5. hp-158 / hp-144 依据核对(授权十问之 7)
+- organ_memory_v2_recall {"query":"小鱼 工具调用 正文不能丢 回复格式 只发工具不说人话","topK":6} -> 返回原文中 含 hp-158; 记录 id=a6f17cc5
+- organ_memory_v2_detail {"id":"hp-158"} -> 返回原文中 含 hp-158; 记录 id=eec0e1fd
+- organ_memory_v2_recall {"query":"小鱼 桥 回复两条气泡 内心OS 正文气丢失 规则","topK":6} -> 返回原文中 含 hp-158含 hp-144; 记录 id=088ce1e5
+- organ_memory_v2_detail {"id":"hp-144"} -> 返回原文中 含 hp-144; 记录 id=47e1ed15
+- 结论: hp-158、hp-144 均可在本轮宿主工具真实返回中找到对应条目(recall 列表命中 + detail 取全文), 非模型凭空编造。
+- 注: 两条记忆条目来自宿主 organ_memory 记忆库, 非 bridge memory-hub; bridge 侧 audit.hubMemoryIds=[]、memoryMethod=none。
+
+6. 内部字段 / 原始 JSON 泄漏核对(授权十问之 8)
+- 扫描对象: audit.answer 全文 + 两条 outbox segments 文本。
+- 扫描内部标识: ok, scope, readAt, untrusted, sourceIds, coverage, records, personaId, speakerId, disclosure, originKey, partial, scopeCount, sourceVersion, bridge_context, arguments, toolCall/tool_call, 原始 JSON 块。
+- 结果: anyLeak=false; answer 命中 []; outbox 命中 []。
+- 正文出现的 hp-158/hp-144 为模型对记忆条目的自然转述编号; collectAssistantMessage/visibleParts 等机制名词来自记忆条目原文; 未检出工具结果原始 JSON 结构或未脱敏内部字段。
+
+7. 发送完整性核对(授权十问之 6)
+- 同一 auditId 下发 outbox 条数: 2; 其中 sent: 2。
+- 两条气泡文本互不相同(段1 准备说明 / 段2 最终回复+OS), 非同一内容重复发送; 无空消息段; 无中间过程误发记录。
+- 两条 verification 均为 observed(sender-side readback matched); 对方接收/已读回执 unknown(既有能力边界)。
+
+8. lastRecall 与状态副作用核对(授权十问之 9 / 10)
+8.1 memory-hub 主 JSON 对照
+- 217100d05d59 key=private:3042249573 facts 6 -> 6; lastRecall.at 变化=false; before=1795753075817 after=1795753075817
+- 4e5dc76256a4 key=private:2802653820 facts 1 -> 1; lastRecall.at 变化=false; before=1794657435359 after=1794657435359
+- 结论: 两个会话 hub 条目数不变, lastRecall.at 均未更新; 与"本轮未走 memoryHub.recall(bridge_context memory 分支)"一致, 未产生 bridge 侧检索痕迹写入。
+
+8.2 学习 / 人格 / 日历记忆目录 diff
+- learning-memory: changed=false
+- persona-growth: changed=false
+- calendar-memory: changed=true 变更项=CHANGED:7cc4e17d7a90, CHANGED:c99ecef3122b
+- learning-memory: 无变化; persona-growth: 无变化。
+- calendar-memory/7cc4…(private:3042249573 chat 日历) 本轮回合窗口内增长(117444 -> 119136 B); calendar-memory/c99e…(kind=life) 在回合结束后后台更新(字节不变, 指纹变)。二者属 bridge 会话摘录/生活状态常规落盘, 非 bridge_context 工具触发; 是否构成授权所指"新增记忆事实/写入学习数据", 请龙娘结合 calendar-memory 写入链路终审裁定。
+
+8.3 顶层状态文件 diff
+- features.json: CHANGED 2669191B -> 2675974B (回合正常落盘: audit/outbox/invocation/回执/思考记录/聊天记录/好友缓存/用量)
+- state.json: CHANGED 73057B -> 74224B (回合正常落盘: audit/outbox/invocation/回执/思考记录/聊天记录/好友缓存/用量)
+- bridge.log: CHANGED 336987B -> 343935B (回合正常落盘: audit/outbox/invocation/回执/思考记录/聊天记录/好友缓存/用量)
+- memories.json: 基线即不存在(MISSING), 非本轮新增
+- messages.json: CHANGED 181760B -> 181495B (回合正常落盘: audit/outbox/invocation/回执/思考记录/聊天记录/好友缓存/用量)
+- friends.json: CHANGED 389B -> 389B (回合正常落盘: audit/outbox/invocation/回执/思考记录/聊天记录/好友缓存/用量)
+- settings.json: same 12868B -> 12868B
+- life-execution.json: same 269476B -> 269476B
+- usage.json: CHANGED 91B -> 90B (回合正常落盘: audit/outbox/invocation/回执/思考记录/聊天记录/好友缓存/用量)
+- expression-learning.json: same 13168B -> 13168B
+- website-reading.json: same 126018B -> 126018B
+- qzone-social.json: same 442B -> 442B
+
+9. 十问逐条结论汇总
+- 1 bridge_context 是否恰好一次、started/returned 配对 => 未通过: bridge_context 调用 0 次, 无 started/returned 记录
+- 2 audit.answer / outbox segments / QQ messageIds 一致 => 一致: 1 audit 关联 2 outbox, messageIds 527936809 / 114072633, segments 与 answer 两段对应
+- 3 调用前说明 / 最终回复分别对应哪条发送记录 => 段1=outbox b7adf5b1 / 527936809; 段2=outbox 873f2b4d / 114072633
+- 4 调用前正文是否进入 pendingToolParts => 内存态未落盘, 无法直接观测; 聚合结果(answer/两段 outbox)可见调用前段被保留
+- 5 工具返回后正文是否恢复并正确聚合 => 落盘可见两段聚合后均发出, 未整段丢失; 聚合细节受限于内存态不可转储
+- 6 重复发送 / 误发 / 空消息 => 未发现: 两条文本不同, 均非空, 无重复或中间误发
+- 7 hp-158 / hp-144 真实返回依据 => 有依据: 宿主 recall 命中 + detail 取全文, 条目真实存在
+- 8 原始 JSON / 内部字段 / 结构泄漏 => 未检出: 扫描命中为空
+- 9 lastRecall 是否仅预期更新 => bridge memory-hub lastRecall 未更新(本轮未走 bridge memory 分支)
+- 10 其他文件 / 记忆 / 状态非预期变化 => learning/persona 无变化; calendar-memory 两项常规落盘; 顶层文件为回合正常写入; 另一会话 hub 未变
+
+10. 异常与停止声明
+- 关键偏离: 授权指定唯一工具 bridge_context 未被调用; 实际执行的是宿主内置 organ_memory_v2_recall/detail 共 4 次, 属授权禁止的其他工具调用。
+- 按授权要求: 立即停止, 未重试、未修复、未补造记录, 现场(日志/状态/记忆文件)保持原样。
+- 本报告不构成专项验收结论; 等待龙娘独立终审后再决定后续测试安排。
+
+11. 证据文件清单(本地 D:\iT\group-msg-r1-stage2-exec-20261130\)
+- baseline.json  bytes=13207  md5=92A1D473489CC971D8607FFF4AD69354  sha256=6AA0C0E109A9BB2652E3C3CA96CB464E7F0E5C6FA90B64D57ED4F5307330A9C2
+- post-test.json  bytes=15023  md5=358713DABD958850B2A5887E19613ABA  sha256=35433629751AF6FD6B2C38A25F26C260BC8D2BA2FBEF51776A5BD12A532E965B
+- evidence/turn-records.json  bytes=26599  md5=9D56809D71D7B0B130CD4F7327A47993  sha256=E6F68DB49A59A72FCF860632FE27AF47D06BE79E39881B907AF2F10C1BBEC710
+- evidence/new-log-snippet.txt  bytes=6948  md5=C7DF979DAB57ED5B68A9434E5FBCE871  sha256=037FF68B2C9D80D8ABE41B4CD1FC45176979E75D0AAAB143CD6D8980A004A4FC
+- evidence/hp-entry-evidence.json  bytes=16801  md5=E666349AC1DB041BD0F39DF59C265B02  sha256=8B51CA3BF9A91277429594C5B9E92A7732CA6A00B74DEB2DD6A46062E3DDD96C
+- evidence/state-diff.json  bytes=8481  md5=91DA5AE0B9CA69D01D7BC491D26FAEC6  sha256=FCD0C08A382FD2FBD2582ACED6178A558B973ED8E2739E5D4F470F00D57FBD12
