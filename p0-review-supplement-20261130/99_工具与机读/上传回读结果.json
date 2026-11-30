@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-30T12:17:53.222Z",
+  "verifiedAt": "2026-11-30T12:32:37.347Z",
   "repo": "Leon380265/iT-",
   "branch": "main",
   "total": 49,
@@ -15,8 +15,8 @@
       "apiStatus": 200,
       "apiEqual": true,
       "rawStatus": 200,
-      "rawEqual": false,
-      "rawBustEqual": true,
+      "rawEqual": true,
+      "rawBustEqual": null,
       "final": true
     },
     {
@@ -555,9 +555,9 @@
       "repoPath": "p0-review-supplement-20261130/08_上传回读验证记录.md",
       "local": "D:\\iT\\p0-review-supplement-20261130\\08_上传回读验证记录.md",
       "bytes": 7659,
-      "md5": "EAC9F16073B385958D5957B80DFF83D4",
-      "sha256": "71A8B0D75E3DFA64E93733ECC0A2AB9FA9AEA1E34D108ABF09B6EBB8C1228748",
-      "gitBlob": "3897cdbdea1ef46bc5f7114ab01f144d963b160f",
+      "md5": "2FE2C347FFA07D65BC5FE078835C97FA",
+      "sha256": "27DC516639B656D70F7F2400E7C594C1DC90080E72B8B46BB99DDA6CDC0D2EE3",
+      "gitBlob": "5e7384d46d3e59e6a528e425900e34280b54e7a6",
       "apiStatus": 200,
       "apiEqual": true,
       "rawStatus": 200,
