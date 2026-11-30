@@ -1,0 +1,26 @@
+{
+  "name": "dsh-profile-desktop",
+  "private": true,
+  "dependencies": {
+    "digital-life-core": "file:D:/iT/digital-life-core",
+    "dsh-im-bridge": "link:D:/iT/dsh-im-bridge",
+    "dsh-pet": "0.4.8",
+    "dsh-volcengine-plugin": "^0.8.5",
+    "dsh-whale-widget": "0.4.2",
+    "dshmarket": "1.73.19"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dshmarket",
+        "dsh-whale-widget",
+        "dsh-pet",
+        "dsh-volcengine-plugin",
+        "dsh-im-bridge",
+        "digital-life-core"
+      ]
+    }
+  }
+}
