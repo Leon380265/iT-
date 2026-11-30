@@ -1,0 +1,154 @@
+============================================================
+Watchdog 第一轮补丁终审修正 · 实施报告
+批次目录：watchdog-round5-patch-correction-20261130
+日期：2026-11-30
+执行：豆包（逐字执行龙娘补丁方案；本轮未自行验收补丁，待龙娘重新终审）
+============================================================
+
+一、任务背景
+------------------------------------------------------------
+第一轮 Watchdog 补丁（活跃执行保护 + queue stale 守卫 + ComfyUI 信号透传）
+交付后，龙娘终审仅发现一项必须修正的问题：
+
+  shell 工具在 `Promise.race([rawHost, 180 秒超时定时器])` 超时 reject 后，
+  进入 catch 路径，第一轮代码立即 `activeToolExecutions.delete(__activeToolId)`。
+  但此时底层 rawHost 未必真正结束，提前删除登记会导致保护状态失真。
+
+本轮只修改生产源码：
+  D:\iT\dsh-im-bridge\index.js
+agent-capabilities.js 本轮不得修改（指纹已核对保持不变）。
+本轮不启动小鱼、不部署、不运行任何生产任务。
+
+二、基线核对（修正前）
+------------------------------------------------------------
+修正前 index.js 必须为第一轮补丁版本，核对结果：
+  大小：954580 B
+  行数：12032 行
+  MD5：1774EDF3DCFAD12E8CBFBED7DBC166AF
+  SHA256：308115B4591514FE5A76EE0491425685A80211259D100333FCA84CDFF1DC7DD0
+  编码/行尾：UTF-8 / CRLF / 无 BOM
+  核对结论：匹配基线，允许继续。
+
+修正前独立备份：
+  D:\iT\watchdog-round5-patch-20261130\backup-correction\index.js
+  备份后原文件与备份逐字节比对：字节数、行数、MD5、SHA256 全部一致（BYTE_MATCH=true）。
+  第一轮原始备份位于 backup\ 目录，本轮未覆盖。
+
+三、修正内容
+------------------------------------------------------------
+
+【位置一】rawHost 创建与真实结束回收
+
+修正前（原长行末段）：
+  const rawHost=hostToolCall();rawHost.catch(()=>{});let toolTimer=null;
+  const result=shellHostTool?await Promise.race([rawHost,new Promise((_,reject)=>
+    {toolTimer=setTimeout(()=>reject(Object.assign(new Error('工具执行超时 180 秒'),
+    {code:'TOOL_TIMEOUT'})),HOST_TOOL_TIMEOUT_MS);})]):await rawHost;
+
+修正后：
+  const rawHost=hostToolCall();
+  rawHost.catch(()=>{});
+  // Promise.race 的 180 秒超时只代表停止等待，
+  // 不代表底层 rawHost 已停止执行。
+  // 因此只有 rawHost 自身真正 resolve/reject 时才删除活跃登记。
+  const __releaseActiveTool = () => {
+    if (__activeToolId) {
+      activeToolExecutions.delete(__activeToolId);
+      __activeToolId = null;
+    }
+  };
+  rawHost.then(__releaseActiveTool, __releaseActiveTool);
+  let toolTimer=null;
+  const result=shellHostTool?await Promise.race([rawHost,new Promise((_,reject)=>
+    {toolTimer=setTimeout(()=>reject(Object.assign(new Error('工具执行超时 180 秒'),
+    {code:'TOOL_TIMEOUT'})),HOST_TOOL_TIMEOUT_MS);})]):await rawHost;
+
+说明：
+  - 登记的最终删除改为挂在 rawHost 自身的 resolve/reject 双回调上。
+  - 若 rawHost 已经真正结束，回收回调删除登记；F 成功路径再次删除时为空操作（安全）。
+
+【位置二】catch 异常回收
+
+修正前：
+  }catch(error){
+  if(__activeToolId){
+    activeToolExecutions.delete(__activeToolId);
+    __activeToolId = null;
+  }
+  if(error?.code==='TOOL_TIMEOUT'){
+
+修正后：
+  }catch(error){
+  // TOOL_TIMEOUT 可能只是 Promise.race 的等待超时。
+  // 若原始 rawHost 尚未结束，必须保留登记。
+  // rawHost 的 resolve/reject 回调负责最终删除。
+  if(error?.code !== 'TOOL_TIMEOUT' && __activeToolId){
+    activeToolExecutions.delete(__activeToolId);
+    __activeToolId = null;
+  }
+  if(error?.code==='TOOL_TIMEOUT'){
+
+说明：
+  - 仅当错误不是 TOOL_TIMEOUT 时，catch 路径才删除登记。
+  - TOOL_TIMEOUT 场景保留登记，等待 rawHost 终态回调回收。
+  - 原有 TOOL_TIMEOUT 处理逻辑（超时统计、熔断、Runtime.finish、错误处理）全部保留。
+
+四、约束保留确认（龙娘锁定，逐条核对）
+------------------------------------------------------------
+  1. 未删除原有 180 秒限制。                                 [ 保持 ]
+  2. 未延长 shell 的 Promise.race 等待时间。                 [ 保持 ]
+  3. 未改变原有错误文本和超时统计。                         [ 保持 ]
+  4. 未改 Runtime.finish 的调用逻辑。                       [ 保持 ]
+  5. 未改 activeToolExecutions 的 20 分钟硬保护上限。        [ 保持 ]
+  6. timeout catch 未再提前删除仍未结束的 rawHost 登记。     [ 已修正 ]
+  7. rawHost 永远不结束时：20 分钟后停止保护；
+     80 分钟后允许孤立记录回收。                            [ 保持 ]
+
+五、离线测试结果（Deferred Promise 模拟，未运行真实 shell）
+------------------------------------------------------------
+测试套件汇总：
+  保护/队列模型测试 test-protection.mjs：        19/19 通过
+  静态检查 static-check.mjs：                     26/26 通过
+  rawHost 延迟回收测试 test-rawhost-release.mjs： 16/16 通过
+
+rawHost 延迟回收覆盖场景：
+  S1  rawHost 180 秒内完成            -> 删除活跃登记        [ PASS ]
+  S2  rawHost 180 秒内失败           -> 删除活跃登记        [ PASS ]
+  S3  race 先 180 秒超时、rawHost pending -> 保留活跃登记  [ PASS ]
+  S4  超时后再过 5 分钟仍 pending     -> 仍在 20 分钟保护期 [ PASS ]
+  S5  超时后 rawHost 最终 resolve    -> 删除活跃登记        [ PASS ]
+  S6  超时后 rawHost 最终 reject    -> 删除活跃登记        [ PASS ]
+  S7  永远 pending 达 20 分钟        -> 不再受保护          [ PASS ]
+  S8  永远 pending 达 80 分钟以上   -> 孤立登记可回收      [ PASS ]
+
+附加确认：
+  X1  一个工具回收不删除另一个工具的 ID                   [ PASS ]
+  X2  resolve/reject 回调重复执行不出错（空操作）         [ PASS ]
+  X3  race 超时后原始 rawHost 不产生未处理 rejection       [ PASS ]
+
+六、安全与验收核验
+------------------------------------------------------------
+  凭据高置信模式扫描：SECRET_HITS=0（CLEAN）
+  行尾：index.js 全部 CRLF，无裸 CR、无 LF-only
+  尾随空格：0；冲突标记：0
+  语法检查：node --check 通过（SYNTAX_OK）
+  agent-capabilities.js 指纹保持基线不变，本轮未改动。
+  目录内最近改动仅 index.js，无补丁范围外文件修改。
+
+七、修正后指纹（index.js）
+------------------------------------------------------------
+  大小：955193 B
+  行数：12048 行（指纹脚本按换行切分计数 12049）
+  MD5：562417AD8D8FE47C99F4A74281521D61
+  SHA256：DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA
+  编码/行尾：UTF-8 / CRLF / 无 BOM
+
+八、范围与停止条件核对
+------------------------------------------------------------
+  - 本轮上下文锚点均与指令给定原文逐字一致。
+  - 离线测试全部通过。
+  - 未出现补丁范围外文件修改。
+  - 未发现哈希异常。
+  - 本轮全程未启动小鱼、未部署、未运行生产任务。
+
+待龙娘重新终审；豆包不自行宣布补丁验收完成。
