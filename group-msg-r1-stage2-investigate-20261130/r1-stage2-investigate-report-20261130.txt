@@ -1,0 +1,416 @@
+================================================================================
+R1 第二阶段失败后 · 专项原因只读取证报告（investigate 轮）
+设备：client:582478:3950990851843482（Windows，D:\iT）
+取证时间：2026-11-30（UTC+9 / Asia/Seoul；日志时间戳为 UTC）
+取证性质：源码 + 日志只读取证。全程未调用任何真实工具、未发 QQ 消息、未修改
+          源码/配置/记忆/状态/日志、未重启、未压测、未跑带写入副作用的测试、
+          未触碰 Watchdog 相关文件；项目文件仅在 D:\iT\ 及其子目录内处理。
+终审前置裁定：bridge_context 专项不通过；禁止再次触发真实工具测试。本报告只对
+          已读取的源码与日志取证，结论分【事实（有源码/日志证据）】【推测】
+          【证据不足】三类，不猜测、不认定无害。
+================================================================================
+
+0. 取证边界与方法
+--------------------------------------------------------------------------------
+0.1 只读范围
+    - 生产源码 realpath：D:\iT\dsh-im-bridge
+    - 运行数据目录：D:\iT\dsh-home\im-bridge（含 calendar-memory\）
+    - desktop profile：D:\iT\dsh-home\profiles\desktop
+    - 宿主安装目录：C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness
+    - 本轮交付目录：D:\iT\group-msg-r1-stage2-investigate-20261130\
+
+0.2 已核实的环境事实（源码/文件系统证据）
+    - profile package.json bundles：@deepseek-ai/dsh-base、@deepseek-ai/dsh-web-app、
+      dshmarket、dsh-whale-widget、dsh-pet、dsh-volcengine-plugin、dsh-im-bridge、
+      digital-life-core。
+    - cordis.patch.yml 内额外条目：meow-memory（自命名条目，profile node_modules
+      无同名独立包目录）、digital-life-core、dsh-volcengine-plugin、sandbox-policy、
+      system-prompt、web-search-deepseek、qq-mode、genui、agent-preset-registry 等。
+    - 进程（基线无漂移）：8787 bridge node PID 35512；8777 模型网关 PID 27980；
+      3000/3001/6099 QQ NodeService PID 42512；5173 vite PID 41676。
+
+0.3 本轮回合记录（来源：evidence/timeline.json、turn-records.json、bridge.log 窗口）
+    - 入站 message_id=1922298840，private:3042249573，07:15:35.873Z。
+    - 话术：“你帮我回忆一下，我们之前聊过的小鱼工具调用时正文不能丢这件事。
+      你先告诉我准备怎么查，再查一下相关记忆，最后用自己的话告诉我你记得的重点。”
+    - audit d3b531e1-b90a-4d78-9917-40294faada04，completed，deliveryState=sent，
+      endedAt 07:16:14.415Z，hubMemoryIds=[]，memoryMethod=none。
+    - 模型主动调用工具 4 次：organ_memory_v2_recall ×2、organ_memory_v2_detail ×2。
+    - 回执 verify ×2（qq.message.verify，bridge 内部投递校验，非模型主动选型）。
+    - 窗口内 bridge_context 调用 0 次。
+
+================================================================================
+A. 为什么没有调用 bridge_context
+================================================================================
+
+A.1 desktop profile 实际加载的工具注册表与完整工具名
+--------------------------------------------------------------------------------
+【事实】桥接插件 dsh-im-bridge 在宿主 tools 服务下直接注册的工具（源码定位：
+D:\iT\dsh-im-bridge\index.js）：
+    1) bridge_context            index.js:11129（registerContextTool 11126-11137）
+    2) bridge_qq_api             index.js:11167（registerQqNativeTool）
+    3) bridge_video              index.js:11208
+    4) bridge_write_file         index.js:11229-11230
+    5) bridge_qq_read            index.js:11322
+    6) phone_learning            index.js:8445（registerPhoneLearningTool 8437）
+
+【事实】agency 能力注册表（agent-capabilities.js 的 register()，按 services.* 条件
+挂载；源码定位 D:\iT\dsh-im-bridge\agent-capabilities.js）：
+    bridge_capabilities(56)、bridge_native(57)、bridge_life_adjust(65)、
+    bridge_workspace(66)、bridge_recharge(67)、bridge_browser(68)、bridge_device(71)、
+    bridge_audio(74)、bridge_screen_share(75)、bridge_bilibili(76)、bridge_search(77)、
+    bridge_website_mcp(78)、bridge_read(79)、bridge_watch(80)、bridge_drawing(81)、
+    bridge_game(82)、bridge_storage(83)、bridge_art(84)、bridge_comfyui(85)、
+    bridge_life_finish(86)、bridge_life_request(87)、bridge_operation_request(88)、
+    bridge_life_checkpoint(89)、bridge_task(90)、bridge_social_image(91)、
+    bridge_qq_profile(92)、bridge_life_qq(93)、bridge_life_artifact(94)、
+    bridge_life_share(95)。
+    注：bridge_tools(111) 是一个 data 包装工具（list/schema/call），不是直接挂到
+    模型工具表上的独立工具。
+
+【事实】宿主/数字生命核心侧注册的工具（digital-life-core）：
+    自写器官 memory-v2（web-ui/organs/self-made/memory-v2.ts）注册：
+    organ_memory_v2_remember / organ_memory_v2_recall / organ_memory_v2_detail /
+    organ_memory_v2_revive / organ_memory_v2_stats / organ_memory_v2_compact。
+    memory-organ.ts 另注册包装工具 organ_memory_stats（其 stats 自检）。
+    核心自身工具见 digital-life-core/index.ts:4822/5004/5042/5079/5109/6232/6289/
+    6765/6856/7195（本轮未逐一展开名称清单，属可补证项）。
+
+【证据不足】本轮模型请求实际下发的工具表快照（宿主在请求时合并内置 + 插件器官工具
+后组装，不落盘）当前可读文件系统内无直接副本；注册表侧的注册存在性已核，但“本轮
+模型视角看到的最终工具表”无法从落盘文件逐字节复原。
+
+A.2 bridge_context 是否真实暴露给本轮模型：描述、参数 schema、启用状态
+--------------------------------------------------------------------------------
+【事实】注册链路（index.js:11126-11137）：
+    registerContextTool() 取 ctx.get('tools')，若 tools.register 不存在则返回 false
+    （不注册）；存在则 tools.register({name:'bridge_context', ...})。
+    启动链路：11468 无条件调用 registerQqReadTool()，其内部调用 registerContextTool()；
+    11466 另有重试定时器。注册本身未受 settings 开关门控。
+
+【事实】工具描述原文（index.js:11129）：
+    “按需读取最新服装、场景、日程、相关记忆、已学梗及图片/语音/QQ/设备功能说明。
+    list列目录；get传topics和query。被问到、准备主动提起或使用对应能力前读取；
+    普通闲聊不用每轮查。群聊限当前群，私聊限当前会话，不接受其他联系人的目标。”
+
+【事实】参数 schema（context-demand.js:27，CONTEXT_PARAMETERS）：
+    - action: string，enum ['list','get']，required
+    - topics: array，items enum 自 CONTEXT_TOPICS 13 项（outfit/scene/schedule/
+      memory/learning/memes/expression/image/video/voice/qq/devices/sensation），maxItems 12
+    - query: string，maxLength 2000
+    CONTEXT_TOPICS 13 项见 context-demand.js:1-3。
+
+【事实】启用状态门控：memory.enabled 只影响 execute 内 memory 分支是否返回内容，
+    不影响工具是否注册/暴露（源码 11090-11099 分支判断 settings.memory.enabled）。
+
+【事实】历史日志反证注册链路可用：bridge.log:4197
+    [2026-11-30T05:47:07.603Z] tools/result: tool=bridge_context len=2448。
+    即更早回合该工具确曾被模型选中并成功返回。本轮未选不能归因于“未注册/不可见”。
+
+【证据不足】是否存在宿主层 tools.restrict 白名单把 bridge_context 从本轮模型工具表
+剔除：宿主核心注册表与 restrict 调用点打包在 app.asar 内，本轮只读范围内未检出
+完整工具名字符串；asar 业务 JS 扫描（1277 个 @deepseek-ai/dsh-* 文件 + 非
+node_modules 业务文件）对 organ_memory / meow-memory / organMemory 完整字符串命中为 0。
+    - 不能据现有证据认定 bridge_context 被白名单剔除；也不能排除。
+
+A.3 宿主 organ_memory_v2_recall/detail 的暴露来源与工具描述
+--------------------------------------------------------------------------------
+【事实】来源链路（已逐级源码定位）：
+    1) 自写器官目录 web-ui/organs/self-made/memory-v2.ts（器官名 memory-v2）：
+       - remember  270-317，描述“这是你自己的海马体……”，参数 text(required)/kind/weight
+       - recall    319-326，描述“这是你回想往事的能力……想漫无目的地翻翻整座记忆
+         花园，传 loose: true。”，参数 query/topK/loose
+       - detail    375-380，描述“按 id 取一条记忆的全文。recall / 提示词里被截断
+         的正文，用它补全。”，参数 id(required)
+       - revive 414-419；stats 461-463；compact 493-495。
+    2) 命名空间拼接（life-organ.ts:133-137 organToolName）：
+       完整名 = organ_<器官>_<动作>，两段连字符统一折成下划线。
+       memory-v2 + recall → organ_memory_v2_recall；memory-v2 + detail →
+       organ_memory_v2_detail；memory-v2 + remember → organ_memory_v2_remember。
+    3) 注册落地（organ-host.ts:1171-1214）：ctx.registerTool 收到 raw 名后算
+       fullName=organToolName(name,raw)，做合法性/重名校验，再交
+       deps.registerTool 落宿主核心注册表；重名拒绝（1200-1203）。
+    4) 包装器官 memory-organ.ts:58-61 路由常量：
+       recall → organ_memory_v2_recall；save → organ_memory_v2_remember；
+       它通过 ctx.callTool 调路由工具，自身只注册 stats 自检（479/507）。
+
+【事实】本轮被调用的两条工具返回条目来源（hp-entry-evidence.json）：
+    hp-158 = fact（collectAssistantMessage 漏正文原因）；
+    hp-144 = decision（双气泡输出格式规则）。
+    二者存于宿主自写器官海马体 KV（hippocampus），与 bridge 侧 memory-hub /
+    life-memory 日历台账是两套并行存储。
+
+【证据不足】organ_memory_v2 工具在宿主核心注册表内的最终下发 schema、排序权重、
+    与 bridge 工具的合并顺序，宿主核心代码打包于 app.asar，本轮只读范围内未展开；
+    不推测其内部排序或裁剪规则。
+
+A.4 对照本轮完整工具调用日志：模型为何选宿主工具而未选 bridge_context
+--------------------------------------------------------------------------------
+【事实】本轮窗口 bridge.log tools/result 统计（07:15–07:17）：
+    organ_memory_v2_recall: 2；organ_memory_v2_detail: 2；bridge_context: 0。
+    turn-records.json invocations 6 条：
+    - recall a6f17cc5…  args query“小鱼 工具调用 正文不能丢 回复格式 只发工具不说人话”
+    - detail eec0e1fd…  args id=hp-158
+    - recall 088ce1e5…  args query“小鱼 桥 回复两条气泡 内心OS 正文气丢失 规则”
+    - detail 47e1ed15…  args id=hp-144
+    - verify b7adf5b1… / 873f2b4d…（内部投递回执）。
+
+【事实】上下文注入的直接源码证据（digital-life-core/index.ts:5328、5331）：
+    5328：“你拥有长期记忆系统（工具 organ_memory_v2_recall 与
+    organ_memory_v2_remember）：开口前先调用 organ_memory_v2_recall 检索与当下话题、
+    这个人相关的记忆……”
+    5331：“拿不准、或聊到以前的事，就先查一眼目录：用当下话题去海马体里召回最相关
+    的两三条摘要即可，点中哪条再用 detail 看全文……”
+    即宿主系统提示在注入层把“聊到以前的事/回忆”这一检索路径明确导向 organ_memory_v2_*。
+
+【事实】两套记忆工具的职责边界（源码）：
+    - bridge_context 的 memory 分支（index.js:11090-11099）读的是 memoryHub.recall
+      或 lifeMemory.recall（bridge 自己的会话记忆台账 / 日历记忆）。
+    - organ_memory_v2_recall/detail 读的是自写器官海马体（hp-* 条目）。
+    本轮话术“回忆之前聊过的……正文不能丢”命中 context-demand.js:14 的 memory
+    关键词规则（还记得/上次/那次/以前/之前聊/回忆/记忆/remember/last time）；按
+    bridge 侧规则这属于 memory 话题，bridge_context 具备对应读取分支。
+
+【事实】工具描述与话术的语义贴合：
+    - organ_memory_v2_recall 描述（memory-v2.ts:321）：“想确认和眼前这个人、这件事
+      相关的过往，就调用它”，与本轮“回忆之前聊过的事”直接同构。
+    - bridge_context 描述（index.js:11129）：偏“服装/场景/日程/相关记忆/已学梗/
+      图片/语音/QQ/设备功能说明”的上下文读取，其 memory 分支读 bridge 台账。
+
+【推测（非源码定论）】模型在本轮选择 organ_memory_v2_recall/detail，可能与下列
+已观察到的因素叠加有关，但以下每条均无直接源码证据证明其为决定性原因：
+    - 宿主系统提示（5328/5331）在注入层点名 organ_memory_v2_recall 作为“开口前”
+      的检索入口，模型沿该路径走。
+    - recall 工具描述与“回忆过往”话术语义贴合度更高；bridge_context 描述的能力
+      面更宽（服装/场景/日程/梗/媒体/设备），单看名字不如 organ_memory 直接对应
+      “回忆记忆”。
+    以上为倾向性推断；决定性选型权重在宿主模型推理层，本轮不可读。
+
+A.5 工具过滤、优先级、名称冲突、能力路由、上下文注入因素核查
+--------------------------------------------------------------------------------
+【事实·过滤】bridge 侧源码未检出 tools.restrict / tools.filter / 白名单剔除调用
+（index.js 全量 Grep 0 命中）。bridge 注册定义直接交 ctx.tools。
+【事实·冲突】organ-host.ts:1200-1203 存在重名拒绝逻辑；bridge 工具名前缀 bridge_、
+    器官工具名前缀 organ_，当前注册表内未检出二者同名冲突。
+【事实·路由】memory-organ.ts:58-61 把 recall/save 路由到 organ_memory_v2_*；
+    bridge_context 的 memory 分支另走 memoryHub/lifeMemory，两套路由并行。
+【事实·注入】digital-life-core/index.ts:5328/5331 在系统提示段落内点名
+    organ_memory_v2_recall/detail/remember，是把模型记忆检索路径导向宿主器官工具
+    的直接注入证据。
+【证据不足】宿主核心在组装本轮模型工具表时，是否对 bridge_context 做了裁剪、排序
+    下沉或能力路由替换：该逻辑位于 app.asar 打包的宿主核心内，本轮只读范围未展开；
+    不据现有证据认定存在或不存在此类裁剪。
+
+A.6 A 线结论三分
+--------------------------------------------------------------------------------
+【有源码/日志证据支持的事实】
+    F1. bridge_context 已在 bridge 插件注册链路上注册（index.js:11129），schema 与
+        描述见 A.2；历史 05:47:07 曾被成功调用（bridge.log:4197），注册链路本身可用。
+    F2. 本轮模型实际调用的记忆工具为 organ_memory_v2_recall/detail（4 次），其来源为
+        digital-life-core 自写器官 memory-v2，经 organToolName 加 organ_ 命名空间。
+    F3. 宿主系统提示 5328/5331 明确点名 organ_memory_v2_recall 作为“开口前”检索
+        工具，并指导 detail 补全文；这是检索路径被导向宿主器官工具的直接注入证据。
+    F4. bridge_context 的 memory 分支读 bridge 自有台账（memoryHub/lifeMemory）；
+        organ_memory_v2 读自写器官海马体（hp-*），两套存储并行。
+    F5. bridge 侧未检出对 bridge_context 的 restrict/filter 剔除调用。
+
+【推测（无直接源码定论）】
+    P1. 模型本轮选宿主 organ 工具，可能受系统提示点名引导 + recall 描述与“回忆过往”
+        话术贴合度更高影响；决定性选型权重在宿主模型推理层，不可读。
+
+【证据不足】
+    U1. 本轮模型视角实际收到的最终工具表快照（宿主请求时合并组装，不落盘）无可读副本。
+    U2. 宿主核心是否在工具表合并阶段对 bridge_context 做裁剪/排序下沉/路由替换，
+        代码打包于 app.asar，本轮未展开；不认定存在或不存在。
+    U3. meow-memory 补丁条目在 profile node_modules 无同名独立包目录，其装载状态与
+        对应实现未在本轮只读范围内定位。
+
+================================================================================
+B. calendar-memory 两项变化的来源
+================================================================================
+
+B.1 写入入口与调用链（源码定位）
+--------------------------------------------------------------------------------
+归档模块：D:\iT\dsh-im-bridge\life-memory.js（createLifeMemory，79 行）。
+文档结构：version/meta/epoch/contextAfter/pending/plans/days/months/years/anchors/
+closedThrough/monthCursor/yearCursor/jobs/status/learningIds；life 文件另含
+presence/activity/activityLog。
+
+【事实】私聊 chat kind 写入入口：
+    - record(meta,entry,{partial}) life-memory.js:96，写 pending.rows；
+      门控 97：memory.enabled 且 schedule==='daily' 且 permitted 且 kind==='chat'；
+      out 行须 delivery==='sent'；100 行去重/过期判断。
+    - recordLearning(meta,item) life-memory.js:116，写 learning 行并记 learningIds。
+    - 持久化：save(doc)=storage.write(filename(doc.meta),doc)（90）；storage 由
+      index.js 注入，目录即 calendar-memory。
+
+【事实】life kind 写入入口：
+    - plans（模拟日程 slots）：applyUserRequest(452)/chooseActivity(442)/
+      restoreCurrent(277)/ensureLife/ensurePhotoScene 等写。
+    - activity/activityLog：chooseActivity finish 分支（447）维护。
+
+【事实】index.js 调用链：
+    - 入站消息：logMessage(entry) 2761 → 2763 推 messages + recordCalendarRow(row)。
+    - 出站消息：7771，job.status==='sent' 后 recordCalendarRow({...existing,dir:'out'})。
+    - recordCalendarRow(row) 8226：先 memoryHub.record（8227）；群聊走
+      groupMemoryBuffers 缓冲（8229-8237，20 行或 10 分钟 flushGroupCalendar）；
+      私聊/非群聊 8239 lifeMemory.record(...)。
+    - 学习记录：11542 onLearn → lifeMemory.recordLearning(...)。
+    - life 后台：11806/11814 presence；11816 restoreCurrent；11817 ensureLife(force)；
+      11677 bridge_life_adjust → chooseActivity；8780 plan → ensureLife；
+      11837 webServer /im-bridge/life-execution 端点。
+    - 后台归档：8302 refine（calendarHistory 重建后）、8303 tick；11967 启动时
+      calendarMaintenance/dailyJournalMaintenance/learningMaintenance。
+
+【事实】后台调度定时器（index.js:11834-11836）：
+    - 15s scheduleTimer：refreshLifeSchedule() → presence 心跳 + online 时
+      restoreCurrent + ensureLife。
+    - 60s timer：tick() → refreshLifeSchedule + lifeExecution.tick + expression
+      learning.learn（各会话）。
+
+B.2 两个待定性文件：基线 vs 当前指纹与条目对照
+--------------------------------------------------------------------------------
+基线快照：evidence/baseline.json（capturedAt 2026-11-30T07:11:03.690Z，baseMs
+1796022663690）。calendar-memory 目录三文件：
+
+  文件（简称）            kind/key                    基线 bytes/mtime(UTC)
+  ----------------------  --------------------------  --------------------------------
+  7cc4e17d…f83e.json      chat / private:3042249573   117444 / 06:41:40.760
+  c99ecef3…7c7e.json     life / key=""               77725 / 07:11:02.566
+  37e7fde7…47647a.json    chat / private:2802653820  19886 / 04:16:28.068
+
+当前只读复核（2026-11-30，取证时刻；指纹见 evidence/fingerprints.json）：
+
+  文件                   当前 bytes  当前 mtime(UTC)        MD5(当前)
+  ---------------------  ----------  ---------------------  --------------------------------
+  7cc4e17d…f83e.json     119136      07:16:15.939Z          35AA3FE4C05FDBB057AFB7B01F846D0E
+  c99ecef3…7c7e.json      77725       07:50:35.604Z*         7C4DB53D24DC7B63205DAC8D3007F784
+  37e7fde7…47647a.json    19886       04:16:28.068Z          D9E41BDD51193D3012D7CFF709D91546
+
+  * c99e presence.lastSeen 在取证期间被后台 15s 心跳持续刷新（复核两次读数分别为
+    1796025035601 / 1796025320754），mtime 随心跳后移；不代表本轮聊天回合写入。
+
+  基线 vs 当前变化：
+  - 7cc4（chat，号主私聊）：117444 → 119136（+1692B）。
+  - c99e（life，key=""）：77725 → 77725（字节同长，MD5 变）。
+  - 37e7（chat，另一白名单）：19886，字节/指纹未变。
+
+B.3 触发源定性：普通聊天回合 / 后台生活状态更新 / 其他任务
+--------------------------------------------------------------------------------
+【事实】7cc4（chat 私聊号主）pending 2026-11-30 共 33 行；基线后仅 3 行晚于基线
+（evidence/cal-baseline-map.mjs 输出）：
+    - user  1796022932830  07:15:32.830Z  本轮入站话术
+    - assistant 1796022974445 07:16:14.445Z  气泡1（69 字）
+    - assistant 1796022975442 07:16:15.442Z  气泡2（259 字）
+  时间与本轮入站 07:15:35.873Z、两气泡 observed 07:16:14.445/07:16:15.442Z 吻合。
+  anchors 仍 6 条（全为既有 fact）；learningIds 186 个为历史累计；本轮 audit
+  hubMemoryIds=[]、memoryMethod=none，未在该台账新增 fact/anchor/learning 条目。
+
+【事实】c99e（life）：plans 2026-11-30；pending 空；activityLog 11 条，全部
+  endedAt 早于基线（最新一条 1795754071561 = 2026-11-27T04:34:31Z）；无基线后
+  新增 activityLog 条目。plans slots 分两类：
+    - offline/actual=true 的“离线睡眠”slot（presence 离线间隙补写，life-memory.js:271）；
+    - offline=false/actual=false 的 simulated 活动 slot（ensureLife/chooseActivity
+      生成的角色虚构日程）。
+  presence.online=true、lastSeen 在取证期间持续被后台心跳后移；connectedAt
+  1796018776690；offlineSince=0；shutdown=false。
+
+【事实】c99e 最后写入时间（07:50:35Z 及之后的心跳读数）远晚于本轮聊天回合窗口
+  （07:15:35–07:16:17Z）；其 presence 字段由 15s scheduleTimer 心跳
+  refreshLifeSchedule→presence() 刷新（life-memory.js:264-275，save(doc) 在 275）。
+
+【事实】本轮日志窗口（bridge.log 07:1x）无 learning/onLearn/recordLearning 记录；
+  audit hubMemoryIds=[]、memoryMethod=none，未触发新学习记录落台账。
+
+B.4 是否新增事实、事件、学习记录或人格信息
+--------------------------------------------------------------------------------
+【事实】7cc4：
+    - 基线后新增仅为 1 条入站原话 + 2 条出站原话（聊天日记账 pending 行）。
+    - anchors（人格/事实锚点）6 条未变；learningIds 186 为历史累计，本轮未新增
+      learning 条目；无新增 fact/事件归档/人格条目。
+【事实】c99e：
+    - plans/activityLog 内活动条目均为 simulated（角色虚构日程）或 actual offline
+      睡眠 slot；无本轮聊天产生的现实事实。
+    - activityLog 11 条 endedAt 全部早于基线；本轮窗口内无新 activityLog 条目。
+【证据不足】基线快照未保留 c99e 文件内容副本（仅存大小/mtime/MD5/SHA256），无法对
+    plans/activityLog 做基线前后条目级逐行 diff；现有定性基于 mtime、lastSeen、
+    activityLog endedAt 与 slots 标记，条目级增删清单需后续保留文件副本方可补证。
+
+B.5 B 线结论三分
+--------------------------------------------------------------------------------
+【有源码/日志证据支持的事实】
+    F1. 7cc4（chat 号主私聊）基线后 3 行对应本轮普通聊天回合：1 入站 + 2 出站，
+        经 recordCalendarRow 写 pending 日记账；未新增 fact/anchor/learning。
+    F2. c99e（life）最后写入来自后台 15s 心跳 refreshLifeSchedule→presence() 刷新
+        online/lastSeen/connectedAt；plans 内 simulated 活动 slot 与 offline 睡眠
+        slot 由 ensureLife/presence 后台维护；无本轮聊天回合产生的现实事实/人格新增。
+    F3. activityLog 11 条 endedAt 全部早于基线，本轮窗口内无新 activityLog 条目。
+    F4. 另一白名单会话 37e7 字节/指纹未变。
+
+【推测（无直接源码定论）】
+    P1. c99e 字节同长但 MD5 变，最可能为心跳字段时间戳重写叠加 plans 内 generatedAt/
+        slots 微调；因基线无内容副本，无法逐行复核，列为待补证。
+
+【证据不足】
+    U1. 基线未存 c99e 内容副本，plans/activityLog 条目级增删清单无法复原；需后续
+        快照保留文件本体才能做条目级 diff。
+    U2. 后台 60s tick 内 expressionLearning.learn 是否在本轮窗口对任一 calendar 文件
+        写入学习条目，本轮日志窗口未见对应记录；未能完全排除后台静默学习写入，
+        现有证据不足以认定其发生或未发生。
+
+================================================================================
+C. 本轮日志对应关系（bridge.log 窗口 + turn-records）
+================================================================================
+【事实】bridge.log 07:15–07:17 窗口原文（节选）：
+    07:15:35.873Z RAW 入站 private:3042249573，message_id 1922298840
+    07:15:35.874Z pinned session session-013e9ce2…
+    07:15:35.877Z reusing session …
+    07:15:35.948Z admitted prompt（68 chars）
+    07:15:46.261Z tools/result organ_memory_v2_recall len=2185
+    07:15:52.502Z tools/result organ_memory_v2_detail len=824
+    07:15:52.611Z tools/result organ_memory_v2_recall len=2299
+    07:15:57.646Z tools/result organ_memory_v2_detail len=970
+    07:16:00.320Z friend cache refreshed: 4 friends
+    07:16:15.083Z hb diag …
+  （tools/result 时间为 execute 返回后落日志时刻，与 invocation 开始时刻相差约
+    100ms；invocation 起止见 evidence/turn-records.json。）
+
+【事实】turn-records invocations 与日志对应：
+    - recall1 a6f17cc5… 07:15:46.161Z resultLen 3393
+    - detail  eec0e1fd… 07:15:52.408Z resultLen 824（hp-158）
+    - recall2 088ce1e5… 07:15:52.506Z resultLen 3728
+    - detail  47e1ed15… 07:15:57.548Z resultLen 970（hp-144）
+
+================================================================================
+D. 文件指纹、diff 与只读范围证明
+================================================================================
+【事实】源码与 calendar 指纹见 evidence/fingerprints.json（MD5/SHA256/bytes/mtime）。
+【事实】本轮取证仅执行读取：Read/Grep/Glob + 只读 node 脚本读文件算哈希；未调用
+    任何真实业务工具、未发 QQ、未写源码/配置/记忆/状态/日志、未重启、未压测、
+    未跑带写入副作用的测试、未触碰 Watchdog 文件。
+【事实】交付产物全部位于 D:\iT\group-msg-r1-stage2-investigate-20261130\ 子目录；
+    上传后提供 GitHub API（blob sha/commit）+ Raw 逐字节回读双路核验记录。
+
+【未决/待补证清单】
+    1. 本轮模型视角最终工具表快照无可读副本；宿主核心工具表合并/裁剪/排序逻辑打包
+       于 app.asar，本轮未展开。
+    2. meow-memory 补丁条目对应实现未在 profile node_modules 定位。
+    3. c99e 基线无内容副本，plans/activityLog 条目级 diff 待后续保留本体后补证。
+    4. pendingToolParts 内存态无落盘直接证据（上一轮遗留，本轮不补测）。
+
+================================================================================
+E. 交付清单（本地）
+================================================================================
+    evidence/source-snippets.txt     关键源码片段（带行号）
+    evidence/fingerprints.json      源码 + calendar 指纹（基线/当前）
+    evidence/timeline.json           本轮回合与工具调用时间线
+    evidence/turn-records.json        上一轮审计/出站/调用原始记录副本
+    evidence/new-log-snippet.txt      基线后日志段副本
+    evidence/hp-entry-evidence.json  4 条宿主工具返回原文副本
+    evidence/state-diff.json         顶层 + hub 前后指纹副本
+    evidence/baseline.json            基线快照副本
+    evidence/post-test.json            测试后快照副本
+    本报告：r1-stage2-investigate-report-20261130.txt
+
+（上传与 API/Raw 逐字节回读结果见本目录 readback 记录文件。）
+================================================================================
