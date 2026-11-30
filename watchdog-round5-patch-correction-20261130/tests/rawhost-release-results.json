@@ -1,0 +1,103 @@
+{
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "name": "S1 rawHost 内完成删除登记",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "S2 rawHost 内失败删除登记",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "S3 超时先到 rawHost pending 保留登记",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "S4 超时后 5min 仍在保护期",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "S5a 超时瞬间登记仍在",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "S5b 超时后 resolve 删除登记",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "S6a 超时瞬间登记仍在",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "S6b 超时后 reject 删除登记",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "S7 满 20min 不再保护",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "S8a 超 80min 不再保护",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "S8b 孤立记录已被回收",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "X1a 回收 a1 后 a1 已删",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "X1b 回收 a1 不影响 a2",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "X2 重复回收回调不出错",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "X2b 重复回收后登记已删",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "name": "X3 无未处理 rejection",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    }
+  ]
+}
