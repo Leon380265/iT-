@@ -1,0 +1,185 @@
+================================================================================
+Watchdog 补查 · group-conversation.js 进度指纹核查报告（只读，源码实证）
+生成时间：2026-11-30（CST）
+取证设备：client:582478:3950990851843482（Windows / pwsh）
+性质：只读取证。未修改生产源码/配置/状态；未启动小鱼；未运行生产任务或监视器。
+被核查文件：
+  D:\iT\dsh-im-bridge\group-conversation.js
+  9162 B / 71 行 / UTF-8 / LF
+  MD5    33890C7E34DDC988A075369AC53EC979
+  SHA256 7DE727D1A8362830458A728D9CF85C568670CF4E8FAB159A3A079D3171A1E13B
+关联文件（本轮未改动，仅引用）：D:\iT\dsh-im-bridge\index.js
+================================================================================
+
+0. 目的与范围
+--------------------------------------------------------------------------------
+核查 collectAssistantMessage 如何更新 turn.parts / visibleParts / hadToolCalls，
+以及这些字段如何进入 Watchdog 进度指纹（openProgressing / __progWatch），
+据此回答工具执行期间 noprogress / queue / local 三分支的判定与优先顺序。
+
+只引用本机实际源码行号；上游宿主基座不可读部分在第 7 节单列，不作推定。
+
+--------------------------------------------------------------------------------
+1. collectAssistantMessage 实际调用链（group-conversation.js）
+--------------------------------------------------------------------------------
+1.1 入口：collectAssistantMessage(turn, message, text)（L61-69）
+  - L62 content = Array.isArray(message?.content) ? message.content : []。
+  - L63 hasCalls：content 段 type 匹配 /tool[-_]?call|function[-_]?call|tool[-_]?use/i，
+    或 message.toolCalls / message.tool_calls 非空。
+  - L64 若 text?.trim() 非空：turn.parts.push(text)。
+  - L65 若 hasCalls：turn.hadToolCalls = true；turn.visibleParts = []；return。
+  - L66 若 text 为空：return（不写 parts，也不动 visibleParts）。
+  - L68 普通文本（非工具调用）：turn.visibleParts = [text]。
+
+1.2 同文件辅助函数
+  - visibleAssistantText(turn)（L52-60）：优先取 visibleParts join('\n\n') 去空白；
+    为空则回退 parts 最后一项；若末项匹配【当前情绪底色|近期心情|本轮相处方式|
+    本轮群聊分寸|对方现在…】前缀则返回空。该函数只在 turn/end 取最终可见文本时
+    调用（index.js L6902），不参与 Watchdog 指纹计算。
+  - parseGroupDecision / groupTurnHint / mergeGroupWindow / silentConversationReply /
+    silentGroupReply：群聊决策与窗口拼装，不写 turn.parts / visibleParts。
+
+1.3 调用点（index.js）
+  - L198 从 ./group-conversation.js 动态导入 collectAssistantMessage、
+    visibleAssistantText 等。
+  - L6864 接收 event.type === 'assistant/message'；L6865 取 turn；L6873 无 turn 返回；
+    L6874 text = textOfContent(event.data.message?.content)；L6875
+    collectAssistantMessage(turn, event.data.message, text)；L6877 另取 reasoning
+    写入 turn.reasoning（不进 parts/visibleParts）。
+  - textOfContent（L600-607）：只收集 content 中 type==='text' 的 block.text。
+  - reasoningOfContent（L610-621）：收集 reasoning/thinking 段，不进 parts。
+
+1.4 工具执行链路不写 turn 状态
+  - 工具 begin/finish 只登记/回收执行许可槽：executionRuntime.begin / beginHost /
+    finish（index.js L10889、L10900、L10931、L11262、L11271、L11490、L11534、
+    L11566、L11579、L11584、L11669、L11680）。
+  - tools/result 回调（L10900）调 executionRuntime.finish，不回填 turn.parts /
+    visibleParts。
+  - 结论：turn.parts / visibleParts / hadToolCalls 只由 assistant/message 事件经
+    collectAssistantMessage 更新；工具开始、工具执行、工具返回本身不直接改写这三个
+    字段。
+
+--------------------------------------------------------------------------------
+2. Watchdog 进度指纹与三分支判定（index.js L6543-6612）
+--------------------------------------------------------------------------------
+2.1 指纹 __fpOf(_t)（L6558-6567）
+  - p = parts.length；v = visibleParts.length；tail = parts 末项字符串长度。
+  - 指纹串 = p + '.' + v + '.' + tail；多 turn 用 '|' join（L6573）。
+  - 注意：hadToolCalls、reasoning、meta.artifacts 均不进入指纹。
+
+2.2 openProgressing / __progWatch（L6574-6577）
+  - 无前次记录或指纹变化：__progWatch.set(key, {fp, at: now})。
+  - __idle = now - 上次指纹变化时间；__idle < NO_PROGRESS_MS(240000ms) →
+    openProgressing = true。
+  - 工具登记（startedSnapshot）不刷新 __progWatch.at；它只在 noprogress 第二道
+    兜底出现（L6582-6587，180000ms 窗口）。
+
+2.3 阈值（源码实证）
+  - NO_PROGRESS_MS = 240000ms（L6557）：指纹空闲线。
+  - 工具近期窗口 = 180000ms（L6586）：startedSnapshot 中 startedAt 距今 <180s。
+  - STALE_MS = 300000ms（L6547）：queue 默认排队陈旧线。
+  - staleLimit（L6554）：近 600000ms 内刚换本子 → 600000ms，否则 300000ms。
+  - local 线 = 600000ms（L6609）：local 指纹 idle ≥600s。
+
+2.4 三分支代码顺序与前置
+  - noprogress（L6578-6595）：仅 !openProgressing 时进入；再查 __hasRecentTool；
+    无近期工具且最老 turn age ≥240000ms → 命中。
+  - queue（L6599）：!stuckAudit && !openProgressing && oldest 排队时长 ≥ staleLimit。
+  - local（L6600-6611）：!stuckAudit && !openProgressing && localTurns 存在且
+    local 指纹 idle ≥600000ms。
+  - 优先级：noprogress → queue → local；前一步置 stuckAudit 后，后续被
+    !stuckAudit 跳过。openProgressing 是三者共同前置。
+
+--------------------------------------------------------------------------------
+3. 七个重点问题的源码结论
+--------------------------------------------------------------------------------
+Q1 工具调用开始时，是否会触发 assistant/message 事件？
+  桥接层源码内未发现发射 assistant/message 的调用点；index.js L6816 以
+  ctx.on('session/event', …) 作为事件消费者。工具调用块由上游宿主经 session/event
+  下发，其发射时机与是否在“工具开始时”即发，属宿主行为，桥接层不可证实。
+  可证实：一旦含 toolCall 段的消息到达 L6864 分支，即进入 collectAssistantMessage。
+
+Q2 该事件是否进入 collectAssistantMessage？
+  是。L6874 取文本，L6875 调用 collectAssistantMessage(turn, message, text)；
+  无 turn 时 L6873 直接返回，不进入。
+
+Q3 工具调用结构是否会加入 turn.parts？
+  不直接加入。parts 只积累纯文本 text（L64）；content 中的 toolCall 段本身不写入
+  parts，也不写入 visibleParts。hasCalls 时仅置 hadToolCalls=true 并清空
+  visibleParts（L65）。
+
+Q4 只有工具调用、没有可见文字时，进度指纹是否变化？
+  - 无文本工具消息：L64 不 push parts；L65 清空 visibleParts=[]。parts 数量不变、
+    tail 不变；若此前 visibleParts 已为空，指纹完全不变；若此前 visibleParts 非空，
+    本次清空使 v 变为 0，指纹变化一次。
+  - 工具执行期间若无新消息，parts/visibleParts/tail 冻结，指纹不再变化。
+  - hadToolCalls 不进入 __fpOf 指纹（L6558-6567）。
+
+Q5 工具持续执行期间，没有新文字或新消息，openProgressing 多久后变 false？
+  由指纹空闲 __idle 判定：达到/超过 NO_PROGRESS_MS=240000ms（240s）且指纹未再
+  变化 → openProgressing=false（L6576-6577）。该判定与工具自身执行时长、工具是否
+  登记在 startedSnapshot 无关；工具登记只在 noprogress 第二道兜底（180s 窗口）
+  起作用，不刷新 __progWatch.at。
+
+Q6 T1 工具执行，T2 在 pendingTurns 等待，T2 达 300 秒，queue stale 能否通过前置？
+  queue 前置（L6599）：!stuckAudit && !openProgressing && oldest 存在 &&
+  now-oldest.at ≥ staleLimit。
+  - 时间条件：默认 staleLimit=300000ms，300s 满足；近 600s 内刚换本子则
+    staleLimit=600000ms，300s 不满足。
+  - 阻断条件：openProgressing=true（指纹 240s 内变过）→ queue 不通过；
+    openProgressing=false 且未被 noprogress/local 占先（!stuckAudit）才通过。
+  - queue 不查 startedSnapshot、不看 T1 是否仍有近期工具；即使 T1 工具在跑，只要
+    openProgressing=false，queue 就可能命中等待中的 T2。
+
+Q7 四场景下 noprogress / queue / local 的优先顺序与触发结果
+
+  场景 A：工具刚启动不久（<180s，且指纹 240s 内有变化）
+    - openProgressing=true。
+    - noprogress：整块跳过（L6578）。
+    - queue：!openProgressing 不满足，不命中。
+    - local：!openProgressing 不满足，不命中。
+    - 结果：三分支均不触发，不清理。
+
+  场景 B：工具执行超过 180 秒
+    - 若指纹仍在 240s 内变过（__idle<240s）：openProgressing=true，三分支均不触发。
+    - 若指纹已 ≥240s 未变：openProgressing=false。
+      · noprogress：__hasRecentTool 查 startedSnapshot 中 startedAt 距今 <180s；
+        工具已 >180s，不在窗口 → __hasRecentTool=false；最老 turn age ≥240s →
+        命中 noprogress，置 stuckAudit。
+      · queue / local：被 !stuckAudit 挡住，不判定。
+    - 边界：180s 是工具近期窗口（L6586），240s 是指纹空闲线（L6557）；工具 >180s
+      但指纹 <240s 时仍 openProgressing=true。
+
+  场景 C：工具执行超过 240 秒
+    - __idle≥240s → openProgressing=false；工具 startedAt 距今 >240s >180s →
+      __hasRecentTool=false。
+    - noprogress：存在活跃 turn 且 age≥240s → 优先命中 noprogress（清锁 / abort /
+      清 turns，L6614-6632）。
+    - queue：stuckAudit 已置位，跳过。
+    - local：stuckAudit 已置位，跳过。
+    - 例外：若无活跃 turn（noprogress 无对象），才落 queue：openProgressing=false 且
+      等待项 ≥300s（换本子后 600s）→ queue；再无等待项才落 local：local 指纹
+      idle≥600s → local。
+
+  场景 D：工具执行超过 600 秒
+    - 同 C：openProgressing=false、无近期工具；noprogress 线 240s 早已满足，通常先被
+      noprogress 命中清理。
+    - local 线需 localTurns 指纹 idle≥600000ms，且排在 noprogress、queue 之后；只有
+      noprogress 无活跃 turn 对象、queue 无等待项时才轮到 local。
+    - 若该会话未走 localTurns（API/远程链路），local 分支不适用。
+
+--------------------------------------------------------------------------------
+4. 可证实 / 不可证实边界
+--------------------------------------------------------------------------------
+可由本机源码证实：
+- collectAssistantMessage 对 parts / visibleParts / hadToolCalls 的写入规则与分支。
+- 指纹字段构成（parts 数 / visibleParts 数 / 末项 tail 长度），不含 hadToolCalls。
+- openProgressing 以指纹空闲 240s 为界；三分支前置、阈值、代码顺序与优先关系。
+- 工具 begin/finish 不写 turn.parts / visibleParts；tools/result 不回填这两个字段。
+
+不可由桥接层源码证实（宿主基座不可读，不作推定）：
+- 上游宿主在工具开始时是否/何时发射 assistant/message；工具块与文本块的下发顺序。
+- 工具 Promise 真实生命周期、回调到达率、AbortSignal 是否传播到底层并真正终止。
+- 真实运行中指纹变化频率、各分支实际触发频率与先后（本轮不启动生产任务/监视器）。
+
+================================================================================
