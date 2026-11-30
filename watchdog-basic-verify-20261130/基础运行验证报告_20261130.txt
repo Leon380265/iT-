@@ -1,0 +1,178 @@
+============================================================
+小鱼 Watchdog 第一轮修复 · 重启后基础运行验证报告
+验证日期：2026-11-30
+验证范围：仅基础运行核验；未做长任务压力测试、并发测试或耗时任务
+设备：client（Windows）
+说明：本报告所有进程/端口/哈希均为本轮只读取证结果；未修改源码、配置、部署副本、状态文件或日志，未停止/重启/强杀任何进程。
+============================================================
+
+一、实际运行目录与两个目标文件哈希核验
+------------------------------------------------------------
+
+1. 进程链路（本轮实测）
+   - DSH 主进程      PID 27376  DeepSeek Harness.exe  启动 2026-11-30 12:09:42
+   - 宿主后端进程    PID 27748  DeepSeek Harness.exe  启动 2026-11-30 12:09:44
+                     命令行加载：dsh-desktop-host\lib\index.js
+                     profile 目录：D:\iT\dsh-home\profiles\desktop
+   - 桥接后端进程    PID 39616  DeepSeek Harness.exe  启动 2026-11-30 12:09:55
+                     命令行：DeepSeek Harness.exe D:\iT\dsh-im-bridge\local-model-server.mjs
+   - launcher 守护   PID 40700  powershell.exe（隐藏窗口）
+                     命令行：powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File D:\iT\launcher\launcher.ps1
+   - NapCat 启动器  PID 41516  NapCatWinBootMain.exe
+   - 面板 cmd        PID 40840  cmd.exe（panel.bat）
+
+2. 模块解析路径确认
+   - 桥接入口脚本绝对路径：D:\iT\dsh-im-bridge\local-model-server.mjs
+   - 同目录相对 import（./xxx.js）按入口文件所在目录解析，即 D:\iT\dsh-im-bridge\
+   - 运行 profile：D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge
+     该目录为目录级符号链接（symlink=true），realpath 解析回 D:\iT\dsh-im-bridge\
+     即运行加载的源码目录就是 D:\iT\dsh-im-bridge，并非另一份独立部署副本。
+   - 另注：D:\iT\dsh-home\profiles\web\node_modules\dsh-im-bridge 为独立旧副本
+     （index.js MD5 F9D13CCD…、agent-capabilities.js MD5 2577B8BC…，与基准不符），
+     本次主进程链路走 desktop profile，未加载该 web 旧副本。
+
+3. 目标文件哈希比对（本机现场计算）
+   - index.js
+       路径：D:\iT\dsh-im-bridge\index.js
+       大小：955193 字节
+       MD5  ：562417AD8D8FE47C99F4A74281521D61  （基准一致 ✅）
+       SHA256：DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA
+   - agent-capabilities.js
+       路径：D:\iT\dsh-im-bridge\agent-capabilities.js
+       大小：35363 字节
+       MD5  ：F05CA5E90D1BE0CF43D4B28FCA942A39  （基准一致 ✅）
+       SHA256：DE04AC2687E5025EBE0A6FA61A91BD258014A66DE5B9B5ADCEA44A633B841312
+
+   结论：实际加载链路所指向的两个文件，MD5 与锁定基准完全匹配；未发现运行时加载到哈希不符的副本。
+
+二、普通短消息聊天测试记录
+------------------------------------------------------------
+
+- 测试方式：本机回环直连本地桥接 HTTP 端点 POST http://127.0.0.1:8777/v1/chat/completions
+  （不经 QQ/NapCat 外发；请求体仅一条短文本，未请求工具、未请求绘图/语音等副作用能力）
+- 请求消息：user：“你好，收到请用一句话简短回复。”
+- 开始时间：2026-11-30 04:17:02.130Z（本地 12:17:02，UTC+8）
+- 结束时间：2026-11-30 04:17:02.140Z（本地 12:17:02）
+- HTTP 状态：500
+- 耗时：8ms（execution 记录 elapsedMs=1）
+- 响应错误：
+    type：local_model_error
+    message：请先导入并选择聊天工作流，确认用户输入和文字输出映射
+- 执行台账（/v1/local/status 返回 recent 记录）：
+    id：d65afc4d-5574-46c7-8b9e-45a2e064b961
+    kind：chat  origin：api  status：failed  phase：complete  round：0  tools：0
+    error：请先导入并选择聊天工作流，确认用户输入和文字输出映射
+- 会话复用：本次为本地 API 直连，不涉及桥接层 QQ 会话复用。
+  桥接既有会话（bridge.log 记录）：session-ac2bc26d-1978-4775-8eb9-9b5c3d32b506，
+  绑定 private:3042249573，持续处于 pinned / reusing 状态。
+- 结论：本轮未取得正常 AI 聊天回复。失败原因为“聊天工作流未导入/未选择”（配置未就绪），
+  不是 Watchdog 超时、noprogress 误杀、queue stale、AbortError 或会话中断。
+  该 chat 任务已正常收尾（phase=complete），执行队列 active 为空，无活跃残留。
+
+三、只读工具测试记录
+------------------------------------------------------------
+
+- 选定只读工具/端点：GET /v1/local/status
+  工具定义：返回当前执行台账（execution）、优先级（priority）、ComfyUI 队列（comfyQueue）状态；
+  纯 GET、不写状态、不产生外部副作用、预计毫秒级返回。
+- 执行前判断：端点源码为只读分支，仅读取内存状态后 JSON 回包，确认安全，执行一次。
+- 开始时间：2026-11-30 04:16:44.130Z（本地 12:16:44）
+- 结束时间：2026-11-30 04:16:44.160Z（本地 12:16:44）
+- HTTP 状态：200，耗时 1ms
+- 返回结果摘要：
+    ok=true  version=1.59.1
+    execution.active=[]  execution.recent=[]
+    priority.foreground=0  background=0  quietMs=120000
+    comfyQueue.reachable=false  running=0  pending=0
+- 异常情况：无超时、无 AbortError、无重试、无 Watchdog 清理、无会话中断。
+
+- 附带只读探测（同一回环，均只读）：
+    GET /health            HTTP 200  26ms  version=1.59.1  execution.active=[] recent=[]
+    GET /v1/models        HTTP 200   1ms  data=[local-tts]
+    GET /stats             HTTP 200   1ms  chat=0 turns=0 speech=0 errors=0（聊天失败前基线）
+
+四、测试前后进程、端口、桥接状态
+------------------------------------------------------------
+
+测试前基线（12:15:52 本地）：
+    - bridge.log  size=236682  mtime=2026-11-30 12:15:38
+    - launcher.log size=47325 mtime=2026-11-30 12:09:51
+    - panel-stderr.log size=0；launcher-debug.err.log size=0
+
+测试后复查：
+    进程存活：
+      PID 27376  DeepSeek Harness（DSH 主进程）  ALIVE
+      PID 27748  DeepSeek Harness（宿主后端）    ALIVE
+      PID 39616  DeepSeek Harness（桥接后端）    ALIVE
+      PID 40700  powershell（launcher 守护）      ALIVE
+      PID 41516  NapCatWinBootMain                ALIVE
+      PID 40840  cmd（面板）                       ALIVE
+    监听端口：
+      127.0.0.1:8777  → PID 39616（本地 AI / 桥接后端）
+      127.0.0.1:19483 → PID 27748（宿主后端）
+      127.0.0.1:60256 → PID 27748（宿主后端）
+      127.0.0.1:60260 → PID 27748（宿主后端）
+    桥接连接：39616 无 Established 长连接；HTTP 短连接，请求结束后即释放，属正常。
+    执行台账：execution.active=[]，无活跃任务；recent 仅记录本轮那条 failed chat（已 complete）。
+
+五、关键日志原文及时间戳
+------------------------------------------------------------
+
+launcher.log（守护进程纳管记录，本轮启动段）：
+    [2026-11-30 12:09:34.611] ===== Launcher 启动 =====
+    [2026-11-30 12:09:34.643] Job Object 已创建（KILL_ON_JOB_CLOSE）
+    [2026-11-30 12:09:36.390] 已纳管 pid=41516 NapCatWinBootMain
+    [2026-11-30 12:09:36.394] NapCat 已启动 pid=41516
+    [2026-11-30 12:09:41.273] 已纳管 pid=40840 cmd
+    [2026-11-30 12:09:41.275] 面板 bat 已托管 pid=40840
+    [2026-11-30 12:09:43.566] 已纳管 pid=27376 DeepSeek Harness
+    [2026-11-30 12:09:43.568] DSH  已启动 pid=27376
+    [2026-11-30 12:09:51.573] 进入守护：等待 DSH 主进程消失…
+    （此后 launcher.log 无退出、同关清理或异常记录）
+
+bridge.log（本轮窗口 04:16–04:17Z / 本地 12:16–12:17）：
+    [2026-11-30T04:16:04.912Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+    [2026-11-30T04:16:54.843Z] [autonomy] skipped: busy
+    [2026-11-30T04:16:54.843Z] [autonomy] skipped: disabled
+    [2026-11-30T04:16:54.844Z] [autonomy] skipped: disabled
+    [2026-11-30T04:16:54.844Z] [autonomy] skipped: quiet-or-offline
+    [2026-11-30T04:16:54.845Z] [autonomy] skipped: qq-priority
+    [2026-11-30T04:17:04.957Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+    （本轮 bridge.log 无新增 watchdog noprogress / queue stale / local 清理 / abort 记录）
+
+bridge.log 历史留痕（非本轮发生，仅作背景记录）：
+    [2026-11-28T11:29:35.909Z] watchdog: chat private:3042249573 turn noprogress 247s stale, force clear
+    [2026-11-28T11:29:36.001Z] watchdog prompt queued id=43a96600-b425-4461-b8a0-631f05d99ba5 chat=private:3042249573
+
+本地后端状态（/stats，聊天失败后）：
+    ok=true  startedAt=1796011795200  chat=0  turns=0  speech=0  captions=0
+    errors=1  lastChatAt=0  lastSpeechAt=0
+    lastError=请先导入并选择聊天工作流，确认用户输入和文字输出映射
+
+六、异常与未能确认项目清单
+------------------------------------------------------------
+
+1. 【未通过项 · 配置缺口】基础聊天未取得正常回复。
+   直接原因：聊天工作流未导入/未选择（health 中 chatWorkflow 为空、modelId 为空；
+   backend=comfyui，但 comfyQueue.reachable=false、running=0、pending=0）。
+   处置建议：需先导入并选择聊天工作流、确认用户输入与文字输出映射后，再复测短消息对话。
+   本轮未自行修改任何配置。
+
+2. 【未能确认】local-ai.log 文件未落盘：/stats 报告路径
+   C:\Users\Administrator\AppData\Local\local-ai.log 实测不存在（MISSING）；
+   本地后端文件日志未生成，运行态判断以 /v1/local/status 与 /stats 内存台账为准。
+
+3. 【按约束跳过】未执行长任务、并发测试、监视器运行或任何超过 180 秒的工具任务；
+   未调用发送消息、绘图、支付等外部副作用工具。
+
+4. 【未覆盖】本次聊天验证走本机回环 API，未经过 QQ/NapCat 链路做端到端外发与回执核对；
+   桥接层 QQ 会话复用情况仅依据 bridge.log 既有记录判读。
+
+5. 本轮未观测到：Watchdog noprogress、queue stale、local 清理、AbortError、超时重试、
+   异常 pending、锁未释放或任务残留；execution.active 始终为空。
+
+============================================================
+结论：进程守护与桥接端口正常在运行，两个目标源码文件哈希与基准一致；
+基础聊天因聊天工作流未配置而未通过（非 Watchdog 运行时故障）。
+本报告不构成 Watchdog 长任务修复验收结论，等待龙娘审查报告与实际源码后再决定下一步。
+============================================================
