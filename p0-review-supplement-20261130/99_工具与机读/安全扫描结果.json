@@ -1,0 +1,320 @@
+{
+  "scannedAt": "2026-11-30T11:57:54.625Z",
+  "totalFiles": 40,
+  "summary": {
+    "SECRET": [],
+    "PII": [],
+    "CHAT": [
+      {
+        "rel": "00_资料索引.md",
+        "rule": "chat_marker",
+        "count": 3
+      },
+      {
+        "rel": "03_R1执行证据索引.md",
+        "rule": "chat_marker",
+        "count": 3
+      },
+      {
+        "rel": "04_R1原因调查证据索引.md",
+        "rule": "chat_marker",
+        "count": 1
+      },
+      {
+        "rel": "05_源码/digital-life-core/index.ts",
+        "rule": "chat_marker",
+        "count": 10
+      },
+      {
+        "rel": "05_源码/digital-life-core/lib_index.js",
+        "rule": "chat_marker",
+        "count": 10
+      },
+      {
+        "rel": "05_源码/dsh-im-bridge/agent-capabilities.js",
+        "rule": "chat_marker",
+        "count": 4
+      },
+      {
+        "rel": "05_源码/dsh-im-bridge/index.js",
+        "rule": "chat_marker",
+        "count": 71
+      },
+      {
+        "rel": "05_源码/dsh-im-bridge/memory-hub.js",
+        "rule": "chat_marker",
+        "count": 4
+      },
+      {
+        "rel": "07_证据不足事项清单.md",
+        "rule": "chat_marker",
+        "count": 3
+      }
+    ]
+  },
+  "rows": [
+    {
+      "rel": "00_资料索引.md",
+      "bytes": 40023,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 3,
+          "sample": "号主"
+        }
+      ]
+    },
+    {
+      "rel": "01_规范与任务书/P0独立复核资料补齐任务_任务书原文.md",
+      "bytes": 4270,
+      "hits": []
+    },
+    {
+      "rel": "01_规范与任务书/小鱼项目AI协作必读与权限管理规范_V1.1_原文.md",
+      "bytes": 16281,
+      "hits": []
+    },
+    {
+      "rel": "01_规范版本核对表.md",
+      "bytes": 5431,
+      "hits": []
+    },
+    {
+      "rel": "02_基线/生产基线快照_20261130.json",
+      "bytes": 16216,
+      "hits": []
+    },
+    {
+      "rel": "02_项目进度与生产基线.md",
+      "bytes": 19458,
+      "hits": []
+    },
+    {
+      "rel": "03_R1执行证据/说明.txt",
+      "bytes": 353,
+      "hits": []
+    },
+    {
+      "rel": "03_R1执行证据索引.md",
+      "bytes": 10111,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 3,
+          "sample": "号主"
+        }
+      ]
+    },
+    {
+      "rel": "04_R1原因调查证据/说明.txt",
+      "bytes": 341,
+      "hits": []
+    },
+    {
+      "rel": "04_R1原因调查证据索引.md",
+      "bytes": 10917,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 1,
+          "sample": "号主"
+        }
+      ]
+    },
+    {
+      "rel": "05_源码/config/dsh-home-cordis.patch.yml",
+      "bytes": 40,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/config/launcher.ps1",
+      "bytes": 22127,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/config/profile-desktop-cordis.patch.yml",
+      "bytes": 6492,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/config/profile-desktop-package.json",
+      "bytes": 598,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/config.json",
+      "bytes": 54,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/cordis.patch.yml",
+      "bytes": 535,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/genome.json",
+      "bytes": 4177,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/index.ts",
+      "bytes": 359461,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 10,
+          "sample": "主人"
+        }
+      ]
+    },
+    {
+      "rel": "05_源码/digital-life-core/lib_index.js",
+      "bytes": 333825,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 10,
+          "sample": "主人"
+        }
+      ]
+    },
+    {
+      "rel": "05_源码/digital-life-core/life-organ.ts",
+      "bytes": 39363,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/memory-organ.ts",
+      "bytes": 34283,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/memory-v2.ts",
+      "bytes": 24726,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/organ-host.ts",
+      "bytes": 67140,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/organ-loader.ts",
+      "bytes": 33292,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/digital-life-core/package.json",
+      "bytes": 2968,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/agent-capabilities.js",
+      "bytes": 35363,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 4,
+          "sample": "号主"
+        }
+      ]
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/calendar-history.js",
+      "bytes": 3781,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/context-demand.js",
+      "bytes": 5067,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/desktop-controller.js",
+      "bytes": 3726,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/execution-runtime.js",
+      "bytes": 9971,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/group-conversation.js",
+      "bytes": 10098,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/index.js",
+      "bytes": 955193,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 71,
+          "sample": "号主"
+        }
+      ]
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/life-memory.js",
+      "bytes": 55843,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/memory-hub.js",
+      "bytes": 32022,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 4,
+          "sample": "号主"
+        }
+      ]
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/native-desktop.js",
+      "bytes": 2921,
+      "hits": []
+    },
+    {
+      "rel": "05_源码/dsh-im-bridge/package.json",
+      "bytes": 9448,
+      "hits": []
+    },
+    {
+      "rel": "05_源码与调用链索引.md",
+      "bytes": 22731,
+      "hits": []
+    },
+    {
+      "rel": "06_缺失资料清单.md",
+      "bytes": 4062,
+      "hits": []
+    },
+    {
+      "rel": "07_证据不足事项清单.md",
+      "bytes": 4096,
+      "hits": [
+        {
+          "rule": "chat_marker",
+          "level": "CHAT",
+          "count": 3,
+          "sample": "号主"
+        }
+      ]
+    },
+    {
+      "rel": "README.md",
+      "bytes": 2332,
+      "hits": []
+    }
+  ]
+}
