@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T06:51:47.028Z",
+  "generatedAt": "2026-11-30T06:52:34.827Z",
   "repo": "Leon380265/iT-",
   "branch": "main",
   "directory": "group-msg-r1-stage2-source-20261130",
@@ -135,6 +135,15 @@
     "blob": null,
     "note": "本文件不在内部预计算自身 MD5/SHA256/Git blob：对包含自身哈希的文件做哈希在数学上无法自洽。核验方式：先上传本文件 → GitHub API 与 Raw 双路逐字节回读 byteEqual=true → 再将外部文件记录固定为本最终版并覆盖上传；自身指纹以公开 Raw 链接独立回读为准，不在本 JSON 内写自指哈希。",
     "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/verify-upload-readback.json",
-    "uploadRound1": null
+    "uploadRound1": {
+      "commit": "9bb190ae084c60d9ca891e92393e8071e3aa6f32",
+      "bytes": 6583,
+      "md5": "E16DBACA39368B8BE4F62DC4302EB5BB",
+      "sha256": "BBC559DEC729E1392523ACA5F840C973CB036B2BB6273388D08335EF94367782",
+      "apiEqual": true,
+      "rawEqual": false,
+      "rawStatus": 200,
+      "rawBytes": 6583
+    }
   }
 }
