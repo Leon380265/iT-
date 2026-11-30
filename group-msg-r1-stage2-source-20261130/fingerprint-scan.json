@@ -1,0 +1,74 @@
+[
+  {
+    "rel": "index.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\index.js",
+    "bytes": 955193,
+    "lines": 12049,
+    "md5": "562417AD8D8FE47C99F4A74281521D61",
+    "sha256": "DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA"
+  },
+  {
+    "rel": "context-demand.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\context-demand.js",
+    "bytes": 5067,
+    "lines": 28,
+    "md5": "83FE761B55E5FD257A02E4AFA01CF203",
+    "sha256": "4B1008AEAAB76E972DB6E8A6AE1DA7179CCE5884617270BCCA64709879DC6E89"
+  },
+  {
+    "rel": "memory-hub.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\memory-hub.js",
+    "bytes": 32022,
+    "lines": 237,
+    "md5": "F99626D88310FE12EAC44DAEBA1DF093",
+    "sha256": "DB0370EB1D3FF215B7EC83BB5CD6241946D374FF879B7976395FB8AD533A3B23"
+  },
+  {
+    "rel": "life-memory.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\life-memory.js",
+    "bytes": 55843,
+    "lines": 516,
+    "md5": "3C0C8562597CD2DEBF7D160666E12850",
+    "sha256": "17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA"
+  },
+  {
+    "rel": "memory-engine.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\memory-engine.js",
+    "bytes": 12191,
+    "lines": 114,
+    "md5": "9F8F2CDA2F29C4AB2E838098D6C69C7B",
+    "sha256": "AF387D8F9E437D705A01EB096732EDBBFD3A21B957B0F2613383B7C24349A493"
+  },
+  {
+    "rel": "invocation-journal.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\invocation-journal.js",
+    "bytes": 3096,
+    "lines": 44,
+    "md5": "9B2C08866FA15155F9E6290622C45E6D",
+    "sha256": "C7C3285C08D0A5227080B2FD6CD6F56119F9A8FB24F726D4EDB2FF34AADF1445"
+  },
+  {
+    "rel": "bridge-features.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\bridge-features.js",
+    "bytes": 34572,
+    "lines": 311,
+    "md5": "ED343A49C933CE2AF397212F1E00F56D",
+    "sha256": "D6AFE61DA36F2F8020F8BDF70FCEA30CACB09CAC33552DAF4D346F6B4B8206DD"
+  },
+  {
+    "rel": "memory-continuity.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\memory-continuity.js",
+    "bytes": 7437,
+    "lines": 85,
+    "md5": "1EA346F6C62E6FA1A2B0778C6B574084",
+    "sha256": "B1A70A3DD255A70E9D971ABC9CA4479D338ECBE60E62918383C1355E19ED550A"
+  },
+  {
+    "rel": "vendor/minisearch.js",
+    "abs": "D:\\iT\\dsh-im-bridge\\vendor\\minisearch.js",
+    "bytes": 78014,
+    "lines": 2006,
+    "md5": "912D00BE9619710E1256CD1DFEBC33A6",
+    "sha256": "0393B3BA253B809D5E55707C7B0875EF9B518A296A006C6739B28876E154EDB3"
+  }
+]
