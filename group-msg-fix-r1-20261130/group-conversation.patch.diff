@@ -1,0 +1,70 @@
+diff --git "a/D:\\iT\\group-msg-fix-r1-20261130\\backup\\group-conversation.before-20261130.js" "b/D:\\iT\\dsh-im-bridge\\group-conversation.js"
+index 878e461..54d8195 100644
+--- "a/D:\\iT\\group-msg-fix-r1-20261130\\backup\\group-conversation.before-20261130.js"
++++ "b/D:\\iT\\dsh-im-bridge\\group-conversation.js"
+@@ -50,22 +50,51 @@ export function mergeGroupWindow(batch,plan){
+ }
+ 
+ export function visibleAssistantText(turn={}){
+-  const visible=(turn.visibleParts??[]).join('\n\n').trim();
+-  if(visible)return visible;
+-  const parts=(turn.parts??[]).filter(t=>String(t||'').trim());
+-  const last=parts.length?String(parts.at(-1)).trim():'';
+-  if(!last)return '';
+-  if(/^【(?:当前情绪底色|近期心情|本轮相处方式|本轮群聊分寸|对方现在)[^】]*】/.test(last))return '';
+-  return last;
++  const visible=(Array.isArray(turn.visibleParts)?turn.visibleParts:[])
++    .filter(t=>typeof t==='string'&&t.trim()!=='')
++    .join('\n\n')
++    .trim();
++  return visible;
+ }
+ export function collectAssistantMessage(turn,message,text){
+- const content=Array.isArray(message?.content)?message.content:[];
+- const hasCalls=content.some(p=>/tool[-_]?call|function[-_]?call|tool[-_]?use/i.test(String(p?.type||'')))||message?.toolCalls?.length||message?.tool_calls?.length;
+- if(text?.trim())turn.parts.push(text);
+- if(hasCalls){turn.hadToolCalls=true;turn.visibleParts=[];return;}
+- if(!text?.trim())return;
+- // Intermediate assistant messages are kept in the session audit, not replayed to QQ.
+- turn.visibleParts=[text];
++  const content=Array.isArray(message?.content)?message.content:[];
++  const hasCalls=!!(
++    content.some(p=>/tool[-_]?call|function[-_]?call|tool[-_]?use/i.test(String(p?.type||'')))||
++    message?.toolCalls?.length||
++    message?.tool_calls?.length
++  );
++  if(typeof text==='string'&&text.trim())turn.parts.push(text);
++  if(!Array.isArray(turn.visibleParts))turn.visibleParts=[];
++  if(!Array.isArray(turn.pendingToolParts))turn.pendingToolParts=[];
++  const appendUnique=(target,value)=>{
++    if(typeof value!=='string'||!value.trim())return;
++    const normalized=value.trim();
++    if(target.some(item=>typeof item==='string'&&item.trim()===normalized))return;
++    target.push(value);
++  };
++  if(hasCalls){
++    turn.hadToolCalls=true;
++    // 工具调用前已经收集的可见正文先暂存，不丢弃，也不提前发送。
++    for(const part of turn.visibleParts){
++      appendUnique(turn.pendingToolParts,part);
++    }
++    turn.visibleParts=[];
++    // 同一条 assistant/message 夹带的正文也暂存，
++    // 不把工具调用前的过程说明直接当成最终回复。
++    appendUnique(turn.pendingToolParts,text);
++    return;
++  }
++  if(typeof text!=='string'||!text.trim())return;
++  if(turn.hadToolCalls===true){
++    // 只有工具调用之后出现新的纯文本回复，
++    // 才将此前暂存的正文与最终文本一起提交为可见回复。
++    for(const part of turn.pendingToolParts){
++      appendUnique(turn.visibleParts,part);
++    }
++    turn.pendingToolParts=[];
++  }
++  // 普通文本按顺序累积；完全相同的文本片段不重复追加。
++  appendUnique(turn.visibleParts,text);
+ }
+ export const silentConversationReply=value=>/^\s*(?:\[(?:skip|silent|不回复)\]|不回复|保持沉默)\s*$/i.test(String(value||''));
+ export const silentGroupReply=value=>!String(value||'').trim()||silentConversationReply(value);
