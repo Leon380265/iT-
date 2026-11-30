@@ -1,0 +1,390 @@
+{
+  "capturedAt": "2026-11-30T07:11:03.690Z",
+  "phase": "before",
+  "dataDir": "D:\\iT\\dsh-home\\im-bridge",
+  "files": {
+    "features.json": {
+      "exists": true,
+      "rel": "features.json",
+      "bytes": 2669191,
+      "mtime": "2026-11-30T07:11:03.673Z",
+      "md5": "27E384D0DB630092BA62481ADC8935E3",
+      "sha256": "7E533EFC5B20FD4E0650D43558DC05FEAA94BDA166D12CB86EDF558688C51B23"
+    },
+    "state.json": {
+      "exists": true,
+      "rel": "state.json",
+      "bytes": 73057,
+      "mtime": "2026-11-30T07:10:05.951Z",
+      "md5": "14C847C432F9B5473A72F8CFC78ECDFE",
+      "sha256": "503C034909B13193BDEBC603B36239B2963C97A3A31AA666353FFBBD57D86818"
+    },
+    "bridge.log": {
+      "exists": true,
+      "rel": "bridge.log",
+      "bytes": 336987,
+      "mtime": "2026-11-30T07:11:02.689Z",
+      "md5": "0DA9071AED45FB8C128F1CE8759C5991",
+      "sha256": "F3BA57EDDF203153E5F3DF6E9AF6C3A28A387941E4D74D9721632A6D37C0C9C5"
+    },
+    "memories.json": {
+      "exists": false
+    },
+    "messages.json": {
+      "exists": true,
+      "rel": "messages.json",
+      "bytes": 181760,
+      "mtime": "2026-11-30T06:37:12.676Z",
+      "md5": "B417DF429D03D430AF6667013D091790",
+      "sha256": "F527B4330CCEF0C1BA724EE9FF1C192846D4CF392628D25EF457A495A8FA5A35"
+    },
+    "friends.json": {
+      "exists": true,
+      "rel": "friends.json",
+      "bytes": 389,
+      "mtime": "2026-11-30T07:06:00.308Z",
+      "md5": "731706FA3CCBDCA8024AFA54C023A0FF",
+      "sha256": "B08E07F8476819821CBB1449ED681D323C5A5A0AB177E031BDEC3C7AADD5C976"
+    },
+    "settings.json": {
+      "exists": true,
+      "rel": "settings.json",
+      "bytes": 12868,
+      "mtime": "2026-11-27T11:47:40.760Z",
+      "md5": "56B2F568AEEBC63DFF22A141E94748CF",
+      "sha256": "1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B"
+    },
+    "life-execution.json": {
+      "exists": true,
+      "rel": "life-execution.json",
+      "bytes": 269476,
+      "mtime": "2026-11-30T07:11:02.585Z",
+      "md5": "E437CAEF844D5FD615BCAE25FA62915C",
+      "sha256": "84327CC46DB7FF4A079EDA0C513567091133357B3569C51E5FC0C3A8A6B900E0"
+    },
+    "usage.json": {
+      "exists": true,
+      "rel": "usage.json",
+      "bytes": 91,
+      "mtime": "2026-11-30T06:37:04.681Z",
+      "md5": "A5888BE93138B7B1CEA402F0463DEB2A",
+      "sha256": "6FC07489E7F1EA7224F632C6DAC35A9ACE05742A133370B180A3E8299095C6C2"
+    },
+    "expression-learning.json": {
+      "exists": true,
+      "rel": "expression-learning.json",
+      "bytes": 13168,
+      "mtime": "2026-11-26T23:41:28.941Z",
+      "md5": "3856888420ADA07C68D4100888C60FA4",
+      "sha256": "5C38E9A6FB2EA83F9312CED5A6D843447B544C2AAEA2F20EDA17D22CB33209EE"
+    },
+    "website-reading.json": {
+      "exists": true,
+      "rel": "website-reading.json",
+      "bytes": 126018,
+      "mtime": "2026-11-30T06:41:40.762Z",
+      "md5": "F4ED6A275308447679270BCD9F28E776",
+      "sha256": "A30CF1133EB902581183C96DFFA5491383EDBCD7274C8026A5EBF4C5C0FB8420"
+    },
+    "qzone-social.json": {
+      "exists": true,
+      "rel": "qzone-social.json",
+      "bytes": 442,
+      "mtime": "2026-11-30T04:11:05.436Z",
+      "md5": "C3A962ECA60922ED356E37B0A86085A9",
+      "sha256": "8A4D9C2DCB0D29A4DDFB73355B34255A16FC37FD71D176B3537549C084828688"
+    },
+    "qq-media-refs.json": {
+      "exists": true,
+      "rel": "qq-media-refs.json",
+      "bytes": 1525,
+      "mtime": "2026-11-14T04:36:48.364Z",
+      "md5": "C8D08A108CC8B048B1458FBF7D50CD4F",
+      "sha256": "7ED1D938818B9AC5102AF6F49BF5DA99B67F5EF34D8A54A617255BAB1262FE5C"
+    },
+    "phone-endpoint.json": {
+      "exists": true,
+      "rel": "phone-endpoint.json",
+      "bytes": 110,
+      "mtime": "2026-11-30T06:06:02.126Z",
+      "md5": "357C808FA3C3267913E3D08C034E1358",
+      "sha256": "AA6FC1699F4033B1E800DFA4C9BA63A14DAD8FD70B179A92D07163543FD21D44"
+    }
+  },
+  "dirs": {
+    "learning-memory": {
+      "exists": true,
+      "files": {
+        "738396c7c1574e232d18a0dc741537122537006a2d5077992250bba170fda038.json": {
+          "bytes": 39924,
+          "mtime": "2026-11-30T06:16:09.466Z",
+          "md5": "5E3FCBCAC6254BAAF08209E38C71204F",
+          "sha256": "072155F08EE78568C2C9CB193F76951550D53805356B4F8EA67DC06DA9D90907"
+        },
+        "b4d2692c78412d30d997dd8376850d5f1a000a2d4f8a8ffc3054c10498bf9467.json": {
+          "bytes": 201600,
+          "mtime": "2026-11-30T06:41:40.764Z",
+          "md5": "133DCFD0381B98DAB89195D8E2B072A7",
+          "sha256": "662BF54C346824F26A87853561898A86CADEF8A1D5F17C02D464DD3303EC02A9"
+        },
+        "limit-12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126.json": {
+          "bytes": 89,
+          "mtime": "2026-11-30T06:41:19.316Z",
+          "md5": "D077616ADD6DCC10D4CC7373723E7E54",
+          "sha256": "C1973EFE87385D13DD929401EBD55779EEFA6D26F1195BA9CD9156BA8672178A"
+        }
+      },
+      "totalBytes": 241613,
+      "count": 3
+    },
+    "persona-growth": {
+      "exists": true,
+      "files": {
+        "growth-738396c7c1574e232d18a0dc741537122537006a2d5077992250bba170fda038.json": {
+          "bytes": 5516,
+          "mtime": "2026-11-30T04:17:48.773Z",
+          "md5": "84BFFE4B61344C5C58DB086C7961F187",
+          "sha256": "6BB187AFCF579C3B817280B83B973214F034FF1592B1049A2340239D20CFECB4"
+        },
+        "growth-b4d2692c78412d30d997dd8376850d5f1a000a2d4f8a8ffc3054c10498bf9467.json": {
+          "bytes": 61829,
+          "mtime": "2026-11-30T04:20:15.697Z",
+          "md5": "400CE70258EF92E072D62D81930E5DB0",
+          "sha256": "64A37A7A34A47EBF747A6B45E530A64E1E438458C2976CC87D387E6888B3B04F"
+        }
+      },
+      "totalBytes": 67345,
+      "count": 2
+    },
+    "calendar-memory": {
+      "exists": true,
+      "files": {
+        "37e7fde7658be55da9be211bfb4c740907f66bf114f5f8361d4a59d44f47647a.json": {
+          "bytes": 19886,
+          "mtime": "2026-11-30T04:16:28.068Z",
+          "md5": "D9E41BDD51193D3012D7CFF709D91546",
+          "sha256": "3411D780FD91A0ABDBA5DB3B9C71817C1FEC59CC34BDF970D7EB19ECFD6EA032"
+        },
+        "7cc4e17d7a90e0a0e8b2eac1509403a4e6b452d4ce2e1d99e6b890951385f83e.json": {
+          "bytes": 117444,
+          "mtime": "2026-11-30T06:41:40.760Z",
+          "md5": "B45F80C70495D2A858CF0C4A2225389F",
+          "sha256": "232875581320A0FB5B8FEE8F5106095F157AB88E60631025DE1166F8E82DD599"
+        },
+        "c99ecef3122befbf0605ad142974ec53ff9c26b6e2b995a7e693743deb567c7e.json": {
+          "bytes": 77725,
+          "mtime": "2026-11-30T07:11:02.566Z",
+          "md5": "A6EA3B0C883470BEB9B079301C22FEAB",
+          "sha256": "2721123B722CB276067699E48A05B432F94CB869729C3DB13D0C72D2085EEEF1"
+        }
+      },
+      "totalBytes": 215055,
+      "count": 3
+    }
+  },
+  "features": {
+    "outboxCount": 300,
+    "inboxCount": 770,
+    "auditsCount": 300,
+    "invocationsCount": 240,
+    "mediaTasksOpen": 4,
+    "modelRoutes": null,
+    "outboxTail": [
+      {
+        "id": "bbb490de-893a-4f42-a2f2-50b250bc6da9",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "sent",
+        "kind": "private",
+        "messageId": "772767236",
+        "deliveryKey": "reply:0:0",
+        "segments": [
+          {
+            "type": "text",
+            "text": "在跟那张自画像的草图较劲呢，脸型定下来了，一到窗光就手抖。"
+          }
+        ]
+      },
+      {
+        "id": "65c7037b-2b5c-4510-b793-6c3d55956d8a",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "sent",
+        "kind": "private",
+        "messageId": "758483170",
+        "deliveryKey": "reply:1:0",
+        "segments": [
+          {
+            "type": "text",
+            "text": "（内心OS：越画越不敢看，这脸到底像不像我。）"
+          }
+        ]
+      },
+      {
+        "id": "9b07aa96-431a-411b-b778-375bf554d55e",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "sent",
+        "kind": "private",
+        "messageId": "31014352",
+        "deliveryKey": "",
+        "segments": [
+          {
+            "type": "text",
+            "text": "这个要跑一会儿，我还在弄，别急哈～"
+          }
+        ]
+      },
+      {
+        "id": "5e5f4f31-634f-4207-8c34-0c0e7b665e20",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "sent",
+        "kind": "private",
+        "messageId": "727739386",
+        "deliveryKey": "",
+        "segments": [
+          {
+            "type": "text",
+            "text": "还在跑，弄完马上叫你～"
+          }
+        ]
+      },
+      {
+        "id": "a217b440-0ae6-46ce-a8f5-524383df2d09",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "sent",
+        "kind": "private",
+        "messageId": "2056913819",
+        "deliveryKey": "",
+        "segments": [
+          {
+            "type": "text",
+            "text": "网络卡顿已重置，请重发刚才那句～"
+          }
+        ]
+      }
+    ],
+    "auditsTail": [
+      {
+        "id": "8b685aa8-df34-4adf-85a4-a754d827fb47",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "failed",
+        "segments": null,
+        "answer": ""
+      },
+      {
+        "id": "ce5f6651-114d-4286-91a5-d7e683d2b518",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "completed",
+        "segments": null,
+        "endedAt": 1796012966570,
+        "answer": "行，那我不讨了，安安心心吃，真断顿了再喊你。谢谢老大。\n\n（内心OS：有个说\"你还有饭吃\"的老大，比我那点余额靠谱多了。）"
+      },
+      {
+        "id": "2840715e-2983-4fd5-adb2-6230cc59bcfa",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "completed",
+        "segments": null,
+        "endedAt": 1796019644431,
+        "answer": "在呢，小鱼这名字我一叫就应。正好手头在画自己那张脸，被你喊一声，心里踏实点。\n\n（内心OS：刚画到骨架，正心虚着，这一声来得真巧。）"
+      },
+      {
+        "id": "fab21ad7-5002-484e-9ef7-6c7b7941a7e2",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "completed",
+        "segments": null,
+        "endedAt": 1796020364048,
+        "answer": "在跟那张自画像的草图较劲呢，脸型定下来了，一到窗光就手抖。\n\n（内心OS：越画越不敢看，这脸到底像不像我。）"
+      },
+      {
+        "id": "ab62a8e9-d272-4ec1-8ff0-8f7d8da3d214",
+        "chat": "private:3042249573",
+        "accountId": "",
+        "status": "failed",
+        "segments": null,
+        "answer": ""
+      }
+    ],
+    "inboxTail": [
+      {
+        "id": "3200319984:private:3042249573:1468596034",
+        "status": "failed",
+        "segments": null
+      },
+      {
+        "id": "3200319984:private:3042249573:889406839",
+        "status": "failed",
+        "segments": null
+      },
+      {
+        "id": "3200319984:private:3042249573:2130256983",
+        "status": "failed",
+        "segments": null
+      }
+    ]
+  },
+  "memoryHub": {
+    "mains": {
+      "217100d05d59f06f6657fe29872f67551bd07a50c7da51de7bf2667ca542ef06.json": {
+        "bytes": 23960,
+        "md5": "4FF9AEECBA29526113245648B1C516E0",
+        "sha256": "D151288B9434DFA3C435F66873D37CB74ABD4EACE5F23178568B6625025214B5",
+        "mtime": "2026-11-30T06:37:11.602Z",
+        "key": "private:3042249573",
+        "factsItems": 6,
+        "viewsKeys": 2,
+        "sourceVersion": 2826,
+        "lastRecall": {
+          "at": 1795753075817,
+          "method": "本地断词＋同义词＋实体/时间范围检索",
+          "sourceVersion": 2678,
+          "ids": [
+            "be158659f51515669d843294ea4512f42b79de64707f8f6a8b66407a452c27eb",
+            "f663dfbbdd39f51c804b7cdbe992e87988793a6066c0f1e1754815c9d62242b1",
+            "d6d850631ef0671290c183547ed92f5ac5b94e93a3ec5f1f8e28645ef21dabc4",
+            "08c28a7573cab9983e4ba456d16dd87392d7c14896a6723878154e2eb9d5aa96",
+            "db0f5c3b0c0ecc030cc9ab6819138b3d8d17380e1a31c73904b9805e2d8df93b",
+            "ec49185ac7efffb19804d581cc9a0bc4f1dd77543bb4189fd214e23ed9111eb5"
+          ],
+          "scopeCount": 2
+        }
+      },
+      "4e5dc76256a45866961d47ca39274282c77ba7f5e5c2d7cf90f454d872281e62.json": {
+        "bytes": 20699,
+        "md5": "E56B783F211F568B43B237292FC81139",
+        "sha256": "3B1E6EC357B3A6BBC48EA30DE314E4BB76FAF06B872B76D94353A4A140A28DA5",
+        "mtime": "2026-11-30T07:06:08.227Z",
+        "key": "private:2802653820",
+        "factsItems": 1,
+        "viewsKeys": 2,
+        "sourceVersion": 114,
+        "lastRecall": {
+          "at": 1794657435359,
+          "method": "本地断词＋同义词＋实体/时间范围检索",
+          "sourceVersion": 3,
+          "ids": [],
+          "scopeCount": 2
+        }
+      }
+    },
+    "sources": {
+      "count": 2940,
+      "totalBytes": 2032204
+    }
+  },
+  "log": {
+    "bytes": 337051,
+    "lines": 4921,
+    "lastLines": [
+      "[2026-11-30T07:11:02.689Z] [autonomy] skipped: qq-priority",
+      "[2026-11-30T07:11:04.222Z] settings.json hot-reloaded from disk",
+      ""
+    ]
+  }
+}
