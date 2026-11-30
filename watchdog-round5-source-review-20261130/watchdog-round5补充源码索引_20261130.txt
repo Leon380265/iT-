@@ -1,0 +1,55 @@
+================================================================================
+第五轮补充 · 依赖源码交付索引（Runtime 生命周期结算 / local 工具执行路径）
+生成时间：2026-11-30（CST）  取证设备：client:582478:3950990851843482（Windows / pwsh）
+源码本机根目录：D:\iT\dsh-im-bridge
+GitHub 仓库：https://github.com/Leon380265/iT- （公开，分支 main）
+批次目录：watchdog-round5-source-review-20261130/supplemental/
+================================================================================
+
+一、补充范围与安全结论
+--------------------------------------------------------------------------------
+1. 本批补充 5 份 Watchdog / Runtime 生命周期与 local 工具执行路径直接依赖源码，
+   全部取自本机当前实际生产版本，未重写、未整理、未格式化、未删减。
+2. 凭据扫描：API Key / Token / Bearer / 密码 / 私钥 / 数据库凭据 / 带凭据 URL /
+   私钥块 / 硬编码 sk- 值，5 份命中数均为 0。会话 secret 均由运行时 randomUUID
+   生成；local-transport 强制回环地址并拒绝 URL 内嵌用户名密码。
+3. 本批仅上传上述 5 份完整源码至 supplemental/，未改动既有 32 份 sources/ 源码
+   与任何历史交付物。
+4. 字节一致性：上传后通过 Raw 重新下载，按 字节数 + MD5 + SHA256 逐项比对，
+   全部 BYTE_IDENTICAL=true（MATCH）。
+
+二、补充源码清单（本机版本指纹 + Raw 直链 + 回读结果）
+--------------------------------------------------------------------------------
+
+| 文件 | 本机绝对路径 | 字节 | 行数 | 编码 | 行尾 | MD5 | SHA256 | GitHub Raw | 一致性 |
+|------|--------------|------|------|------|------|-----|--------|-------------|--------|
+| life-execution.js | D:\iT\dsh-im-bridge\life-execution.js | 24124 | 172 | UTF-8 | LF | A530A3198621C2985BDE3156CFB58EEC | 7E14075A9DC8A244A07E20F54F470A84B387B8886A9563E09DAC076BBAC03CFB | https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/supplemental/life-execution.js | MATCH |
+| local-tool-broker.js | D:\iT\dsh-im-bridge\local-tool-broker.js | 6481 | 105 | UTF-8 | LF | 78AA05E2133339B2401A8B5DAC87E4FB | 53BA56711F417C1FE9726D35A8D20C2A4FBB86FF2D6EB270A85DAA47655874AB | https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/supplemental/local-tool-broker.js | MATCH |
+| local-routing.js | D:\iT\dsh-im-bridge\local-routing.js | 5255 | 69 | UTF-8 | LF | 590247345E081B9FC8764D112B1FF99B | 52DE11990CF70F2762DC071FCFF2DA18BB06D5DDD6CDE2A2DEFC07503C9AAAA4 | https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/supplemental/local-routing.js | MATCH |
+| local-transport.js | D:\iT\dsh-im-bridge\local-transport.js | 4566 | 72 | UTF-8 | LF | B034D64B87E51DEACDCE41B48E3F301D | 2E7DC4C384706938D19B4ED11D8C735FC7ABEF125076AF23C96DB55F2D5FBA47 | https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/supplemental/local-transport.js | MATCH |
+| local-turn-state.js | D:\iT\dsh-im-bridge\local-turn-state.js | 1008 | 27 | UTF-8 | LF | 310EAF7C1C425948C38CF6ECD268CDF9 | ED93B46A099D991F21F4058FABCDED2AF20E6AB77137CECA6EA7824D614BCA4C | https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-source-review-20261130/supplemental/local-turn-state.js | MATCH |
+
+三、回读验证记录
+--------------------------------------------------------------------------------
+- 方法：对每个 Raw 直链 GET 下载全部字节，本地重算 MD5/SHA256 与字节数，三项全等记 MATCH。
+- 本批：checked=5，mismatch=0，MATCH=5。
+- 既有 32 份 sources/ 源码与前轮报告的回读结论见主索引与回读验证明细（批次目录根）。
+
+四、文件职责（供审查定位，不构成补丁建议）
+--------------------------------------------------------------------------------
+- life-execution.js：日程任务生命周期状态机；beginStep / settleStep / finish /
+  deliveryReceipt / ended / checkpoint / resume，对应 runtime 步骤结算与回执回收。
+- local-tool-broker.js：本地工具反向轮询会话 broker；create / claim / poll / result，
+  会话 TTL、超时拒绝与取消（AbortError）。
+- local-routing.js：本地 / API 路由决策与排队等待；chooseLocalRoute / waitForLocalRoute /
+  createModelRouter，能力与容量门槛判定。
+- local-transport.js：本机回环 HTTP/HTTPS 传输；显式总超时、取消监听、ndjson 流式解析、
+  响应大小上限，强制 localhost/127.0.0.1/::1。
+- local-turn-state.js：本地会话作用域键与取消判定；localScopeKey / localScopeCurrent /
+  abortScopedLocalTurn / deliveryScopeCurrent。
+
+五、工作边界声明
+--------------------------------------------------------------------------------
+- 本轮严格只读：未修改生产源码、未编写或实施补丁、未启动小鱼、未运行生产任务或监视器、
+  未修改配置或部署副本、未自行决定下一轮修改方案。
+================================================================================
