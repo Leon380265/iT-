@@ -1,0 +1,34 @@
+============================================================
+R1 受控重启 · 重启前旧实例基线快照
+============================================================
+时间：2026-11-30 14:04 (Asia/Shanghai, UTC+8)
+设备：client:582478:3950990851843482（Windows，isAdmin=True）
+
+源码指纹（重启前复核，匹配 R1 补丁基线）：
+- group-conversation.js 10098 B
+  MD5 7CD4BA9CC8C49825DFAD68449305D02F
+  SHA256 7322438E75C1CE2C9857C100F1667668327A7B72A2CB1FE39F5104922699DD81
+- index.js 955193 B
+  MD5 562417AD8D8FE47C99F4A74281521D61
+  SHA256 DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA
+
+旧实例进程（重启前）：
+| 角色 | 进程 | PID | 端口 |
+|------|------|-----|------|
+| launcher 守护 | powershell.exe (launcher.ps1) | 40700 | - |
+| NapCat 启动器 | NapCatWinBootMain.exe | 41516 | - |
+| NapCat QQ 主服务 | QQ.exe | 36792 | 6099 / 3000 / 3001 |
+| NapCat QQ 主进程 | QQ.exe | 40640 | - |
+| NapCat QQ gpu | QQ.exe | 35608 | - |
+| NapCat QQ network | QQ.exe | 35792 | - |
+| 桥接后端 cmd | cmd.exe | 41768 | - |
+| 桥接后端 node | node.exe (server/bridge.mjs) | 30024 | 8787 |
+| 面板前端 cmd | cmd.exe | 39140 | - |
+| 面板前端 node | node.exe (vite) | 34864 | 5173 |
+| DSH 主进程 | DeepSeek Harness.exe (local-model-server.mjs) | 39616 | 8777 |
+
+日志分界（重启前）：
+- launcher.log：580 行 / 47325 B，mtime 12:09:51
+- bridge.log：4342 行 / 297898 B，mtime 14:04:09
+
+入口：桌面「一键启动iT.lnk」→ D:\iT\launcher\启动iT.vbs → launcher.ps1 编排。
