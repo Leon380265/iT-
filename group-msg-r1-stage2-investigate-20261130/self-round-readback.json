@@ -1,0 +1,13 @@
+{
+  "note": "verify-upload-readback.json 自身哈希无法自指自洽；本记录为其外部指纹快照，核验方式同上。",
+  "repo": "verify-upload-readback.json",
+  "bytes": 6041,
+  "md5": "93AC2945B247B78B4A76E24BA832AA46",
+  "sha256": "81DB96677049E127E70AA8BBDC30791F31D51EE998F446C43556CE8A9B3D4BD7",
+  "apiEqual": true,
+  "rawStatus": 200,
+  "rawBytes": 6041,
+  "rawEqual": true,
+  "verifyMethod": "API GET contents 与 Raw GET 逐字节比对本地最终版；Raw 若遇 CDN 缓存延迟返回旧版，等待刷新后复核。",
+  "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/verify-upload-readback.json"
+}
