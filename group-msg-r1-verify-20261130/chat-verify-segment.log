@@ -1,0 +1,72 @@
+[2026-11-30T06:19:02.282Z] [autonomy] skipped: busy
+[2026-11-30T06:19:02.282Z] [autonomy] skipped: disabled
+[2026-11-30T06:19:02.282Z] [autonomy] skipped: disabled
+[2026-11-30T06:19:02.283Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:19:02.283Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:19:06.388Z] [autonomy] skipped: changed
+[2026-11-30T06:19:06.389Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:19:12.667Z] [hb] diag chatByKey=0 turnOwner=0 busy=0 turns[]
+[2026-11-30T06:20:02.293Z] [autonomy] skipped: busy
+[2026-11-30T06:20:02.293Z] [autonomy] skipped: disabled
+[2026-11-30T06:20:02.293Z] [autonomy] skipped: disabled
+[2026-11-30T06:20:02.293Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:20:02.294Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:20:12.715Z] [hb] diag chatByKey=0 turnOwner=0 busy=0 turns[]
+[2026-11-30T06:20:13.607Z] [autonomy] skipped: changed
+[2026-11-30T06:20:13.607Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:20:22.810Z] RAW {"self_id":3200319984,"user_id":3042249573,"time":1796019620,"message_id":233684265,"message_seq":233684265,"real_id":233684265,"real_seq":"4561","message_type":"private","sender":{"user_id":3042249573,"nickname":"T","card":""},"raw_message":"小鱼","font":14,"sub_type":"friend","message":[{"type":"text","data":{"text":"小鱼"}}],"message_format":"array","post_type":"message","target_id":3042249573,"_bridgeReceivedAt":1796019619755,"_bridgeReceivedIds":["233684265"]}
+[2026-11-30T06:20:22.812Z] pinned session session-ac2bc26d-1978-4775-8eb9-9b5c3d32b506
+[2026-11-30T06:20:22.815Z] reusing session session-ac2bc26d-1978-4775-8eb9-9b5c3d32b506 for private:3042249573
+[2026-11-30T06:20:25.881Z] admitted prompt for private:3042249573 (2 chars)
+[2026-11-30T06:20:35.888Z] tools/result: tool=organ_memory_v2_recall len=1527
+[2026-11-30T06:20:44.462Z] pending rotate marked for private:3042249573 (72034 tokens, 22 turns)
+[2026-11-30T06:21:02.295Z] [autonomy] skipped: busy
+[2026-11-30T06:21:02.295Z] [autonomy] skipped: disabled
+[2026-11-30T06:21:02.296Z] [autonomy] skipped: disabled
+[2026-11-30T06:21:02.296Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:21:02.296Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:21:10.735Z] [autonomy] skipped: changed
+[2026-11-30T06:21:10.736Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:21:12.761Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T06:22:02.300Z] [autonomy] skipped: busy
+[2026-11-30T06:22:02.300Z] [autonomy] skipped: disabled
+[2026-11-30T06:22:02.300Z] [autonomy] skipped: disabled
+[2026-11-30T06:22:02.300Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:22:02.301Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:22:05.090Z] [autonomy] skipped: changed
+[2026-11-30T06:22:05.091Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:22:12.812Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T06:23:12.849Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T06:24:02.300Z] [autonomy] skipped: busy
+[2026-11-30T06:24:02.301Z] [autonomy] skipped: disabled
+[2026-11-30T06:24:02.301Z] [autonomy] skipped: disabled
+[2026-11-30T06:24:02.301Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:24:02.302Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:24:07.558Z] [autonomy] skipped: changed
+[2026-11-30T06:24:07.558Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:24:12.896Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T06:25:02.302Z] [autonomy] skipped: busy
+[2026-11-30T06:25:02.302Z] [autonomy] skipped: disabled
+[2026-11-30T06:25:02.303Z] [autonomy] skipped: disabled
+[2026-11-30T06:25:02.303Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:25:02.304Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:25:05.368Z] [autonomy] skipped: changed
+[2026-11-30T06:25:05.368Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:25:12.941Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T06:26:00.327Z] friend cache refreshed: 4 friends
+[2026-11-30T06:26:02.358Z] [autonomy] skipped: busy
+[2026-11-30T06:26:02.359Z] [autonomy] skipped: disabled
+[2026-11-30T06:26:02.359Z] [autonomy] skipped: disabled
+[2026-11-30T06:26:02.359Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:26:02.360Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:26:11.467Z] [autonomy] skipped: changed
+[2026-11-30T06:26:11.468Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:26:12.982Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T06:27:02.370Z] [autonomy] skipped: busy
+[2026-11-30T06:27:02.371Z] [autonomy] skipped: disabled
+[2026-11-30T06:27:02.371Z] [autonomy] skipped: disabled
+[2026-11-30T06:27:02.371Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T06:27:02.372Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:27:11.089Z] [autonomy] skipped: changed
+[2026-11-30T06:27:11.089Z] [autonomy] skipped: qq-priority
+[2026-11-30T06:27:13.023Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
