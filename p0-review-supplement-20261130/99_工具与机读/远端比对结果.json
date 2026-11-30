@@ -1,0 +1,685 @@
+{
+  "checkedAt": "2026-11-30T11:52:49.486Z",
+  "branch": "main",
+  "summary": {
+    "ABSENT": 30,
+    "MATCH": 45
+  },
+  "results": [
+    {
+      "id": "A-01",
+      "repo": "p0-review-supplement-20261130/01_规范与任务书/小鱼项目AI协作必读与权限管理规范_V1.1_原文.md",
+      "localBytes": 16281,
+      "localGitBlob": "064310cb88033a160b03cafe0ea81c04f5091984",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "A-02",
+      "repo": "p0-review-supplement-20261130/01_规范与任务书/P0独立复核资料补齐任务_任务书原文.md",
+      "localBytes": 4270,
+      "localGitBlob": "e180056a3cbf086e6564602af3757e0a55e1b601",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "B-01",
+      "repo": "group-msg-r1-stage2-exec-20261130/r1-stage2-exec-test-report-20261130.txt",
+      "localBytes": 13015,
+      "localGitBlob": "6695c1f4daabb8c90df95a94006a226560e43395",
+      "remoteSha": "6695c1f4daabb8c90df95a94006a226560e43395",
+      "remoteSize": 13015,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-02",
+      "repo": "group-msg-r1-stage2-exec-20261130/baseline.json",
+      "localBytes": 13207,
+      "localGitBlob": "6fbe10bb9903baf275afdcaa9aae307642350b96",
+      "remoteSha": "6fbe10bb9903baf275afdcaa9aae307642350b96",
+      "remoteSize": 13207,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-03",
+      "repo": "group-msg-r1-stage2-exec-20261130/post-test.json",
+      "localBytes": 15023,
+      "localGitBlob": "6e734076eb4ad3887f8b5c9dc4e17c0371eea43d",
+      "remoteSha": "6e734076eb4ad3887f8b5c9dc4e17c0371eea43d",
+      "remoteSize": 15023,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-04",
+      "repo": "group-msg-r1-stage2-exec-20261130/evidence/turn-records.json",
+      "localBytes": 26599,
+      "localGitBlob": "4ce5bbf2b6f424567b8a8a9dfba166f5d387b94a",
+      "remoteSha": "4ce5bbf2b6f424567b8a8a9dfba166f5d387b94a",
+      "remoteSize": 26599,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-05",
+      "repo": "group-msg-r1-stage2-exec-20261130/evidence/new-log-snippet.txt",
+      "localBytes": 6948,
+      "localGitBlob": "fedee7527e6ed054efe5547b634b292a1c87f354",
+      "remoteSha": "fedee7527e6ed054efe5547b634b292a1c87f354",
+      "remoteSize": 6948,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-06",
+      "repo": "group-msg-r1-stage2-exec-20261130/evidence/hp-entry-evidence.json",
+      "localBytes": 16801,
+      "localGitBlob": "bc0dfe3f4917f9ba3e0dd66dd71d75a7046a387c",
+      "remoteSha": "bc0dfe3f4917f9ba3e0dd66dd71d75a7046a387c",
+      "remoteSize": 16801,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-07",
+      "repo": "group-msg-r1-stage2-exec-20261130/evidence/state-diff.json",
+      "localBytes": 8481,
+      "localGitBlob": "ff1d336c7112720e6ea54d3224c41910cc5acefa",
+      "remoteSha": "ff1d336c7112720e6ea54d3224c41910cc5acefa",
+      "remoteSize": 8481,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-08",
+      "repo": "group-msg-r1-stage2-exec-20261130/verify-upload-readback.json",
+      "localBytes": 5187,
+      "localGitBlob": "90511a3fe38573c6daff359274a0b46a5c243c31",
+      "remoteSha": "90511a3fe38573c6daff359274a0b46a5c243c31",
+      "remoteSize": 5187,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-09",
+      "repo": "group-msg-r1-stage2-exec-20261130/self-round2-readback.json",
+      "localBytes": 792,
+      "localGitBlob": "21f2e410bdeebab7970e04f9161d60b9bf2b874b",
+      "remoteSha": "21f2e410bdeebab7970e04f9161d60b9bf2b874b",
+      "remoteSize": 792,
+      "status": "MATCH"
+    },
+    {
+      "id": "B-10",
+      "repo": "group-msg-r1-stage2-exec-20261130/baseline-snapshot.mjs",
+      "localBytes": 4758,
+      "localGitBlob": "c82fca8169263ed93ecdb850ca35a80d5818a17c",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "B-11",
+      "repo": "group-msg-r1-stage2-exec-20261130/post-test-audit.mjs",
+      "localBytes": 8069,
+      "localGitBlob": "89012d5baca94381006896c1e76a2f8ab1a51993",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "C-01",
+      "repo": "group-msg-r1-stage2-investigate-20261130/r1-stage2-investigate-report-20261130.txt",
+      "localBytes": 29175,
+      "localGitBlob": "c1a1ca42c26581f271aee6224d8f5f0d04e71a01",
+      "remoteSha": "c1a1ca42c26581f271aee6224d8f5f0d04e71a01",
+      "remoteSize": 29175,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-02",
+      "repo": "group-msg-r1-stage2-investigate-20261130/verify-upload-readback.json",
+      "localBytes": 6041,
+      "localGitBlob": "ba16404f40f8a63968dd04bd38a6f9b6dfe6b7ce",
+      "remoteSha": "ba16404f40f8a63968dd04bd38a6f9b6dfe6b7ce",
+      "remoteSize": 6041,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-03",
+      "repo": "group-msg-r1-stage2-investigate-20261130/self-round-readback.json",
+      "localBytes": 685,
+      "localGitBlob": "d8d32a7b3eaab03d952dc0265bfdbea812715b58",
+      "remoteSha": "d8d32a7b3eaab03d952dc0265bfdbea812715b58",
+      "remoteSize": 685,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-04",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/baseline.json",
+      "localBytes": 13207,
+      "localGitBlob": "6fbe10bb9903baf275afdcaa9aae307642350b96",
+      "remoteSha": "6fbe10bb9903baf275afdcaa9aae307642350b96",
+      "remoteSize": 13207,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-05",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/post-test.json",
+      "localBytes": 15023,
+      "localGitBlob": "6e734076eb4ad3887f8b5c9dc4e17c0371eea43d",
+      "remoteSha": "6e734076eb4ad3887f8b5c9dc4e17c0371eea43d",
+      "remoteSize": 15023,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-06",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/fingerprints.json",
+      "localBytes": 5060,
+      "localGitBlob": "56ca26c228645cb27801869c06cc3f89f5a2103e",
+      "remoteSha": "56ca26c228645cb27801869c06cc3f89f5a2103e",
+      "remoteSize": 5060,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-07",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/timeline.json",
+      "localBytes": 2847,
+      "localGitBlob": "5494905874a0506d4693d3fd0b551122e29b8a10",
+      "remoteSha": "5494905874a0506d4693d3fd0b551122e29b8a10",
+      "remoteSize": 2847,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-08",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/turn-records.json",
+      "localBytes": 26599,
+      "localGitBlob": "4ce5bbf2b6f424567b8a8a9dfba166f5d387b94a",
+      "remoteSha": "4ce5bbf2b6f424567b8a8a9dfba166f5d387b94a",
+      "remoteSize": 26599,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-09",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/new-log-snippet.txt",
+      "localBytes": 6948,
+      "localGitBlob": "fedee7527e6ed054efe5547b634b292a1c87f354",
+      "remoteSha": "fedee7527e6ed054efe5547b634b292a1c87f354",
+      "remoteSize": 6948,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-10",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/hp-entry-evidence.json",
+      "localBytes": 16801,
+      "localGitBlob": "bc0dfe3f4917f9ba3e0dd66dd71d75a7046a387c",
+      "remoteSha": "bc0dfe3f4917f9ba3e0dd66dd71d75a7046a387c",
+      "remoteSize": 16801,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-11",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/state-diff.json",
+      "localBytes": 8481,
+      "localGitBlob": "ff1d336c7112720e6ea54d3224c41910cc5acefa",
+      "remoteSha": "ff1d336c7112720e6ea54d3224c41910cc5acefa",
+      "remoteSize": 8481,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-12",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/source-snippets.txt",
+      "localBytes": 25319,
+      "localGitBlob": "1b97c76ab6773ec203b564e577d781581beb102f",
+      "remoteSha": "1b97c76ab6773ec203b564e577d781581beb102f",
+      "remoteSize": 25319,
+      "status": "MATCH"
+    },
+    {
+      "id": "C-13",
+      "repo": "group-msg-r1-stage2-investigate-20261130/evidence/read-only-scope.txt",
+      "localBytes": 2155,
+      "localGitBlob": "3bbda615f5b6bfd2ab114dafc608fccc1db424b2",
+      "remoteSha": "3bbda615f5b6bfd2ab114dafc608fccc1db424b2",
+      "remoteSize": 2155,
+      "status": "MATCH"
+    },
+    {
+      "id": "D-01",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/index.js",
+      "localBytes": 955193,
+      "localGitBlob": "baf27c0debb93e2fa0dc2fe985bfd33ae9b20e25",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-02",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/agent-capabilities.js",
+      "localBytes": 35363,
+      "localGitBlob": "c8eaf4b904f210c7925e9d5e57fa17ec710c41e5",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-03",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/group-conversation.js",
+      "localBytes": 10098,
+      "localGitBlob": "54d8195383a018eef6f7f7c7ecf40a4ffbac0292",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-04",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/context-demand.js",
+      "localBytes": 5067,
+      "localGitBlob": "1926aa0959a16330a8e9cf84ff288fc49976775d",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-05",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/execution-runtime.js",
+      "localBytes": 9971,
+      "localGitBlob": "f3d9c68d77fc1771579d05a6de53777af0ae019b",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-06",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/memory-hub.js",
+      "localBytes": 32022,
+      "localGitBlob": "cdd87c5442f0ba6a6cfd54d4f7700895f9fa96ec",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-07",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/life-memory.js",
+      "localBytes": 55843,
+      "localGitBlob": "1b7d6dd34894527122fbde45d8422194bc309552",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-08",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/calendar-history.js",
+      "localBytes": 3781,
+      "localGitBlob": "66c6084ebc4b8787e32e39869862eebc99087c51",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-09",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/native-desktop.js",
+      "localBytes": 2921,
+      "localGitBlob": "db5513be8f7bcdce2952c2231625c3033e521afe",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-10",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/desktop-controller.js",
+      "localBytes": 3726,
+      "localGitBlob": "09aabab0572952c408fcbf0febd786d5587bff76",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-11",
+      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/package.json",
+      "localBytes": 9448,
+      "localGitBlob": "694973985d62eebddef5ad2d6689fb04124a0058",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-12",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/index.ts",
+      "localBytes": 359461,
+      "localGitBlob": "dd18c3f202d5f3f9b9420706310cd282f263b5dc",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-13",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/lib_index.js",
+      "localBytes": 333825,
+      "localGitBlob": "6c45d83d19f8ddbd99741261f169427297dd4d02",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-14",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/memory-organ.ts",
+      "localBytes": 34283,
+      "localGitBlob": "7fef6663e1ddd7be935c001613d72dbfed8a972e",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-15",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/memory-v2.ts",
+      "localBytes": 24726,
+      "localGitBlob": "f567acb9063fb44168aa1ecc26d38cbd8004f2ef",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-16",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/organ-host.ts",
+      "localBytes": 67140,
+      "localGitBlob": "01156271ebdfb3171e8ae170e45f8776e8fa6485",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-17",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/organ-loader.ts",
+      "localBytes": 33292,
+      "localGitBlob": "fe013c44179687fe4aa29640128d7b86cd4c7f24",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-18",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/life-organ.ts",
+      "localBytes": 39363,
+      "localGitBlob": "93f084b9663b418c189e1be61120d45af3bada72",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-19",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/package.json",
+      "localBytes": 2968,
+      "localGitBlob": "09403f6af39f51b628a3710fc368d60a8b8a9f62",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-20",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/config.json",
+      "localBytes": 54,
+      "localGitBlob": "26b37491d37da951a5eba7ce54695484e79022b3",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-21",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/genome.json",
+      "localBytes": 4177,
+      "localGitBlob": "b272e5b8dcb3a60fd6c50a639759e2b908676f68",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-22",
+      "repo": "p0-review-supplement-20261130/src/digital-life-core/cordis.patch.yml",
+      "localBytes": 535,
+      "localGitBlob": "07afa4fd675948629763eb2a342e7b89f201422f",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-23",
+      "repo": "p0-review-supplement-20261130/src/config/launcher.ps1",
+      "localBytes": 22127,
+      "localGitBlob": "9ef71e97e9c1df5e3765916a933ce474e9653f1b",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-24",
+      "repo": "p0-review-supplement-20261130/src/config/profile-desktop-package.json",
+      "localBytes": 598,
+      "localGitBlob": "fb346005e948330eb774d22e108c0f402638402f",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-25",
+      "repo": "p0-review-supplement-20261130/src/config/profile-desktop-cordis.patch.yml",
+      "localBytes": 6492,
+      "localGitBlob": "18c6c8dfc260061b91f542334cc3ee77dd27db67",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-26",
+      "repo": "p0-review-supplement-20261130/src/config/dsh-home-cordis.patch.yml",
+      "localBytes": 40,
+      "localGitBlob": "adba0f641c4ec77147f4fa3779e2c7506ad2bb19",
+      "remoteSha": null,
+      "remoteSize": null,
+      "status": "ABSENT"
+    },
+    {
+      "id": "D-29",
+      "repo": "group-msg-fix-r1-20261130/backup/group-conversation.before-20261130.js",
+      "localBytes": 9162,
+      "localGitBlob": "878e461d68769da341edbad3423ae80b1a601610",
+      "remoteSha": "878e461d68769da341edbad3423ae80b1a601610",
+      "remoteSize": 9162,
+      "status": "MATCH"
+    },
+    {
+      "id": "D-30",
+      "repo": "watchdog-group-message-probe-20261130/group-conversation.js",
+      "localBytes": 9162,
+      "localGitBlob": "878e461d68769da341edbad3423ae80b1a601610",
+      "remoteSha": "878e461d68769da341edbad3423ae80b1a601610",
+      "remoteSize": 9162,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-01",
+      "repo": "group-msg-fix-r1-20261130/patch-implementation-report-20261130.txt",
+      "localBytes": 6885,
+      "localGitBlob": "ea3bde4b56d921f60a4fb15cfa19f7fbde8fbf1e",
+      "remoteSha": "ea3bde4b56d921f60a4fb15cfa19f7fbde8fbf1e",
+      "remoteSize": 6885,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-02",
+      "repo": "group-msg-fix-r1-20261130/group-conversation.patch.diff",
+      "localBytes": 3447,
+      "localGitBlob": "c82874c56e2e253e7f5baf3d25c131719ebda8b8",
+      "remoteSha": "c82874c56e2e253e7f5baf3d25c131719ebda8b8",
+      "remoteSize": 3447,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-03",
+      "repo": "group-msg-fix-r1-20261130/test-result.txt",
+      "localBytes": 5636,
+      "localGitBlob": "bc483bd0aa80df0673634012d85c6ccc4914f8a6",
+      "remoteSha": "bc483bd0aa80df0673634012d85c6ccc4914f8a6",
+      "remoteSize": 5636,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-04",
+      "repo": "group-msg-fix-r1-20261130/readback-record-20261130.txt",
+      "localBytes": 5187,
+      "localGitBlob": "8aafa56eb9731ba6b17794e8de5442dbcb40fa66",
+      "remoteSha": "8aafa56eb9731ba6b17794e8de5442dbcb40fa66",
+      "remoteSize": 5187,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-05",
+      "repo": "group-msg-r1-verify-20261130/r1-online-verify-report-20261130.txt",
+      "localBytes": 13470,
+      "localGitBlob": "f714f33f775fe1783d04f0be8d09076bf9f24f94",
+      "remoteSha": "f714f33f775fe1783d04f0be8d09076bf9f24f94",
+      "remoteSize": 13470,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-06",
+      "repo": "group-msg-r1-verify-20261130/verify-precheck-report-20261130.txt",
+      "localBytes": 7877,
+      "localGitBlob": "dd31536ec82fb931553d8037fa1a64b882cafe80",
+      "remoteSha": "dd31536ec82fb931553d8037fa1a64b882cafe80",
+      "remoteSize": 7877,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-07",
+      "repo": "watchdog-round5-patch-implementation-20261130/修改实施报告_20261130.txt",
+      "localBytes": 8655,
+      "localGitBlob": "04f8be5be6a4196185202f3f9ae04e1501a133f8",
+      "remoteSha": "04f8be5be6a4196185202f3f9ae04e1501a133f8",
+      "remoteSize": 8655,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-08",
+      "repo": "watchdog-round5-patch-implementation-20261130/离线测试报告_20261130.txt",
+      "localBytes": 5438,
+      "localGitBlob": "458f3d95806abbf5f379c6fa7290269afa199efe",
+      "remoteSha": "458f3d95806abbf5f379c6fa7290269afa199efe",
+      "remoteSize": 5438,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-09",
+      "repo": "watchdog-round5-patch-implementation-20261130/diff-index.js.diff",
+      "localBytes": 15381,
+      "localGitBlob": "02fa4e7ae448b539688659df417bb812d564b280",
+      "remoteSha": "02fa4e7ae448b539688659df417bb812d564b280",
+      "remoteSize": 15381,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-10",
+      "repo": "watchdog-round5-patch-implementation-20261130/diff-agent-capabilities.js.diff",
+      "localBytes": 4825,
+      "localGitBlob": "55367196a3c5fc23912f3fcb51892778dbbd3485",
+      "remoteSha": "55367196a3c5fc23912f3fcb51892778dbbd3485",
+      "remoteSize": 4825,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-11",
+      "repo": "watchdog-round5-patch-implementation-20261130/交付索引_20261130.txt",
+      "localBytes": 3815,
+      "localGitBlob": "71027bb71e7289976e7f0db11d16544dc797dbe2",
+      "remoteSha": "71027bb71e7289976e7f0db11d16544dc797dbe2",
+      "remoteSize": 3815,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-12",
+      "repo": "watchdog-round5-patch-correction-20261130/修正实施报告_20261130.txt",
+      "localBytes": 7333,
+      "localGitBlob": "f0b2b6edb983d4d9e878e1e64a6cff0e75ec4b08",
+      "remoteSha": "f0b2b6edb983d4d9e878e1e64a6cff0e75ec4b08",
+      "remoteSize": 7333,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-14",
+      "repo": "watchdog-round5-patch-correction-20261130/交付索引_20261130.txt",
+      "localBytes": 3677,
+      "localGitBlob": "daeaf02dd068b123a62439b4428bfd2592e21653",
+      "remoteSha": "daeaf02dd068b123a62439b4428bfd2592e21653",
+      "remoteSize": 3677,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-15",
+      "repo": "watchdog_独立评审意见_20261130.txt",
+      "localBytes": 17416,
+      "localGitBlob": "dbf330e74e4a96b86857b4c602720cc9f2dc4ed4",
+      "remoteSha": "dbf330e74e4a96b86857b4c602720cc9f2dc4ed4",
+      "remoteSize": 17416,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-16",
+      "repo": "watchdog-basic-verify-20261130/基础运行验证报告_20261130.txt",
+      "localBytes": 10863,
+      "localGitBlob": "359aabb95c93c8c77932f0b4c73c461fddc4dac0",
+      "remoteSha": "359aabb95c93c8c77932f0b4c73c461fddc4dac0",
+      "remoteSize": 10863,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-17",
+      "repo": "watchdog-group-message-probe-20261130/消息正文丢失修复前只读取证报告_20261130.txt",
+      "localBytes": 30804,
+      "localGitBlob": "d94865dd066cd96fe852d0917d531f3d7bbb7bf8",
+      "remoteSha": "d94865dd066cd96fe852d0917d531f3d7bbb7bf8",
+      "remoteSize": 30804,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-18",
+      "repo": "watchdog-group-message-probe-20261130/消息正文丢失取证复核增补报告_20261130.txt",
+      "localBytes": 20648,
+      "localGitBlob": "6cb62ffedb51643a9d841a4098e4ce4f0342ff05",
+      "remoteSha": "6cb62ffedb51643a9d841a4098e4ce4f0342ff05",
+      "remoteSize": 20648,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-19",
+      "repo": "group-msg-r1-stage2-tools-20261130/r1-stage2-tool-inventory-20261130.txt",
+      "localBytes": 18512,
+      "localGitBlob": "cce0e61eb6bff8a7c600ce58a858d9298333dca2",
+      "remoteSha": "cce0e61eb6bff8a7c600ce58a858d9298333dca2",
+      "remoteSize": 18512,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-20",
+      "repo": "watchdog-round5-patch-implementation-20261130/指纹清单_20261130.txt",
+      "localBytes": 1276,
+      "localGitBlob": "113f12727a76627b5afe2ea74906f3df9339dc6a",
+      "remoteSha": "113f12727a76627b5afe2ea74906f3df9339dc6a",
+      "remoteSize": 1276,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-21",
+      "repo": "watchdog-round5-patch-correction-20261130/指纹清单_20261130.txt",
+      "localBytes": 2793,
+      "localGitBlob": "35da1809ad545f09e3f574a8bcbe5f7cfbedd6e2",
+      "remoteSha": "35da1809ad545f09e3f574a8bcbe5f7cfbedd6e2",
+      "remoteSize": 2793,
+      "status": "MATCH"
+    },
+    {
+      "id": "E-22",
+      "repo": "watchdog-round5-patch-correction-20261130/Raw回读核验记录_20261130.txt",
+      "localBytes": 5328,
+      "localGitBlob": "db52521b115673224868d3121847b7858ac2e02e",
+      "remoteSha": "db52521b115673224868d3121847b7858ac2e02e",
+      "remoteSize": 5328,
+      "status": "MATCH"
+    }
+  ]
+}
