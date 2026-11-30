@@ -1,0 +1,140 @@
+{
+  "generatedAt": "2026-11-30T06:51:18.712Z",
+  "repo": "Leon380265/iT-",
+  "branch": "main",
+  "directory": "group-msg-r1-stage2-source-20261130",
+  "boundary": "本轮仅静态只读取证；未执行 bridge_context 或任何其他工具；未修改源码/配置/记忆/人格/状态；未重启服务；未做压测。",
+  "files": [
+    {
+      "repo": "src/index.js",
+      "bytes": 955193,
+      "md5": "562417AD8D8FE47C99F4A74281521D61",
+      "sha256": "DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA",
+      "blob": "baf27c0debb93e2fa0dc2fe985bfd33ae9b20e25",
+      "commit": "2496773e8c1c68831afe212385701a735c85ae1a",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/index.js"
+    },
+    {
+      "repo": "src/context-demand.js",
+      "bytes": 5067,
+      "md5": "83FE761B55E5FD257A02E4AFA01CF203",
+      "sha256": "4B1008AEAAB76E972DB6E8A6AE1DA7179CCE5884617270BCCA64709879DC6E89",
+      "blob": "1926aa0959a16330a8e9cf84ff288fc49976775d",
+      "commit": "fdb4a85047b0b8a1cb1cfff70b64ec2a433e4937",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/context-demand.js"
+    },
+    {
+      "repo": "src/memory-hub.js",
+      "bytes": 32022,
+      "md5": "F99626D88310FE12EAC44DAEBA1DF093",
+      "sha256": "DB0370EB1D3FF215B7EC83BB5CD6241946D374FF879B7976395FB8AD533A3B23",
+      "blob": "cdd87c5442f0ba6a6cfd54d4f7700895f9fa96ec",
+      "commit": "03c08e7bbcaf0d2fd4a181fa8c3fed2500ac2772",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/memory-hub.js"
+    },
+    {
+      "repo": "src/life-memory.js",
+      "bytes": 55843,
+      "md5": "3C0C8562597CD2DEBF7D160666E12850",
+      "sha256": "17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA",
+      "blob": "1b7d6dd34894527122fbde45d8422194bc309552",
+      "commit": "63a7dfe0d895c97347c64edf80469cb91b9f51ae",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/life-memory.js"
+    },
+    {
+      "repo": "src/memory-engine.js",
+      "bytes": 12191,
+      "md5": "9F8F2CDA2F29C4AB2E838098D6C69C7B",
+      "sha256": "AF387D8F9E437D705A01EB096732EDBBFD3A21B957B0F2613383B7C24349A493",
+      "blob": "3bc29acc9acbf7bd2d2886af3ea2a4b99ce9f049",
+      "commit": "a6a81171cd69917bd917a3fb44d74ceef14e3897",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/memory-engine.js"
+    },
+    {
+      "repo": "src/invocation-journal.js",
+      "bytes": 3096,
+      "md5": "9B2C08866FA15155F9E6290622C45E6D",
+      "sha256": "C7C3285C08D0A5227080B2FD6CD6F56119F9A8FB24F726D4EDB2FF34AADF1445",
+      "blob": "dd75816bdef400f71e7423f7e9d8c8d1820719b5",
+      "commit": "51dc16546d3840a4b5b829a83f17582150570954",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/invocation-journal.js"
+    },
+    {
+      "repo": "src/bridge-features.js",
+      "bytes": 34572,
+      "md5": "ED343A49C933CE2AF397212F1E00F56D",
+      "sha256": "D6AFE61DA36F2F8020F8BDF70FCEA30CACB09CAC33552DAF4D346F6B4B8206DD",
+      "blob": "c6c7c4d487ac881bb84a7123f5e7cc0b71f76722",
+      "commit": "59498497433e221c1008e04113d299b2d0074077",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/bridge-features.js"
+    },
+    {
+      "repo": "src/memory-continuity.js",
+      "bytes": 7437,
+      "md5": "1EA346F6C62E6FA1A2B0778C6B574084",
+      "sha256": "B1A70A3DD255A70E9D971ABC9CA4479D338ECBE60E62918383C1355E19ED550A",
+      "blob": "2bedb63382d524d11ac6e8d9a11fdf9c87b57224",
+      "commit": "2c1d3f16867c169d77c20280b93107e6f57555c1",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/memory-continuity.js"
+    },
+    {
+      "repo": "src/vendor/minisearch.js",
+      "bytes": 78014,
+      "md5": "912D00BE9619710E1256CD1DFEBC33A6",
+      "sha256": "0393B3BA253B809D5E55707C7B0875EF9B518A296A006C6739B28876E154EDB3",
+      "blob": "4d248fdca43d5a2cbe359a979a4f73b6dd3f7b61",
+      "commit": "35c5e71a779649985a26362493591c4992140227",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/src/vendor/minisearch.js"
+    },
+    {
+      "repo": "source-evidence-report-20261130.txt",
+      "bytes": 12275,
+      "md5": "4A2EB61D462F617A4CBD9C9DB69C9383",
+      "sha256": "4C4D52621E49BF1EE6CD03CBB3150675B2C2FED6138F3A7404E3F6AAAE65C004",
+      "blob": "571e5afe75535d687264ab5bc01437cffc76b626",
+      "commit": "36ee65afba9e2ca603ba60782ef93eb0ab061408",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/source-evidence-report-20261130.txt"
+    },
+    {
+      "repo": "fingerprint-scan.json",
+      "bytes": 2347,
+      "md5": "951AAE99EB0F17D6A0A51F104B9D3EBD",
+      "sha256": "63641D8458385F74E4FB619F6A0C74DCEB74922AB7AE71054374EE3DF8C3070D",
+      "blob": "f64f92df63bc121007fa796a8f465091824754e5",
+      "commit": "88db15a420a9fcfa399161fca7b624449fec419b",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/fingerprint-scan.json"
+    }
+  ],
+  "self": {
+    "repo": "verify-upload-readback.json",
+    "selfReferential": true,
+    "md5": null,
+    "sha256": null,
+    "blob": null,
+    "note": "本文件不在内部预计算自身 MD5/SHA256/Git blob：对包含自身哈希的文件做哈希在数学上无法自洽。核验方式：先上传本文件 → GitHub API 与 Raw 双路逐字节回读 byteEqual=true → 再将外部文件记录固定为本最终版并覆盖上传；自身指纹以公开 Raw 链接独立回读为准，不在本 JSON 内写自指哈希。",
+    "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/verify-upload-readback.json",
+    "uploadRound1": null
+  }
+}
