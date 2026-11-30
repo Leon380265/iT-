@@ -1,0 +1,69 @@
+{
+  "capturedAt": "2026-11-30T06:27:19.332Z",
+  "inbox": [
+    {
+      "id": "3200319984:private:3042249573:233684265",
+      "key": "private:3042249573",
+      "at": 1796019619755,
+      "status": "admitted",
+      "receivedIds": [
+        "233684265"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "at": 1796019635805,
+      "tool": "organ_memory_v2_recall",
+      "action": "",
+      "effect": "local",
+      "status": "confirmed"
+    }
+  ],
+  "outbox": [
+    {
+      "id": "12062374-3a2f-44d7-9764-c0fed8fd79a2",
+      "at": 1796019644465,
+      "status": "sent",
+      "chat": "private:3042249573",
+      "proactiveEpisode": "2840715e-2983-4fd5-adb2-6230cc59bcfa",
+      "segments": [
+        "在呢，小鱼这名字我一叫就应。正好手头在画自己那张脸，被你喊一声，心里踏实点。"
+      ]
+    },
+    {
+      "id": "d65dd622-fbf6-460b-bfe6-3829d6e37c5b",
+      "at": 1796019645374,
+      "status": "sent",
+      "chat": "private:3042249573",
+      "proactiveEpisode": "2840715e-2983-4fd5-adb2-6230cc59bcfa",
+      "segments": [
+        "（内心OS：刚画到骨架，正心虚着，这一声来得真巧。）"
+      ]
+    }
+  ],
+  "audits": [
+    {
+      "id": "2840715e-2983-4fd5-adb2-6230cc59bcfa",
+      "at": 1796019625833,
+      "status": "completed",
+      "chat": "private:3042249573",
+      "input": "小鱼",
+      "answer": "在呢，小鱼这名字我一叫就应。正好手头在画自己那张脸，被你喊一声，心里踏实点。\n\n（内心OS：刚画到骨架，正心虚着，这一声来得真巧。）",
+      "inboxIds": [
+        "233684265"
+      ],
+      "outboxIds": [
+        "12062374-3a2f-44d7-9764-c0fed8fd79a2",
+        "d65dd622-fbf6-460b-bfe6-3829d6e37c5b"
+      ],
+      "messageIds": [
+        "1331308720",
+        "258589669"
+      ],
+      "deliveryState": "sent",
+      "deliveryReason": "回复已进入发送队列，以QQ回执为准",
+      "endedAt": 1796019644431
+    }
+  ]
+}
