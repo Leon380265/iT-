@@ -1,9 +1,8 @@
 {
-  "checkedAt": "2026-11-30T11:52:49.486Z",
+  "checkedAt": "2026-11-30T12:06:19.122Z",
   "branch": "main",
   "summary": {
-    "ABSENT": 30,
-    "MATCH": 45
+    "MATCH": 75
   },
   "results": [
     {
@@ -11,18 +10,18 @@
       "repo": "p0-review-supplement-20261130/01_规范与任务书/小鱼项目AI协作必读与权限管理规范_V1.1_原文.md",
       "localBytes": 16281,
       "localGitBlob": "064310cb88033a160b03cafe0ea81c04f5091984",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "064310cb88033a160b03cafe0ea81c04f5091984",
+      "remoteSize": 16281,
+      "status": "MATCH"
     },
     {
       "id": "A-02",
       "repo": "p0-review-supplement-20261130/01_规范与任务书/P0独立复核资料补齐任务_任务书原文.md",
       "localBytes": 4270,
       "localGitBlob": "e180056a3cbf086e6564602af3757e0a55e1b601",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "e180056a3cbf086e6564602af3757e0a55e1b601",
+      "remoteSize": 4270,
+      "status": "MATCH"
     },
     {
       "id": "B-01",
@@ -110,18 +109,18 @@
       "repo": "group-msg-r1-stage2-exec-20261130/baseline-snapshot.mjs",
       "localBytes": 4758,
       "localGitBlob": "c82fca8169263ed93ecdb850ca35a80d5818a17c",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "c82fca8169263ed93ecdb850ca35a80d5818a17c",
+      "remoteSize": 4758,
+      "status": "MATCH"
     },
     {
       "id": "B-11",
       "repo": "group-msg-r1-stage2-exec-20261130/post-test-audit.mjs",
       "localBytes": 8069,
       "localGitBlob": "89012d5baca94381006896c1e76a2f8ab1a51993",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "89012d5baca94381006896c1e76a2f8ab1a51993",
+      "remoteSize": 8069,
+      "status": "MATCH"
     },
     {
       "id": "C-01",
@@ -242,237 +241,237 @@
     },
     {
       "id": "D-01",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/index.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/index.js",
       "localBytes": 955193,
       "localGitBlob": "baf27c0debb93e2fa0dc2fe985bfd33ae9b20e25",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "baf27c0debb93e2fa0dc2fe985bfd33ae9b20e25",
+      "remoteSize": 955193,
+      "status": "MATCH"
     },
     {
       "id": "D-02",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/agent-capabilities.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/agent-capabilities.js",
       "localBytes": 35363,
       "localGitBlob": "c8eaf4b904f210c7925e9d5e57fa17ec710c41e5",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "c8eaf4b904f210c7925e9d5e57fa17ec710c41e5",
+      "remoteSize": 35363,
+      "status": "MATCH"
     },
     {
       "id": "D-03",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/group-conversation.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/group-conversation.js",
       "localBytes": 10098,
       "localGitBlob": "54d8195383a018eef6f7f7c7ecf40a4ffbac0292",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "54d8195383a018eef6f7f7c7ecf40a4ffbac0292",
+      "remoteSize": 10098,
+      "status": "MATCH"
     },
     {
       "id": "D-04",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/context-demand.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/context-demand.js",
       "localBytes": 5067,
       "localGitBlob": "1926aa0959a16330a8e9cf84ff288fc49976775d",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "1926aa0959a16330a8e9cf84ff288fc49976775d",
+      "remoteSize": 5067,
+      "status": "MATCH"
     },
     {
       "id": "D-05",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/execution-runtime.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/execution-runtime.js",
       "localBytes": 9971,
       "localGitBlob": "f3d9c68d77fc1771579d05a6de53777af0ae019b",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "f3d9c68d77fc1771579d05a6de53777af0ae019b",
+      "remoteSize": 9971,
+      "status": "MATCH"
     },
     {
       "id": "D-06",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/memory-hub.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/memory-hub.js",
       "localBytes": 32022,
       "localGitBlob": "cdd87c5442f0ba6a6cfd54d4f7700895f9fa96ec",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "cdd87c5442f0ba6a6cfd54d4f7700895f9fa96ec",
+      "remoteSize": 32022,
+      "status": "MATCH"
     },
     {
       "id": "D-07",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/life-memory.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/life-memory.js",
       "localBytes": 55843,
       "localGitBlob": "1b7d6dd34894527122fbde45d8422194bc309552",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "1b7d6dd34894527122fbde45d8422194bc309552",
+      "remoteSize": 55843,
+      "status": "MATCH"
     },
     {
       "id": "D-08",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/calendar-history.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/calendar-history.js",
       "localBytes": 3781,
       "localGitBlob": "66c6084ebc4b8787e32e39869862eebc99087c51",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "66c6084ebc4b8787e32e39869862eebc99087c51",
+      "remoteSize": 3781,
+      "status": "MATCH"
     },
     {
       "id": "D-09",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/native-desktop.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/native-desktop.js",
       "localBytes": 2921,
       "localGitBlob": "db5513be8f7bcdce2952c2231625c3033e521afe",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "db5513be8f7bcdce2952c2231625c3033e521afe",
+      "remoteSize": 2921,
+      "status": "MATCH"
     },
     {
       "id": "D-10",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/desktop-controller.js",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/desktop-controller.js",
       "localBytes": 3726,
       "localGitBlob": "09aabab0572952c408fcbf0febd786d5587bff76",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "09aabab0572952c408fcbf0febd786d5587bff76",
+      "remoteSize": 3726,
+      "status": "MATCH"
     },
     {
       "id": "D-11",
-      "repo": "p0-review-supplement-20261130/src/dsh-im-bridge/package.json",
+      "repo": "p0-review-supplement-20261130/05_源码/dsh-im-bridge/package.json",
       "localBytes": 9448,
       "localGitBlob": "694973985d62eebddef5ad2d6689fb04124a0058",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "694973985d62eebddef5ad2d6689fb04124a0058",
+      "remoteSize": 9448,
+      "status": "MATCH"
     },
     {
       "id": "D-12",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/index.ts",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/index.ts",
       "localBytes": 359461,
       "localGitBlob": "dd18c3f202d5f3f9b9420706310cd282f263b5dc",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "dd18c3f202d5f3f9b9420706310cd282f263b5dc",
+      "remoteSize": 359461,
+      "status": "MATCH"
     },
     {
       "id": "D-13",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/lib_index.js",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/lib_index.js",
       "localBytes": 333825,
       "localGitBlob": "6c45d83d19f8ddbd99741261f169427297dd4d02",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "6c45d83d19f8ddbd99741261f169427297dd4d02",
+      "remoteSize": 333825,
+      "status": "MATCH"
     },
     {
       "id": "D-14",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/memory-organ.ts",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/memory-organ.ts",
       "localBytes": 34283,
       "localGitBlob": "7fef6663e1ddd7be935c001613d72dbfed8a972e",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "7fef6663e1ddd7be935c001613d72dbfed8a972e",
+      "remoteSize": 34283,
+      "status": "MATCH"
     },
     {
       "id": "D-15",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/memory-v2.ts",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/memory-v2.ts",
       "localBytes": 24726,
       "localGitBlob": "f567acb9063fb44168aa1ecc26d38cbd8004f2ef",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "f567acb9063fb44168aa1ecc26d38cbd8004f2ef",
+      "remoteSize": 24726,
+      "status": "MATCH"
     },
     {
       "id": "D-16",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/organ-host.ts",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/organ-host.ts",
       "localBytes": 67140,
       "localGitBlob": "01156271ebdfb3171e8ae170e45f8776e8fa6485",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "01156271ebdfb3171e8ae170e45f8776e8fa6485",
+      "remoteSize": 67140,
+      "status": "MATCH"
     },
     {
       "id": "D-17",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/organ-loader.ts",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/organ-loader.ts",
       "localBytes": 33292,
       "localGitBlob": "fe013c44179687fe4aa29640128d7b86cd4c7f24",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "fe013c44179687fe4aa29640128d7b86cd4c7f24",
+      "remoteSize": 33292,
+      "status": "MATCH"
     },
     {
       "id": "D-18",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/life-organ.ts",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/life-organ.ts",
       "localBytes": 39363,
       "localGitBlob": "93f084b9663b418c189e1be61120d45af3bada72",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "93f084b9663b418c189e1be61120d45af3bada72",
+      "remoteSize": 39363,
+      "status": "MATCH"
     },
     {
       "id": "D-19",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/package.json",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/package.json",
       "localBytes": 2968,
       "localGitBlob": "09403f6af39f51b628a3710fc368d60a8b8a9f62",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "09403f6af39f51b628a3710fc368d60a8b8a9f62",
+      "remoteSize": 2968,
+      "status": "MATCH"
     },
     {
       "id": "D-20",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/config.json",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/config.json",
       "localBytes": 54,
       "localGitBlob": "26b37491d37da951a5eba7ce54695484e79022b3",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "26b37491d37da951a5eba7ce54695484e79022b3",
+      "remoteSize": 54,
+      "status": "MATCH"
     },
     {
       "id": "D-21",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/genome.json",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/genome.json",
       "localBytes": 4177,
       "localGitBlob": "b272e5b8dcb3a60fd6c50a639759e2b908676f68",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "b272e5b8dcb3a60fd6c50a639759e2b908676f68",
+      "remoteSize": 4177,
+      "status": "MATCH"
     },
     {
       "id": "D-22",
-      "repo": "p0-review-supplement-20261130/src/digital-life-core/cordis.patch.yml",
+      "repo": "p0-review-supplement-20261130/05_源码/digital-life-core/cordis.patch.yml",
       "localBytes": 535,
       "localGitBlob": "07afa4fd675948629763eb2a342e7b89f201422f",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "07afa4fd675948629763eb2a342e7b89f201422f",
+      "remoteSize": 535,
+      "status": "MATCH"
     },
     {
       "id": "D-23",
-      "repo": "p0-review-supplement-20261130/src/config/launcher.ps1",
+      "repo": "p0-review-supplement-20261130/05_源码/config/launcher.ps1",
       "localBytes": 22127,
       "localGitBlob": "9ef71e97e9c1df5e3765916a933ce474e9653f1b",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "9ef71e97e9c1df5e3765916a933ce474e9653f1b",
+      "remoteSize": 22127,
+      "status": "MATCH"
     },
     {
       "id": "D-24",
-      "repo": "p0-review-supplement-20261130/src/config/profile-desktop-package.json",
+      "repo": "p0-review-supplement-20261130/05_源码/config/profile-desktop-package.json",
       "localBytes": 598,
       "localGitBlob": "fb346005e948330eb774d22e108c0f402638402f",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "fb346005e948330eb774d22e108c0f402638402f",
+      "remoteSize": 598,
+      "status": "MATCH"
     },
     {
       "id": "D-25",
-      "repo": "p0-review-supplement-20261130/src/config/profile-desktop-cordis.patch.yml",
+      "repo": "p0-review-supplement-20261130/05_源码/config/profile-desktop-cordis.patch.yml",
       "localBytes": 6492,
       "localGitBlob": "18c6c8dfc260061b91f542334cc3ee77dd27db67",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "18c6c8dfc260061b91f542334cc3ee77dd27db67",
+      "remoteSize": 6492,
+      "status": "MATCH"
     },
     {
       "id": "D-26",
-      "repo": "p0-review-supplement-20261130/src/config/dsh-home-cordis.patch.yml",
+      "repo": "p0-review-supplement-20261130/05_源码/config/dsh-home-cordis.patch.yml",
       "localBytes": 40,
       "localGitBlob": "adba0f641c4ec77147f4fa3779e2c7506ad2bb19",
-      "remoteSha": null,
-      "remoteSize": null,
-      "status": "ABSENT"
+      "remoteSha": "adba0f641c4ec77147f4fa3779e2c7506ad2bb19",
+      "remoteSize": 40,
+      "status": "MATCH"
     },
     {
       "id": "D-29",
