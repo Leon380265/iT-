@@ -1,0 +1,16 @@
+﻿[2026-11-30 14:05:43.145] 清理端口 8787 残留 pid=30024 node.exe cmd=node  server/bridge.mjs
+[2026-11-30 14:05:43.393] 清理端口 5173 残留 pid=34864 node.exe cmd="node"   "D:\iT\digital-life-core\web-ui\node_modules\.bin\\..\vite\bin\vite.js" 
+[2026-11-30 14:05:43.615] 清理端口 8777 残留 pid=39616 DeepSeek Harness.exe cmd="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" D:\iT\dsh-im-bridge\local-model-server.mjs
+[2026-11-30 14:05:44.703] 检测到 iT 已在运行（DSH 主进程 1 个）→ 按"双击=重启"清场
+[2026-11-30 14:05:44.705]   结束 DSH 进程树 pid=27376（含全部子进程）
+[2026-11-30 14:05:45.743]     taskkill 退出码=0
+[2026-11-30 14:05:45.879] 旧实例已清空，继续正常启动
+[2026-11-30 14:05:46.792] ===== Launcher 启动 =====
+[2026-11-30 14:05:46.824] Job Object 已创建（KILL_ON_JOB_CLOSE）
+[2026-11-30 14:05:48.584] 已纳管 pid=42520 NapCatWinBootMain
+[2026-11-30 14:05:48.619] NapCat 已启动 pid=42520
+[2026-11-30 14:05:51.561] 已纳管 pid=35676 cmd
+[2026-11-30 14:05:51.563] 面板 bat 已托管 pid=35676
+[2026-11-30 14:05:53.093] 已纳管 pid=37940 DeepSeek Harness
+[2026-11-30 14:05:53.094] DSH 已启动 pid=37940
+[2026-11-30 14:06:01.101] 进入守护：等待 DSH 主进程消失…
