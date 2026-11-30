@@ -1,0 +1,94 @@
+[2026-11-30T07:11:04.222Z] settings.json hot-reloaded from disk
+[2026-11-30T07:11:11.312Z] [autonomy] skipped: changed
+[2026-11-30T07:11:11.312Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:11:14.870Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:12:02.699Z] [autonomy] skipped: busy
+[2026-11-30T07:12:02.700Z] [autonomy] skipped: disabled
+[2026-11-30T07:12:02.700Z] [autonomy] skipped: disabled
+[2026-11-30T07:12:02.700Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:12:02.701Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:12:07.857Z] [autonomy] skipped: changed
+[2026-11-30T07:12:07.858Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:12:14.932Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:13:02.699Z] [autonomy] skipped: busy
+[2026-11-30T07:13:02.699Z] [autonomy] skipped: disabled
+[2026-11-30T07:13:02.700Z] [autonomy] skipped: disabled
+[2026-11-30T07:13:02.700Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:13:02.701Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:13:06.859Z] [autonomy] skipped: changed
+[2026-11-30T07:13:06.860Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:13:14.954Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:14:02.708Z] [autonomy] skipped: busy
+[2026-11-30T07:14:02.709Z] [autonomy] skipped: disabled
+[2026-11-30T07:14:02.709Z] [autonomy] skipped: disabled
+[2026-11-30T07:14:02.709Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:14:02.710Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:14:08.934Z] [autonomy] skipped: changed
+[2026-11-30T07:14:08.934Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:14:14.995Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:15:02.714Z] [autonomy] skipped: busy
+[2026-11-30T07:15:02.715Z] [autonomy] skipped: disabled
+[2026-11-30T07:15:02.715Z] [autonomy] skipped: disabled
+[2026-11-30T07:15:02.715Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:15:02.716Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:15:12.142Z] [autonomy] skipped: changed
+[2026-11-30T07:15:12.143Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:15:15.049Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:15:35.873Z] RAW {"self_id":3200319984,"user_id":3042249573,"time":1796022933,"message_id":1922298840,"message_seq":1922298840,"real_id":1922298840,"real_seq":"4571","message_type":"private","sender":{"user_id":3042249573,"nickname":"T","card":""},"raw_message":"你帮我回忆一下，我们之前聊过的小鱼工具调用时正文不能丢这件事。你先告诉我准备怎么查，再查一下相关记忆，最后用自己的话告诉我你记得的重点。","font":14,"sub_type":"friend","message":[{"type":"text","data":{"text":"你帮我回忆一下，我们之前聊过的小鱼工具调用时正文不能丢这件事。你先告诉我准备怎么查，再查一下相关记忆，最后用自己的话告诉我你记得的重点。"}}],"message_format":"array","post_type":"message","target_id":3042249573,"_bridgeReceivedAt":1796022932830,"_bridgeReceivedIds":["1922298840"]}
+[2026-11-30T07:15:35.874Z] pinned session session-013e9ce2-7d60-4368-91da-e281fbb2f550
+[2026-11-30T07:15:35.877Z] reusing session session-013e9ce2-7d60-4368-91da-e281fbb2f550 for private:3042249573
+[2026-11-30T07:15:35.948Z] admitted prompt for private:3042249573 (68 chars)
+[2026-11-30T07:15:46.261Z] tools/result: tool=organ_memory_v2_recall len=2185
+[2026-11-30T07:15:52.502Z] tools/result: tool=organ_memory_v2_detail len=824
+[2026-11-30T07:15:52.611Z] tools/result: tool=organ_memory_v2_recall len=2299
+[2026-11-30T07:15:57.646Z] tools/result: tool=organ_memory_v2_detail len=970
+[2026-11-30T07:16:00.320Z] friend cache refreshed: 4 friends
+[2026-11-30T07:16:02.718Z] [autonomy] skipped: busy
+[2026-11-30T07:16:02.718Z] [autonomy] skipped: disabled
+[2026-11-30T07:16:02.718Z] [autonomy] skipped: disabled
+[2026-11-30T07:16:02.719Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:16:02.719Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:16:15.083Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:17:02.718Z] [autonomy] skipped: busy
+[2026-11-30T07:17:02.718Z] [autonomy] skipped: disabled
+[2026-11-30T07:17:02.719Z] [autonomy] skipped: disabled
+[2026-11-30T07:17:02.719Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:17:02.720Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:17:09.847Z] [autonomy] skipped: changed
+[2026-11-30T07:17:09.848Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:17:09.848Z] [autonomy] skipped: budget-or-window
+[2026-11-30T07:17:09.850Z] [autonomy] skipped: contact-disabled
+[2026-11-30T07:17:09.851Z] PROACTIVE BLOCK: 非号主禁止接收带记忆的主动消息 action=chat target=private:2802653820
+[2026-11-30T07:17:15.123Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:18:02.718Z] [autonomy] skipped: busy
+[2026-11-30T07:18:02.719Z] [autonomy] skipped: disabled
+[2026-11-30T07:18:02.719Z] [autonomy] skipped: disabled
+[2026-11-30T07:18:02.719Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:18:02.720Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:18:06.636Z] [autonomy] skipped: changed
+[2026-11-30T07:18:06.637Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:18:15.162Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:19:02.729Z] [autonomy] skipped: busy
+[2026-11-30T07:19:02.729Z] [autonomy] skipped: disabled
+[2026-11-30T07:19:02.730Z] [autonomy] skipped: disabled
+[2026-11-30T07:19:02.730Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:19:02.731Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:19:08.470Z] [autonomy] skipped: changed
+[2026-11-30T07:19:08.471Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:19:15.214Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:20:02.729Z] [autonomy] skipped: busy
+[2026-11-30T07:20:02.730Z] [autonomy] skipped: disabled
+[2026-11-30T07:20:02.730Z] [autonomy] skipped: disabled
+[2026-11-30T07:20:02.730Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:20:02.731Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:20:07.523Z] [autonomy] skipped: changed
+[2026-11-30T07:20:07.524Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:20:15.260Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
+[2026-11-30T07:21:02.730Z] [autonomy] skipped: busy
+[2026-11-30T07:21:02.731Z] [autonomy] skipped: disabled
+[2026-11-30T07:21:02.731Z] [autonomy] skipped: disabled
+[2026-11-30T07:21:02.731Z] [autonomy] skipped: quiet-or-offline
+[2026-11-30T07:21:02.732Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:21:12.784Z] [autonomy] skipped: changed
+[2026-11-30T07:21:12.784Z] [autonomy] skipped: qq-priority
+[2026-11-30T07:21:15.308Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:3042249573:0 ]
