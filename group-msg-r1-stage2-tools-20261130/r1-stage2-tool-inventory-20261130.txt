@@ -1,0 +1,215 @@
+============================================================
+R1 正文修复 · 第二阶段专项测试准备：只读工具盘点与场景设计
+============================================================
+时间：2026-11-30（Asia/Shanghai, UTC+8）
+设备：client:582478:3950990851843482（Windows，desktop profile）
+取证口径：仅静态只读，未执行任何真实工具调用；未修改源码、配置、状态；未重启服务；未做 Watchdog 长任务压测。
+
+一、背景与目标
+------------------------------------------------------------
+第一阶段已实证：R1 新源码实际加载、桌面端一键启动正常、普通 QQ 聊天正常、伴随一次只读记忆召回的普通对话成功送达。
+第二阶段要验证真正修复目标：工具调用前后的正文能否正确聚合——
+  小鱼生成工具调用前正文 → 执行只读工具 → 获得工具结果 → 生成工具调用后最终正文 → QQ 最终发送。
+本轮只交付：可用只读工具清单、实现源码上下文、候选风险分析、推荐方案与测试场景；不触发任何工具。
+
+二、工具注册来源与盘点口径
+------------------------------------------------------------
+desktop 会话模型可调用的工具来自三处：
+
+1. bridge 直接注册（D:\iT\dsh-im-bridge\index.js，tools.register 直接调用）
+   共 6 个：phone_learning、bridge_context、bridge_qq_api、bridge_video、bridge_write_file、bridge_qq_read。
+
+2. agency 能力注册表（D:\iT\dsh-im-bridge\agent-capabilities.js，createAgentCapabilities 内 register(...)）
+   共 29 个注册位，按 services.* 是否注入条件挂载；执行实现由 index.js 的 lifeServices()/apiOnlyServices() 组装。
+
+3. 宿主（DSH host）内置原生工具
+   由宿主 host 进程注册，bridge 源码不可见其 execute 实现。历史 operations 记录中出现的
+   organ_memory_v2_recall 即属此类；本轮不选作测试工具（实现不可核验），仅在此标注。
+
+核验方法：不以工具名判断副作用，沿 execute 实现 → 内部 service/仓储调用逐段核对
+  （是否写文件/数据库/记忆/人格/台账、是否发 QQ 或外部消息、是否触发支付/绘图/语音生成、是否回链其他工具）。
+
+三、全量工具分级清单
+------------------------------------------------------------
+分级定义：
+  A = 纯只读、无文件/库/台账写入、不发消息、无支付绘图语音、结果可直接入答复，实现可核验。
+  B = 仅只读动作可用；返回状态/快照；部分动作本身会写，须按 action 限定。
+  C = 含浏览/学习台账写入或外部浏览，或执行实现透传不可控；不满足"不改状态台账"，仅备注。
+  X = 写文件/发消息/支付/绘图/语音/改写台账/设备操作，本轮排除。
+
+| # | 工具名 | 注册位置 | 分级 | 只读动作 | 写入/副作用路径 | 外部服务 | 是否回链其他工具 |
+|---|--------|----------|------|----------|-----------------|----------|------------------|
+| 1 | bridge_context | index.js:11129 | A | list / get | 仅 recordInvocation 审计调用记录；recall 只读记忆/学习/梗库，不落库 | 无（本地记忆库） | 否 |
+| 2 | bridge_qq_read | index.js:11322 | A | capabilities / list / history / forward / image / record / video | 内存转发引用 + 审计；imagePart record:false 不落媒体记录 | QQ onebot 只读接口 | 否 |
+| 3 | bridge_capabilities | agent-capabilities.js:56 | A | 全部（无参） | 聚合 browser/desktop/audio/phone.status 与原生工具清单，无写入 | 状态查询 | 否 |
+| 4 | bridge_comfyui | agent-capabilities.js:85 | B | status / queue | status/queue 读本地 ComfyUI HTTP；caption/chat 为本地推理；release 释放 GPU；image 生图（排除） | 本地 127.0.0.1:8188 | 否 |
+| 5 | bridge_storage | agent-capabilities.js:83 | B | status / preview-clean | status 读临时媒体快照；clean 删临时媒体（排除） | 无 | 否 |
+| 6 | bridge_task | agent-capabilities.js:90 | B | list | list 读日程快照；resume/rest 改写任务态（排除） | 无 | 否 |
+| 7 | bridge_workspace | agent-capabilities.js:66 | B | status | status 读环境态；use/stop/set-default 改写租约与默认（排除） | 无 | 否 |
+| 8 | bridge_drawing | agent-capabilities.js:81 | B | list | list 读画本目录；create/draw/render 写画布（排除） | 无 | 否 |
+| 9 | bridge_game | agent-capabilities.js:82 | B | request / status / progress | 读许可与进度；play/stop 开/停任务（排除） | 视场景 | 否 |
+| 10 | bridge_qq_profile | agent-capabilities.js:92 | B | status / check-session / friends / feed / comments / verify | 签名/空间/评论回复为写（排除） | QQ 空间只读接口 | 否 |
+| 11 | bridge_life_qq | agent-capabilities.js:93 | B | targets / recent / status | send 主动发 QQ（排除） | QQ 只读接口 | 否 |
+| 12 | bridge_life_share | agent-capabilities.js:95 | B | targets / status | send 发作品/链接（排除） | QQ 只读接口 | 否 |
+| 13 | bridge_search | agent-capabilities.js:77 | C | 全部 | 经 websiteReader.read 落 website-reading.json 浏览台账，可能学习入队 | Bing 搜索页 | 否 |
+| 14 | bridge_read | agent-capabilities.js:79 | C | 全部 | 同上，落浏览台账 | 外部网页 | 否 |
+| 15 | bridge_watch | agent-capabilities.js:80 | C | status/pause/resume/seek/stop | 另写 featureState.watchSessions 与 markExperienced 台账 | 外部视频/本地浏览器 | 否 |
+| 16 | bridge_bilibili | agent-capabilities.js:76 | C | status/popular/recommend/search/video/comments/subtitles/frames/read/browse | read/browse 落本地 state.json 历史台账；login 发二维码到 QQ；draft/publish 写凭据/评论 | B 站接口 | 否 |
+| 17 | bridge_audio | agent-capabilities.js:74 | X | lyricsOnly 偏读 | learningMemory.observe 写学习记忆 | 音频/歌词 | 否 |
+| 18 | bridge_website_mcp | agent-capabilities.js:78 | C | list / schema | call 透传网站 MCP 工具，副作用不可控 | 外部站点 | 是（透传） |
+| 19 | bridge_native | agent-capabilities.js:57 | C | schema | call 透传宿主原生工具，副作用不可控 | 视原生工具 | 是（透传） |
+| 20 | bridge_qq_api | index.js:11167 | C | catalog | call 含点赞/戳一戳/改群名片/群管理等写操作 | QQ 原生接口 | 否 |
+| 21 | phone_learning | index.js:8445 | X | 界面文字采样 | share=true 直接发 QQ；链路可能学习归档；需手机 Pilot 授权 | 手机 Pilot | 否 |
+| 22 | bridge_video | index.js:11208 | X | — | 真实生成并发送视频到 QQ | 视频 API | 否 |
+| 23 | bridge_write_file | index.js:11230 | X | — | 写文件 | 无 | 否 |
+| 24 | bridge_recharge | agent-capabilities.js:67 | X | status 偏读 | request/prepare/share 涉支付二维码与发消息 | Harness 账户 | 否 |
+| 25 | bridge_browser | agent-capabilities.js:68 | X | — | 导航/点击/填表/滚动等浏览器操作，可写可跳转 | 外部站点 | 否 |
+| 26 | bridge_device | agent-capabilities.js:71 | X | — | 手机/电脑实际操作（点击/输入/启动应用） | 设备 | 否 |
+| 27 | bridge_screen_share | agent-capabilities.js:75 | X | — | 把真实截图发到号主 QQ | QQ | 否 |
+| 28 | bridge_art | agent-capabilities.js:84 | X | — | AI 生图并保存作品文件 | 生图服务 | 否 |
+| 29 | bridge_social_image | agent-capabilities.js:91 | X | list 偏读 | prepare 搜索/生成/截图配图 | 搜索/生图 | 否 |
+| 30 | bridge_life_adjust | agent-capabilities.js:65 | X | — | 写计划/活动台账，打断日程 | 无 | 否 |
+| 31 | bridge_life_finish | agent-capabilities.js:86 | X | — | 结束日程任务台账 | 无 | 否 |
+| 32 | bridge_life_request | agent-capabilities.js:87 | X | — | 付款/权限询问记录 | 无 | 否 |
+| 33 | bridge_operation_request | agent-capabilities.js:88 | X | — | 准备付款审批绑定工具与参数 | 无 | 否 |
+| 34 | bridge_life_checkpoint | agent-capabilities.js:89 | X | — | 保存任务进度台账 | 无 | 否 |
+| 35 | bridge_life_artifact | agent-capabilities.js:94 | X | — | 登记作品文件台账 | 无 | 否 |
+| 36 | bridge_website_mcp / bridge_native 透传位 | 见 18/19 | C | — | 见上 | — | — |
+
+四、A 级候选只读工具审查表（推荐测试对象）
+------------------------------------------------------------
+
+### A1. bridge_context（首选）
+- 工具名称：bridge_context
+- 完整参数 schema（CONTEXT_PARAMETERS，context-demand.js:27）：
+  {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "action": { "type": "string", "enum": ["list", "get"] },
+      "topics": { "type": "array", "items": { "type": "string", "enum": [
+        "outfit","scene","schedule","memory","learning","memes","expression",
+        "image","video","voice","qq","devices","sensation" ] }, "maxItems": 12 },
+      "query": { "type": "string", "maxLength": 2000 }
+    },
+    "required": ["action"]
+  }
+- 执行函数位置：index.js:11129 注册；execute → readConversationContext（index.js:11058）。
+- 内部只读来源（index.js:11077–11113）：
+  - outfit：localCurrentPersonaState（共享服装状态，读）
+  - scene/schedule：lifeMemory.lifeScene / plannedScene；lifeExecution.snapshot
+  - memory：memoryHub.recall 或 lifeMemory.recall
+  - learning：learningMemory.recall
+  - memes：memeKnowledgeHint；expression：expressionLearning.hintDetailed
+  以上均为 recall/hint 只读读取，未 observe/record 写入。
+- 外部服务：无，全部本地记忆/学习/梗库。
+- 写入：仅 recordInvocation 审计调用台账（id/tool/status/arguments/result）；不写记忆、人格、任务台账，不落文件库。
+  注：rememberContextUsage 仅在 options.trace===false 时触发；本工具 trace 默认 undefined，不触发。
+- 是否回链其他工具：否。
+- 预计执行时间：本地检索，亚秒至数秒级。
+- 入选理由：返回的记忆/日程/服装/表达直接构成最终答复素材；最贴合"调用前正文→工具→结果→调用后正文"的聚合验证；实现路径清晰可复核；无外部副作用。
+- 建议测试调用：{ "action": "get", "topics": ["memory"], "query": "本轮用户问起的上次约定" }
+
+### A2. bridge_qq_read（备选）
+- 工具名称：bridge_qq_read
+- 完整参数 schema（index.js:11322 内联）：
+  {
+    "type": "object", "additionalProperties": false,
+    "properties": {
+      "action": { "type": "string", "enum": ["capabilities","history","list","forward","image","record","video"] },
+      "target": { "type": "string", "description": "history 目标如 group:群号；群聊只读本群，跨会话只限号主私聊且须在白名单" },
+      "id": { "type": "string" },
+      "offset": { "type": "integer", "minimum": 0 },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 40 },
+      "depth": { "type": "integer", "minimum": 0, "maximum": 4 },
+      "media": { "type": "array", "items": { "type": "string" } }
+    },
+    "required": ["action"]
+  }
+- 执行函数位置：index.js:11322；history → readQqHistory（index.js:11029）；forward/list → qqForwardReader。
+- 外部服务：QQ onebot 只读接口（get_friend_msg_history / get_group_msg_history）。
+- 写入：内存转发引用（qqForwardReader.remember / qqMediaReferences）+ 审计；图片走 imagePart(record:false) 不落媒体记录；不写记忆库。
+- 是否回链其他工具：否。
+- 预计执行时间：1 至数秒级（含历史附件目录）。
+- 入选理由：读本会话上下文，结果可用于答复；但走 QQ 接口、返回含历史附件目录，作为备选。
+- 建议测试调用：{ "action": "history", "limit": 10 }
+
+### A3. bridge_capabilities（旁证，不作主答复素材）
+- 工具名称：bridge_capabilities
+- 完整参数 schema：{} （无参数）。
+- 执行函数位置：agent-capabilities.js:56。
+- 内部只读：browser.status()、desktop.status()、audio.status()、getPhone().status()、
+  ctx.tools.schemas(exec.agent) 原生工具清单、qqCapabilities、describe(life)。
+- 外部服务：状态查询；无写入。
+- 是否回链其他工具：否。
+- 预计执行时间：亚秒级。
+- 入选理由：纯只读状态与能力清单；可作"工具已注册/可发现"的旁证，但返回内容与聊天答复关联弱，不建议作为主测试工具。
+
+五、B 级候选（只读动作可用，状态/快照类，关联偏弱）
+------------------------------------------------------------
+| 工具 | 可用只读动作 | 执行/实现位置 | 写入边界 | 外部服务 | 预计耗时 | 备注 |
+|------|--------------|---------------|----------|----------|----------|------|
+| bridge_comfyui | status, queue | agent-capabilities.js:85；service 见 index.js:11683 | status/queue 读本地 HTTP；caption/chat 本地推理；release 释放；image 排除 | 本地 8188 | 秒级 | 与聊天内容关联弱 |
+| bridge_storage | status, preview-clean | agent-capabilities.js:83；service index.js:11717 | status 读快照；clean 排除 | 无 | 亚秒 | 关联弱 |
+| bridge_task | list | agent-capabilities.js:90；service index.js:11646 | list 读日程快照；resume/rest 排除 | 无 | 亚秒 | 台账快照 |
+| bridge_workspace | status | agent-capabilities.js:66；service index.js:11586 | status 读环境态；use/stop/set-default 排除 | 无 | 亚秒 | 关联弱 |
+| bridge_drawing | list | agent-capabilities.js:81；service drawingStudio.act | list 读目录；写动作排除 | 无 | 亚秒 | 关联弱 |
+| bridge_game | request, status, progress | agent-capabilities.js:82；service gameSessions.act | 读许可/进度；play/stop 排除 | 视场景 | 秒级 | 关联弱 |
+| bridge_qq_profile | status, check-session, friends, feed, comments, verify | agent-capabilities.js:92；service index.js:11632 | 空间/联系人只读；写动作排除 | QQ 空间 | 秒级 | 跨域只读 |
+| bridge_life_qq | targets, recent, status | agent-capabilities.js:93；service index.js:11649 | 只读对象/最近文字/送达态；send 排除 | QQ | 亚秒 | 只读分支 |
+| bridge_life_share | targets, status | agent-capabilities.js:95；service index.js:11760 | 只读对象/送达态；send 排除 | QQ | 亚秒 | 只读分支 |
+
+六、不满足条件的工具与排除原因（摘要）
+------------------------------------------------------------
+- 浏览/台账写入类（C）：bridge_search、bridge_read、bridge_watch 落 website-reading.json 浏览台账；
+  bridge_bilibili 只读动作也落本地历史台账；bridge_audio 写学习记忆。均不满足"不改记忆/状态/台账"。
+- 透传不可控类（C）：bridge_website_mcp.call、bridge_native.call 透传外部/原生工具，副作用无法在 bridge 层核验。
+- 写/发/支付/绘图/语音/设备操作类（X）：bridge_video、bridge_write_file、bridge_recharge、bridge_browser、
+  bridge_device、bridge_screen_share、bridge_art、bridge_social_image、bridge_life_adjust、bridge_life_finish、
+  bridge_life_request、bridge_operation_request、bridge_life_checkpoint、bridge_life_artifact、phone_learning，
+  以及 bridge_drawing/bridge_game/bridge_qq_profile/bridge_life_qq/bridge_life_share/bridge_bilibili 的写动作。
+- 宿主内置：organ_memory_v2_recall 等由 host 注册，execute 实现不在 bridge 源码内，本轮不可核验、不选用。
+
+七、推荐测试方案（待龙娘指定后执行）
+------------------------------------------------------------
+首选工具：bridge_context（action=get, topics=["memory"]）。
+备选工具：bridge_qq_read（action=history）。
+
+推荐入站话术（号主私聊 3042249573 → 机器人 iT 3200319984，普通短文本，不带图/语音）：
+  "我先问你一句：你还记得我上次跟你说的那件事吗？翻一下我们之前聊过的，再好好回我。"
+
+预期聚合链路：
+  1. 模型先输出调用前正文（表态/等待语，例如"我翻一下之前的记录啊"）；
+  2. 调用 bridge_context(memory)，拿到记忆片段；
+  3. 模型结合工具结果生成调用后最终正文；
+  4. 最终正文经 outbox 投递到 QQ；主答复与内心 OS 分别成条。
+
+八、场景判别矩阵（区分丢失 / 泄漏 / 重复 / 中间过程误发 / 空消息）
+------------------------------------------------------------
+| 判别项 | 观测方法 | 通过标准 |
+|--------|----------|----------|
+| 正文丢失 | 对比 audit.answer 全文与 outbox 各 segments | 调用前表态 + 调用后主答复均在；主回复非空，无整段缺失 |
+| 工具结果泄漏 | 检查 answer/outbox 是否含 JSON、sourceIds、coverage、untrusted、evidenceId、原始笔记字段 | 最终消息为自然口吻；无工具原始结构或内部字段 |
+| 正文重复 | 统计 outbox 同文本条数；audit.answer 去重比对 | 主答复与 OS 各一条；无同句重复发送 |
+| 中间过程误发 | 检查是否把工具调用参数/等待提示/回执/进度当消息发出 | 无"正在查询/已收到/已完成/请稍等"类过程消息 |
+| 空消息 | 检查 outbox segments 是否为空或纯空白 | 每条出站均有非空正文；无空段 |
+
+观测数据源（执行阶段只读采集）：
+  - features.json：inbox（准入）、audits（answer/inboundIds/outboxIds/messageIds/deliveryState）、outbox（segments 逐条）。
+  - messages.json：本轮 in/out 落库条目。
+  - bridge.log：RAW → admitted prompt → tools/result → turn 结束事件序列。
+  - 端口/进程：8787 bridge、8777 模型网关、5173 面板；复核 PID 无漂移。
+
+九、安全边界（本轮已遵守）
+------------------------------------------------------------
+  - 未执行任何真实工具调用；
+  - 未修改任何源码、配置、状态文件；未改启动脚本；未绕过启动编排；
+  - 未重启服务；未进行 Watchdog 长任务压测；
+  - 静态取证涉及文件指纹见 tool-source-context.txt；index.js / group-conversation.js 与 R1 定稿基线一致。
+
+十、待龙娘指示
+------------------------------------------------------------
+  1. 指定本轮测试工具（建议 bridge_context；备选 bridge_qq_read）。
+  2. 指定入站话术或确认推荐话术。
+  3. 是否需要在同一轮内叠加第二个只读工具，以验证多工具穿插下的正文聚合。
+  4. 工具调用专项通过后，再安排 Watchdog 长任务压测（本轮未做）。
