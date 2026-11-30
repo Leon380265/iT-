@@ -1,0 +1,40 @@
+只读范围与安全边界证明（R1 stage2 investigate 轮）
+生成时间：2026-11-30（UTC）
+
+一、本轮执行的操作类型
+  - 仅读取：Read / Grep / Glob，以及只读 node 脚本读取文件并计算 MD5/SHA256/字节数。
+  - 未调用任何真实业务工具（未触发 organ_memory_v2_*、bridge_*、qq.* 等任何工具执行）。
+  - 未发送任何 QQ 消息；未写入源码、配置、记忆、状态、日志。
+  - 未重启进程、未压测、未运行带写入副作用的测试。
+  - 未触碰 Watchdog 相关文件。
+  - 项目文件仅在 D:\iT\ 及其子目录内处理。
+
+二、本轮读取的源码/数据路径（只读）
+  - D:\iT\dsh-im-bridge\index.js
+  - D:\iT\dsh-im-bridge\life-memory.js
+  - D:\iT\dsh-im-bridge\context-demand.js
+  - D:\iT\dsh-im-bridge\agent-capabilities.js
+  - D:\iT\dsh-im-bridge\memory-hub.js
+  - D:\iT\dsh-home\profiles\desktop\package.json
+  - D:\iT\dsh-home\profiles\desktop\cordis.patch.yml
+  - D:\iT\dsh-home\profiles\desktop\cordis.yml
+  - D:\iT\dsh-home\profiles\desktop\node_modules\digital-life-core\index.ts
+  - D:\iT\dsh-home\profiles\desktop\node_modules\digital-life-core\src\life-organ.ts
+  - D:\iT\dsh-home\profiles\desktop\node_modules\digital-life-core\src\organ-host.ts
+  - D:\iT\dsh-home\profiles\desktop\node_modules\digital-life-core\src\organs\memory-organ.ts
+  - D:\iT\dsh-home\profiles\desktop\node_modules\digital-life-core\web-ui\organs\self-made\memory-v2.ts
+  - D:\iT\dsh-home\im-bridge\calendar-memory\（三文件只读复核）
+  - D:\iT\dsh-home\im-bridge\bridge.log（窗口段只读）
+
+三、本轮未执行（禁止项核对）
+  [x] 未调用真实工具测试
+  [x] 未发送 QQ / 未发任何消息
+  [x] 未修改源码、配置、记忆、状态、日志
+  [x] 未重启进程、未压测
+  [x] 未运行带写入副作用的测试
+  [x] 未触碰 Watchdog 相关文件
+  [x] 产物仅落在 D:\iT\group-msg-r1-stage2-investigate-20261130\
+
+四、取证辅助脚本性质
+  本轮目录内 *.mjs 脚本仅做：读文件、算哈希、抽取行段、复制只读证据副本；
+  不连接业务执行接口、不写回生产数据目录。
