@@ -13,7 +13,7 @@
       "blob": "c1a1ca42c26581f271aee6224d8f5f0d04e71a01",
       "commit": "3f2e276b67331ae12a6bb238e73e21b30bc00c97",
       "apiEqual": true,
-      "rawEqual": false,
+      "rawEqual": true,
       "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/r1-stage2-investigate-report-20261130.txt"
     },
     {
@@ -127,5 +127,5 @@
       "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/read-only-scope.txt"
     }
   ],
-  "allApiRawMatch": false
+  "allApiRawMatch": true
 }
