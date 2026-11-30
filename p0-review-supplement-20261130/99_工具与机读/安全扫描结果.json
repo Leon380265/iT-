@@ -1,5 +1,5 @@
 {
-  "scannedAt": "2026-11-30T12:02:35.466Z",
+  "scannedAt": "2026-11-30T12:06:52.486Z",
   "totalFiles": 40,
   "summary": {
     "SECRET": [],
@@ -55,7 +55,7 @@
   "rows": [
     {
       "rel": "00_资料索引.md",
-      "bytes": 40023,
+      "bytes": 41698,
       "hits": [
         {
           "rule": "chat_marker",
@@ -77,17 +77,17 @@
     },
     {
       "rel": "01_规范版本核对表.md",
-      "bytes": 5294,
+      "bytes": 5324,
       "hits": []
     },
     {
       "rel": "02_基线/生产基线快照_20261130.json",
-      "bytes": 16216,
+      "bytes": 16372,
       "hits": []
     },
     {
       "rel": "02_项目进度与生产基线.md",
-      "bytes": 19373,
+      "bytes": 20413,
       "hits": []
     },
     {
@@ -97,7 +97,7 @@
     },
     {
       "rel": "03_R1执行证据索引.md",
-      "bytes": 10111,
+      "bytes": 10258,
       "hits": [
         {
           "rule": "chat_marker",
@@ -114,7 +114,7 @@
     },
     {
       "rel": "04_R1原因调查证据索引.md",
-      "bytes": 10917,
+      "bytes": 11086,
       "hits": [
         {
           "rule": "chat_marker",
@@ -291,7 +291,7 @@
     },
     {
       "rel": "05_源码与调用链索引.md",
-      "bytes": 22731,
+      "bytes": 23771,
       "hits": []
     },
     {
