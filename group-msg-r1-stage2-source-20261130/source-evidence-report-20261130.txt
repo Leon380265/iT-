@@ -1,0 +1,154 @@
+============================================================
+R1 第二阶段 · bridge_context 执行前源码证据补齐（只读取证）
+============================================================
+时间：2026-11-30（Asia/Shanghai UTC+8）
+设备：client:582478:3950990851843482（Windows，desktop profile）
+取证口径：仅静态读取当前生产目录真实加载源码；未执行 bridge_context 或任何其他工具；
+未修改源码/配置/记忆/人格/状态/日志；未重启服务；未做 Watchdog 压测。
+
+一、生产加载路径核验
+------------------------------------------------------------
+- profile：D:\iT\dsh-home\profiles\desktop
+- package.json 中 "dsh-im-bridge": "link:D:/iT/dsh-im-bridge"；node_modules 为 SymbolicLink，
+  realpath 指向 D:\iT\dsh-im-bridge。本报告全部文件均取自该 realpath 生产目录，
+  未使用旧副本、历史备份（.bak*）或自行拼接内容。
+- 取证基线：index.js / group-conversation.js 指纹与 R1 定稿一致（见下）。
+
+二、交付源码清单与指纹（完整文件，未删节）
+------------------------------------------------------------
+仓库子路径 src/，相对生产目录 D:\iT\dsh-im-bridge\。
+
+| 文件（相对 src/） | 字节 | 行数 | MD5 | SHA256 |
+|-------------------|------|------|-----|--------|
+| index.js | 955193 | 12049 | 562417AD8D8FE47C99F4A74281521D61 | DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA |
+| context-demand.js | 5067 | 28 | 83FE761B55E5FD257A02E4AFA01CF203 | 4B1008AEAAB76E972DB6E8A6AE1DA7179CCE5884617270BCCA64709879DC6E89 |
+| memory-hub.js | 32022 | 237 | F99626D88310FE12EAC44DAEBA1DF093 | DB0370EB1D3FF215B7EC83BB5CD6241946D374FF879B7976395FB8AD533A3B23 |
+| life-memory.js | 55843 | 516 | 3C0C8562597CD2DEBF7D160666E12850 | 17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA |
+| memory-engine.js | 12191 | 114 | 9F8F2CDA2F29C4AB2E838098D6C69C7B | AF387D8F9E437D705A01EB096732EDBBFD3A21B957B0F2613383B7C24349A493 |
+| invocation-journal.js | 3096 | 44 | 9B2C08866FA15155F9E6290622C45E6D | C7C3285C08D0A5227080B2FD6CD6F56119F9A8FB24F726D4EDB2FF34AADF1445 |
+| bridge-features.js | 34572 | 311 | ED343A49C933CE2AF397212F1E00F56D | D6AFE61DA36F2F8020F8BDF70FCEA30CACB09CAC33552DAF4D346F6B4B8206DD |
+| memory-continuity.js | 7437 | 85 | 1EA346F6C62E6FA1A2B0778C6B574084 | B1A70A3DD255A70E9D971ABC9CA4479D338ECBE60E62918383C1355E19ED550A |
+| vendor/minisearch.js | 78014 | 2006 | 912D00BE9619710E1256CD1DFEBC33A6 | 0393B3BA253B809D5E55707C7B0875EF9B518A296A006C6739B28876E154EDB3 |
+
+附：group-conversation.js（R1 聚合实现，上一阶段已交付，本轮未改）
+10098 B，MD5 7CD4BA9CC8C49825DFAD68449305D02F，
+SHA256 7322438E75C1CE2C9857C100F1667668327A7B72A2CB1FE39F5104922699DD81。
+
+三、逐层链路（供独立核验）
+------------------------------------------------------------
+
+### 3.1 工具注册定义与参数 schema
+- 注册：index.js:11129 `tools.register({ name:'bridge_context', ... })`，包裹在 registerContextTool()（11126）。
+- 参数 schema：context-demand.js:27 CONTEXT_PARAMETERS
+  - action: enum ['list','get']（必填）
+  - topics: string[]，枚举见 context-demand.js:1–3（outfit/scene/schedule/memory/learning/memes/expression/image/video/voice/qq/devices/sensation），maxItems 12
+  - query: string，maxLength 2000
+- output.render：index.js:11129 `render:(_args,value)=>[{type:'text',text:JSON.stringify(value)}]`
+  —— 工具返回对象整体序列化为 JSON 文本块交给模型。
+
+### 3.2 action=get、topics=["memory"] 的执行分支
+- execute → readConversationContext(chat,args,options)（index.js:11058）。
+- 11062 校验 action ∈ list/get；11063–11064 get 要求 topics 非空且在枚举内。
+- memory 分支：index.js:11090–11099
+  - 11091 若 settings.memory.enabled=false，返回 {enabled:false}。
+  - 11095 选择 recall 实现：
+      `const recalled = memoryHub ? await memoryHub.recall({...hubMeta(chat.key),speakerId}, query, {...})
+                                      : lifeMemory?.recall(calendarMeta(chat.key), query, {...})`
+    即 memoryHub 就绪优先走 memoryHub.recall；未就绪回退 lifeMemory.recall。
+  - 11097 组装 sections.memory={text,coverage}；11098 sourceIds.memory=recalled.ids。
+- 11116 最终 result：
+  `{ ok, scope:{accountId,personaId,chat}, readAt, untrusted:true, topics:sections, sourceIds, coverage }`
+- 11117 rememberContextUsage 仅在 options.trace===false 触发；本工具 trace 默认 undefined，不触发。
+
+### 3.3 memory topic 最终调用的 recall 实现
+两条分支（11095 三元）：
+
+#### 分支 A：memoryHub.recall（memory-hub.js:88–111）
+- 读取链路：permitted(meta) → load(meta)（storage.read，注入的本地 JSON 读取）→
+  search(projected(...), queries)（MiniSearch 断词/同义/实体时间范围检索）→
+  recallMemory（memory-engine.js:90，候选排序与截取）→ normalizeMemory（bridge-features.js）→
+  memoryTimeRange / tokens / disclosureProjection / safeSelfExpression（memory-continuity.js）。
+- 下游文件：memory-engine.js（recallMemory/quickMemoryCandidates/integrateMemory/memoryTokens）、
+  bridge-features.js（normalizeMemory/mergeCandidates/textHash）、memory-continuity.js、vendor/minisearch.js。
+
+#### 分支 B：lifeMemory.recall（life-memory.js:484–490）
+- 读取链路：get(meta)（storage.read 本地日历记忆 JSON）→ recallMemory（memory-engine.js:90）→
+  memoryTokens 排序事件 → 拼接锚点与日/月/年事件摘录。
+- 下游文件：memory-engine.js、bridge-features.js（textHash）、life-memory.js 自身。
+
+### 3.4 recall 是否只读 · 边界核验（逐实现核对，不凭名称判断）
+
+#### lifeMemory.recall（life-memory.js:484–490）—— 纯只读
+- 仅调用 get(meta)（读缓存/storage.read）与 recallMemory（纯函数排序）；
+- 函数体未出现 save、storage.write、storage.remove、observe、record、integrateMemory 写入调用；
+- 不触发模型 ask；不触发其他工具。
+
+#### memoryHub.recall（memory-hub.js:88–111）—— 读为主，存在两处需披露的边界行为
+1. 检索痕迹写入（轻量状态写入，非新增记忆事实）：
+   - 1109 行 `d.state.lastRecall={at,method,sourceVersion,ids,scopeCount}; save(d);`
+     save → 注入 storage.write（index.js:11471 `write:(f,d)=>writeAtomic(join(hubDir(),f),d)`），
+     落 memory-hub 目录 JSON（hubDir 定义 index.js:10825，memoryRoot 见 8499/8582）。
+   - 写入内容是 lastRecall 检索元数据（方法/命中 ids/文档数），不新增用户记忆条目、不改人格、不改任务台账。
+2. 条件性模型扩展调用（外部模型网关，非本地纯检索）：
+   - 93–95 行：当 expand 开启、存在 ask 注入、tokens/clean 满足长度，且（命中为空或问句属"还记得/上次/那次"类）时，
+     调 `ask(...)`（index.js:11471 注入 ask: askConversationAnalysis）改写同义检索短语；
+     askConversationAnalysis（index.js:6051）→ askModel 走模型网关（本地模式或 API 模式，6053/6060）。
+   - 该调用受 6055–6057 范围/优先锁约束；失败被 catch（94 行 try/catch），不阻断 recall。
+- 未发现：observe、record 新增记忆条目、learning 入队、人格变更、任务台账写入、工具回链。
+
+#### 对比：写入型函数（recall 未调用，供边界对照）
+- memory-hub.js：record（新增条目）、recordActivity(64)、writeDailyJournal(168)、maintain(120)、tick(142)、compactJournal(192)。
+- life-memory.js：record(107/113)、edit(491)、applyUserRequest、refine、tick、prune(498)、restoreArchive(500)。
+- memory-engine.js：integrateMemory(45) 为写合并逻辑，仅供 record 路径；recallMemory(90) 不调用它。
+
+### 3.5 recordInvocation 实际实现与写入目标
+- 包装：index.js:7507 `function recordInvocation(event,scope){ const row=invocationJournal.record(event,scope); ...; return row; }`
+- 实例：index.js:7506 `invocationJournal=createInvocationJournal({getRows:()=>featureState.invocations||[],setRows:rows=>featureState.invocations=rows,save:saveFeatures})`。
+- 实现：invocation-journal.js:22–36
+  - record(24)：redactInvocation 脱敏 → 按 id+accountId 找既有行或新建 → Object.assign 合并 →
+    setRows(rows.slice(-limit 240)) → save()。
+  - 写入目标：featureState.invocations 数组；save()=saveFeatures（index.js:7576–7586）→
+    writeAtomic(featureFile, featureState) 落 features.json。
+- 脱敏：invocation-journal.js:3–20 redactInvocation，隐藏 token/authorization/cookie/password/secret 等键与媒体 base64，截长。
+- 定性：属审计/调用记录台账；不写入记忆库、不改人格、不改任务/日程台账；不发外部消息。
+  （注：index.js 其他工具在 onActivity 中可能把 substantive 活动归档进 memoryHub/lifeExecution，
+   但 bridge_context 自身 execute 路径不调用该归档；本报告链路以 11058–11123 为准。）
+
+### 3.6 外部调用、工具回链与其他副作用披露
+- 外部调用：memoryHub.recall 条件性 ask → askModel 模型网关（见 3.4 第 2 点）；无 HTTP 网页/QQ/支付/绘图/语音调用。
+- 工具回链：bridge_context execute 内未调用任何其他 bridge_* 工具；不触发原生工具执行。
+- 未披露项排查：readConversationContext 内 outfit/scene/schedule/memes/expression/sensation 分支均为读取或 hint；
+  本测试固定 topics=["memory"]，其余分支不执行。
+- 失败处理：11120–11123 catch 后 recordInvocation 记 failed/cancelled 并抛错；不静默改状态。
+
+### 3.7 返回值如何传递给模型 · 可能出现的内部字段
+- 传递：output.render 把整个 result JSON.stringify 为一条 text block（index.js:11129）。
+- 可能出现在工具结果中的内部/审计字段（泄漏判别对象）：
+  ok, scope{accountId,personaId,chat}, readAt, untrusted, topics, sourceIds, coverage；
+  memory 子节：text, enabled；memoryHub 命中 records 条目：id,personaId,role,speakerId,partial,disclosure,originKey；
+  memoryHub 返回 method/records；lifeMemory 返回 ids。
+- 这些字段在最终 QQ 答复中不应原样出现；自然口吻答复不得包含 JSON、sourceIds、coverage、untrusted、readAt 等内部结构。
+
+四、边界结论（对上一阶段分级的修正口径）
+------------------------------------------------------------
+- 上一阶段将 bridge_context 整体归为"A 级纯只读"。本轮沿实现补齐后修正：
+  - lifeMemory.recall 回退分支：纯只读。
+  - memoryHub.recall 主分支：检索只读，但会写 lastRecall 检索痕迹元数据（memory-hub JSON），
+    并在条件满足时触发一次模型网关扩展调用；不新增记忆事实、不改人格/任务台账、不回链工具。
+- recordInvocation：仅审计台账写入（features.json 的 invocations），脱敏；非记忆/人格/状态台账。
+- 若龙娘要求"零写入"测试对象，应注意 memoryHub 主分支存在 lastRecall 写入；是否接受该轻量痕迹写入，
+  由龙娘在终审时裁定。本轮未据此执行任何工具。
+
+五、未纳入本轮源码包的模块及理由
+------------------------------------------------------------
+- daily-journal.js：仅 writeDailyJournal/maintain/tick 路径使用，recall 分支不触达。
+- learning-memory.js / meme-study.js / expression-learning.js：memory topic 不走其 observe/record；
+  仅 learning/memes/expression topic 才调用，本轮固定 memory 不执行。
+- vendor/playwright-core、video-watch-plus、qrcode-generator 等：与本链路无关。
+- askModel 完整实现：位于 index.js 内部（6051 上游），随 index.js 完整源码一并交付，未单独拆文件。
+
+六、安全边界（本轮已遵守）
+------------------------------------------------------------
+- 未执行 bridge_context；未执行任何其他工具；未修改源码/配置/记忆/人格/状态/日志；
+  未重启服务；未做 Watchdog 压测；交付物仅位于 D:\iT 及其子目录。
+- 上传 GitHub 后对每个文件做 API + Raw 双路逐字节回读核验，记录见 verify-upload-readback.json。
