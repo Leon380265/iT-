@@ -1,0 +1,93 @@
+============================================================
+第一轮补丁交付 · 上传与双路回读核验记录
+============================================================
+仓库：https://github.com/Leon380265/iT- （公开），分支 main
+目录：group-msg-fix-r1-20261130/
+核验方式：Contents API（Blob）路与 Raw 路双路回读，逐字节比对本地副本。
+时间：2026-11-30（UTC+8）
+
+------------------------------------------------------------
+1. 交付物指纹与回读结果
+------------------------------------------------------------
+
+[1] group-conversation.js（修改后完整源码归档副本）
+  - 字节：10098
+  - MD5：7CD4BA9CC8C49825DFAD68449305D02F
+  - SHA256：7322438E75C1CE2C9857C100F1667668327A7B72A2CB1FE39F5104922699DD81
+  - Blob SHA：54d8195383a018eef6f7f7c7ecf40a4ffbac0292
+  - Commit：e52f04f8e68dbc04d68cf1bee9bce9101b0af6ee
+  - API 回读：status 200，size 10098，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 10098，byteEqual=true（MATCH）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-fix-r1-20261130/group-conversation.js
+
+[2] backup/group-conversation.before-20261130.js（修改前备份）
+  - 字节：9162
+  - MD5：33890C7E34DDC988A075369AC53EC979
+  - SHA256：7DE727D1A8362830458A728D9CF85C568670CF4E8FAB159A3A079D3171A1E13B
+  - Blob SHA：878e461d68769da341edbad3423ae80b1a601610
+  - Commit：6e49b45b027cc589fe17d5f423171a62c90d796f
+  - API 回读：status 200，size 9162，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 9162，byteEqual=true（MATCH）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-fix-r1-20261130/backup/group-conversation.before-20261130.js
+
+[3] group-conversation.patch.diff（完整 unified diff）
+  - 字节：3447
+  - MD5：4E2A87F22AE7D24F603BA6B79CF3B0CB
+  - SHA256：BE6AA018F9163802418E78584EE2D76BA862E3112FDBD5E4313F579FDCB99129
+  - Blob SHA：c82874c56e2e253e7f5baf3d25c131719ebda8b8
+  - Commit：4f04400440b655f463a7451ded96ad0ff190002f
+  - API 回读：status 200，size 3447，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 3447，byteEqual=true（MATCH）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-fix-r1-20261130/group-conversation.patch.diff
+
+[4] offline-test.mjs（离线测试脚本）
+  - 字节：9761
+  - MD5：1D602A1710F49C0737F04FBF1CB8195E
+  - SHA256：408057E127B7244475CAE8C7BD1A3A2A70A63A6342CC5C207C176163757B8B91
+  - Blob SHA：bb6020356dd97f04d1c94a1c19254c190c3011c8
+  - Commit：54782ad88ca5047177014e493498300250f1dbe4
+  - API 回读：status 200，size 9761，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 9761，byteEqual=true（MATCH）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-fix-r1-20261130/offline-test.mjs
+
+[5] test-result.txt（离线测试结果输出）
+  - 字节：5636
+  - MD5：1AED21295EBB1A0C54671DD40D75BD5F
+  - SHA256：F6D030054EBB2AF48CB6D88438122CCB4F03DEA7DDBE87C16B40856EBB93527B
+  - Blob SHA：bc483bd0aa80df0673634012d85c6ccc4914f8a6
+  - Commit：e579ad4108e0c81d4bc0d60aecb109645b2d289b
+  - API 回读：status 200，size 5636，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 5636，byteEqual=true（MATCH）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-fix-r1-20261130/test-result.txt
+
+[6] patch-implementation-report-20261130.txt（补丁实施报告）
+  - 字节：6885
+  - MD5：DDCEB5013C2162EA0C4C4C15AAD2B3C7
+  - SHA256：BF46F5C44DADDDCFD4FFE6857AE768C6EBE42CFB2732CE9B74D87B42225D6998
+  - Blob SHA：ea3bde4b56d921f60a4fb15cfa19f7fbde8fbf1e
+  - Commit：62f0f4f45f78bf734d4a3d7e96d1872211dbf4af
+  - API 回读：status 200，size 6885，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 6885，byteEqual=true（MATCH）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-fix-r1-20261130/patch-implementation-report-20261130.txt
+
+------------------------------------------------------------
+2. 汇总
+------------------------------------------------------------
+| # | 文件 | 字节 | API 路 | Raw 路 | 结论 |
+|---|------|------|--------|--------|------|
+| 1 | group-conversation.js | 10098 | MATCH | MATCH | 双路一致 |
+| 2 | backup/…before-20261130.js | 9162 | MATCH | MATCH | 双路一致 |
+| 3 | group-conversation.patch.diff | 3447 | MATCH | MATCH | 双路一致 |
+| 4 | offline-test.mjs | 9761 | MATCH | MATCH | 双路一致 |
+| 5 | test-result.txt | 5636 | MATCH | MATCH | 双路一致 |
+| 6 | patch-implementation-report…txt | 6885 | MATCH | MATCH | 双路一致 |
+
+allApiRawMatch=true。
+
+------------------------------------------------------------
+3. 备注
+------------------------------------------------------------
+- 本轮未重启小鱼、未启动 ComfyUI、未恢复聊天工作流、未做真实 QQ 消息测试与 Watchdog 长任务测试。
+- 测试仅使用模拟事件与虚拟数据；未调用真实工具、记忆、记账、网络或外部服务。
+- index.js 未修改，指纹与基线一致（MD5 562417AD8D8FE47C99F4A74281521D61）。
+- 本记录不含任何 API Key、密码、Cookie、令牌等凭据。
