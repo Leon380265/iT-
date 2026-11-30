@@ -1,0 +1,172 @@
+============================================================
+index.js 相关上下文摘录（消息正文采集 → 可见回复 → 发送）
+============================================================
+来源生产源码：D:\iT\dsh-im-bridge\index.js（955193 B，12048 物理行，CRLF，UTF-8 无 BOM）
+说明：本文件为只读摘录，行号对应本机生产源码；仅收录与助手正文采集、可见取值、发送判定相关的段落。未改动源码。
+
+------------------------------------------------------------
+1. 模块导入（index.js:198）
+------------------------------------------------------------
+const {GROUP_ATTENTION_PROMPT,GROUP_REPLY_RULES,CONVERSATION_PARTICIPATION_RULES,IMAGE_CONVERSATION_HINT,parseGroupDecision,groupTurnHint,mergeGroupWindow,collectAssistantMessage,visibleAssistantText,silentGroupReply,silentConversationReply}=await import(new URL('./group-conversation.js?socialRevision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+
+------------------------------------------------------------
+2. 正文 / 思考提取工具函数（index.js:599-621）
+------------------------------------------------------------
+/** Pull the visible text out of an AssistantMessage content array. */
+function textOfContent(content) {
+  if (!Array.isArray(content)) return '';
+  const parts = [];
+  for (const block of content) {
+    if (block && block.type === 'text' && typeof block.text === 'string') parts.push(block.text);
+  }
+  return parts.join('');
+}
+
+/** 模型吐出来的思考内容（不同 provider 字段名不同，见到就收）。 */
+function reasoningOfContent(content) {
+  if (!Array.isArray(content)) return '';
+  const parts = [];
+  for (const block of content) {
+    if (!block) continue;
+    if (block.type === 'reasoning' || block.type === 'thinking') {
+      const value = block.text ?? block.reasoning ?? block.content;
+      if (typeof value === 'string' && value.trim() !== '') parts.push(value);
+    }
+  }
+  return parts.join('\n');
+}
+
+------------------------------------------------------------
+3. selfTest 自测旁路（index.js:6872-6889，与生产发送链路无关）
+------------------------------------------------------------
+ctx.on('session/event', (session,event)=>apiModelScope.run({...},async()=>{
+  if (selfTest !== null && session.id === selfTest.sessionId) {
+    if (event.type === 'assistant/message') {
+      const text = textOfContent(event.data.message?.content);
+      if (text.trim() !== '') selfTest.parts.push(text);
+    } else if (event.type === 'turn/end') {
+      const answer = selfTest.parts.join('\n\n').trim();
+      log(`self-test reply ...`);
+      try { void ctx.get('workspaceController')?.archiveSession({ sessionId: selfTest.sessionId }); } catch {}
+      selfTest = null;
+    }
+    return;
+  }
+  // 主生产链路从下面的 binding 解析开始（见第 4-6 节））
+  ...
+}));
+
+------------------------------------------------------------
+4. turn/start 初始化 turn（index.js:6902-6918）
+------------------------------------------------------------
+if (event.type === 'turn/start') {
+  let meta = null, owner = null;
+  if (chat.pendingTurns?.length) { meta = chat.pendingTurns.shift(); owner = chat; }
+  ...
+  turnOwner.set(event.data.turn, { chat: owner || chat || null, meta, internal });
+  if (internal) { log('internal turn withheld ...'); return; }
+  chat = owner || chat;
+  const turn={ parts: [], visibleParts: [], startedAt: Date.now(), meta, resumeObservation:pauseLocalGroupWindow(chat) };
+  ...
+  chat.turns.set(event.data.turn, turn);
+  const audit = auditById(meta.auditId); if (audit) { audit.status = 'running'; saveFeatures(); }
+  return;
+}
+// parts：审计/兜底全文本片段；visibleParts：最终可见回复片段。
+
+------------------------------------------------------------
+5. assistant/message 采集（index.js:6920-6937）
+------------------------------------------------------------
+if (event.type === 'assistant/message') {
+  const turn = chat.turns.get(event.data.turn);
+  if (event.data.usage !== undefined) {
+    recordUsage(event.data.usage, event.time);
+    const used = Number(event.data.usage.inputTokens) || 0;
+    const cached = Number(event.data.usage.cacheReadTokens) || 0;
+    const emitted = Number(event.data.usage.outputTokens) || 0;
+    if (used + cached + emitted > 0) chat.contextTokens = used + cached + emitted;
+  }
+  if (!turn) return;
+  const text = textOfContent(event.data.message?.content);
+  collectAssistantMessage(turn,event.data.message,text);
+  // 模型自己给出的思考段落（有就记下来，没有就空着）。
+  const reasoning = reasoningOfContent(event.data.message?.content);
+  if (reasoning.trim() !== '') {
+    turn.reasoning = turn.reasoning === undefined ? reasoning : `${turn.reasoning}\n${reasoning}`;
+  }
+  return;
+}
+
+------------------------------------------------------------
+6. turn/end 取可见正文（index.js:6939-6960）
+------------------------------------------------------------
+if (event.type === 'turn/end') {
+  function safeCleanText(text) {
+    if (!text) return '';
+    let t = String(text);
+    t = t.replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, '');
+    t = t.replace(/<thought\b[^>]*>[\s\S]*?<\/thought>/gi, '');
+    t = t.replace(/<think\b[^>]*>[\s\S]*$/gi, '');
+    t = t.replace(/<thought\b[^>]*>[\s\S]*$/gi, '');
+    t = t.replace(/<\|(?:im_start|im_end|eot_id|endoftext|thought)\|>/g, '');
+    t = t.replace(/\[qqtxt[:：][^\]\n]*\]/gi, '');
+    t = t.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    return t;
+  }
+  const turn = finishingTurn = chat.turns.get(event.data.turn);
+  if(turn?.deliveryHandled)return;
+  if(turn)turn.deliveryHandled=true;
+  chat.lastActivity = Date.now();
+  const reason = event.data.reason ?? { kind: 'completed' };
+  const outdated=turn?.meta?.kind==='user'&&(chat.supersedingVersion||0)>(turn.meta.inboundVersion??Infinity);
+  let spoken = safeCleanText(visibleAssistantText(turn));
+  const expression = extractExpressionTag(spoken);
+  spoken = expression.text;
+  if(!turn||turn.meta?.kind==='internal')return;
+  ...
+}
+
+------------------------------------------------------------
+7. 后续发送判定链关键行（index.js:7002-7147，按执行顺序）
+------------------------------------------------------------
+7.1 路由/归属校验（6962-6968）：目标 chat 必须与触发者一致，否则 log('ROUTE BLOCK ...') 并 return。
+7.2 记账/审计（7000）：audit 记录 answer/deliveryState；learningMemory、memeStudy、expressionLearning 记录 outcome。
+7.3 特殊分支：
+    - lifeJobId 日程发言（7029-7041）：reserveFinalReply 核对后交由 nudge 复核，内部总结不直发。
+    - proactive 主动消息（7042-7062）：spoken 为空或 [skip] 则静默返回；directTextSent 且无媒体指令则不再发第二条；否则 sendText。
+    - reason.kind==='error'（7063-7067）：发送出错提示。
+    - aborted/interrupted（7068-7101）：群聊直接返回；私聊若有既有文本则补发，并打捞 artifacts。
+    - blocked（7003-7011）：群聊按兜底话术 sendText。
+7.4 静默判定（7103）：chat.kind==='group' ? silentGroupReply(answer) : silentConversationReply(answer)；命中记 silent 并 return。
+7.5 媒体守卫 / 润色（7105-7108）：mediaCheck 走 guardMediaReply；否则 refineDialogueReply 润色，返回 null/已暂停/会话已变则 withheld 不发。
+7.6 号主 [设置:] 标记落地（7112-7126）；二次静默判定（7127）。
+7.7 直发去重与空兜底（7130-7137）：
+    const keepsMedia = /\[(?:图|图片|照片|语音|声音|表情包)[:：\]]/.test(answer);
+    const directTextSent = turn?.meta?.directTextSent === true && !keepsMedia;
+    if (answer === '' && !directTextSent) {
+      const fallback = chat.kind === 'group' ? '' : cfg.emptyReply;
+      if (fallback) { ...sendText(..., fallback); }
+      return;
+    }
+7.8 查找补充与最终发送（7140-7146）：
+    const wantsLookup = !directTextSent && chat.lookupDone !== true && shouldLookupReply(answer,...);
+    if (wantsLookup && ...) { void replyAfterLookup(..., answer); }
+    else if (!directTextSent) {
+      sendText({ ...chat, auditId: turn?.meta?.auditId, ... }, answer);
+    }
+// 单个 turn 在主链路内至多一次最终 sendText（7146）；发送后复盘（7149+）不改变本次发送内容。
+
+------------------------------------------------------------
+8. Watchdog 进度指纹中的只读引用（index.js:6602-6611）
+------------------------------------------------------------
+const __fpOf = function (_t) {
+  try {
+    const p = Array.isArray(_t.parts) ? _t.parts.length : 0;
+    const v = Array.isArray(_t.visibleParts) ? _t.visibleParts.length : 0;
+    const last = (Array.isArray(_t.parts) && _t.parts.length) ? _t.parts[_t.parts.length - 1] : null;
+    let tail = 0;
+    if (last) { try { tail = String(typeof last === 'string' ? last : JSON.stringify(last)).length; } catch { tail = 0; } }
+    return p + '.' + v + '.' + tail;
+  } catch { return 'err'; }
+};
+// 仅用于卡顿观测指纹，不参与消息采集或发送。
