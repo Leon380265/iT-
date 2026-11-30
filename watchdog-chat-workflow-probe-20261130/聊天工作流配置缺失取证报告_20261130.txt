@@ -1,0 +1,221 @@
+============================================================
+小鱼（dsh-im-bridge）聊天工作流配置缺失 · 定点只读取证报告
+============================================================
+轮次：Watchdog 补丁交付后复核 · 配置缺失根因调查（本轮只读取证，不修复）
+选中设备：client:582478:3950990851843482（Windows，PowerShell/pwsh）
+取证时间：2026-11-30（Asia/Seoul, UTC+9）
+源码根目录：D:\iT\dsh-im-bridge\
+桥接后端监听：127.0.0.1:8777（version 1.59.1）
+约束声明：本轮仅读取，未修改任何配置 / 源码 / 工作流 / 状态文件；未启停 ComfyUI 或 DSH；未导入、选择、删除任何工作流；未访问或输出任何 API Key / 密码 / Cookie / 令牌；未进行聊天压力测试、长任务测试或并发测试；除 D:\iT 内交付目录外未在 D:\iT 之外创建交付文件。
+
+------------------------------------------------------------
+0. 结论摘要（专业版）
+------------------------------------------------------------
+1. 运行配置文件 local-ai-config.json 在默认位置不存在，进程以 defaultLocalConfig() 冷启动；环境变量未对配置路径、ComfyUI 地址、聊天工作流做任何覆盖。
+2. 归一化后实测：backend=comfyui，modelId=""，chatWorkflow=""，workflowLibrary=[]；comfyui 后端下 modelId 由 chatWorkflow 派生（modelId = chatWorkflow），二者同时为空。
+3. 内置三个聊天工作流（chat-4b / chat-27b / chat-35b）随包携带于 assets/comfyui/，但均未被选中；导入工作流落盘目录与媒体目录均未生成，D:\iT 下不存在任何 local-ai-config.json 同名副本。
+4. ComfyUI 8188 不可达的直接原因是服务未启动、回环端口无监听套接字（ECONNREFUSED），并非配置地址不符，也非防火墙丢包；本地模型基址 8000、voiceLab TTS 7870 同样无监听。
+5. 存在两个相互独立的故障点：(A) 聊天工作流未选择且未持久化；(B) ComfyUI / 本地模型 / TTS 后端服务未启动。即便补齐 (A)，在 (B) 未恢复前聊天仍无法出文本。
+6. 本轮未做任何修复，后续是否导入/选择工作流、是否写入持久化配置、是否启动后端服务，均需龙娘审查授权后再执行。
+
+------------------------------------------------------------
+1. chatWorkflow 与 modelId 的读取路径及当前实际值
+------------------------------------------------------------
+1.1 配置文件解析（local-model-server.mjs:215, 222-223）
+  - 配置文件路径：env.LOCAL_AI_CONFIG_FILE || join(env.LOCALAPPDATA || tmpdir(), 'local-ai-config.json')
+  - 实测解析路径：C:\Users\Administrator\AppData\Local\local-ai-config.json
+  - 加载方式：loadConfig(configPath, env)；文件 ENOENT 时回退 normalizeLocalConfig(defaultLocalConfig(env))（local-model-server.mjs:86-91）。
+
+1.2 环境变量覆盖核查（实测 presence，未打印任何敏感值）
+  | 环境变量              | 作用                                   | 实测状态 |
+  |----------------------|----------------------------------------|----------|
+  | LOCAL_AI_CONFIG_FILE | 覆盖配置文件路径                       | 未设置   |
+  | COMFYUI_URL          | 覆盖 ComfyUI 地址（默认 127.0.0.1:8188）| 未设置   |
+  | LOCAL_CHAT_WORKFLOW  | 覆盖默认聊天工作流 ID                   | 未设置   |
+  | LOCAL_AI_WORKFLOW_DIR| 覆盖导入工作流落盘目录                 | 未设置   |
+  | LOCAL_MEDIA_DIR      | 覆盖媒体目录                           | 未设置   |
+  | VOICE_URL            | 覆盖 TTS 基址（默认 127.0.0.1:7870）   | 未设置   |
+
+1.3 赋值与归一化逻辑（local-config.js:251-304）
+  - 257：modelId = String(merged.modelId || '').trim()
+  - 260：chatWorkflow = String(merged.chatWorkflow || '').trim()
+  - 261：backend === 'comfyui' 时 modelId = chatWorkflow（comfyui 后端模型标识跟随聊天工作流）
+  - 270：仅当 chatWorkflow 非空时才校验其是否命中内置表或 workflowLibrary 中 kind==='chat' 条目；空值不触发该校验抛错。
+  - 317：chatWorkflow 为空时 chatWorkflowSpec 返回空规格 {file:'', inputs:{}, output:{kind:'text', node:'', field:''}}。
+
+1.4 当前实际值（GET http://127.0.0.1:8777/health 实测，200）
+  | 配置项          | 实测值                                              |
+  |-----------------|-----------------------------------------------------|
+  | backend         | comfyui                                             |
+  | modelId         | （空字符串）                                        |
+  | chatWorkflow    | （空字符串）                                        |
+  | comfyUrl        | http://127.0.0.1:8188                               |
+  | modelBaseUrl    | http://127.0.0.1:8000/v1                            |
+  | workflowLibrary | []（空数组）                                       |
+  | mediaDir        | D:\CodexData\workspaces\2026-11-04\qq\outputs\local-media |
+  | maxTokens       | 512                                                 |
+  | historyChars    | 12000                                               |
+  旁证：GET /v1/local/status 返回 model=""、backend=comfyui、comfyQueue.reachable=false。
+
+------------------------------------------------------------
+2. 工作流配置保存位置及存在性
+------------------------------------------------------------
+2.1 持久化配置文件
+  - 路径：同 1.1，%LOCALAPPDATA%\local-ai-config.json。
+  - 写入：saveConfig(file, config) 先写 <file>.tmp 再 rename 覆盖（local-model-server.mjs:110-115）；导入工作流激活聊天时与后端选择一并写回（:361），其他配置变更亦走 saveConfig（:990）。
+  - 存在性：不存在（Test-Path = False）；D:\iT 全目录递归检索 local-ai-config.json，无任何同名副本。
+
+2.2 导入工作流 JSON 落盘目录
+  - 目录：env.LOCAL_AI_WORKFLOW_DIR || join(dirname(config.mediaDir), 'local-workflows')（local-model-server.mjs:353）
+  - 文件名：<id>-<uuid8>.json（:355）；导入校验通过后写入（:357），并把条目归一化合并进 workflowLibrary 存回配置文件（:361）。
+  - 默认目录：D:\CodexData\workspaces\2026-11-04\qq\outputs\local-workflows
+  - 存在性：目录不存在。
+
+2.3 媒体目录
+  - 默认：D:\CodexData\workspaces\2026-11-04\qq\outputs\local-media（LOCAL_MEDIA_DEFAULT，local-config.js:6, 96）
+  - 存在性：目录不存在。
+
+2.4 内置聊天工作流资产（随包携带，未被选中）
+  目录：D:\iT\dsh-im-bridge\assets\comfyui\
+  | 文件           | 大小(B) | 修改时间            |
+  |----------------|---------|---------------------|
+  | chat-4b.json   | 2251    | 2026-11-06 23:46:42 |
+  | chat-27b.json  | 2325    | 2026-11-06 23:46:42 |
+  | chat-35b.json  | 2292    | 2026-11-06 23:46:42 |
+  | chat.json      | 2374    | 2026-11-06 23:46:42 |
+  | caption.json   | 2832    | 2026-11-06 23:46:42 |
+  | image.json     | 1605    | 2026-11-21 18:10:51 |
+
+------------------------------------------------------------
+3. desktop profile 工作流发现结果
+------------------------------------------------------------
+3.1 profile 链路核对（不以 web profile 旧副本代替）
+  - 链路：D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge
+  - 类型：SymbolicLink；相对目标：..\..\..\..\dsh-im-bridge
+  - 解析：向上四级回到 D:\iT 后进入 dsh-im-bridge，即生产源码目录 D:\iT\dsh-im-bridge\（与本轮取证源码根一致）。
+
+3.2 desktop profile 内配置 / 工作流 / 状态文件枚举（*.json，名称含 config/workflow/state/bridge/profile）
+  - D:\iT\dsh-home\profiles\desktop\.dsh-market\state.json（市场状态，非模型/聊天配置）
+  - D:\iT\dsh-home\profiles\desktop\node_modules\digital-life-core\config.json（顶层仅含 will 键，不含 modelId / modelBaseUrl / comfyUrl / chatWorkflow / backend / workflowLibrary / comfyui 任一字段，排除为 bridge 配置来源）
+  - 其余为 @anthropic-ai/sdk、openai、@stablelib 等 SDK 的 tsconfig.json 与 pnpm 工作区状态文件。
+  - 结论：desktop profile 内不存在已导入的聊天工作流定义，也不存在历史 workflowLibrary 持久化记录；未发现任何本地模型/聊天工作流配置残留。
+
+3.3 web profile 旧副本对照（仅记录，不作为取值来源）
+  - D:\iT\dsh-home\profiles\web\node_modules\dsh-im-bridge 为独立旧副本；其 assets/comfyui 下存在同名内置文件，但该副本下同样检索不到 local-ai-config.json。当前主进程未走 web 链路，本轮所有取值均来自 desktop 链路与运行态 /health、/status。
+
+------------------------------------------------------------
+4. ComfyUI 8188 只读端口检查结果
+------------------------------------------------------------
+4.1 TCP 回环探测（127.0.0.1，超时 2500ms）
+  | 目标端口 | 用途                | TCP 可达 | 探测耗时(ms) |
+  |----------|---------------------|----------|--------------|
+  | 8188     | ComfyUI 队列/工作流  | 否       | 2062         |
+  | 8000     | 本地 OpenAI 兼容基址| 否       | 2036         |
+  | 7870     | voiceLab TTS        | 否       | 2044         |
+
+4.2 监听套接字与进程
+  - Get-NetTCPConnection -State Listen 在 8188 / 8000 / 7870 上无任何条目（无 OwningProcess）。
+  - 进程枚举（命令行/名称匹配 comfy、8188、ComfyUI）：无相关进程。
+
+4.3 HTTP 层复核
+  - GET http://127.0.0.1:8188/system_stats → ECONNREFUSED 127.0.0.1:8188（连接被拒绝，内核 RST，非超时）。
+  - 队列探测逻辑：local-model-server.mjs:296 以 1500ms 超时请求 config.comfyUrl + '/queue'；成功置 reachable=true，异常 catch 置 reachable=false（:298-299）。本轮 /queue 同被拒，故 comfyQueue.reachable=false。
+
+4.4 不可达直接原因判定
+  - 直接原因：ComfyUI 服务未启动，回环 8188 无监听套接字。
+  - 排除项：
+    * 非配置地址不符：comfyUrl 默认 http://127.0.0.1:8188，COMFYUI_URL 未覆盖；地址通过 isLoopbackUrl 回环校验（local-config.js:259）。
+    * 非防火墙/网络丢包：回环连接返回 ECONNREFUSED（RST），而非超时无响应。
+  - 附带事实：8000（本地模型服务）、7870（TTS）同样无监听；当前 backend=comfyui，聊天路径依赖 8188 队列，8000 仅在 openai 后端模式下使用。
+
+------------------------------------------------------------
+5. 正常聊天所需的配置项与映射要求
+------------------------------------------------------------
+5.1 后端与模型选择条件
+  - backend=comfyui：必须存在非空 chatWorkflow，且该 ID 命中内置 CHAT_WORKFLOWS 表，或命中 workflowLibrary 中 kind==='chat' 的条目（local-config.js:270, 318-319）；modelId 由 chatWorkflow 派生。
+  - backend=openai：modelId 必填且非空、长度 ≤200（local-config.js:262）；modelBaseUrl 指向 8000/v1。
+  - 端点前置校验：聊天入口取 spec=chatWorkflowSpec(config,'chat')，若 spec.inputs.text.node 为空则抛错“请先导入并选择聊天工作流，确认用户输入和文字输出映射”（local-model-server.mjs:591-592）。
+
+5.2 内置聊天工作流清单（local-config.js:12-58，CHAT_WORKFLOWS）
+  | 工作流 ID | 资产文件              | 超时(ms) |
+  |-----------|------------------------|----------|
+  | chat-4b   | assets/comfyui/chat-4b.json   | 180000 |
+  | chat-35b  | assets/comfyui/chat-35b.json  | 900000 |
+  | chat-27b  | assets/comfyui/chat-27b.json   | 900000 |
+
+5.3 输入 / 输出映射（三项内置工作流一致）
+  | 逻辑输入   | 节点 | 字段           |
+  |------------|------|----------------|
+  | text       | 1    | 用户消息       |
+  | history    | 1    | 对话历史JSON   |
+  | system     | 2    | 系统提示词     |
+  | requestId  | 1    | 请求ID         |
+  | temperature| 2    | 温度           |
+  | maxTokens  | 2    | 最大生成token  |
+  | images     | 1    | 当前图片JSON   |
+  | seed       | 2    | seed           |
+  输出映射：节点 1，字段“助手回复”，kind=text（output: {node:'1', field:'助手回复'}）。
+  补充：bindChatWorkflowContext 要求 text / system / history 三个映射不得指向同一字段（local-config.js:306-313）；未映射的 system/history 会被合并进 text 输入。
+
+5.4 运行时其他相关项（当前默认值，供恢复时核对）
+  - temperature 0.7；maxTokens 512；historyChars 12000；visionMode auto；memoryProfile 8gb；fastDialogue true；streamDialogue true。
+  - 聊天成功路径还要求 ComfyUI 8188 /queue 可达，队列无阻塞（local-model-server.mjs:1126 对不可达/忙队列做 503 延迟处理）。
+
+------------------------------------------------------------
+6. 配置缺失的直接原因及证据
+------------------------------------------------------------
+6.1 直接原因
+  本机从未完成“导入并选择聊天工作流”这一持久化步骤：运行配置文件自始不存在，导入工作流目录与媒体目录均未生成，workflowLibrary 为空；进程以 defaultLocalConfig 冷启动，chatWorkflow / modelId 保持默认空字符串。内置聊天工作流虽随包携带，但未被选中，故聊天入口拿到空规格，前置校验失败并返回 local_model_error。
+
+6.2 证据链
+  | 编号 | 证据 | 来源 / 定位 |
+  |------|------|-------------|
+  | E1 | 配置文件 C:\Users\Administrator\AppData\Local\local-ai-config.json 不存在；D:\iT 下无同名副本 | 文件系统只读枚举 |
+  | E2 | LOCAL_AI_CONFIG_FILE / COMFYUI_URL / LOCAL_CHAT_WORKFLOW / LOCAL_AI_WORKFLOW_DIR / LOCAL_MEDIA_DIR / VOICE_URL 全部未设置 | 环境变量只读核查 |
+  | E3 | /health 实测 workflowLibrary=[]、chatWorkflow=""、modelId=""、backend=comfyui | GET 127.0.0.1:8777/health |
+  | E4 | 导入工作流目录 D:\CodexData\...\outputs\local-workflows 与媒体目录 local-media 均不存在 | 文件系统只读枚举 |
+  | E5 | desktop profile 内无已导入聊天工作流定义、无历史 workflowLibrary 持久化；digital-life-core/config.json 不含模型/聊天字段 | 3.2 枚举与键核查 |
+  | E6 | 失败台账 recent[0]：kind=chat、origin=api、status=failed、phase=complete，error=“请先导入并选择聊天工作流，确认用户输入和文字输出映射”，elapsedMs=1（未进入 ComfyUI 调用） | /health、/v1/local/status |
+  | E7 | 8188 ECONNREFUSED，无 Listen 套接字、无 ComfyUI 进程；8000/7870 同样无监听 | 端口/进程/HTTP 只读探测 |
+  | E8 | 代码路径：空 chatWorkflow → 空 spec（local-config.js:317）→ inputs.text.node 为空 → 抛错（local-model-server.mjs:592）→ 500 local_model_error（:1157） | 源码静态取证 |
+
+6.3 两个独立故障点
+  - 故障点 A（配置侧）：聊天工作流未选择、未持久化。表现：chatWorkflow/modelId 空、workflowLibrary 空、配置文件与工作流目录缺失。
+  - 故障点 B（服务侧）：ComfyUI（8188）、本地模型服务（8000）、TTS（7870）后端进程未启动，端口无监听。
+  - 关系：A 不依赖 B 即可判定（前置校验在连接 ComfyUI 之前失败，E6 elapsedMs=1）；但仅修复 A 不足以恢复聊天，B 恢复后才能真正调用工作流出文本。
+
+------------------------------------------------------------
+7. 需龙娘进一步审查与授权的操作清单（本轮均未执行）
+------------------------------------------------------------
+1. 是否导入 / 选择内置聊天工作流（chat-4b / chat-27b / chat-35b 之一），或导入自定义 ComfyUI 工作流；选择哪一档模型需审查确认。
+2. 是否将选择结果持久化写入 local-ai-config.json（saveConfig），包括 backend=comfyui、chatWorkflow=<id> 及对应 workflowLibrary 条目。
+3. 是否启动 ComfyUI 服务（8188）；是否需要启动本地模型服务（8000）与 voiceLab TTS（7870），及其启动参数、工作目录。
+4. 是否需要先校验内置 chat-*.json 内节点 ID / 字段名与 5.3 映射表一致，再行选择。
+5. 配置与服务恢复后，是否再安排一次本机回环短消息验证，以及后续 Watchdog 长任务测试；本轮未做任何压力 / 长任务 / 并发测试。
+6. 是否需要补充核查其他 profile（web 旧副本）是否存在应迁移的历史工作流条目；本轮仅对照记录，未迁移、未覆盖。
+
+------------------------------------------------------------
+附：源码定位索引（D:\iT\dsh-im-bridge\）
+------------------------------------------------------------
+- local-config.js:6        LOCAL_MEDIA_DEFAULT 默认媒体目录
+- local-config.js:12-58    CHAT_WORKFLOWS 内置聊天工作流表与映射
+- local-config.js:76-113   defaultLocalConfig 默认值
+- local-config.js:251-304  normalizeLocalConfig 归一化与 modelId=chatWorkflow 派生
+- local-config.js:306-313  bindChatWorkflowContext 字段冲突校验
+- local-config.js:315-320  chatWorkflowSpec 空规格返回
+- local-model-server.mjs:86-108   loadConfig 配置读取与回退
+- local-model-server.mjs:110-115  saveConfig 原子写回
+- local-model-server.mjs:215,222-223  配置文件路径解析与加载
+- local-model-server.mjs:291-303   ComfyUI 队列可达性探测与状态快照
+- local-model-server.mjs:353-361   导入工作流落盘目录、文件名与写回配置
+- local-model-server.mjs:591-592   聊天入口空规格前置校验
+- local-model-server.mjs:1157      500 local_model_error 返回
+
+============================================================
+大白话总结
+============================================================
+- 现在聊天用的本地配置文件根本没生成，程序一启动就用的出厂默认值，所以“选了哪个聊天工作流”“用哪个模型”都是空的；环境变量里也没有任何地方把这些配置补上。
+- 三个自带的聊天工作流文件确实在安装目录里躺着，但一个都没被选中；之前导入过的工作流文件夹、聊天媒体文件夹也都不存在，D:\iT 里翻遍了也没有旧配置副本。
+- 当前电脑上 ComfyUI 压根没开机（8188 端口没人监听，连接直接被拒绝），8000 本地模型、7870 配音服务也都没在跑。这跟配置缺失是两码事：就算把工作流选上，后端服务没起来照样聊不了天。
+- 出错的顺序是：聊天请求一进来，程序先检查“工作流选没选、输入输出映射配没配”，发现是空的，直接报错返回，压根还没轮到去连 ComfyUI。
+- 本轮只看不改：没动配置、没改代码、没启停服务、没导入或删除工作流。后面要不要选工作流、要不要写配置、要不要把 ComfyUI 等服务拉起来，等龙娘审查这份报告、明确授权后再做。
