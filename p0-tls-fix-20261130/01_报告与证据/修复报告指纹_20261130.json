@@ -1,0 +1,65 @@
+{
+  "report": {
+    "path": "D:\\iT\\p0-tls-fix-20261130\\P0 TLS 第一轮最小安全修复报告_20261130.md",
+    "bytes": 9391,
+    "lines": 216,
+    "md5": "AD7CEF5FCCAB8A23283271F055DE491E",
+    "sha256": "A219A264D44160BAA607ACB9D0708C4D0A3C7AE8CF8F4E02DEF77B3C48A53261"
+  },
+  "diff": {
+    "path": "D:\\iT\\p0-tls-fix-20261130\\TLS最小修复_diff_20261130.patch",
+    "bytes": 3580,
+    "md5": "442B8EC63F5016F18D1AB7C8F73EB13C",
+    "sha256": "AA6ED048D12343C53A812DA3364DE7837DA09FD4C4CCAC9C0EEA0D36DD7619B0"
+  },
+  "evidence": {
+    "path": "D:\\iT\\p0-tls-fix-20261130\\修复证据_20261130.json",
+    "bytes": 4109,
+    "sha256": "B0A24C49DE3A6B89B6DD1C92AE456632DDCD084A586B569146EC570379D495A1"
+  },
+  "files": [
+    {
+      "name": "remote-compare.mjs",
+      "new_sha256": "26A4862ACC944FEF0DB4CAA56D2B35FD2772EA3F29A1B60CDF9FD4E786390DD7",
+      "new_md5": "EB64B5E8B789023ABF3A0A02B86EBE05",
+      "new_bytes": 2734,
+      "new_lines": 52,
+      "backup_sha256": "78D4ADE952B43FBCACFA2C41CC7E96331D0CA80B7C4ACF8C2ED60AD51D1FF602",
+      "backup_bytes": 2621
+    },
+    {
+      "name": "verify.mjs",
+      "new_sha256": "D43A6B09192983B5FB502DB6E5CA1AC970BA3B5702B038745CFF1CEB0A5DEECC",
+      "new_md5": "4C2AF42368D346863786214196549020",
+      "new_bytes": 5552,
+      "new_lines": 88,
+      "backup_sha256": "C72B7AE89B379B200EB71F811DCBC2D45F66A86DF33AC3949C41E5AC47C93AD7",
+      "backup_bytes": 5375
+    },
+    {
+      "name": "upload.mjs",
+      "new_sha256": "B6EC4B5E1313D817D51C0456D76168FC77F2332110FC36F8A357269A1AF4F248",
+      "new_md5": "F16796D06B435DB3F5409123316C7C02",
+      "new_bytes": 6257,
+      "new_lines": 98,
+      "backup_sha256": "B116FEE2BF2093993AE396AD802F063E847089E609C36A615E64D0AFD76C48DB",
+      "backup_bytes": 6144
+    },
+    {
+      "name": "upload-final.mjs",
+      "new_sha256": "0C1AF25F0C1CBBC87D3C29BE3024C8AC34A49E0FAFF7E636CF2D4C8D519C0EC1",
+      "new_md5": "0F9340B0F44272B55038C0CC20026F38",
+      "new_bytes": 2593,
+      "new_lines": 44,
+      "backup_sha256": "6414530529C479ECCA6DADE99BF322B8948D6B4A271B1FBEF1FD60789E04B177",
+      "backup_bytes": 2416
+    }
+  ],
+  "baseline_match": true,
+  "backup_byte_equal": true,
+  "node_check_all_zero": true,
+  "tls_preflight_all_pass": true,
+  "token_empty_all_pass": true,
+  "scope_restore_all_equal": true,
+  "not_run": "四份脚本未执行；未访问 GitHub；未上传/部署"
+}
