@@ -1,0 +1,117 @@
+Offline test result - round-1 message-body patch
+Generated: 2026-11-30 (UTC+8)
+Imported production file: D:\iT\dsh-im-bridge\group-conversation.js
+No QQ send / no memory / no accounting / no external tool / no network.
+
+===== C1 | text + tool call in one message, then a final text -> PASS
+  [final] OK expected="我先查一下资料\n\n查到了，是这样" actual="我先查一下资料\n\n查到了，是这样"
+  [visibleParts] OK expected=["我先查一下资料","查到了，是这样"] actual=["我先查一下资料","查到了，是这样"]
+  parts=["我先查一下资料","查到了，是这样"]
+  visibleParts=["我先查一下资料","查到了，是这样"]
+
+===== C2 | text -> tool call -> tool result -> final text -> PASS
+  [final] OK expected="你好，我看看\n\n查到了，是这样" actual="你好，我看看\n\n查到了，是这样"
+  [visibleParts] OK expected=["你好，我看看","查到了，是这样"] actual=["你好，我看看","查到了，是这样"]
+  parts=["你好，我看看","查到了，是这样"]
+  visibleParts=["你好，我看看","查到了，是这样"]
+
+===== C3 | text -> multiple consecutive tool calls -> final text -> PASS
+  [final] OK expected="我来分步处理\n\n处理完了，结果如下" actual="我来分步处理\n\n处理完了，结果如下"
+  [visibleParts] OK expected=["我来分步处理","处理完了，结果如下"] actual=["我来分步处理","处理完了，结果如下"]
+  parts=["我来分步处理","处理完了，结果如下"]
+  visibleParts=["我来分步处理","处理完了，结果如下"]
+
+===== C4 | multiple call-carrying messages, no final plain text -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=["先读第一条","再读第二条"]
+  visibleParts=[]
+
+===== C5 | tool call only, no text at all -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=[]
+  visibleParts=[]
+
+===== C6 | plain text reply without any tool call -> PASS
+  [final] OK expected="普通回复，没有工具调用" actual="普通回复，没有工具调用"
+  [visibleParts] OK expected=["普通回复，没有工具调用"] actual=["普通回复，没有工具调用"]
+  parts=["普通回复，没有工具调用"]
+  visibleParts=["普通回复，没有工具调用"]
+
+===== C7 | after tool calls, no final text (process note must not be sent) -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=["我去调用一下工具"]
+  visibleParts=[]
+
+===== C8 | multiple final plain texts accumulate, no duplication -> PASS
+  [final] OK expected="第一段话\n\n第二段话" actual="第一段话\n\n第二段话"
+  [visibleParts] OK expected=["第一段话","第二段话"] actual=["第一段话","第二段话"]
+  parts=["第一段话","第二段话"]
+  visibleParts=["第一段话","第二段话"]
+
+===== B1 | content is not an array -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=[]
+  visibleParts=[]
+
+===== B2 | only reasoning/thinking block, no visible text -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=[]
+  visibleParts=[]
+
+===== B3 | whitespace-only text does not enter visible parts -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=[]
+  visibleParts=[]
+
+===== B4 | empty toolCalls array does not count as a call -> PASS
+  [final] OK expected="空调用数组仍按普通文本处理" actual="空调用数组仍按普通文本处理"
+  [visibleParts] OK expected=["空调用数组仍按普通文本处理"] actual=["空调用数组仍按普通文本处理"]
+  parts=["空调用数组仍按普通文本处理"]
+  visibleParts=["空调用数组仍按普通文本处理"]
+
+===== B5 | prefixed last audit part is NOT fallback-read from parts -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=["【当前情绪底色：平静】不应被回退发出"]
+  visibleParts=[]
+
+===== B6 | identical repeated plain text is de-duplicated -> PASS
+  [final] OK expected="同一句话" actual="同一句话"
+  [visibleParts] OK expected=["同一句话"] actual=["同一句话"]
+  parts=["同一句话","同一句话"]
+  visibleParts=["同一句话"]
+
+===== N1 | text -> call -> final text -> call again -> no final text -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  parts=["开头说明","第一阶段结果"]
+  visibleParts=[]
+
+===== N2 | text+call together, then two consecutive final texts -> PASS
+  [final] OK expected="我先准备一下\n\n第一条结果\n\n第二条结果" actual="我先准备一下\n\n第一条结果\n\n第二条结果"
+  [visibleParts] OK expected=["我先准备一下","第一条结果","第二条结果"] actual=["我先准备一下","第一条结果","第二条结果"]
+  parts=["我先准备一下","第一条结果","第二条结果"]
+  visibleParts=["我先准备一下","第一条结果","第二条结果"]
+
+===== N3 | several distinct fragments plus a repeated fragment -> PASS
+  [final] OK expected="甲\n\n乙\n\n丙" actual="甲\n\n乙\n\n丙"
+  [visibleParts] OK expected=["甲","乙","丙"] actual=["甲","乙","丙"]
+  parts=["甲","乙","甲","丙"]
+  visibleParts=["甲","乙","丙"]
+
+===== N4 | reasoning/thinking + tool call only must not reach visibleParts -> PASS
+  [final] OK expected="" actual=""
+  [visibleParts] OK expected=[] actual=[]
+  [pendingToolParts] OK expected=[] actual=[]
+  parts=[]
+  visibleParts=[]
+
+===== SUMMARY =====
+total=18 pass=18 fail=0
+ALL_TESTS_PASS
