@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-11-30T07:56:21.768Z",
+  "note": "只读指纹采集；未修改任何源码/配置/记忆/状态/日志",
+  "sourceFiles": [
+    {
+      "side": "bridge",
+      "path": "D:/iT/dsh-im-bridge/index.js",
+      "exists": true,
+      "bytes": 955193,
+      "mtime": "2026-11-30T02:26:15.772Z",
+      "md5": "562417AD8D8FE47C99F4A74281521D61",
+      "sha256": "DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA"
+    },
+    {
+      "side": "bridge",
+      "path": "D:/iT/dsh-im-bridge/life-memory.js",
+      "exists": true,
+      "bytes": 55843,
+      "mtime": "2026-11-28T05:59:29.052Z",
+      "md5": "3C0C8562597CD2DEBF7D160666E12850",
+      "sha256": "17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA"
+    },
+    {
+      "side": "bridge",
+      "path": "D:/iT/dsh-im-bridge/context-demand.js",
+      "exists": true,
+      "bytes": 5067,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "md5": "83FE761B55E5FD257A02E4AFA01CF203",
+      "sha256": "4B1008AEAAB76E972DB6E8A6AE1DA7179CCE5884617270BCCA64709879DC6E89"
+    },
+    {
+      "side": "bridge",
+      "path": "D:/iT/dsh-im-bridge/agent-capabilities.js",
+      "exists": true,
+      "bytes": 35363,
+      "mtime": "2026-11-30T02:02:08.867Z",
+      "md5": "F05CA5E90D1BE0CF43D4B28FCA942A39",
+      "sha256": "DE04AC2687E5025EBE0A6FA61A91BD258014A66DE5B9B5ADCEA44A633B841312"
+    },
+    {
+      "side": "bridge",
+      "path": "D:/iT/dsh-im-bridge/memory-hub.js",
+      "exists": true,
+      "bytes": 32022,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "md5": "F99626D88310FE12EAC44DAEBA1DF093",
+      "sha256": "DB0370EB1D3FF215B7EC83BB5CD6241946D374FF879B7976395FB8AD533A3B23"
+    },
+    {
+      "side": "dlc",
+      "path": "D:/iT/dsh-home/profiles/desktop/node_modules/digital-life-core/index.ts",
+      "exists": true,
+      "bytes": 359461,
+      "mtime": "2026-11-27T12:38:30.084Z",
+      "md5": "39F5A6D826FF00A8B4079106531A2369",
+      "sha256": "F81AB6346CBDD54FA2B0CBBC174F26FE94BA9EA564F52EA05D45416E916FC64D"
+    },
+    {
+      "side": "dlc",
+      "path": "D:/iT/dsh-home/profiles/desktop/node_modules/digital-life-core/src/life-organ.ts",
+      "exists": true,
+      "bytes": 39363,
+      "mtime": "2026-11-13T12:49:49.133Z",
+      "md5": "AB04047D380533E06C02D0F8439486F6",
+      "sha256": "94B8EA2C9A25AD54832C1DB76FBE4B9DC6AE22C1DF9902BC2A92F90830F18187"
+    },
+    {
+      "side": "dlc",
+      "path": "D:/iT/dsh-home/profiles/desktop/node_modules/digital-life-core/src/organ-host.ts",
+      "exists": true,
+      "bytes": 67140,
+      "mtime": "2026-11-13T12:49:49.137Z",
+      "md5": "6264228E0C531B6FB099F767086C1D3D",
+      "sha256": "A7DE07F796C91F82A8DE6FE6F8124A949BCFE278B7571A4C4D4192DB0E0390CE"
+    },
+    {
+      "side": "dlc",
+      "path": "D:/iT/dsh-home/profiles/desktop/node_modules/digital-life-core/src/organs/memory-organ.ts",
+      "exists": true,
+      "bytes": 34283,
+      "mtime": "2026-11-13T12:49:49.148Z",
+      "md5": "F3B4B2A58E06A48A77ECBE60916059EC",
+      "sha256": "FE8491468CDBE88D9DA6330FB8DE6A9CC54F3882F5D3A9973800F856293A4BF1"
+    },
+    {
+      "side": "dlc-selfmade",
+      "path": "D:/iT/dsh-home/profiles/desktop/node_modules/digital-life-core/web-ui/organs/self-made/memory-v2.ts",
+      "exists": true,
+      "bytes": 24726,
+      "mtime": "2026-11-14T12:21:46.129Z",
+      "md5": "C6491B78E094634B33A4CFB7DBA2BFAE",
+      "sha256": "F387A66A6BF4711D8880C5E99C6F207FFA0ABC1384996C03032CF2CC4345D470"
+    }
+  ],
+  "calendarMemory": {
+    "37e7fde7658be55da9be211bfb4c740907f66bf114f5f8361d4a59d44f47647a.json": {
+      "bytes": 19886,
+      "mtime": "2026-11-30T04:16:28.068Z",
+      "md5": "D9E41BDD51193D3012D7CFF709D91546",
+      "sha256": "3411D780FD91A0ABDBA5DB3B9C71817C1FEC59CC34BDF970D7EB19ECFD6EA032",
+      "baseline": {
+        "bytes": 19886,
+        "mtime": "2026-11-30T04:16:28.068Z",
+        "md5": "D9E41BDD51193D3012D7CFF709D91546",
+        "sha256": "3411D780FD91A0ABDBA5DB3B9C71817C1FEC59CC34BDF970D7EB19ECFD6EA032"
+      }
+    },
+    "7cc4e17d7a90e0a0e8b2eac1509403a4e6b452d4ce2e1d99e6b890951385f83e.json": {
+      "bytes": 119136,
+      "mtime": "2026-11-30T07:16:15.939Z",
+      "md5": "35AA3FE4C05FDBB057AFB7B01F846D0E",
+      "sha256": "7942DA6120C0E1C85923D519855F2737E288114251CE2011EB322D16903D33D7",
+      "baseline": {
+        "bytes": 117444,
+        "mtime": "2026-11-30T06:41:40.760Z",
+        "md5": "B45F80C70495D2A858CF0C4A2225389F",
+        "sha256": "232875581320A0FB5B8FEE8F5106095F157AB88E60631025DE1166F8E82DD599"
+      }
+    },
+    "c99ecef3122befbf0605ad142974ec53ff9c26b6e2b995a7e693743deb567c7e.json": {
+      "bytes": 77725,
+      "mtime": "2026-11-30T07:56:20.774Z",
+      "md5": "73484193798B482B1E5D263B0CE90343",
+      "sha256": "70DA97BF8B31FC5FD4D553BD2C7DF7522DB6590C8213AD1CB7A7C16CF8A69C75",
+      "baseline": {
+        "bytes": 77725,
+        "mtime": "2026-11-30T07:11:02.566Z",
+        "md5": "A6EA3B0C883470BEB9B079301C22FEAB",
+        "sha256": "2721123B722CB276067699E48A05B432F94CB869729C3DB13D0C72D2085EEEF1"
+      }
+    }
+  }
+}
