@@ -1,0 +1,67 @@
+============================================================
+本轮交付与回读核验记录（消息正文丢失修复前取证）
+============================================================
+仓库：https://github.com/Leon380265/iT- （公开），分支 main
+目录：watchdog-group-message-probe-20261130/
+记录生成时间：2026-11-30（Asia/Shanghai, UTC+8）
+核验方式：Contents API（Blob）路与 Raw 路双路回读，逐字节比对本地副本。
+
+------------------------------------------------------------
+1. 交付物指纹与回读结果
+------------------------------------------------------------
+
+1.1 group-conversation.js（完整源码，既有归档副本，本轮复核一致）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-group-message-probe-20261130/group-conversation.js
+  - 字节大小：9162 B
+  - MD5：33890C7E34DDC988A075369AC53EC979
+  - SHA256：7DE727D1A8362830458A728D9CF85C568670CF4E8FAB159A3A079D3171A1E13B
+  - Blob SHA：878e461d68769da341edbad3423ae80b1a601610
+  - API 回读：status 200，size 9162，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 9162，byteEqual=true（MATCH，cache=HIT）
+
+1.2 消息正文丢失取证复核增补报告_20261130.txt
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-group-message-probe-20261130/%E6%B6%88%E6%81%AF%E6%AD%A3%E6%96%87%E4%B8%A2%E5%A4%B1%E5%8F%96%E8%AF%81%E5%A4%8D%E6%A0%B8%E5%A2%9E%E8%A1%A5%E6%8A%A5%E5%91%8A_20261130.txt
+  - 字节大小：20648 B
+  - MD5：DD8C920E4643C4B627AEFFCDA8BAE67C
+  - SHA256：C20A5AA0F1A0416DA1EDEAA4D475C7B987C1755C5FA3F02D9079C3A81E640FDA
+  - Blob SHA：6cb62ffedb51643a9d841a4098e4ce4f0342ff05
+  - Commit SHA：fddd3e3e4c8becffdf96aaf616ea4edab5c5dfe9
+  - API 回读：status 200，size 20648，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 20648，byteEqual=true（MATCH，cache=HIT）
+
+1.3 index-js-上下文摘录_20261130.txt
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-group-message-probe-20261130/index-js-%E4%B8%8A%E4%B8%8B%E6%96%87%E6%91%98%E5%BD%95_20261130.txt
+  - 字节大小：9119 B
+  - MD5：B120B5F36C98FD70A60D7BC5E1A79D0B
+  - SHA256：41D7254FCC3CBAEAC6C7248A1CFBA2B4DBF2365BDD9A0F80A272C56B07406586
+  - Blob SHA：9a6f6e06ba21ea7bffe542e32487f663735e2ad0
+  - Commit SHA：4007d8cde8c498580c15dd0dbe52728cb4172384
+  - API 回读：status 200，size 9119，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 9119，byteEqual=true（MATCH，cache=HIT）
+
+1.4 offline-probe.mjs（离线测试夹具骨架，纯本地模拟）
+  - Raw：https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-group-message-probe-20261130/offline-probe.mjs
+  - 字节大小：4736 B
+  - MD5：3E709D137906E652645C4A3CF7030695
+  - SHA256：8D67984BADF24D76E339A2E113FB203F28120ED24A177DEAE67F71009531FDED
+  - Blob SHA：af3272a5e1fb09762506c634734272b5083f2c6e
+  - Commit SHA：1f8f0374906565db907219a19bcc24cfdcf4f908
+  - API 回读：status 200，size 4736，byteEqual=true（MATCH）
+  - Raw 回读：status 200，bytes 4736，byteEqual=true（MATCH，cache=HIT）
+
+------------------------------------------------------------
+2. 汇总
+------------------------------------------------------------
+| 交付物 | 字节 | API 路 | Raw 路 | 结论 |
+|--------|------|--------|--------|------|
+| group-conversation.js | 9162 | MATCH | MATCH | 双路一致 |
+| 复核增补报告 | 20648 | MATCH | MATCH | 双路一致 |
+| index-js 上下文摘录 | 9119 | MATCH | MATCH | 双路一致 |
+| offline-probe.mjs | 4736 | MATCH | MATCH | 双路一致 |
+
+------------------------------------------------------------
+3. 备注
+------------------------------------------------------------
+- 本轮全程只读取证：未修改生产源码 / 配置 / 工作流 / 状态；未启停服务；未导入、选择、删除工作流；未进行真实发送、记忆、记账或外部工具调用；未做压力 / 长任务 / 并发测试。
+- 本记录不含任何 API Key、密码、Cookie、令牌等凭据。
+- index.js 生产源码（955193 B）未整体归档上传；其相关上下文已摘录于 index-js-上下文摘录_20261130.txt，指纹见复核增补报告第 1.1 节。
