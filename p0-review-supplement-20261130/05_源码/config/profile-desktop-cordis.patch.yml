@@ -1,0 +1,220 @@
+- id: agent-default-model # magpie
+  config:
+    provider: volcengine
+    model: deepseek-v4.1-flash
+    reasoningEffort: low
+- id: ui-settings-account
+  name: '@deepseek-ai/dsh-client-ui-settings-account'
+  config:
+    version: 1
+    step: done
+    purpose: development
+    process: standard
+    completion: completed
+    usage: detailed
+    developerTools: true
+- id: ui-chat
+  name: '@deepseek-ai/dsh-client-ui-chat'
+  config:
+    transcriptView: standard
+    performanceUsage: detailed
+- id: ui-settings
+  name: '@deepseek-ai/dsh-client-ui-settings'
+  config:
+    enabled: true
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      magpie:
+        displayName: Magpie
+        apiKeyEnv: MAGPIE_GATEWAY_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:3425/v1
+        models:
+          - id: group/cheap-first
+            name: 便宜优先
+            contextWindow: 1000000
+            maxTokens: 128000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+        streamIdleTimeoutMs: 600000
+      magpie-anthropic:
+        displayName: Magpie · Anthropic
+        apiKeyEnv: MAGPIE_GATEWAY_KEY
+        api: anthropic-messages
+        baseURL: http://127.0.0.1:3425
+        models:
+          - id: zcode/GLM-5.3-Flash
+            name: GLM-5.3-Flash
+            contextWindow: 1000000
+            maxTokens: 128000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              low: low
+              high: high
+              max: max
+            compat:
+              forceAdaptiveThinking: true
+          - id: zcode/GLM-5.2
+            name: GLM-5.2
+            contextWindow: 1000000
+            maxTokens: 128000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: none
+              high: high
+              max: max
+            compat:
+              forceAdaptiveThinking: true
+          - id: zcode/GLM-5-Turbo
+            name: GLM-5-Turbo
+            contextWindow: 200000
+            maxTokens: 50000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: none
+              high: high
+        streamIdleTimeoutMs: 600000
+      local-xiaoxiaoyu:
+        displayName: 小小鱼（本地主脑）
+        apiKeyEnv: DSH_LOCAL_DUMMY_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:8768/v1
+        models:
+          - id: xiaoxiaoyu
+            name: 小小鱼
+            contextWindow: 32768
+            maxTokens: 2048
+            input:
+              - text
+      ag:
+        displayName: agnes-2.5-flash
+        apiKeyEnv: AG_API_KEY
+        api: openai-completions
+        baseURL: https://api.agnes-ai.cn/v1
+        models:
+          - id: agnes-2.5-flash
+            name: agnes-2.5-flash
+            contextWindow: 128000
+            maxTokens: 65536
+            reasoningEfforts:
+              off: null
+              low: low
+              medium: medium
+              high: high
+      aa:
+        displayName: "77625"
+        apiKeyEnv: AA_API_KEY
+        api: openai-completions
+        baseURL: https://ly.77625.xyz/v1
+        timeoutMs: 180000
+        streamIdleTimeoutMs: 600000
+        models:
+          - id: gemini-3.8-flash
+            name: gemini-3.8-flash
+          - id: gemini-4
+            name: gemini-4
+          - id: opus5.5
+            name: opus5.5
+          - id: x-deepseek-v4.1-flash
+            name: x-deepseek-v4.1-flash
+- id: ui-theme
+  name: '@deepseek-ai/dsh-client-ui-theme'
+  config:
+    preference: dark
+- id: meow-memory
+  name: 'meow-memory'
+  config:
+    promptLang: 'zh'
+
+# === qq-bridge MCP BEGIN ===
+# 由 scripts/setup-dsh.mjs 维护；这段区块会被整体替换，请勿手工编辑内部条目。
+# 下列三个 MCP 脚本（mcp-snowluma-safe / mcp-host-server / mcp-web-search-safe）
+# 所在目录 D:\deepseek工作区\qq-bridge\src 已不存在，整体移除以消除宿主报错。
+# 若日后要恢复，请先重建 qq-bridge 项目，再重跑 setup-dsh.mjs。
+# === qq-bridge MCP END ===
+- id: qq-mode
+  name: qq-mode-console
+  config:
+    mode: reserved2
+- id: genui
+  name: dsh-genui
+  config:
+    sectionOrder: 80
+    sectionName: genui:cards
+    promptEnabled: false
+- id: agent-preset-registry
+  name: "@deepseek-ai/dsh-agent-preset-registry"
+  config:
+    default: standard
+    selectedDefault: standard
+- id: web-search-deepseek # magpie
+  name: "@deepseek-ai/dsh-web-search-deepseek"
+  config:
+    apiKeyEnv: MAGPIE_GATEWAY_KEY
+    # magpie: points at magpie's local gateway; Disconnect in magpie or `magpie uninstall` undoes it, or remove this entry and pick another model
+    baseURL: "http://127.0.0.1:3425/v1"
+    model: "group/cheap-first"
+- id: digital-life-core
+  config:
+    dream:
+      intervalMinutes: 60
+      idleHours: 4
+    will:
+      minTension: 95
+      intervalMinutes: 30
+    cortisolPerError: 5
+- id: system-prompt
+  name: '@deepseek-ai/dsh-system-prompt'
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+- id: llm-volcengine
+  name: dsh-volcengine-plugin
+  config:
+    refreshSeconds: 60
+    requireTools: true
+    accessMode: agent-plan
+    planProfiles:
+      coding-plan:
+        protocol: anthropic-messages
+        baseURL: https://ark.cn-beijing.volces.com/api/coding/v3
+        messagesBaseURL: https://ark.cn-beijing.volces.com/api/coding
+        chatBaseURL: https://ark.cn-beijing.volces.com/api/coding/v3
+        responsesBaseURL: https://ark.cn-beijing.volces.com/api/coding/v3
+        selectedModels:
+          - deepseek-v4.1-flash
+          - glm-5.3-flash
+          - kimi-k3
+      agent-plan:
+        protocol: anthropic-messages
+        baseURL: https://ark.cn-beijing.volces.com/api/plan/v3
+        messagesBaseURL: https://ark.cn-beijing.volces.com/api/plan
+        chatBaseURL: https://ark.cn-beijing.volces.com/api/plan/v3
+        responsesBaseURL: https://ark.cn-beijing.volces.com/api/plan/v3
+        selectedModels:
+          - doubao-seed-2.1-lite
+          - glm-5.3-flash
+          - deepseek-v4.1-flash
+          - kimi-k3
+    baseURL: https://ark.cn-beijing.volces.com/api/v3
+    protocol: anthropic-messages
+    messagesBaseURL: https://ark.cn-beijing.volces.com/api/compatible
+    apiKeyEnv: ARK_API_KEY
+
+- id: sandbox-policy
+  config:
+    additionalWritableRoots:
+      - 'D:/iT'
