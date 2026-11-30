@@ -1,0 +1,80 @@
+============================================================
+Watchdog 终审修正批次 · 完整文件指纹清单
+批次目录：watchdog-round5-patch-correction-20261130
+日期：2026-11-30
+============================================================
+
+[修正后完整源码 index.js]
+  大小(Bytes) : 955193
+  行数        : 12049
+  MD5         : 562417AD8D8FE47C99F4A74281521D61
+  SHA256      : DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA
+  行尾        : CRLF=12048 LF-only=0
+  BOM         : false
+  编码        : UTF-8
+
+[修正 unified diff]
+  大小(Bytes) : 4032
+  行数        : 38
+  MD5         : F18916537B517194CF73DF53532A6998
+  SHA256      : 515AA3CA1DD7C1C2FB47DCA31AEAB052E01FFB5671013EC1065367EB0BAFB36F
+  行尾        : CRLF=32 LF-only=5
+  BOM         : false
+  编码        : UTF-8
+
+[tests/protection-queue-results.json]
+  大小(Bytes) : 2555
+  行数        : 121
+  MD5         : E79C71D033A41802A4FD810D5E3A11B7
+  SHA256      : 308669DCE74E92BF783CEDAD27F2DF9908284AAB249292F9DCB31346B070379C
+  行尾        : CRLF=0 LF-only=120
+  BOM         : false
+  编码        : UTF-8
+
+[tests/rawhost-release-results.json]
+  大小(Bytes) : 2107
+  行数        : 103
+  MD5         : D6230164FCABBB8EF6F468EF81D5BED8
+  SHA256      : EAC8677FFE83A0AB11571842BA4E5DCB6ADB2B38FD9CAD3914CA5DB90A519C5B
+  行尾        : CRLF=0 LF-only=102
+  BOM         : false
+  编码        : UTF-8
+
+[tests/static-check-results.json]
+  大小(Bytes) : 3444
+  行数        : 163
+  MD5         : F442706B0A04DDB6801897DB8B770C5D
+  SHA256      : 42C8380235C20BBCC547F9B9B3DFFDBD157BFD3A02AD9E7AC91D6C1719882E82
+  行尾        : CRLF=0 LF-only=162
+  BOM         : false
+  编码        : UTF-8
+
+[tests/static-check.mjs]
+  大小(Bytes) : 5279
+  行数        : 70
+  MD5         : 2D02385D7AB748664A1A3F6B40F9328E
+  SHA256      : DA7A96EB9BCC9DB809B6790351C69AB3BF0F7DA5BA752FF3B949A39B486069AA
+  行尾        : CRLF=0 LF-only=69
+  BOM         : false
+  编码        : UTF-8
+
+[tests/test-protection.mjs]
+  大小(Bytes) : 6941
+  行数        : 169
+  MD5         : 194E9D0B1F10FECC97D457147EE1A308
+  SHA256      : 19B13C8259C5B4CD0B0DB689051A2D76865D387D68C5822ADADE99F42914212F
+  行尾        : CRLF=0 LF-only=168
+  BOM         : false
+  编码        : UTF-8
+
+[tests/test-rawhost-release.mjs]
+  大小(Bytes) : 7564
+  行数        : 192
+  MD5         : 799DA63D798D8C410E1CE12EB2032D9E
+  SHA256      : F490F0B151BC094E319A171932DCE74ECBB0D5A745ACC1FB99787D59DF8346F9
+  行尾        : CRLF=0 LF-only=191
+  BOM         : false
+  编码        : UTF-8
+
+备注：diff 文件为 git 生成的统一差异文本，行尾混合不影响比对；
+      源码 index.js 行尾全部为 CRLF。
