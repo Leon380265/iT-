@@ -1,0 +1,115 @@
+============================================================
+R1 第二阶段 · 取证源码上下文（只读，未执行工具）
+============================================================
+设备：client:582478:3950990851843482（Windows）
+profile：D:\iT\dsh-home\profiles\desktop；bridge 实路径 D:\iT\dsh-im-bridge
+取证时间：2026-11-30。本轮未改任何源码/配置/状态。
+
+一、取证文件指纹（MD5 / 字节数）
+------------------------------------------------------------
+index.js              955193 B  MD5 562417AD8D8FE47C99F4A74281521D61  （与 R1 定稿基线 MATCH）
+group-conversation.js  10098 B  MD5 7CD4BA9CC8C49825DFAD68449305D02F  （与 R1 定稿基线 MATCH）
+agent-capabilities.js 35363 B  MD5 F05CA5E90D1BE0CF43D4B28FCA942A39
+context-demand.js      5067 B  MD5 83FE761B55E5FD257A02E4AFA01CF203
+bilibili-service.js   32459 B  MD5 B7656327BAF03B76474FFB96D344BA1F
+website-reading.js    10179 B  MD5 8ED29427D54090B9B06E2300740337CC
+
+二、R1 聚合实现（第二阶段验证对象）—— group-conversation.js
+------------------------------------------------------------
+导出：visibleAssistantText(turn)（52）、collectAssistantMessage(turn,message,text)（59）。
+
+collectAssistantMessage 关键行为（59–98）：
+  - 61–65 判定 hasCalls：content 中出现 tool-call/function-call/tool-use 类型，
+    或 message.toolCalls / tool_calls 非空。
+  - 75–86 hasCalls 分支：
+      turn.hadToolCalls=true；
+      已有 visibleParts 先 appendUnique 到 pendingToolParts（暂存，不丢弃、不提前发送）；
+      清空 visibleParts；同一条 assistant/message 夹带的正文也 appendUnique 进 pendingToolParts；
+      return —— 工具调用前的过程说明不当作最终回复。
+  - 87–95 无调用 / 工具后新文本分支：
+      若 turn.hadToolCalls===true，把 pendingToolParts 全部 appendUnique 回 visibleParts 后清空暂存；
+      再把本轮新文本 appendUnique 进 visibleParts。
+  - 69–73 appendUnique：空串跳过；trim 后完全相同的片段不重复追加（防正文重复）。
+  - 52–57 visibleAssistantText：把 visibleParts 中非空字符串以空行拼接后 trim。
+
+含义：第二阶段要观察的聚合链路是否成立，最终就落在 visibleParts 是否同时包含
+  【工具调用前暂存正文】+【工具调用后最终新文本】，且无重复、无工具原始 JSON 泄漏。
+
+三、候选只读工具实现上下文
+------------------------------------------------------------
+
+### 3.1 bridge_context（A1 首选）
+注册点：index.js:11129（registerContextTool，11126）。
+参数 schema：context-demand.js:27 CONTEXT_PARAMETERS；topics 枚举见 context-demand.js:1–3。
+执行：execute → readConversationContext(chat,args,options)（index.js:11058）。
+只读来源（11077–11113）：
+  - outfit：localCurrentPersonaState（读共享服装状态）
+  - scene/schedule：lifeMemory.lifeScene / plannedScene；lifeExecution.snapshot（读快照）
+  - memory：memoryHub.recall 或 lifeMemory.recall（11095）
+  - learning：learningMemory.recall（11101）
+  - memes：memeKnowledgeHint；memeStudy.hint（11105–11106）
+  - expression：expressionLearning.hintDetailed（11109）
+  - sensation：sensationBlock（仅号主私聊）
+写入点（需与"改记忆/人格/台账"区分）：
+  - 11066/11070/11118/11121 recordInvocation：审计调用记录（tool/action/arguments/result/status）。
+  - 11117 rememberContextUsage 仅在 options.trace===false 触发；本工具 trace 默认 undefined，不触发。
+  - 未调用 observe/record/save 写入记忆、人格或任务台账。
+结果内部字段（泄漏判别对象）：11116 { ok, scope, readAt, untrusted:true, topics, sourceIds, coverage }。
+外部服务：无（本地记忆/学习/梗库）。回链其他工具：否。
+
+### 3.2 bridge_qq_read（A2 备选）
+注册点：index.js:11322（registerQqReadTool，11316）。
+参数 schema：11322 内联（action/capabilities/history/list/forward/image/record/video；target/id/offset/limit/depth/media）。
+只读分支：
+  - capabilities（11328）：返回能力与能力说明，无外部写入。
+  - list（11329）：qqForwardReader.list(scope) + qqMediaReferences 目录，不落媒体记录。
+  - history（11330）→ readQqHistory（11029）：onebot get_friend_msg_history / get_group_msg_history；
+    qqForwardReader.remember 挂内存转发引用；qqForwardReader.read 展开附件。
+  - image（11334）：imagePart(item.data,chat.key,{record:false})，record:false 不落媒体记录。
+  - record/video 仅在对应媒体开关允许时转写/读取；本轮不选用。
+写入点：内存转发引用 + 审计（beginQqAction/finishQqAction，11325/11342/11343）；不写记忆库。
+结果内部字段（泄漏判别对象）：evidenceId、coverage、untrusted、sourceChat、historyId、notes、imageAttachments。
+外部服务：QQ onebot 只读接口。回链其他工具：否。
+边界：11030–11031 白名单/群聊范围校验；11034/11338/11341 读取期间账号/人设/任务态变更即拒绝提交旧结果。
+
+### 3.3 bridge_capabilities（A3 旁证）
+注册点：agent-capabilities.js:56。
+参数：{}。
+执行聚合：getPhone().status()、browser.status()、desktop.status()、audio.status()、
+  ctx.tools.schemas(exec.agent) 原生工具清单、services.qqCapabilities、services.describe。
+无写入；不回链执行其他工具。结果为能力/状态清单，与聊天答复关联弱。
+
+### 3.4 agency 公共封装（agent-capabilities.js:47–54）
+register(name,description,properties,required,execute,timeoutMs)：
+  - 49 取 ctx.tools.register；52 definitions.set + tools.register。
+  - 51 execute 包裹：services.beforeTool → execute → services.afterTool → withEvidence；
+    onActivity 记本轮活动（sessionId/scope/name/action/ok/evidence/lifeJobId）；
+    异常分支 afterTool(ok:false) + onActivity(ok:false)。
+  - 注意：onActivity 是活动审计记录，不等同于改写记忆/人格/任务台账；具体写入与否仍以各 services 实现为准。
+
+四、C/X 级副作用路径指针（沿实现核验，非凭工具名）
+------------------------------------------------------------
+- website-reading.js：read 36；records.push/Object.assign 落库 50；onRead 学习入队 51；save 53；
+  markExperienced 81 / markLearned 82 / markShared 83。
+  → bridge_search / bridge_read / bridge_watch 经此落浏览台账；bridge_watch 另写 featureState.watchSessions。
+- bilibili-service.js：act 185；read 落 s.state.history 182 并 save(s)；search 246、recommend 249、popular 251；
+  draft 260/268；publish 270/300；login 凭据 239；只读 API video 305、comments 306、subtitles 307、frames 308、read 309。
+- comfyui-runtime.js：status 548、queue 570、release 530；image 动作生图（排除）。
+- bridge_audio：services.listen / audio.analyze 下游 learningMemory.observe 写学习记忆（排除）。
+- bridge_native.call（agent-capabilities.js:62）、bridge_website_mcp.call（78）：tools.execute / services.websiteMcp 透传，
+  副作用边界在 bridge 层不可核验，本轮不选用 call 分支。
+- bridge_qq_api.call（index.js:11167 起，executeNativeQq）：含点赞/戳一戳/改名片/群管理等写操作；catalog 只读。
+- phone_learning（index.js:8445 定义，8450 execute → phoneLearningForChat）：share 可发 QQ；
+  学习归档在下游链路，未完全核验，本轮不列入只读候选。
+
+五、宿主内置工具（bridge 源码不可见）
+------------------------------------------------------------
+organ_memory_v2_recall 等由 DSH host 原生注册；bridge 仅在 onActivity/audit 侧记录活动，
+execute 实现不在 D:\iT\dsh-im-bridge 内。本轮不可核验其副作用，不选作测试工具。
+
+六、观测数据源（执行阶段只读采集，本轮不采集）
+------------------------------------------------------------
+- features.json：inbox 准入；audits（answer 全文、inboundIds、outboxIds、messageIds、deliveryState）；outbox（segments 逐条）。
+- messages.json：本轮 in/out 落库条目。
+- bridge.log：RAW → admitted prompt → tools/result → turn 结束事件序列。
+- 端口归属（重启后复核无漂移）：8787 bridge、8777 模型网关、5173 面板、3000/3001/6099 QQ NodeService。
