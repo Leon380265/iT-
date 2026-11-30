@@ -1,0 +1,15 @@
+{
+  "note": "主 readback 最终版覆盖上传后的独立回读记录；主 JSON 内不含自身哈希（自指不可自洽）。",
+  "repo": "verify-upload-readback.json",
+  "commit": "ae73f3ca23a92b8aee58e29626cdb751d6f965f7",
+  "blob": "fc67533bb7bb4c39d372e3fc7b84c0c65d3287b5",
+  "bytes": 7395,
+  "md5": "91DCE271AEB5A4528C0EE29DCAC04E86",
+  "sha256": "9553DAAFF7C6EC30B39E1AD4D3AA1AC6FF2CA37C486598877CA3032121E51198",
+  "apiEqual": true,
+  "rawEqual": true,
+  "rawStatus": 200,
+  "rawBytes": 7395,
+  "verifyMethod": "API GET contents 与 Raw GET 逐字节比对本地最终版；Raw 首次回读受 CDN 缓存延迟返回上一版，等待缓存刷新后复核 equal=true。",
+  "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-source-20261130/verify-upload-readback.json"
+}
