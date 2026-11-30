@@ -1,0 +1,226 @@
+============================================================
+小鱼消息正文丢失问题 · 修复前定点取证复核增补报告
+============================================================
+轮次：group-conversation.js 助手消息正文采集链路复核（本轮只读取证，不修改生产源码）
+选中设备：client:582478:3950990851843482（Windows，PowerShell/pwsh）
+取证时间：2026-11-30（Asia/Shanghai, UTC+8）
+生产源码目录：D:\iT\dsh-im-bridge\
+关联文件：group-conversation.js、index.js
+约束声明：本轮仅读取，未修改任何生产源码 / 配置 / 工作流 / 状态；未导入或选择工作流；未调用真实 QQ 发送，未执行真实记忆、记账或外部工具；未进行压力 / 长任务 / 并发测试。除 D:\iT 内交付目录外，未在 D:\iT 之外创建交付文件。等待龙娘亲自编写补丁，本轮不自行修改或优化代码。
+
+------------------------------------------------------------
+0. 复核结论摘要（专业版）
+------------------------------------------------------------
+1. 本机两份生产源码与 GitHub 已审查归档副本逐字节一致（BYTE-EQUAL=true，MD5/SHA256/blob SHA 全匹配），无版本漂移，不存在需要先合并的差异。
+2. 链路复核与上一版取证一致：assistant/message 经 collectAssistantMessage 写入 turn.parts / turn.visibleParts；turn/end 由 visibleAssistantText 取可见正文，经静默判定、媒体守卫、润色、直发去重、空兜底后，在主链路单次 sendText 发送。
+3. 问题直接位置仍为 group-conversation.js:65：检测到工具调用时执行 `turn.visibleParts=[]` 后直接返回，此前已进入可见区的正文被清空；带调用条目自身的正文只进审计 parts，不进 visibleParts。
+4. 本轮用纯模拟事件离线回放八种序列（offline-probe.mjs），实测 parts / visibleParts / 最终取值见第五节；风险集中在“中间正文被清空”“parts 末条回退误补发”“多条纯文本覆盖”三类。
+5. 本轮未给出补丁实现；修复目标、不可越界约束、待裁定设计点与离线测试用例见第七、八节。
+
+------------------------------------------------------------
+1. 本机源码核验（指纹、realpath、行数口径）
+------------------------------------------------------------
+1.1 文件指纹（本轮实测）
+
+| 文件 | 字节大小 | 物理行数 | MD5 | SHA256 |
+|------|----------|----------|-----|--------|
+| group-conversation.js | 9162 B | 71 | 33890C7E34DDC988A075369AC53EC979 | 7DE727D1A8362830458A728D9CF85C568670CF4E8FAB159A3A079D3171A1E13B |
+| index.js | 955193 B | 12048 | 562417AD8D8FE47C99F4A74281521D61 | DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA |
+
+- 编码：UTF-8，无 BOM；group-conversation.js 行尾 LF，index.js 行尾 CRLF，两文件均以换行结尾。
+- 行数口径说明：物理行数按 ReadAllLines 与 LF 计数复核；上一版报告所记 68 / 11707 行为旧口径，本轮以物理行 71 / 12048 为准。
+- group-conversation.js mtime：2026-11-06 23:46:42；index.js mtime：2026-11-30 10:26:15。
+
+1.2 运行目录与 realpath 链路
+
+| 路径 | realpath | 类型 |
+|------|----------|------|
+| D:\iT\dsh-im-bridge\group-conversation.js | D:\iT\dsh-im-bridge\group-conversation.js | 文件 |
+| D:\iT\dsh-im-bridge\index.js | D:\iT\dsh-im-bridge\index.js | 文件 |
+| D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge | D:\iT\dsh-im-bridge | 目录（SymbolicLink，相对目标 ..\..\..\..\dsh-im-bridge） |
+
+- desktop profile 经符号链接解析回生产源码目录本体；取证取值来自该链路，未使用 web profile 旧副本代替。
+
+------------------------------------------------------------
+2. index.js 中 collectAssistantMessage() 调用位置与上下文
+------------------------------------------------------------
+2.1 模块导入（index.js:198）
+  从 ./group-conversation.js 解构导入 collectAssistantMessage、visibleAssistantText 等（完整语句见交付文件《index-js-上下文摘录_20261130.txt》第 1 节）。
+
+2.2 turn 初始化（index.js:6909，turn/start）
+  `const turn={ parts: [], visibleParts: [], startedAt: Date.now(), meta, resumeObservation:pauseLocalGroupWindow(chat) };`
+  - parts：审计/兜底全文本片段；visibleParts：最终可见回复片段；初始均为空数组。
+
+2.3 assistant/message 采集（index.js:6920-6937）
+  - 取 text = textOfContent(event.data.message?.content)（仅聚合 type==='text' 块，index.js:600-607）；
+  - 调 collectAssistantMessage(turn, event.data.message, text)；
+  - reasoning 由 reasoningOfContent 单独提取（type==='reasoning'|'thinking'，index.js:610-621），写入 turn.reasoning；
+  - 本分支只写 turn，不直接发送任何消息。
+
+2.4 旁路与只读引用（不纳入生产发送链路）
+  - selfTest 自测分支（index.js:6874-6888）：独立 push selfTest.parts，turn/end 仅打日志并归档，不走 visibleParts / sendText。
+  - Watchdog 进度指纹（index.js:6602-6611）：__fpOf 只读 parts.length / visibleParts.length / 末条长度生成指纹，不参与采集或发送。
+
+------------------------------------------------------------
+3. turn/end 中 visibleAssistantText() 到 sendText() 的完整相关逻辑
+------------------------------------------------------------
+3.1 取可见正文（index.js:6952-6960）
+  - deliveryHandled 防止同一 turn 重复交付；safeCleanText 剥离 think/thought 标签、结束符、[qqtxt:] 标记并规范空白（6940-6951）；
+  - `let spoken = safeCleanText(visibleAssistantText(turn));` 再抽 expression 标签。
+
+3.2 visibleAssistantText 取值规则（group-conversation.js:52-60）
+  - 优先返回 visibleParts 以 '\n\n' 拼接并 trim 的结果；
+  - visibleParts 为空时回退 parts 过滤空白后的末条；
+  - 末条命中 /^【(?:当前情绪底色|近期心情|本轮相处方式|本轮群聊分寸|对方现在)[^】]*】/ 前缀则返回空串。
+
+3.3 发送判定链（index.js:7002-7147，按顺序）
+  1. 路由/归属校验：目标 chat 与触发者不一致则拦截串台（6962-6968）。
+  2. 记账/审计：audit 记 answer、deliveryState；learningMemory、memeStudy、expressionLearning 记 outcome（7000）。
+  3. 特殊分支：lifeJobId 日程发言（7029-7041）、proactive 主动消息（7042-7062）、error（7063-7067）、aborted/interrupted（7068-7101）、blocked（7003-7011）。
+  4. 静默判定：群聊 silentGroupReply、私聊 silentConversationReply；命中记 silent 并返回（7103、7127）。
+  5. 媒体守卫 guardMediaReply（7105）；否则 refineDialogueReply 润色（7107），返回 null / 已暂停 / 会话已变则 withheld（7108）。
+  6. 号主 [设置:] 标记落地（7112-7126）；二次静默判定（7127）。
+  7. 直发去重：directTextSent=true 且不含媒体指令时，末尾文字视为内部回执，不再发第二条（7130-7132）。
+  8. 空消息兜底：answer 为空且非 directTextSent 时，私聊用 cfg.emptyReply、群聊为空；有兜底文本才 sendText，否则返回（7133-7137）。
+  9. 查找补充 wantsLookup 走 replyAfterLookup 异步补发；否则 7146 单次 sendText(answer)（7140-7146）。
+  10. 发送后复盘（7149+）不改变本次发送内容。
+
+3.4 发送次数结论
+  - 单 turn 在 turn/end 主链路内至多一次最终 sendText（7146）；主动/日程/中断等分支各自独立返回，不与主链路重复发送。
+  - 跨消息去重依赖 turn.meta.directTextSent 与 deliveryHandled；正文重复风险不在采集层叠加。
+
+------------------------------------------------------------
+4. 与 GitHub 源码比对结果
+------------------------------------------------------------
+4.1 仓库与归档路径
+  - 仓库：https://github.com/Leon380265/iT- （公开），分支 main。
+  - index.js 归档副本：watchdog-round5-patch-correction-20261130/index.js（size 955193，blob sha baf27c0debb93e2fa0dc2fe985bfd33ae9b20e25）。
+  - group-conversation.js 归档副本：watchdog-round5-source-review-20261130/supplemental/group-conversation.js 与 watchdog-group-message-probe-20261130/group-conversation.js（size 9162，blob sha 878e461d68769da341edbad3423ae80b1a601610）。
+  - 仓库根目录不存放 dsh-im-bridge 源码本体；上述为前序轮次归档的只读快照。
+
+4.2 逐字节比对
+
+| 文件 | 本机字节 | Raw 字节 | 本机 MD5 | Raw MD5 | 本机 SHA256 | Raw SHA256 | 逐字节 |
+|------|----------|----------|----------|---------|-------------|------------|--------|
+| group-conversation.js | 9162 | 9162 | 33890C7E34DDC988A075369AC53EC979 | 33890C7E34DDC988A075369AC53EC979 | 7DE727D1A8362830458A728D9CF85C568670CF4E8FAB159A3A079D3171A1E13B | 7DE727D1A8362830458A728D9CF85C568670CF4E8FAB159A3A079D3171A1E13B | BYTE-EQUAL=true |
+| index.js | 955193 | 955193 | 562417AD8D8FE47C99F4A74281521D61 | 562417AD8D8FE47C99F4A74281521D61 | DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA | DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA | BYTE-EQUAL=true |
+
+- 结论：本机生产源码与龙娘已审查的 GitHub 快照一致，无内容差异；本轮不做合并，不以 web 旧副本代替。
+
+------------------------------------------------------------
+5. 八种消息序列现状实证（离线回放实测）
+------------------------------------------------------------
+采集规则回顾（collectAssistantMessage，group-conversation.js:61-69）：
+  - 文本非空 → 始终 push 进 turn.parts（审计留存）；
+  - hasCalls（content 内 tool_call/function_call/tool_use 类型块，或 message.toolCalls / message.tool_calls 非空）→ 置 hadToolCalls=true，清空 visibleParts，return；
+  - 文本为空 → 直接 return；
+  - 非调用且文本非空 → visibleParts=[text]（覆盖式赋值，非追加）。
+
+| # | 消息序列 | parts 终态 | visibleParts 终态 | visibleAssistantText 实测 | 现状判定 |
+|---|----------|------------|--------------------|---------------------------|----------|
+| C1 | 单条 assistant：正文 + 工具调用 | ["我先查一下资料"] | [] | "我先查一下资料"（parts 回退兜底） | 调用前铺垫/中间语经回退被取出；若末条命中情绪/分寸前缀、或被后续 parts 占据，则丢空 |
+| C2 | 正文 → 工具调用 → 工具结果 → 最终正文 | ["你好，我看看","查到了，是这样"] | ["查到了，是这样"] | "查到了，是这样" | 正常；首条正文留审计，不进可见回复 |
+| C3 | 正文 → 多次连续工具调用 → 最终正文 | ["我来分步处理","处理完了，结果如下"] | ["处理完了，结果如下"] | "处理完了，结果如下" | 正常；调用夹带文本不进可见回复 |
+| C4 | 多条带工具调用的 assistant/message（各带正文） | ["先读第一条","再读第二条"] | [] | "再读第二条"（回退末条） | 仅末条调用前铺垫语被回退取出；首条丢失；被取出内容语义上是中间语而非最终答复 |
+| C5 | 仅工具调用、无正文 | [] | [] | "" | 空，走静默/空兜底；不发工具参数或回执（符合边界要求） |
+| C6 | 无工具调用的普通文本回复 | ["普通回复，没有工具调用"] | ["普通回复，没有工具调用"] | "普通回复，没有工具调用" | 正常送出 |
+| C7 | 工具调用结束后无最终文本 | ["我去调用一下工具"] | [] | "我去调用一下工具"（回退末条） | 工具前铺垫语被当最终回复补发；按边界本应沉默，存在误补发 |
+| C8 | 多条最终纯文本（同 turn） | ["第一段话","第二段话"] | ["第二段话"] | "第二段话" | 覆盖式只留末条；首段不重复发送；前序可见段不累积 |
+
+补充实证：顶层 message.toolCalls 与 message.tool_calls 两种字段均触发 hasCalls 清空分支（探针 TOP-LEVEL 两组：parts 收录正文、visibleParts=[]、回退末条）。
+
+5.1 现状风险点（仅陈述，不含补丁实现）
+  - R1 清空：带调用条目无条件清空 visibleParts，此前已入可见区的正文被抹除（C2/C3 的中间可见段）。
+  - R2 误补发：visibleParts 空时回退 parts 末条，可能把工具调用前/夹带文本当作最终回复送出（C1、C4、C7）。
+  - R3 覆盖：多条普通文本时 visibleParts 为覆盖赋值，前序可见文本不累积（C8）。
+  - R4 空消息防护：采集层本身不制造空消息；修复后需确保不产生空 visibleParts 被误发，空答复仍由 7133-7137 既有兜底处理。
+
+------------------------------------------------------------
+6. 问题代码位置定位（现状陈述）
+------------------------------------------------------------
+6.1 直接位置：group-conversation.js:61-69
+  ```
+  export function collectAssistantMessage(turn,message,text){
+   const content=Array.isArray(message?.content)?message.content:[];
+   const hasCalls=content.some(p=>/tool[-_]?call|function[-_]?call|tool[-_]?use/i.test(String(p?.type||'')))||message?.toolCalls?.length||message?.tool_calls?.length;
+   if(text?.trim())turn.parts.push(text);
+   if(hasCalls){turn.hadToolCalls=true;turn.visibleParts=[];return;}
+   if(!text?.trim())return;
+   // Intermediate assistant messages are kept in the session audit, not replayed to QQ.
+   turn.visibleParts=[text];
+  }
+  ```
+  - 第 65 行 `turn.visibleParts=[]` 为可见正文被清空的直接语句；第 68 行 `turn.visibleParts=[text]` 为非调用条目覆盖式写入。
+6.2 关联取值：group-conversation.js:52-60 visibleAssistantText（visibleParts 优先，空则回退 parts 末条）。
+6.3 关联发送：index.js:6958 取值 → 7103/7127 静默判定 → 7146 单次 sendText。
+
+------------------------------------------------------------
+7. 修复目标与不可越界约束（供龙娘写补丁）
+------------------------------------------------------------
+7.1 修复目标
+  - 保留真正面向用户的正文，不再因工具调用而丢失。
+  - 不把工具参数、工具回执、内部执行日志发送到 QQ。
+  - 不把同一段正文重复发送。
+  - 不制造空消息。
+7.2 不可改变的行为
+  - 不改变工具执行、记忆、记账、主动消息、会话与 Watchdog 的现有行为。
+  - 不修改其他无关模块；补丁应局限在消息采集/可见正文取值相关路径。
+  - 不影响 audit、learningMemory、memeStudy、expressionLearning 等记账记录口径。
+7.3 待龙娘裁定的设计点（本轮不自行决定）
+  - 带调用条目自带的正文应归属“中间审计”还是“可见正文”。
+  - 工具调用前已入 visibleParts 的正文，在后续调用条目到来时是否保留、如何与最终正文区分。
+  - parts 末条回退策略是否保留、保留到何种程度，以避免误补发。
+
+------------------------------------------------------------
+8. 离线测试设计（模拟事件 / 虚拟数据，不触达真实侧）
+------------------------------------------------------------
+8.1 测试隔离边界
+  - 被测对象：纯函数 collectAssistantMessage(turn, message, text)、visibleAssistantText(turn)，从 group-conversation.js 静态导入。
+  - 禁止副作用：不调用 sendText / sendSegments；不读写 state、audit、learningMemory、memeStudy、expressionLearning；不触发网络、记忆、记账或外部工具。
+  - 夹具：内存 turn 对象 {parts:[],visibleParts:[],startedAt:Date.now()}；message 用虚拟 content 块与 toolCalls/tool_calls 数组；text 由 textOfContent 同款规则本地拼装或直接给定。
+  - 断言层次：先断言采集后 turn.parts / turn.visibleParts / turn.hadToolCalls 状态，再调 visibleAssistantText 断言输出文本；不进入 index.js 发送链。
+  - 可执行夹具骨架：交付目录 offline-probe.mjs（纯本地回放，已在本机离线跑通）。
+
+8.2 主用例矩阵（对应第五节八种序列；“修复后期望”待补丁定稿后回填）
+
+| 用例 | 输入事件序列（模拟 assistant/message） | 采集后状态期望（修复后口径，待定） | visibleAssistantText 期望 |
+|------|----------------------------------------|------------------------------------|---------------------------|
+| T1 正文+调用同条 | 单条：content=[text("正文甲"), tool_call(...)] | parts 含“正文甲”；visibleParts 不被无条件清空（保留策略待定） | 保留面向用户正文，不丢；不出现工具参数/回执 |
+| T2 正文→调用→结果→终文 | 三条：text("正文甲")；tool_call；text("最终答复") | parts=[甲, 终文]；visibleParts 保留最终可见正文 | 输出“最终答复”；甲不被误当最终回复 |
+| T3 正文→多次调用→终文 | 首条 text("甲")；两条 tool_call；末条 text("终文") | 同 T2，调用夹带文本仅入审计 | 输出“终文” |
+| T4 多条调用 | 两条 tool_call，均无正文 | parts=[]；visibleParts=[] | 输出空串（静默），不发工具信息 |
+| T5 仅调用无正文 | 单条 tool_call，text 为空 | parts=[]；visibleParts=[] | 输出空串 |
+| T6 普通文本 | 单条 text("你好呀") | parts=[文本]；visibleParts=[文本] | 输出“你好呀” |
+| T7 调用后无终文 | text("甲")；tool_call；无后续 | 不把“甲”误作最终回复补发 | 按裁定为空或保留甲，不得二义性补发 |
+| T8 多条最终文本 | 两条 text("第一句")、text("第二句") | visibleParts 按裁定累积或取末条，不丢段、不重复 | 输出符合裁定的可见文本，单份不重复 |
+
+8.3 附加边界用例
+  - B1 content 为非数组（空/null/字符串）：textOfContent 口径下返回 ''，collect 不应抛错。
+  - B2 仅 reasoning/thinking 块：不入 parts/visibleParts，不影响可见正文。
+  - B3 纯空白文本（空格/换行）：视为空，不写入可见区。
+  - B4 toolCalls / tool_calls 数组长度为 0：不触发 hasCalls 清空分支。
+  - B5 末条 parts 命中情绪/分寸前缀（【当前情绪底色】等）：visibleAssistantText 返回空串，与现状规则一致。
+  - B6 同一文本重复出现两次：断言不被采集层重复追加为两条可见回复。
+
+8.4 验收口径（补丁落地后回填）
+  - 8 个主用例 + 6 个边界用例全部通过；
+  - 测试进程内无任何真实发送/记账/记忆调用（可通过依赖注入空实现并断言未被调用）；
+  - 不新增对其他模块的导入或副作用。
+
+------------------------------------------------------------
+9. 需龙娘进一步审查与授权的操作清单（本轮均未执行）
+------------------------------------------------------------
+1. 审查本报告对采集/取值/发送链路的定位是否与源码一致。
+2. 裁定第 7.3 节设计点：夹带正文归属、前序可见正文保留策略、parts 末条回退去留。
+3. 由龙娘亲自编写并落地补丁；本轮未修改生产源码。
+4. 补丁定稿后，再按第八节用例做离线验证；之后才考虑恢复聊天与 Watchdog 相关测试。
+5. 如需归档本次源码快照，另行授权上传；本轮仅在 D:\iT 交付目录留存副本。
+
+============================================================
+大白话总结
+============================================================
+- 先对了版本：本机正在跑的两份源码和 GitHub 上存的快照一字节不差，没有本地和仓库对不上、需要先合并的情况。
+- 消息流转：模型每回一条 assistant 消息，正文先收进本轮“存档片段 parts”和“要发出去的片段 visibleParts”；回合结束再从 visibleParts 取最终正文，过静默、润色、去重、空兜底，最后只发一次到 QQ。
+- 毛病出在采集函数：只要这条消息带工具调用，代码就把 visibleParts 清空再返回，之前攒进“要发出去”那一栏的正文被抹掉；带调用那条自己的正文只进存档栏，不一定能当成最终回复发出去。
+- 八种情形实测：纯普通文本正常发；只带调用不带正文不会乱发工具信息；但“正文里夹着调用”“调用后没有最终正文”“多条调用”“多条最终文本”存在正文被丢、把前序文本误当最终回复补发、或前序文本被覆盖的不确定情况。
+- 本轮只看不改：没动源码、没发真实消息、没碰记忆记账和外部工具。具体怎么修、夹带正文算哪一类、旧正文要不要留、存档末条还回退不回退，等龙娘审查后亲自写补丁；测试用例和隔离边界已在第七、八节备好。
