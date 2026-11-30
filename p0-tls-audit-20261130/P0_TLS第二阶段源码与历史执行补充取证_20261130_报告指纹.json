@@ -1,0 +1,121 @@
+{
+  "auditTask": "P0 TLS 第二阶段：补充只读取证",
+  "generatedAt": "2026-11-30T13:31:18Z",
+  "mode": "read-only",
+  "report": {
+    "name": "P0_TLS第二阶段源码与历史执行补充取证_20261130.md",
+    "path": "D:\\iT\\p0-tls-audit-20261130\\P0_TLS第二阶段源码与历史执行补充取证_20261130.md",
+    "bytes": 35613,
+    "lines": 476,
+    "md5": "042D97214A141055F0521C168151ABE9",
+    "sha256": "02F0A12F972EF8E7A4545C2316C4FD2D907D53792B7C73E83DD078E5FDF8E3CC",
+    "encoding": "UTF-8 no BOM",
+    "eol": "LF"
+  },
+  "sources": [
+    {
+      "name": "remote-compare.mjs",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\remote-compare.mjs",
+      "bytes": 2621,
+      "lines": 49,
+      "md5": "72BB8B93C468715FC3B7A65B6BA3C3C7",
+      "sha256": "78D4ADE952B43FBCACFA2C41CC7E96331D0CA80B7C4ACF8C2ED60AD51D1FF602",
+      "encoding": "UTF-8 no BOM",
+      "eol": "LF"
+    },
+    {
+      "name": "verify.mjs",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\verify.mjs",
+      "bytes": 5375,
+      "lines": 81,
+      "md5": "4D993A4E086D52B976BFAE717962F71B",
+      "sha256": "C72B7AE89B379B200EB71F811DCBC2D45F66A86DF33AC3949C41E5AC47C93AD7",
+      "encoding": "UTF-8 no BOM",
+      "eol": "LF"
+    },
+    {
+      "name": "upload.mjs",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\upload.mjs",
+      "bytes": 6144,
+      "lines": 95,
+      "md5": "F64AD6E4EF02B24FA26D3678DD334FF2",
+      "sha256": "B116FEE2BF2093993AE396AD802F063E847089E609C36A615E64D0AFD76C48DB",
+      "encoding": "UTF-8 no BOM",
+      "eol": "LF"
+    },
+    {
+      "name": "upload-final.mjs",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\upload-final.mjs",
+      "bytes": 2416,
+      "lines": 37,
+      "md5": "2C4BE9F159D96DF1AD7D05E59E575C85",
+      "sha256": "6414530529C479ECCA6DADE99BF322B8948D6B4A271B1FBEF1FD60789E04B177",
+      "encoding": "UTF-8 no BOM",
+      "eol": "LF"
+    }
+  ],
+  "historicalRecords": [
+    {
+      "name": "08_上传回读验证记录.md",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\08_上传回读验证记录.md",
+      "bytes": 7659,
+      "lines": 77,
+      "md5": "2FE2C347FFA07D65BC5FE078835C97FA",
+      "sha256": "27DC516639B656D70F7F2400E7C594C1DC90080E72B8B46BB99DDA6CDC0D2EE3"
+    },
+    {
+      "name": "上传回读结果.json",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\上传回读结果.json",
+      "bytes": 27563,
+      "lines": 695,
+      "md5": "D0B57B05E7D7A9697F01B5E4665DB8D1",
+      "sha256": "5C229A651F30F58F3894AA115AAB3F66BF1D54D54F64FA95AA321E1049FB92CB"
+    },
+    {
+      "name": "上传结果.json",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\上传结果.json",
+      "bytes": 27382,
+      "lines": 598,
+      "md5": "A5D5091AFBB77CCCE1B81F3237B11CA1",
+      "sha256": "E42CFF2B9B7C08C6D460F3AD493F9C2DD76546922A9103F63854735CFC4CAE06"
+    },
+    {
+      "name": "远端比对结果.json",
+      "path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\远端比对结果.json",
+      "bytes": 24516,
+      "lines": 684,
+      "md5": "1321F228BA871CACF23F40114110A0F9",
+      "sha256": "F6844E1D546852082EA122A57DD6B752A15C3ED556381094F5859E287092407F"
+    },
+    {
+      "name": "上传回读记录_20261130.md",
+      "path": "D:\\iT\\p0-tls-audit-20261130\\上传回读记录_20261130.md",
+      "bytes": 3803,
+      "lines": 70,
+      "md5": "64B9AB698D64CDA2E74C5230E1D87D0F",
+      "sha256": "71A03D9777A32F93C99CEF7652FD120B5552576D22A279B828C4F4247EF52B2E"
+    }
+  ],
+  "securityScan": {
+    "secret": 0,
+    "pii": 0,
+    "privateKey": 0,
+    "phone": 0,
+    "idCard": 0,
+    "qq": 0,
+    "tokenValueWritten": false,
+    "note": "按 security-scan 同规则人工扫描本报告；未扫描生产源码"
+  },
+  "statements": [
+    "未修改任何现有文件",
+    "未运行四个脚本",
+    "未运行 GitHub 上传/回读/提交",
+    "未修改环境变量",
+    "未关闭 TLS 验证",
+    "未轮换或输出 GH_TOKEN",
+    "未访问 app.asar",
+    "未重启/部署/压测",
+    "未上传本轮报告"
+  ],
+  "uploadStatus": "NOT_UPLOADED（本轮未获上传授权；按任务书只提供本地交付）"
+}
