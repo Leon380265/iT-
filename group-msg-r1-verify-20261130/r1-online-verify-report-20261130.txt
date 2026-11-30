@@ -1,0 +1,165 @@
+============================================================
+R1 补丁受控上线验证 · 加载态与服务态取证报告
+============================================================
+时间：2026-11-30 14:05–14:16（Asia/Shanghai, UTC+8）
+设备：client:582478:3950990851843482（Windows，会话 isAdmin=True）
+授权依据：龙娘更正——本机执行「一键启动 iT」流程不弹 UAC、无需额外授权接管；
+          继续此前已批准的 R1 受控上线验证。
+验证范围：经桌面端「一键启动 iT」入口受控重启，实证 R1 补丁版本已被 bridge 加载；
+          核查 NapCat / 桥接 / 面板 / 插件服务状态；普通短消息聊天验证。
+本轮未做：工具调用专项场景、Watchdog 长任务压测（等龙娘进一步指示）；未修改任何源码或配置。
+
+------------------------------------------------------------
+1. 重启执行与编排合规性
+------------------------------------------------------------
+入口：桌面快捷方式「一键启动iT.lnk」
+  Target = C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  Args   = -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "D:\iT\launcher\launcher.ps1"
+  WorkDir= D:\iT\launcher
+触发方式：Start-Process 按快捷方式定义的 Target/Args/WorkDir 启动（等价双击），未绕过 launcher，
+          未单独启动 DSH / NapCat / 桥接 / 面板；原启动参数、目录、配置与 Job Object 守护机制保留。
+
+launcher.log 新段（分界：重启前 580 行 / 47325 B）编排记录：
+  14:05:43 清理端口 8787 残留 pid=30024 node server/bridge.mjs
+  14:05:43 清理端口 5173 残留 pid=34864 node vite.js
+  14:05:43 清理端口 8777 残留 pid=39616 DeepSeek Harness.exe local-model-server.mjs
+  14:05:44 检测到 iT 已在运行（DSH 主进程 1 个）→ 按"双击=重启"清场
+  14:05:44   结束 DSH 进程树 pid=27376（含全部子进程），taskkill 退出码=0
+  14:05:45 旧实例已清空，继续正常启动
+  14:05:46 ===== Launcher 启动 =====
+  14:05:46 Job Object 已创建（KILL_ON_JOB_CLOSE）
+  14:05:48 已纳管 pid=42520 NapCatWinBootMain
+  14:05:51 已纳管 pid=35676 cmd（面板 bat）
+  14:05:53 已纳管 pid=37940 DeepSeek Harness
+  14:06:01 进入守护：等待 DSH 主进程消失…
+全程无 UAC 中断、无启动脚本报错、无编排异常。
+
+------------------------------------------------------------
+2. 新旧实例进程 PID 对照
+------------------------------------------------------------
+| 角色 | 旧 PID（重启前基线） | 新 PID（重启后） | 监听端口 |
+|------|----------------------|------------------|----------|
+| launcher 守护 | 40700 | 40216 | - |
+| NapCat 启动器 NapCatWinBootMain.exe | 41516 | 42520 | - |
+| QQ 主进程 QQ.exe | 40640 | 30344 | - |
+| QQ NodeService QQ.exe | 36792 | 42512 | 6099 / 3000 / 3001 |
+| QQ network.mojom | 35792 | 38156 | - |
+| QQ gpu-process | 35608 | 42996 | - |
+| 面板 bat cmd（launcher 纳管） | 39140 | 35676 | - |
+| 桥接后端 node（server/bridge.mjs） | 30024 | 35512 | 8787 |
+| 面板 vite node | 34864 | 41676 | 5173 |
+| DSH 主壳 DeepSeek Harness.exe | 39616 | 37940 | - |
+| DSH host 加载器（desktop profile） | - | 40860 | - |
+| DSH 本地模型网关 mjs 子进程 | - | 27980 | 8777 |
+| esbuild-wasm 服务 | - | 41276 | - |
+
+进程树（新实例）：
+  launcher 40216
+    ├─ NapCatWinBootMain 42520 → QQ 主 30344 → NodeService 42512(3000/3001/6099) / network 38156 / gpu 42996
+    ├─ panel.bat cmd 35676
+    └─ DSH 主壳 37940 → host 40860 → mjs 网关 27980(8777) / esbuild 41276
+  面板/concurrently 链：39780 → 38524 → 40136(concurrently)
+    ├─ bridge: 42200 → 40636 → 40252 → 35512(8787)
+    └─ web: 39968 → 40268 → 40432 → 41676(5173)
+
+------------------------------------------------------------
+3. 实际加载路径与指纹核验（R1 定稿基线）
+------------------------------------------------------------
+运行 profile：DSH_PROFILE=desktop，目录 D:\iT\dsh-home\profiles\desktop
+依赖声明（package.json）："dsh-im-bridge": "link:D:/iT/dsh-im-bridge"
+node_modules\dsh-im-bridge 为 SymbolicLink，Target=..\..\..\..\dsh-im-bridge
+  → realpath 解析到 D:\iT\dsh-im-bridge
+
+| 文件（经链接端点 realpath） | 字节 | MD5 | 比对 | SHA256 | 比对 |
+|------------------------------|------|-----|------|--------|------|
+| D:\iT\dsh-im-bridge\group-conversation.js | 10098 | 7CD4BA9CC8C49825DFAD68449305D02F | MATCH | 7322438E75C1CE2C9857C100F1667668327A7B72A2CB1FE39F5104922699DD81 | MATCH |
+| D:\iT\dsh-im-bridge\index.js | 955193 | 562417AD8D8FE47C99F4A74281521D61 | MATCH（未改动基线） | DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA | MATCH（未改动基线） |
+
+R1 验收指纹（group-conversation.js）：
+  MD5    7CD4BA9CC8C49825DFAD68449305D02F  —— 实测一致
+  SHA256 7322438E75C1CE2C9857C100F1667668327A7B72A2CB1FE39F5104922699DD81 —— 实测一致
+
+加载链路：host 40860 加载 desktop profile → 插件 dsh-im-bridge（symlink 实体 D:\iT\dsh-im-bridge）
+  → index.js 第 198 行动态 import 同目录 ./group-conversation.js（带 socialRevision 查询串）。
+  import.meta.url 指向 index.js 所在目录，故被聚合的 group-conversation.js 实体即上表 realpath 文件。
+
+------------------------------------------------------------
+4. 副本排查（排除误加载旧版）
+------------------------------------------------------------
+全盘检索 D:\iT\dsh-im-bridge / digital-life-core / dsh-home / _lab 下所有 group-conversation.js，共 8 份：
+  - 运行实体（desktop profile 链接端点）：1 份，10098 B，R1 指纹 MATCH（见上表）。
+  - 其余 7 份均为改前旧版：9162 B，
+    MD5 33890C7E34DDC988A075369AC53EC979，
+    SHA256 7DE727D1A8362830458A728D9CF85C568670CF4E8FAB159A3A079D3171A1E13B。
+    位置：
+      * profiles\desktop\node_modules\.ignored\ 下 3 个 pacquet-stage 暂存目录（包管理器暂存，不加载）
+      * profiles\web\node_modules\dsh-im-bridge（另一 web profile，非本次 desktop 编排）
+      * _lab\desktop\node_modules\.ignored\ 下 3 个 pacquet-stage 暂存目录
+  结论：本次 desktop 编排运行路径上只有 R1 版本，旧版均不在加载链路。
+
+------------------------------------------------------------
+5. 服务健康状态（重启后实测）
+------------------------------------------------------------
+| 服务 | 端口 | 实测 | 结果 |
+|------|------|------|------|
+| 桥接面板桥 server/bridge.mjs | 8787 | GET /health → 200 {"ok":true,"state":"D:\\iT\\digital-life-state\\state.json","clients":0} | 正常 |
+| 本地模型网关 local-model-server.mjs | 8777 | GET /v1/models → 200；GET /health → 200 ok=true version=1.59.1 | 正常 |
+| 面板前端 vite | 5173 | GET / → 200，返回 vite HTML | 正常 |
+| NapCat onebot WS | 3001 | bridge.log 06:06:02 "onebot websocket connected"；lifecycle: connect | 已连接 |
+| NapCat NodeService | 3000/3001/6099 | PID 42512 监听中 | 正常 |
+| 插件工具注册 | - | 06:06:00 [write-tool] registered bridge_write_file；registered phone_learning tool | 已注册 |
+| 模型目录 | - | 06:06:02 model catalog 加载完成，default=volcengine/deepseek-v4.1-flash/low | 正常 |
+| 好友缓存 | - | 06:06:05 friend cache refreshed: 4 friends | 正常 |
+
+bridge.log 新段（分界：重启前 4342 行 / 297898 B）错误扫描：
+  未出现 ERROR / Exception / Cannot / 未定义引用 / 失败堆栈。
+  仅有一条既有配置提示：WARNING: allowUsers and allowGroups are both empty — every incoming message will be denied.
+  说明：该 WARNING 来自 cordis.patch.yml 空配置；运行时白名单由 settings.json 兜底：
+        whitelist=["3042249573","2802653820"]，owner=3042249573。非本轮新引入异常。
+
+账号：机器人 uin=3200319984（昵称 iT）；好友 4 个（3200319984 / 2802653820 修神4 / 3818616106 Lin3 / 3042249573 T）。
+  activeAccountId 为空、accounts=[] 为重启前既有状态，对应日志 "catch-up skipped: account id unknown"，
+  仅影响审计/分组维度，不影响 WS 收消息。
+
+------------------------------------------------------------
+6. 普通短消息 QQ 聊天验证（状态：待真实入站，未触发）
+------------------------------------------------------------
+观测基线（重启后）：
+  - messages.json：entries=300，最近一条为重启前 05:47:49 出站；重启后无新 in/out 记录。
+  - bridge.log：06:06:11 起 hb diag 持续 chatByKey=0 turnOwner=0 busy=0 turns[]，无 turn/start、
+    assistant/message、turn/end 事件。
+  - 8787 /api/chats：2 个私聊会话，最近出站时间戳仍为重启前。
+
+R1 补丁函数（collectAssistantMessage / visibleAssistantText）的实际调用点在 index.js 宿主会话事件流：
+  - 6931 行 assistant/message → collectAssistantMessage(turn, message, text)
+  - 6958 行 turn/end → visibleAssistantText(turn) 取最终可见正文
+该事件流由真实 QQ 入站（或宿主桌面对话）驱动；本地 8777 /v1/local/turn 与面板
+action='chat'/'test' 预览均为独立 turn 链路，不经过 index.js 6931/6958 聚合，不能替代真实会话验证。
+
+本轮设备侧未代为发送 QQ 消息（无授权操作手机/桌面 QQ 客户端），亦未用本地预览冒充真实聊天。
+待办：由白名单号（3042249573 或 2802653820）向机器人 iT(3200319984) 发一条普通短文本，
+      随后观测：入站落 messages.json → turn 事件流 → 出站正文非空且完整。
+
+------------------------------------------------------------
+7. 本轮未执行项（按约束保留）
+------------------------------------------------------------
+  - 工具调用专项测试场景：未自选、未触发（记忆/记账/发送/支付/绘图等有副作用工具均未调用）。
+  - Watchdog 长任务压测：未执行。
+  - 未修改任何源码、配置、状态；未改启动脚本；未绕过启动编排。
+
+------------------------------------------------------------
+8. 结论
+------------------------------------------------------------
+  [完成] 经桌面「一键启动 iT」入口受控重启，launcher 编排完整，Job Object 守护重建，旧实例清场，
+         无 UAC 中断、无编排异常。
+  [完成] 新实例加载实体为 D:\iT\dsh-im-bridge\group-conversation.js，MD5/SHA256 与 R1 定稿指纹一致；
+         index.js 基线指纹未变；运行路径无旧版误加载。
+  [完成] NapCat / 桥接(8787) / 面板(5173) / 模型网关(8777) 及已注册插件工具服务正常，新启动段无错误堆栈。
+  [待验证] 真实 QQ 普通短消息聊天：等待一条真实入站后复核正文不丢失。
+  [待龙娘指示] 工具调用专项测试、Watchdog 长任务压测。
+
+附：本轮取证文件（同目录）
+  - pre-restart-baseline.txt            重启前旧实例基线
+  - post-restart-process-snapshot.txt  重启后完整进程命令行快照
+  - launcher-restart-segment.log       launcher.log 新启动段（580 行之后）
+  - bridge-restart-segment.log         bridge.log 新启动段（4342 行之后）
