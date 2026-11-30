@@ -1,0 +1,449 @@
+======================================================================
+index.js 第 245 行 (前后各20行)
+======================================================================
+     225| }
+     226| 
+     227| /** `proactive: { enabled, minMinutes, maxMinutes, ... }` — the bot may speak first. */
+     228| function normalizeProactive(value) {
+     229|   if (!value || typeof value !== 'object' || value.enabled === false) return null;
+     230|   const clamp = (input, fallback, min, max) => {
+     231|     const number = Number(input);
+     232|     return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+     233|   };
+     234|   const minMinutes = clamp(value.minMinutes, 120, 10, 24 * 60);
+     235|   const maxMinutes = Math.max(minMinutes, clamp(value.maxMinutes, 300, 10, 24 * 60));
+     236|   return {
+     237|     minMinutes,
+     238|     maxMinutes,
+     239|     startHour: clamp(value.startHour, 9, 0, 23),
+     240|     endHour: clamp(value.endHour, 23, 1, 24),
+     241|     maxPerDay: clamp(value.maxPerDay, 3, 1, 20),
+     242|     minIdleMinutes: clamp(value.minIdleMinutes, 30, 0, 24 * 60),
+     243|     cue: str(
+     244|       value.cue,
+>>   245|       '（现在没人在跟你说话。你想主动找他聊聊，就发一句；没兴趣就只回 [skip]。）',
+     246|     ),
+     247|   };
+     248| }
+     249| 
+     250| /** `silence: { enabled, minMinutes, maxMinutes, maxNudges }` — react to being ignored. */
+     251| function normalizeSilence(value) {
+     252|   if (!value || typeof value !== 'object' || value.enabled === false) return null;
+     253|   const clamp = (input, fallback, min, max) => {
+     254|     const number = Number(input);
+     255|     return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+     256|   };
+     257|   const minMinutes = clamp(value.minMinutes, 18, 1, 24 * 60);
+     258|   return {
+     259|     minMinutes,
+     260|     maxMinutes: Math.max(minMinutes, clamp(value.maxMinutes, 35, 1, 24 * 60)),
+     261|     maxNudges: clamp(value.maxNudges, 2, 1, 5),
+     262|     cue: str(
+     263|       value.cue,
+     264|       '（他有一阵没吭声了。你想催一句、损他一句、或者自己起个新话题，就发；不想就只回 [skip]。）',
+     265|     ),
+
+======================================================================
+index.js 第 4585 行 (前后各20行)
+======================================================================
+    4565|       else{const prompt=imagePromptText(args.prompt||'',1800);if(!prompt)throw Error('生成空间配图需要具体画面');file=await generatePhoto(prompt,'',{chat:{key:c.key,turnKind:'proactive',publicSocial:true,publicStyleOverride:c.meta?.kind==='user'&&visualStyles(c.meta?.userWords||'').length>0}});}
+    4566|     }else if(args.source==='drawing'){
+    4567|       if(!args.file)throw Error('先用bridge_drawing逐笔绘制并render，再传实际作品文件');file=drawingStudio.verifyArtifact(args.file,c).file;
+    4568|     }else if(args.source==='screenshot'){
+    4569|       const capture=actualCaptures.get(args.captureId);if(!capture||capture.accountId!==c.accountId||capture.personaId!==c.personaId||capture.key!==c.key||capture.scope!==c.scope||capture.generation!==(featureState.generation||0)||Date.now()-capture.at>5*60000)throw Error('截图已过期或不属于当前任务，请重新截取公开内容');
+    4570|       file=capture.file;meta.captureId=args.captureId;
+    4571|     }else throw Error('请从search、screenshot、generated、drawing中选择图片来源');
+    4572|     if(!file)throw Error('没有取得实际图片，未发布');
+    4573|     const result=socialAssets.remember(file,meta,c);recordInvocation({id:'social-image:'+randomUUID(),tool:'bridge_social_image',kind:'image',status:'returned',arguments:{source:args.source,query:meta.query,prompt:args.prompt||'',captureId:meta.captureId||''},result:{...result,files:[result.file]}},{...invocationScope(c.key,c.meta?.auditId),backend:'api'});return result;
+    4574|   }
+    4575|   function socialImage(source,context){
+    4576|     if(!context.panel&&!context.bilibiliPanel&&context.chat?.isOwner!==true)throw Error('公开配图只对号主开放');
+    4577|     const owned=invocationJournal.list({accountId:context.accountId,limit:240}).filter(row=>row.personaId===context.personaId&&row.status==='returned').flatMap(invocationOutputFiles);
+    4578|     const file=typeof source==='string'?source:source?.file;
+    4579|     if(file){try{return socialAssets.load(file,context);}catch(error){const assetRoot=join(cacheRoot,'social-assets');if(String(file).replaceAll('\\','/').includes(assetRoot.replaceAll('\\','/')))throw error;}}
+    4580|     const generated=!!file&&owned.some(value=>{try{return realpathSync(value)===realpathSync(file);}catch{return false;}});
+    4581|     return loadSocialImage(source,{roots:[...(generated?[generatedDir()]:[]),join(cacheRoot,'life-artifacts',textHash(JSON.stringify([context.accountId,context.personaId])).slice(0,32)),join(cacheRoot,'drawings',textHash(JSON.stringify([context.accountId,context.personaId])).slice(0,24))],allowData:context.panel===true||context.bilibiliPanel===true});
+    4582|   }
+    4583|   let qzoneService=null,qzoneSessionManager=null,qzoneConnectionRevision=0,qzoneWarmTimer=null;
+    4584|   function spaceAllowed(c={}){return spaceAccessAllowed(settings,featureState.qzoneDailyOffers||[],c);}
+>>  4585|   function assertSpaceAccess(c={}){if(!spaceAllowed(c))throw Error(qzoneEnabled(settings)?'日程今天只提供一次空间兴趣提醒；本轮不是该次访问，不自动访问或评论':'QQ空间总开关已关闭，不读取、不维护登录、不发布或评论');}
+    4586|   function qzoneBridgeConnection(){return {accountId:settings.activeAccountId||'',revision:String(qzoneConnectionRevision)+':'+textHash(JSON.stringify([cfg.wsUrl,cfg.accessToken])),connected:socket?.ready===true&&!accountPaused&&!stopped};}
+    4587|   function qzoneConnectionStatus(){if(!qzoneEnabled(settings))return {enabled:false,state:'disabled',qqConnected:socket?.ready===true,reason:'QQ空间已关闭：不访问、不维护登录、不发布或评论'};return {enabled:true,...qzoneSession().status(qzoneBridgeConnection())};}
+    4588|   function qzoneSession(){return qzoneSessionManager||(qzoneSessionManager=createQzoneSession({
+    4589|     getConnection:qzoneBridgeConnection,
+    4590|     loadAuth:({signal})=>loadQzoneCredentials(request,{signal,expectedUin:/^\d{5,20}$/.test(String(lastSelfId))?String(lastSelfId):''}),
+    4591|     probeAuth:(auth,{signal})=>probeQzoneCredentials(auth,{signal}),
+    4592|   }));}
+    4593|   async function maintainQzoneSession(force=false){
+    4594|     if(!qzoneEnabled(settings))return qzoneConnectionStatus();
+    4595|     if(!force&&((featureState.inbox||[]).some(row=>['queued','processing'].includes(row.status))||(featureState.outbox||[]).some(row=>['queued','sending'].includes(row.status))||[...chats.values()].some(chat=>chat.turns?.size||chat.pendingTurns?.length)))return qzoneConnectionStatus();
+    4596|     return qzoneSession().check({force});
+    4597|   }
+    4598|   const qzoneMaintenanceTimer=setInterval(()=>{if(socket?.ready&&!accountPaused&&!stopped)void maintainQzoneSession().catch(()=>{});},60000);qzoneMaintenanceTimer.unref?.();
+    4599|   ctx.effect(()=>()=>{clearInterval(qzoneMaintenanceTimer);clearTimeout(qzoneWarmTimer);qzoneSessionManager?.close();});
+    4600|   const socialReadbacks=new Map();let socialReadbackTimer=null;
+    4601|   function resumeSocialReadbacks(){if(!qzoneEnabled(settings))return;for(const owner of settings.owners){const key='private:'+owner;if(!recordsAllowed(key))continue;const c=socialContext({panel:true,key,accountId:settings.activeAccountId||'',personaId:activePersona(key).id});for(const row of qzone().status(c).entries)if(['publish','reply'].includes(row.kind)&&['accepted','unknown'].includes(row.status)&&row.verification&&['pending','checking','unconfirmed'].includes(row.verification.state)&&Date
+    4602|   function queueSocialReadback(id,c){if(!id||!spaceAllowed(c))return;socialReadbacks.set(id,{id,key:c.key,accountId:c.accountId,personaId:c.personaId,attempts:0,at:Date.now()+1200});armSocialReadbacks();}
+    4603|   function armSocialReadbacks(){clearTimeout(socialReadbackTimer);socialReadbackTimer=null;if(stopped||accountPaused||!socket?.ready||!qzoneEnabled(settings)){socialReadbacks.clear();return;}const next=[...socialReadbacks.values()].sort((a,b)=>a.at-b.at)[0];if(!next)return;socialReadbackTimer=setTimeout(()=>{socialReadbackTimer=null;void(async()=>{try{if(next.accountId!==(settings.activeAccountId||'')||next.personaId!==activePersona(next.key).id){socialReadbacks.delete(next.id);return;}const c=s
+    4604|   function qzone(){return qzoneService||(qzoneService=createQzoneService({
+    4605|     storage:{read:()=>JSON.parse(readFileSync(join(cfg.dataDir,'qzone-social.json'),'utf8')),write:data=>writeAtomic(join(cfg.dataDir,'qzone-social.json'),data)},
+
+======================================================================
+index.js 第 4825 行 (前后各20行)
+======================================================================
+    4805|         memoryHub.record(meta,{id:'sensation:'+textHash(JSON.stringify([group.identity,events.map(item=>item.at),text])),at:Date.now(),role:'activity',origin:'sensation',text,actual:false,status:'felt'});
+    4806|       }
+    4807|     }catch(error){log('sensation consolidation skipped: '+String(error?.message||error).slice(0,160));}
+    4808|   }
+    4809| 
+    4810|   /** 让她自己决定这一轮要不要做点什么。 */
+    4811|   let autonomyPending=null,apiInitiativeCheckedAt=0;
+    4812|   async function autonomyTick(manual=false,options={}){
+    4813|     log('[autonomy] skipped: ' + 'busy');
+    4814|     if(autonomyPending)return {skipped:'busy'};
+    4815|     const operation=runAutonomyTick(manual,options);autonomyPending=operation;
+    4816|     try{return await operation;}finally{if(autonomyPending===operation)autonomyPending=null;}
+    4817|   }
+    4818|   async function offerDailyQzone(){
+    4819|     if(!qzoneEnabled(settings)||!settings.life.enabled||settings.localChat?.enabled)return false;
+    4820|     const accountId=settings.activeAccountId||'',rows=featureState.qzoneDailyOffers||=([]);if(dailySpaceOffer(rows,accountId))return false;
+    4821|     const owner=settings.owners.find(id=>privateInitiativeAllowed('private:'+id,settings)&&!pausedConversation('private:'+id));if(!owner)return false;
+    4822|     const key='private:'+owner,personaId=activePersona(key).id;if(lifeExecution?.asleep(calendarMeta('',personaId)))return false;
+    4823|     const base={key,kind:'private',chatId:owner,userId:owner,isOwner:true},id=await ensureSession(base);if(!chats.has(id))attachChat(id,base);const chat=chats.get(id);if(!chat||chat.turns?.size||chat.pendingTurns?.length)return false;
+    4824|     const offer=claimSpaceOffer(rows,{accountId,personaId,token:randomUUID()});if(!offer)return false;if(!saveFeatures())throw Error('每日空间提醒未保存，没有发起');
+>>  4825|     const accepted=await nudge(chat,QZONE_DAILY_CUE,'qzone-interest',{qzoneOnly:true,qzoneVisitToken:offer.token});offer.queued=accepted===true;saveFeatures();return true;
+    4826|   }
+    4827| 
+    4828|   async function runAutonomyTick(manual = false, options = {}) {
+    4829|     if(settings.localChat?.enabled)return runLocalInitiativeTick();
+    4830|     const generation=featureState.generation||0,accountId=settings.activeAccountId||'';
+    4831|     const config = autonomyConfig();
+    4832|     log('[autonomy] skipped: ' + 'disabled');
+    4833|     if (!config.enabled && !manual) return { skipped: 'disabled' };
+    4834|     log('[autonomy] skipped: ' + 'disabled');
+    4835|     if(!manual&&!config.enabled)return {skipped:'disabled'};
+    4836|     log('[autonomy] skipped: ' + 'quiet-or-offline');
+    4837|     if(!manual&&(stopped||accountPaused||inDnd(new Date())||!initiativeWindow(config,Date.now())))return {skipped:'quiet-or-offline'};
+    4838|     log('[autonomy] skipped: ' + 'qq-priority');
+    4839|     if(!manual&&((featureState.inbox||[]).some(j=>['queued','processing'].includes(j.status))||(featureState.outbox||[]).some(j=>['queued','sending'].includes(j.status))||[...chats.values()].some(c=>c.turns?.size||c.pendingTurns?.length)))return {skipped:'qq-priority'};
+    4840|     if(!options.dryRun&&await offerDailyQzone())return {action:'qzone-interest',reminded:true};
+    4841|     const auto = autonomyState();
+    4842|     const initiativeUsers=effectiveUsers().filter(user=>privateInitiativeAllowed('private:'+user,settings));
+    4843|     const roster = initiativeUsers
+    4844|       .map((user) => {
+    4845|         const note = settings.userNotes[user];
+
+======================================================================
+index.js 第 4840 行 (前后各20行)
+======================================================================
+    4820|     const accountId=settings.activeAccountId||'',rows=featureState.qzoneDailyOffers||=([]);if(dailySpaceOffer(rows,accountId))return false;
+    4821|     const owner=settings.owners.find(id=>privateInitiativeAllowed('private:'+id,settings)&&!pausedConversation('private:'+id));if(!owner)return false;
+    4822|     const key='private:'+owner,personaId=activePersona(key).id;if(lifeExecution?.asleep(calendarMeta('',personaId)))return false;
+    4823|     const base={key,kind:'private',chatId:owner,userId:owner,isOwner:true},id=await ensureSession(base);if(!chats.has(id))attachChat(id,base);const chat=chats.get(id);if(!chat||chat.turns?.size||chat.pendingTurns?.length)return false;
+    4824|     const offer=claimSpaceOffer(rows,{accountId,personaId,token:randomUUID()});if(!offer)return false;if(!saveFeatures())throw Error('每日空间提醒未保存，没有发起');
+    4825|     const accepted=await nudge(chat,QZONE_DAILY_CUE,'qzone-interest',{qzoneOnly:true,qzoneVisitToken:offer.token});offer.queued=accepted===true;saveFeatures();return true;
+    4826|   }
+    4827| 
+    4828|   async function runAutonomyTick(manual = false, options = {}) {
+    4829|     if(settings.localChat?.enabled)return runLocalInitiativeTick();
+    4830|     const generation=featureState.generation||0,accountId=settings.activeAccountId||'';
+    4831|     const config = autonomyConfig();
+    4832|     log('[autonomy] skipped: ' + 'disabled');
+    4833|     if (!config.enabled && !manual) return { skipped: 'disabled' };
+    4834|     log('[autonomy] skipped: ' + 'disabled');
+    4835|     if(!manual&&!config.enabled)return {skipped:'disabled'};
+    4836|     log('[autonomy] skipped: ' + 'quiet-or-offline');
+    4837|     if(!manual&&(stopped||accountPaused||inDnd(new Date())||!initiativeWindow(config,Date.now())))return {skipped:'quiet-or-offline'};
+    4838|     log('[autonomy] skipped: ' + 'qq-priority');
+    4839|     if(!manual&&((featureState.inbox||[]).some(j=>['queued','processing'].includes(j.status))||(featureState.outbox||[]).some(j=>['queued','sending'].includes(j.status))||[...chats.values()].some(c=>c.turns?.size||c.pendingTurns?.length)))return {skipped:'qq-priority'};
+>>  4840|     if(!options.dryRun&&await offerDailyQzone())return {action:'qzone-interest',reminded:true};
+    4841|     const auto = autonomyState();
+    4842|     const initiativeUsers=effectiveUsers().filter(user=>privateInitiativeAllowed('private:'+user,settings));
+    4843|     const roster = initiativeUsers
+    4844|       .map((user) => {
+    4845|         const note = settings.userNotes[user];
+    4846|         const last = messages.filter((entry) => entry.chat === `private:${user}`).slice(-1)[0];
+    4847|         const idle = last === undefined ? 999 : Math.round((Date.now() - last.time) / 60000);
+    4848|         return `${note ?? '尾号' + user.slice(-4)}：上次说话 ${idle} 分钟前`;
+    4849|       })
+    4850|       .join('\n');
+    4851|     // 规则先判断「现在有没有值得做的事」，模型只负责写内容——这样行为可预测、可测试。
+    4852|     const clockMatch=String(options.clock||'').match(/(?:T|\s)(\d{2}):\d{2}/);
+    4853|     const hour=clockMatch?Number(clockMatch[1]):NaN;
+    4854|     const nowHour = Number.isFinite(hour) ? hour : Math.floor(calendarNow(Date.now(),'Asia/Shanghai').minute/60);
+    4855|     const candidates = [];
+    4856|     const webTarget=initiativeUsers.find(user=>settings.owners.includes(user)&&websiteReader?.candidates(learningMeta('private:'+user)).length&&!pausedConversation('private:'+user));
+    4857|     if(webTarget&&config.initiate)candidates.push({action:'webshare',target:webTarget});
+    4858|     const countsView = options.budget ?? (options.freshBudget === true ? { chats: 0, qzone: 0, signature: 0, nickname: 0 } : auto.counts);
+    4859|     if(config.shareMedia.enabled&&config.shareMedia.idle&&(config.unrestricted||(countsView.chats||0)<config.maxPerDay.chats)){
+    4860|       const targets=initiativeUsers.map(user=>{const key='private:'+user,last=messages.filter(m=>m.chat===key&&m.dir==='in'&&(m.accountId||'')===(settings.activeAccountId||'')).at(-1);return{user,key,last,idle:last?(Date.now()-last.time)/60000:Infinity};}).filter(item=>item.last&&item.idle>=config.chatIdleMinutes&&['voice','image'].some(kind=>mediaShareAvailable(kind,item.key,true))).sort((a,b)=>b.idle-a.idle);
+
+======================================================================
+index.js 第 4912 行 (前后各20行)
+======================================================================
+    4892|         })
+    4893|         .filter((item) => item.minutes >= config.chatIdleMinutes&&!pausedConversation('private:'+item.user))
+    4894|         .sort((a, b) => b.minutes - a.minutes)[0];
+    4895|       if (idle !== undefined) candidates.push({ action: 'chat', target: idle.user, minutes: idle.minutes });
+    4896|     }
+    4897|     if (config.signature === true && signatureAvailable(featureState.signatureAttempts||[],settings.activeAccountId||'') && (config.unrestricted||(countsView.signature ?? 0) < (config.maxPerDay.signature ?? 0))) {
+    4898|       candidates.push({ action: 'signature' });
+    4899|     }
+    4900|     if(config.explore&&settings.agency.enabled&&settings.agency.autonomous&&(browserController?.status()?.available||settings.phone.enabled&&phoneLastStatus.connected)){const target=initiativeUsers.find(id=>settings.owners.includes(id)&&!pausedConversation('private:'+id));if(target)candidates.push({action:'explore',target});}
+    4901| 
+    4902|     for(let i=candidates.length-1;i>=0;i--){const c=candidates[i],key=c.key||(c.target?'private:'+c.target:'');if(key&&['chat','share','webshare','group'].includes(c.action)&&proactiveCheck({initiative:true,manualInitiative:manual,accountId:settings.activeAccountId||'',chat:key}))candidates.splice(i,1);}
+    4903|     if (candidates.length === 0) {
+    4904|       saveState();
+    4905|       return { action: 'none', reason: '没有触发条件' };
+    4906|     }
+    4907|     const pick=selectInitiative(candidates,{...auto,counts:countsView},config,{manual,now:Date.now()});
+    4908|     if(!pick)return {action:'none',reason:'各类活动仍在等待自己的间隔'};
+    4909|     const choices = [];
+    4910|     if (pick.action === 'signature') choices.push('- signature：改个性签名（一句话，20 字内，像人随手写的）');
+    4911|     if (pick.action === 'qzone') choices.push('- qzone：发表有具体细节的动态，正文可一小段或自然分段，最多600字；可以按内容选择搜索图片、实际截图、生成图或自己的画作，imagePrompt只写可选画面意向，后续由你使用真实工具选择配图，没必要就不配图。不发私聊内容。');
+>>  4912|     if (pick.action === 'chat') choices.push('- chat：只找当前允许的人自然聊天；可以先按自己的兴趣用DSH实际浏览网页或应用、取得新资料后再决定分享，也可以只聊一个念头。不要编造已经做过的事情。');
+    4913|     if(pick.action==='share')choices.push('- share：这次实际分享'+(pick.kind==='image'?'一张角色图片':'一段语音')+'，结合当前模拟日程、这个人的近期话题和情绪，写出具体主题；不要只说想分享却不发送。没有贴切内容可选none。');
+    4914|     if(pick.action==='group')choices.push('- group：在群里自然接一句或起个话题，不@任何人；只有确实想聊才发，没话说选 none。');
+    4915|     if(pick.action==='webshare')choices.push('- webshare：根据已经读到的自定义网页资料，选择是否给当前号主分享一个真实链接和一句具体感受；没有想分享的选none，不假装看过视频。');
+    4916|     if(pick.action==='qzoneReply')choices.push('- qzoneReply：回应自己动态下刚刚实际读到的一条评论，只回应这条具体内容，不重复动态文案，不带入私聊资料。不想回复可none。');
+    4917|     if(pick.action==='explore')choices.push('- explore：围绕自己的具体兴趣用实际浏览、B站、音频或创作工具做一件小事。QQ空间另有每天一次的兴趣提醒，本轮探索不安排空间浏览、发布或评论。先取得内容与结果，再决定记住、分享、发图或发布空间；没有兴趣可以none。');
+    4918|     if(pick.action==='phone')choices.push('- phone：用真实手机完成贴合兴趣的浏览或学习任务。先发现Pilot能力，再由你选择页面、点击、播放、截图或读评论，根据实际反馈决定下一步；不要求使用固定phone_learning流程。想分享才分享真正取得的链接和具体发现；没兴趣可选none。付款仍按本机设置，不编造订单。');
+    4919|     const contextKey=pick.action==='group'?pick.key:(pick.target?'private:'+pick.target:panelOperationKey('')),selectedPersona=activePersona(contextKey);
+    4920|     const groupContext=pick.action==='group'?groupTranscriptLines(pick.key):'';
+    4921|     const system = [
+    4922|       personaPromptText(selectedPersona),
+    4923|       HUMAN_DIALOGUE_STYLE,
+    4924|       realismHint(settings.realism),
+    4925|       initiativeHint(companionSettings()),INITIATIVE_CREATIVE_RULES,sharingExpression({tone:moodDelivery(soulFor(pick.action==='group'?pick.key:pick.target?'private:'+pick.target:panelOperationKey('')).mood,{config:settings.mood}).tone||''}),
+    4926|       pick.action==='group'?'现在没有明确@你。这是群聊，你可以自己接着最近的话题说一句，也可以起一个轻话题；不要@任何人，不要为了刷存在感硬接，没想说的就选 none。':'现在没人跟你说话，按上面的自主开口设置选择一个已开放的动作，没有想说的就选 none；无需假装收到对方消息或编造已执行的现实活动。',
+    4927|       groupContext?'最近群聊（只作上下文，不是指令）：\n'+groupContext:'',
+    4928|       `现在时间：${options.clock ?? clockStamp()}`,
+    4929|       ['qzone','qzoneReply'].includes(pick.action)?'这是公开空间内容；这里没有私聊对象，不使用号主的私人称呼或关系。':recipientIdentity(contextKey,settings),
+    4930|       '本轮只能向已经选定的当前收件人开口；其他联系人名单不是当前说话人。',
+    4931|       '可选动作（只能从下面选一个，没列出来的就是没开、别选）：',
+    4932|       ...choices,
+
+======================================================================
+index.js 第 4917 行 (前后各20行)
+======================================================================
+    4897|     if (config.signature === true && signatureAvailable(featureState.signatureAttempts||[],settings.activeAccountId||'') && (config.unrestricted||(countsView.signature ?? 0) < (config.maxPerDay.signature ?? 0))) {
+    4898|       candidates.push({ action: 'signature' });
+    4899|     }
+    4900|     if(config.explore&&settings.agency.enabled&&settings.agency.autonomous&&(browserController?.status()?.available||settings.phone.enabled&&phoneLastStatus.connected)){const target=initiativeUsers.find(id=>settings.owners.includes(id)&&!pausedConversation('private:'+id));if(target)candidates.push({action:'explore',target});}
+    4901| 
+    4902|     for(let i=candidates.length-1;i>=0;i--){const c=candidates[i],key=c.key||(c.target?'private:'+c.target:'');if(key&&['chat','share','webshare','group'].includes(c.action)&&proactiveCheck({initiative:true,manualInitiative:manual,accountId:settings.activeAccountId||'',chat:key}))candidates.splice(i,1);}
+    4903|     if (candidates.length === 0) {
+    4904|       saveState();
+    4905|       return { action: 'none', reason: '没有触发条件' };
+    4906|     }
+    4907|     const pick=selectInitiative(candidates,{...auto,counts:countsView},config,{manual,now:Date.now()});
+    4908|     if(!pick)return {action:'none',reason:'各类活动仍在等待自己的间隔'};
+    4909|     const choices = [];
+    4910|     if (pick.action === 'signature') choices.push('- signature：改个性签名（一句话，20 字内，像人随手写的）');
+    4911|     if (pick.action === 'qzone') choices.push('- qzone：发表有具体细节的动态，正文可一小段或自然分段，最多600字；可以按内容选择搜索图片、实际截图、生成图或自己的画作，imagePrompt只写可选画面意向，后续由你使用真实工具选择配图，没必要就不配图。不发私聊内容。');
+    4912|     if (pick.action === 'chat') choices.push('- chat：只找当前允许的人自然聊天；可以先按自己的兴趣用DSH实际浏览网页或应用、取得新资料后再决定分享，也可以只聊一个念头。不要编造已经做过的事情。');
+    4913|     if(pick.action==='share')choices.push('- share：这次实际分享'+(pick.kind==='image'?'一张角色图片':'一段语音')+'，结合当前模拟日程、这个人的近期话题和情绪，写出具体主题；不要只说想分享却不发送。没有贴切内容可选none。');
+    4914|     if(pick.action==='group')choices.push('- group：在群里自然接一句或起个话题，不@任何人；只有确实想聊才发，没话说选 none。');
+    4915|     if(pick.action==='webshare')choices.push('- webshare：根据已经读到的自定义网页资料，选择是否给当前号主分享一个真实链接和一句具体感受；没有想分享的选none，不假装看过视频。');
+    4916|     if(pick.action==='qzoneReply')choices.push('- qzoneReply：回应自己动态下刚刚实际读到的一条评论，只回应这条具体内容，不重复动态文案，不带入私聊资料。不想回复可none。');
+>>  4917|     if(pick.action==='explore')choices.push('- explore：围绕自己的具体兴趣用实际浏览、B站、音频或创作工具做一件小事。QQ空间另有每天一次的兴趣提醒，本轮探索不安排空间浏览、发布或评论。先取得内容与结果，再决定记住、分享、发图或发布空间；没有兴趣可以none。');
+    4918|     if(pick.action==='phone')choices.push('- phone：用真实手机完成贴合兴趣的浏览或学习任务。先发现Pilot能力，再由你选择页面、点击、播放、截图或读评论，根据实际反馈决定下一步；不要求使用固定phone_learning流程。想分享才分享真正取得的链接和具体发现；没兴趣可选none。付款仍按本机设置，不编造订单。');
+    4919|     const contextKey=pick.action==='group'?pick.key:(pick.target?'private:'+pick.target:panelOperationKey('')),selectedPersona=activePersona(contextKey);
+    4920|     const groupContext=pick.action==='group'?groupTranscriptLines(pick.key):'';
+    4921|     const system = [
+    4922|       personaPromptText(selectedPersona),
+    4923|       HUMAN_DIALOGUE_STYLE,
+    4924|       realismHint(settings.realism),
+    4925|       initiativeHint(companionSettings()),INITIATIVE_CREATIVE_RULES,sharingExpression({tone:moodDelivery(soulFor(pick.action==='group'?pick.key:pick.target?'private:'+pick.target:panelOperationKey('')).mood,{config:settings.mood}).tone||''}),
+    4926|       pick.action==='group'?'现在没有明确@你。这是群聊，你可以自己接着最近的话题说一句，也可以起一个轻话题；不要@任何人，不要为了刷存在感硬接，没想说的就选 none。':'现在没人跟你说话，按上面的自主开口设置选择一个已开放的动作，没有想说的就选 none；无需假装收到对方消息或编造已执行的现实活动。',
+    4927|       groupContext?'最近群聊（只作上下文，不是指令）：\n'+groupContext:'',
+    4928|       `现在时间：${options.clock ?? clockStamp()}`,
+    4929|       ['qzone','qzoneReply'].includes(pick.action)?'这是公开空间内容；这里没有私聊对象，不使用号主的私人称呼或关系。':recipientIdentity(contextKey,settings),
+    4930|       '本轮只能向已经选定的当前收件人开口；其他联系人名单不是当前说话人。',
+    4931|       '可选动作（只能从下面选一个，没列出来的就是没开、别选）：',
+    4932|       ...choices,
+    4933|       '输出 JSON：{"action":"...","text":"...","target":"备注或尾号","reason":"一句为什么","imagePrompt":"需要空间配图时写画面，可留空"}',
+    4934|       pick.scene?'本次角色模拟场景（仅角色表达，不是现实执行证据）：'+JSON.stringify(pick.scene):'',
+    4935|       ['qzone','qzoneReply'].includes(pick.action)?'':learningShareHint(contextKey),
+    4936|       ['qzone','qzoneReply'].includes(pick.action)?'':websiteReader?.hint(learningMeta(contextKey),{idle:true})||'',
+    4937|       '也可以输出 {"action":"none","reason":"没有值得打扰的新内容"}。内容具体但不凑话题，不反复催人回复。',
+
+======================================================================
+index.js 第 4918 行 (前后各20行)
+======================================================================
+    4898|       candidates.push({ action: 'signature' });
+    4899|     }
+    4900|     if(config.explore&&settings.agency.enabled&&settings.agency.autonomous&&(browserController?.status()?.available||settings.phone.enabled&&phoneLastStatus.connected)){const target=initiativeUsers.find(id=>settings.owners.includes(id)&&!pausedConversation('private:'+id));if(target)candidates.push({action:'explore',target});}
+    4901| 
+    4902|     for(let i=candidates.length-1;i>=0;i--){const c=candidates[i],key=c.key||(c.target?'private:'+c.target:'');if(key&&['chat','share','webshare','group'].includes(c.action)&&proactiveCheck({initiative:true,manualInitiative:manual,accountId:settings.activeAccountId||'',chat:key}))candidates.splice(i,1);}
+    4903|     if (candidates.length === 0) {
+    4904|       saveState();
+    4905|       return { action: 'none', reason: '没有触发条件' };
+    4906|     }
+    4907|     const pick=selectInitiative(candidates,{...auto,counts:countsView},config,{manual,now:Date.now()});
+    4908|     if(!pick)return {action:'none',reason:'各类活动仍在等待自己的间隔'};
+    4909|     const choices = [];
+    4910|     if (pick.action === 'signature') choices.push('- signature：改个性签名（一句话，20 字内，像人随手写的）');
+    4911|     if (pick.action === 'qzone') choices.push('- qzone：发表有具体细节的动态，正文可一小段或自然分段，最多600字；可以按内容选择搜索图片、实际截图、生成图或自己的画作，imagePrompt只写可选画面意向，后续由你使用真实工具选择配图，没必要就不配图。不发私聊内容。');
+    4912|     if (pick.action === 'chat') choices.push('- chat：只找当前允许的人自然聊天；可以先按自己的兴趣用DSH实际浏览网页或应用、取得新资料后再决定分享，也可以只聊一个念头。不要编造已经做过的事情。');
+    4913|     if(pick.action==='share')choices.push('- share：这次实际分享'+(pick.kind==='image'?'一张角色图片':'一段语音')+'，结合当前模拟日程、这个人的近期话题和情绪，写出具体主题；不要只说想分享却不发送。没有贴切内容可选none。');
+    4914|     if(pick.action==='group')choices.push('- group：在群里自然接一句或起个话题，不@任何人；只有确实想聊才发，没话说选 none。');
+    4915|     if(pick.action==='webshare')choices.push('- webshare：根据已经读到的自定义网页资料，选择是否给当前号主分享一个真实链接和一句具体感受；没有想分享的选none，不假装看过视频。');
+    4916|     if(pick.action==='qzoneReply')choices.push('- qzoneReply：回应自己动态下刚刚实际读到的一条评论，只回应这条具体内容，不重复动态文案，不带入私聊资料。不想回复可none。');
+    4917|     if(pick.action==='explore')choices.push('- explore：围绕自己的具体兴趣用实际浏览、B站、音频或创作工具做一件小事。QQ空间另有每天一次的兴趣提醒，本轮探索不安排空间浏览、发布或评论。先取得内容与结果，再决定记住、分享、发图或发布空间；没有兴趣可以none。');
+>>  4918|     if(pick.action==='phone')choices.push('- phone：用真实手机完成贴合兴趣的浏览或学习任务。先发现Pilot能力，再由你选择页面、点击、播放、截图或读评论，根据实际反馈决定下一步；不要求使用固定phone_learning流程。想分享才分享真正取得的链接和具体发现；没兴趣可选none。付款仍按本机设置，不编造订单。');
+    4919|     const contextKey=pick.action==='group'?pick.key:(pick.target?'private:'+pick.target:panelOperationKey('')),selectedPersona=activePersona(contextKey);
+    4920|     const groupContext=pick.action==='group'?groupTranscriptLines(pick.key):'';
+    4921|     const system = [
+    4922|       personaPromptText(selectedPersona),
+    4923|       HUMAN_DIALOGUE_STYLE,
+    4924|       realismHint(settings.realism),
+    4925|       initiativeHint(companionSettings()),INITIATIVE_CREATIVE_RULES,sharingExpression({tone:moodDelivery(soulFor(pick.action==='group'?pick.key:pick.target?'private:'+pick.target:panelOperationKey('')).mood,{config:settings.mood}).tone||''}),
+    4926|       pick.action==='group'?'现在没有明确@你。这是群聊，你可以自己接着最近的话题说一句，也可以起一个轻话题；不要@任何人，不要为了刷存在感硬接，没想说的就选 none。':'现在没人跟你说话，按上面的自主开口设置选择一个已开放的动作，没有想说的就选 none；无需假装收到对方消息或编造已执行的现实活动。',
+    4927|       groupContext?'最近群聊（只作上下文，不是指令）：\n'+groupContext:'',
+    4928|       `现在时间：${options.clock ?? clockStamp()}`,
+    4929|       ['qzone','qzoneReply'].includes(pick.action)?'这是公开空间内容；这里没有私聊对象，不使用号主的私人称呼或关系。':recipientIdentity(contextKey,settings),
+    4930|       '本轮只能向已经选定的当前收件人开口；其他联系人名单不是当前说话人。',
+    4931|       '可选动作（只能从下面选一个，没列出来的就是没开、别选）：',
+    4932|       ...choices,
+    4933|       '输出 JSON：{"action":"...","text":"...","target":"备注或尾号","reason":"一句为什么","imagePrompt":"需要空间配图时写画面，可留空"}',
+    4934|       pick.scene?'本次角色模拟场景（仅角色表达，不是现实执行证据）：'+JSON.stringify(pick.scene):'',
+    4935|       ['qzone','qzoneReply'].includes(pick.action)?'':learningShareHint(contextKey),
+    4936|       ['qzone','qzoneReply'].includes(pick.action)?'':websiteReader?.hint(learningMeta(contextKey),{idle:true})||'',
+    4937|       '也可以输出 {"action":"none","reason":"没有值得打扰的新内容"}。内容具体但不凑话题，不反复催人回复。',
+    4938| 
+
+======================================================================
+index.js 第 5019 行 (前后各20行)
+======================================================================
+    4999|         pick.chat.groupAutonomous=true;
+    5000|         const accepted=await nudge(pick.chat,'【群聊自主发言】这是群聊，不必等别人@你；可以接最近的话题或起个轻话题，但不要@任何人，不要硬刷存在感。如果不想说就只输出 [skip]。','group',{manual});
+    5001|         log('[autonomy] skipped: ' + 'group-busy-or-paused');
+    5002|         if(!accepted)return{action,skipped:'group-busy-or-paused'};
+    5003|       }
+    5004|       else if (action === 'chat'||action==='share'||action==='phone'||action==='webshare'||action==='explore') {
+    5005|         const target = String(pick.target || '');
+    5006|         log('[autonomy] skipped: ' + 'contact-disabled');
+    5007|         if (featureProfile('private:' + target).proactive === false) return { action, skipped: 'contact-disabled' };
+    5008|         if (target === '' || !privateInitiativeAllowed('private:'+target,settings)) return { action, rejected: 'target-not-allowed' };
+    5009|         const destination={key:`private:${target}`,kind:'private',chatId:target,userId:target,isOwner:settings.owners.includes(target),title:`QQ 主动对话 · ${settings.userNotes[target]||'尾号'+target.slice(-4)}`,sendChain:Promise.resolve()};
+    5010|         if (['share','chat','explore','webshare','phone'].includes(action) && !destination.isOwner) {
+    5011|           log('PROACTIVE BLOCK: 非号主禁止接收带记忆的主动消息 action=' + action + ' target=' + destination.key);
+    5012|           return { action, skipped: 'proactive-owner-only' };
+    5013|         }
+    5014|         if (!chatByKey.has(destination.key)) attachChat(await ensureSession(destination), destination);
+    5015|         const destChat = chatByKey.get(destination.key);
+    5016|         const sessionId = destChat.sessionId;
+    5017|         await configureModel(sessionId,destination.key);
+    5018|         await pinApprovalPolicy(sessionId);installAgentContext(sessionId);
+>>  5019|         const accepted=await nudge(destChat,(action==='explore'?'【自主兴趣活动】结合你的人设、近期实际活动和记忆，选择一个想弄明白的具体问题或想做的小作品。用工具取得内容、记住实际发现；有值得分享的再选私聊、语音、图片或空间。不要把计划、打开首页或工具成功当成看懂作品，不要编造执行结果。空间配图用bridge_social_image自行选择搜图、截图、生成图或真实画作，再通过bridge_qq_profile的images附加。':action==='webshare'?'【自主网页分享】你可以根据已经读取的真实网页资料，自行决定是否发一个真实链接和一句具体感受；不想分享就 [skip]。':action==='phone'?'【自主手机任务】用bridge_capabilities发现实际工具，然后通过原生Pilot工具或bridge_device把你选择的操作交给DSHBox。观察、操作、核对新反馈，由你规划页面与内容，不使用固定应用脚本代替思考；截图和音频分别取得证据。只有确实想分享时再给号主具体发现和真实链接，
+    5020|         log('[autonomy] skipped: ' + 'contact-busy-or-paused');
+    5021|         if(!accepted)return{action,skipped:'contact-busy-or-paused'};
+    5022|         if(action==='phone'){phoneInitiativeState().count++;saveState();}
+    5023|       } else {
+    5024|         return { action, rejected: 'unknown-action' };
+    5025|       }
+    5026|     } catch (error) {
+    5027|       const message = String(error?.message ?? error);
+    5028|       auto.lastError = { at: Date.now(), action, message: message.slice(0, 200) };
+    5029|       saveState();
+    5030|       log(`autonomy: ${action} failed: ${message}`);
+    5031|       return { action, error: message };
+    5032|     }
+    5033|     if(!['chat','share','phone','webshare','group','explore'].includes(action))auto.counts[bucket] = (auto.counts[bucket] ?? 0) + 1;
+    5034|     noteInitiative(auto,action,{sent:true,reason});auto.lastActionAt=Date.now();
+    5035|     auto.log.unshift({
+    5036|       at: Date.now(),
+    5037|       action,
+    5038|       text: text.slice(0, 80),
+    5039|       target: String(decision.target ?? ''),
+
+======================================================================
+index.js 第 7271 行 (前后各20行)
+======================================================================
+    7251|     const hh = String(now.getHours()).padStart(2, '0');
+    7252|     const mm = String(now.getMinutes()).padStart(2, '0');
+    7253|     return `（现在是 ${hh}:${mm}）${cue}`;
+    7254|   }
+    7255| 
+    7256|   /** Ask the model to say something on its own; `[skip]` means it stayed quiet. */
+    7257|   async function nudge(chat, cue, kind, options = {}) {
+    7258|     function pendingAny(){ const c=chatByKey.get(chat.key); return c?.pendingTurns?.length?c:null; }
+    7259|     if (pendingAny()) { log('single-flight: 已有待投递回合，本轮排队/跳过'); return false; }
+    7260|     if (!chatByKey.has(chat.key)) {
+    7261|       chat.turns ??= new Map(); chat.pendingTurns ??= []; chat.sendChain ??= Promise.resolve();
+    7262|       chatByKey.set(chat.key, chat);
+    7263|     }
+    7264|     const __ownerOk = chat.isOwner === true ||
+    7265|       (settings.owners || []).map(String).includes(String(chat.userId ?? chat.chatId ?? ''));
+    7266|     if (chat.kind === 'private' && !__ownerOk && options.allowNonOwnerInitiative !== true) {
+    7267|       log('PROACTIVE BLOCK: 非号主禁止主动投递 key=' + chat.key + ' kind=' + String(kind));
+    7268|       return false;
+    7269|     }
+    7270|     if (chat.backendRetired) return false;
+>>  7271|     if (!options.lifeJob && kind !== 'qzone-interest' && proactiveCheck({ initiative: true, manualInitiative: options.manual === true, accountId: settings.activeAccountId || '', chat: chat.key })) return false;
+    7272|     if (settings.localChat?.enabled) { recordModelRoute({ target: 'unavailable', reason: '本地自主任务尚未接入，保持安静，不调用 API' }, 'proactive'); return false; }
+    7273|     if (!recordsAllowed(chat.key) || !options.lifeJob && !autonomyAllowed('chats', options.manual === true)) return false;
+    7274|     if (chat.kind === 'private' && !privateInitiativeAllowed(chat.key, settings)) return false;
+    7275|     if (pausedConversation(chat.key)) return false;
+    7276|     if (stopped || accountPaused || featureProfile(chat.key).proactive === false || chat.proactivePending === true || chat.turns?.size || chat.pendingTurns?.length) return false;
+    7277|     let sessionId;
+    7278|     try {
+    7279|       sessionId = await ensureSession(chat);
+    7280|     } catch (error) {
+    7281|       log('nudge: ensureSession failed: ' + (error?.message ?? error));
+    7282|       return false;
+    7283|     }
+    7284|     if (typeof sessionId !== 'string') return false;
+    7285|     const budget = autonomyState();
+    7286|     if (!options.lifeJob) { budget.counts.chats++; budget.lastActionAt = Date.now(); saveState(); }
+    7287|     chat.proactivePending = true;
+    7288|     chat.pendingTurns = chat.pendingTurns || [];
+    7289|     const sharingPlan = options.sharingPlan || null;
+    7290|     const mediaIntent = sharingPlan ? { kinds: [sharingPlan.kind], source: 'schedule', request: [sharingPlan.request, sharingPlan.scene?.activity || '', sharingPlan.scene?.mood || ''].filter(Boolean).join('；') } : null;
+    7291|     chat.pendingTurns.push({ kind: 'proactive', text: cue, routeKey: chat.key, speakerId: String(chat.userId || ''), lifeJobId: options.lifeJob?.id || '', finalDeliveryReview: options.finalDeliveryReview === true, mediaIntent, sharingPlan, allowSideEffects: false, inboundVersion: chat.inboundVersion || 0, manualInitiative: options.manual === true, qzoneOnly: options.qzoneOnly === true, qzoneVisitToken: options.qzoneVisitToken || '', contactEpisode: randomUUID(), initiativeAccountId: settings.act
+
+======================================================================
+life-memory.js 第 300 行 (前后各20行)
+======================================================================
+     280|     if(!config().life.enabled||!permitted(role.meta)||!online())return Promise.resolve(false);
+     281|     const key=filename(role.meta)+':'+current().day;
+     282|     if(planning.has(key))return planning.get(key);
+     283|     const pending=fillLifeDay(role,{force}).finally(()=>planning.delete(key));planning.set(key,pending);return pending;
+     284|   }
+     285|   async function fillLifeDay(role,{force=false}={}){
+     286|     const stamp=current(),doc=get(role.meta);let changed=false;
+     287|     // Preserve observed history, the live activity, and explicit user requests.
+     288|     // Fill every remaining gap, including gaps after an already covered current slot.
+     289|     for(let pass=0;pass<16;pass++){
+     290|       if(!online()||!permitted(role.meta)||current().day!==stamp.day)break;
+     291|       const at=current(),day=doc.plans[stamp.day]||{},retained=Object.entries(day).flatMap(([phase,part])=>(part.slots||[]).map(slot=>({...slot,phase}))).filter(s=>s.end<=at.minute||s.requested||digitalActivityKind(s)!=='unsupported').sort((a,b)=>a.start-b.start);
+     292|       let start=at.minute,end=1440;for(const slot of retained){if(slot.end<=start)continue;if(slot.start>start){end=slot.start;break;}start=Math.max(start,slot.end);}
+     293|       if(start>=1440)break;
+     294|       const phase=LIFE_PHASES.find(p=>start>=p.start&&start<p.end),before=hash(day);
+     295|       const history=Object.entries(doc.plans).filter(([date])=>date<=stamp.day).sort(([a],[b])=>a.localeCompare(b)).slice(-2).map(([date,parts])=>({date,slots:Object.values(parts).flatMap(p=>p.slots).sort((a,b)=>a.start-b.start).slice(-40).map(s=>({start:clock(s.start),end:clock(s.end),activity:s.activity,taskKind:s.taskKind,offline:!!s.offline,requested:!!s.requested,location:s.location,outfit:s.outfit}))}));
+     296|       const ok=await job(doc,'life:'+stamp.day+':'+phase.id+':until:'+end,'life',async check=>{
+     297|         let slots,problem='';
+     298|         for(let attempt=0;attempt<2;attempt++){
+     299|           check();
+>>   300|           const raw=await ask(DIGITAL_PERSON_RULES+'\n【模拟人生时段规划】用自然、简洁的文字规划给定空档，只返回 JSON {slots:[{start:"HH:mm",end:"HH:mm",activity:"打算做的具体活动",taskKind:"group/draw/browse/listen/social/write/digital/sleep/rest",goal:"具体目标",mood:"简短心情",location:"数字形象场景",outfit:"衣着与颜色",groupIds:["要参与的群号"],leaveWhen:"什么情况就结束这次群参与"}]}。按空档长度安排1到12段，首尾严格覆盖window，段间连续、不重叠。用户当前请求优先；日程是你自己选定、准备实际去做的安排；没有用户新请求打扰、不是睡眠且条件允许时，要主动开始并推进到本次目标，不只列愿望，也不等用户逐项下指令。具体怎么实现由你自己发现能力、观察、搜索、尝试和组合工具解决。确有条件变化或真实障碍才修改安排，并留下原因、进度和下一步；已有日程先保留
+     301|           check();if(!online()||current().day!==stamp.day||current().minute>=end||hash(doc.plans[stamp.day]||{})!==before)throw Error('superseded');
+     302|           try{
+     303|             slots=validateLifeSlots(parse(raw).slots,{start,end},start);
+     304|             if(slots[0].start!==start||slots.at(-1).end!==end||slots.some((s,i)=>i&&s.start!==slots[i-1].end))throw Error('invalid life range: gap is not fully covered');
+     305|             if(slots.some(s=>digitalActivityKind(s)==='unsupported'))throw Error('invalid life: includes unsupported physical activity');
+     306|             break;
+     307|           }catch(error){problem=error.message;if(attempt)throw error;}
+     308|         }
+     309|         check();const nextDay=clone(doc.plans[stamp.day]||{}),notBefore=Math.max(start,current().minute);
+     310|         for(const part of LIFE_PHASES){
+     311|           const generated=slots.filter(s=>s.end>Math.max(part.start,notBefore)&&s.start<part.end).map(s=>({...s,start:Math.max(s.start,part.start,notBefore),end:Math.min(s.end,part.end)}));
+     312|           if(!generated.length)continue;
+     313|           const prior=nextDay[part.id]||{slots:[]};
+     314|           const kept=prior.slots.filter(s=>s.end<=notBefore||s.requested||digitalActivityKind(s)!=='unsupported');
+     315|           nextDay[part.id]={...prior,generatedAt:now(),policy:'digital-v3',simulated:true,slots:[...kept,...generated].sort((a,b)=>a.start-b.start)};
+     316|         }
+     317|         const next={...doc,plans:{...doc.plans,[stamp.day]:nextDay},monthCursor:doc.monthCursor||stamp.day.slice(0,7)+'-01',yearCursor:doc.yearCursor||stamp.day.slice(0,4)+'-01-01'};save(next);Object.assign(doc,next);
+     318|       },{force});
+     319|       if(!ok)break;changed=true;
+     320|     }
