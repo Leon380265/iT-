@@ -1,0 +1,61 @@
+============================================================
+Watchdog 终审修正批次 · 最终测试目录核验清单
+批次目录：watchdog-round5-patch-correction-20261130
+核验日期：2026-11-30
+============================================================
+
+一、tests/ 子目录六份文件逐项回读结果
+------------------------------------------------------------
+[tests/test-protection.mjs]
+  HTTP 状态 : 200
+  大小(B)   : 本地 6941 / 远端 6941
+  MD5       : 194E9D0B1F10FECC97D457147EE1A308
+  SHA256    : 19B13C8259C5B4CD0B0DB689051A2D76865D387D68C5822ADADE99F42914212F
+  结论      : MATCH
+
+[tests/static-check.mjs]
+  HTTP 状态 : 200
+  大小(B)   : 本地 5279 / 远端 5279
+  MD5       : 2D02385D7AB748664A1A3F6B40F9328E
+  SHA256    : DA7A96EB9BCC9DB809B6790351C69AB3BF0F7DA5BA752FF3B949A39B486069AA
+  结论      : MATCH
+
+[tests/test-rawhost-release.mjs]
+  HTTP 状态 : 200
+  大小(B)   : 本地 7564 / 远端 7564
+  MD5       : 799DA63D798D8C410E1CE12EB2032D9E
+  SHA256    : F490F0B151BC094E319A171932DCE74ECBB0D5A745ACC1FB99787D59DF8346F9
+  结论      : MATCH
+
+[tests/protection-queue-results.json]
+  HTTP 状态 : 200
+  大小(B)   : 本地 2555 / 远端 2555
+  MD5       : E79C71D033A41802A4FD810D5E3A11B7
+  SHA256    : 308669DCE74E92BF783CEDAD27F2DF9908284AAB249292F9DCB31346B070379C
+  结论      : MATCH
+
+[tests/static-check-results.json]
+  HTTP 状态 : 200
+  大小(B)   : 本地 3444 / 远端 3444
+  MD5       : F442706B0A04DDB6801897DB8B770C5D
+  SHA256    : 42C8380235C20BBCC547F9B9B3DFFDBD157BFD3A02AD9E7AC91D6C1719882E82
+  结论      : MATCH
+
+[tests/rawhost-release-results.json]
+  HTTP 状态 : 200
+  大小(B)   : 本地 2107 / 远端 2107
+  MD5       : D6230164FCABBB8EF6F468EF81D5BED8
+  SHA256    : EAC8677FFE83A0AB11571842BA4E5DCB6ADB2B38FD9CAD3914CA5DB90A519C5B
+  结论      : MATCH
+
+二、逐项结论汇总
+------------------------------------------------------------
+  测试文件总数：6
+  MATCH：6
+  MISMATCH：0
+
+三、边界确认
+------------------------------------------------------------
+  - 未修改 index.js、agent-capabilities.js 或其他生产源码。
+  - 未覆盖历史留档（implementation 8 份、source-review 7 份完好）。
+  - 未启动小鱼、未部署、未运行生产任务、未改配置。
