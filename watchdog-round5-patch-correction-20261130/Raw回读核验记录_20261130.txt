@@ -1,0 +1,90 @@
+============================================================
+Watchdog 终审修正批次 · Raw 回读核验记录
+批次目录：watchdog-round5-patch-correction-20261130
+核验日期：2026-11-30
+核验方式：GET Raw 逐字节下载，比对本地文件 大小 / MD5 / SHA256
+============================================================
+
+[index.js]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/index.js
+  HTTP      : 200
+  大小(本地/远端) : 955193 / 955193  一致=true
+  MD5 一致  : true  (562417AD8D8FE47C99F4A74281521D61)
+  SHA256 一致: true  (DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA)
+  结论      : MATCH 逐字节一致
+
+[diff-correction-index.js.diff]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/diff-correction-index.js.diff
+  HTTP      : 200
+  大小(本地/远端) : 4032 / 4032  一致=true
+  MD5 一致  : true  (F18916537B517194CF73DF53532A6998)
+  SHA256 一致: true  (515AA3CA1DD7C1C2FB47DCA31AEAB052E01FFB5671013EC1065367EB0BAFB36F)
+  结论      : MATCH 逐字节一致
+
+[修正实施报告_20261130.txt]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/%E4%BF%AE%E6%AD%A3%E5%AE%9E%E6%96%BD%E6%8A%A5%E5%91%8A_20261130.txt
+  HTTP      : 200
+  大小(本地/远端) : 7333 / 7333  一致=true
+  MD5 一致  : true  (638E18E050EA6064F59D602A6EBC8736)
+  SHA256 一致: true  (3A3D0B7295B5893405E514084BDF78E2FA2F63F16B9629494CFED880D7FB7EEB)
+  结论      : MATCH 逐字节一致
+
+[指纹清单_20261130.txt]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/%E6%8C%87%E7%BA%B9%E6%B8%85%E5%8D%95_20261130.txt
+  HTTP      : 200
+  大小(本地/远端) : 2793 / 2793  一致=true
+  MD5 一致  : true  (B0A3797AF08C5C8BA2A2554401A9CA0E)
+  SHA256 一致: true  (74600D212D271C159710D4422435DF598A71080150859D6570BB37218281B7C4)
+  结论      : MATCH 逐字节一致
+
+[tests/test-protection.mjs]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/tests%2Ftest-protection.mjs
+  HTTP      : 200
+  大小(本地/远端) : 6941 / 6941  一致=true
+  MD5 一致  : true  (194E9D0B1F10FECC97D457147EE1A308)
+  SHA256 一致: true  (19B13C8259C5B4CD0B0DB689051A2D76865D387D68C5822ADADE99F42914212F)
+  结论      : MATCH 逐字节一致
+
+[tests/static-check.mjs]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/tests%2Fstatic-check.mjs
+  HTTP      : 200
+  大小(本地/远端) : 5279 / 5279  一致=true
+  MD5 一致  : true  (2D02385D7AB748664A1A3F6B40F9328E)
+  SHA256 一致: true  (DA7A96EB9BCC9DB809B6790351C69AB3BF0F7DA5BA752FF3B949A39B486069AA)
+  结论      : MATCH 逐字节一致
+
+[tests/test-rawhost-release.mjs]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/tests%2Ftest-rawhost-release.mjs
+  HTTP      : 200
+  大小(本地/远端) : 7564 / 7564  一致=true
+  MD5 一致  : true  (799DA63D798D8C410E1CE12EB2032D9E)
+  SHA256 一致: true  (F490F0B151BC094E319A171932DCE74ECBB0D5A745ACC1FB99787D59DF8346F9)
+  结论      : MATCH 逐字节一致
+
+[tests/protection-queue-results.json]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/tests%2Fprotection-queue-results.json
+  HTTP      : 200
+  大小(本地/远端) : 2555 / 2555  一致=true
+  MD5 一致  : true  (E79C71D033A41802A4FD810D5E3A11B7)
+  SHA256 一致: true  (308669DCE74E92BF783CEDAD27F2DF9908284AAB249292F9DCB31346B070379C)
+  结论      : MATCH 逐字节一致
+
+[tests/static-check-results.json]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/tests%2Fstatic-check-results.json
+  HTTP      : 200
+  大小(本地/远端) : 3444 / 3444  一致=true
+  MD5 一致  : true  (F442706B0A04DDB6801897DB8B770C5D)
+  SHA256 一致: true  (42C8380235C20BBCC547F9B9B3DFFDBD157BFD3A02AD9E7AC91D6C1719882E82)
+  结论      : MATCH 逐字节一致
+
+[tests/rawhost-release-results.json]
+  Raw URL   : https://raw.githubusercontent.com/Leon380265/iT-/main/watchdog-round5-patch-correction-20261130/tests%2Frawhost-release-results.json
+  HTTP      : 200
+  大小(本地/远端) : 2107 / 2107  一致=true
+  MD5 一致  : true  (D6230164FCABBB8EF6F468EF81D5BED8)
+  SHA256 一致: true  (EAC8677FFE83A0AB11571842BA4E5DCB6ADB2B38FD9CAD3914CA5DB90A519C5B)
+  结论      : MATCH 逐字节一致
+
+------------------------------------------------------------
+汇总：total=10 match=10 mismatch=0
+总核验结论：全部 Raw 回读 MATCH，本地与远端逐字节一致。
