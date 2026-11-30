@@ -1,0 +1,131 @@
+{
+  "note": "R1 stage2 investigate 上传回读核验记录。API GET contents 与 Raw GET 双路逐字节比对本地最终版。",
+  "repo": "Leon380265/iT-",
+  "branch": "main",
+  "dir": "group-msg-r1-stage2-investigate-20261130",
+  "generatedAt": "2026-11-30T08:01:25.040Z",
+  "files": [
+    {
+      "repo": "r1-stage2-investigate-report-20261130.txt",
+      "bytes": 28863,
+      "md5": "6E23FB78613BD788273CCD69B9B793B7",
+      "sha256": "CEFABEBC9FDC3B5E21F6813346C5AB1EAD9629E5C2C01DF7C99D7F2C7E5066B9",
+      "blob": "d8da8d32cc1ae85655d7fe7400f82df5b5df1bd4",
+      "commit": "14b3813cc34b037d603536fa76f44067ff665734",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/r1-stage2-investigate-report-20261130.txt"
+    },
+    {
+      "repo": "evidence/source-snippets.txt",
+      "bytes": 25319,
+      "md5": "DF8E9AF9ED47B59837C7B3FB84386846",
+      "sha256": "4D4245EDC54E3CAB6BE519CCE383B8E598DA6986E17DF516977FB1636CB93C06",
+      "blob": "1b97c76ab6773ec203b564e577d781581beb102f",
+      "commit": "92a3e1f79c15f9e463ac7d2761baccf5f3174064",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/source-snippets.txt"
+    },
+    {
+      "repo": "evidence/fingerprints.json",
+      "bytes": 5060,
+      "md5": "99A061FF8E2EFE64A66339F9A4BF5A9D",
+      "sha256": "6757AF1A54768991C8E4D2306AE57EA796C20F1DD78A296EFA65AABDDFB03B4E",
+      "blob": "56ca26c228645cb27801869c06cc3f89f5a2103e",
+      "commit": "c5ea06184aaed32d2f86cd5fc3d7ab61110b927a",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/fingerprints.json"
+    },
+    {
+      "repo": "evidence/timeline.json",
+      "bytes": 2847,
+      "md5": "0D0465B627A86BD652CD4E17E7D7D3FD",
+      "sha256": "ADB8701AB814603656618B584F7188677C446A42F234E57FBDD7496F195C2C2A",
+      "blob": "5494905874a0506d4693d3fd0b551122e29b8a10",
+      "commit": "fc5c61dc17f20dc74ee03ecf650e827488410dc5",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/timeline.json"
+    },
+    {
+      "repo": "evidence/turn-records.json",
+      "bytes": 26599,
+      "md5": "9D56809D71D7B0B130CD4F7327A47993",
+      "sha256": "E6F68DB49A59A72FCF860632FE27AF47D06BE79E39881B907AF2F10C1BBEC710",
+      "blob": "4ce5bbf2b6f424567b8a8a9dfba166f5d387b94a",
+      "commit": "9322ba1aa946f0cb4533891e0cd6a8bdab74d655",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/turn-records.json"
+    },
+    {
+      "repo": "evidence/new-log-snippet.txt",
+      "bytes": 6948,
+      "md5": "C7DF979DAB57ED5B68A9434E5FBCE871",
+      "sha256": "037FF68B2C9D80D8ABE41B4CD1FC45176979E75D0AAAB143CD6D8980A004A4FC",
+      "blob": "fedee7527e6ed054efe5547b634b292a1c87f354",
+      "commit": "7036a978057d1b7fc7a2ad9d45420929ddcf9d25",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/new-log-snippet.txt"
+    },
+    {
+      "repo": "evidence/hp-entry-evidence.json",
+      "bytes": 16801,
+      "md5": "E666349AC1DB041BD0F39DF59C265B02",
+      "sha256": "8B51CA3BF9A91277429594C5B9E92A7732CA6A00B74DEB2DD6A46062E3DDD96C",
+      "blob": "bc0dfe3f4917f9ba3e0dd66dd71d75a7046a387c",
+      "commit": "c568e7264d46fd5f45b1922d1b29dedc546030de",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/hp-entry-evidence.json"
+    },
+    {
+      "repo": "evidence/state-diff.json",
+      "bytes": 8481,
+      "md5": "91DA5AE0B9CA69D01D7BC491D26FAEC6",
+      "sha256": "FCD0C08A382FD2FBD2582ACED6178A558B973ED8E2739E5D4F470F00D57FBD12",
+      "blob": "ff1d336c7112720e6ea54d3224c41910cc5acefa",
+      "commit": "622ffbb4ac644edc136414166be28ec66f4a1c3e",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/state-diff.json"
+    },
+    {
+      "repo": "evidence/baseline.json",
+      "bytes": 13207,
+      "md5": "92A1D473489CC971D8607FFF4AD69354",
+      "sha256": "6AA0C0E109A9BB2652E3C3CA96CB464E7F0E5C6FA90B64D57ED4F5307330A9C2",
+      "blob": "6fbe10bb9903baf275afdcaa9aae307642350b96",
+      "commit": "ac68c2f5819e1d916b1e0a4747003c165624904a",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/baseline.json"
+    },
+    {
+      "repo": "evidence/post-test.json",
+      "bytes": 15023,
+      "md5": "358713DABD958850B2A5887E19613ABA",
+      "sha256": "35433629751AF6FD6B2C38A25F26C260BC8D2BA2FBEF51776A5BD12A532E965B",
+      "blob": "6e734076eb4ad3887f8b5c9dc4e17c0371eea43d",
+      "commit": "b13b733d6d4f1fa486576f2a4ecd23b3a48931be",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/post-test.json"
+    },
+    {
+      "repo": "evidence/read-only-scope.txt",
+      "bytes": 2155,
+      "md5": "0F99C48AAA910DA8EE0A76427862D07A",
+      "sha256": "FA66EB86D49C52939AFBA9D7D039196F851EB336E91AA4C2A5BD89AD859DB3BA",
+      "blob": "3bbda615f5b6bfd2ab114dafc608fccc1db424b2",
+      "commit": "c7f23139e6d7da729274f4347bd90daa89705036",
+      "apiEqual": true,
+      "rawEqual": true,
+      "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-investigate-20261130/evidence/read-only-scope.txt"
+    }
+  ],
+  "allApiRawMatch": true
+}
