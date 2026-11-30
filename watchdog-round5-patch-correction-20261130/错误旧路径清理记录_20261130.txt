@@ -1,0 +1,48 @@
+============================================================
+Watchdog 终审修正批次 · 错误旧路径清理记录
+批次目录：watchdog-round5-patch-correction-20261130
+日期：2026-11-30
+============================================================
+
+清理前提：6 份测试文件在新路径 tests/<文件名> 全部 Raw 回读 MATCH
+（大小/MD5/SHA256 逐字节一致）之后，才删除根目录下的旧错误副本。
+旧副本文件名为字面编码形式 tests%2F<文件名>（斜杠被误编码进文件名）。
+
+[旧错误副本] tests%2Ftest-protection.mjs
+  旧 blob sha : 1b3b7ea67f2a6047bbc2abb25b763c1c91daf623
+  删除状态    : HTTP 200  DELETED=true
+  删除 commit : 097c44516ae88dbc8606bba1be24b7bf38eebe12
+
+[旧错误副本] tests%2Fstatic-check.mjs
+  旧 blob sha : dcfd14cd425caf076ba2737045f2a3e58e2a6fec
+  删除状态    : HTTP 200  DELETED=true
+  删除 commit : 05df30c841619eb07f802e015a3320c0a142c4f0
+
+[旧错误副本] tests%2Ftest-rawhost-release.mjs
+  旧 blob sha : 3deb8c0981e7064d52a5e08d353c2af7abf735ff
+  删除状态    : HTTP 200  DELETED=true
+  删除 commit : 1566e783d1c6a07a4e3f7ec00a7aaedee3973d05
+
+[旧错误副本] tests%2Fprotection-queue-results.json
+  旧 blob sha : c1765c76f05b37a51e61c7d0b7805eba7221ac6c
+  删除状态    : HTTP 200  DELETED=true
+  删除 commit : c68ce3e8488bba917d8f3edc62ec36fd9576547f
+
+[旧错误副本] tests%2Fstatic-check-results.json
+  旧 blob sha : ab1402e5d46280e87293b878d91cbb19cddb0e2a
+  删除状态    : HTTP 200  DELETED=true
+  删除 commit : 40c8a520a980b00349a9213f67a3b1c0b3328d79
+
+[旧错误副本] tests%2Frawhost-release-results.json
+  旧 blob sha : 48e942963beb14a3af8b5633fac76d517586e04f
+  删除状态    : HTTP 200  DELETED=true
+  删除 commit : c6a7692bea593c7000e1a28b30dba5674bcba7b3
+
+清理后 Tree 核验：
+  - 根目录下名称含字面 %2F 的怪名 blob 已全部不存在。
+  - 真正的 tests/ 子目录下 6 份文件保留，blob sha 与清理前一致。
+  - index.js、diff、实施报告、指纹清单、交付索引、回读记录未受影响。
+
+历史批次未触碰：
+  watchdog-round5-patch-implementation-20261130/  8 份留档完好
+  watchdog-round5-source-review-20261130/         7 份留档完好
