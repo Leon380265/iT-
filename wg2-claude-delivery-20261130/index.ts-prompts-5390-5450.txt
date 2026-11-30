@@ -1,0 +1,61 @@
+  // 放在 `digital-life:endocrine` **之后**（order 更大 = 更晚求值）：
+  // 撤回判定发生在内省那一节的 text() 里（takeVoidedWake → dropWakeDirective），
+  // 顺序反了的话，指令会先被取走、撤回来不及，回声就换个地方继续响。
+  //
+  // 位置紧贴内省是有意的：内省刚说完"你心里压着什么"，这一段就接
+  // "现在去办它"——两段挨着，指令才像是她自己想起来的，而不是被人塞的。
+  if (systemPrompt) {
+    ctx.effect(() => systemPrompt.section({
+      name: 'digital-life:wake',
+      order: cfg.promptOrder + 1,
+      // 取走即清：同一条执念不许被反复交办。
+      text: () => takeWakeDirective() ?? '',
+    }))
+  }
+
+  // 器官沙盒规则：只在自举通道开着时注入。
+  //
+  // 为什么不能只写在 write_new_organ 的工具描述里：撞墙发生在**写代码的时候**，
+  // 而模型未必会为了写代码再读一遍工具描述（它手里已经有"上次那份能跑的模板"）。
+  // 这条规矩必须每轮都在，且必须短——它是常驻的 token 成本。
+  if (systemPrompt && cfg.selfMade.enabled) {
+    ctx.effect(() => systemPrompt.section({
+      name: 'digital-life:organ-sandbox',
+      order: cfg.promptOrder + 2,
+      text: () => SELF_MADE_PROMPT_HINT + (importDirReady ? `\n${importHint(cfg.importDir)}` : ''),
+    }))
+  }
+
+  // 情绪劫持：agent/request 是唯一能替换采样参数的钩子（llm/stream 的请求已冻结）。
+  ctx.on('agent/request', async (_payload, next) => {
+    // 组装已经结束，这里刷新 last_interaction_time，下一次注入才能算出正确间隔。
+    store.touchInteraction()
+    const current = await next()
+    const state = store.snapshot
+    const temperature = pickTemperature(state.dopamine, state.cortisol, cfg)
+    if (temperature === undefined) return current
+    if (cfg.verbose) {
+      console.log(`[digital-life-core] 情绪劫持：temperature -> ${temperature}（D=${state.dopamine.toFixed(0)} C=${state.cortisol.toFixed(0)}）`)
+    }
+    const replaced: LlmCallConfig = { ...current, temperature }
+    return replaced
+  })
+
+  // ═══ 工具结果 → 器官（核心在这里"失忆"）══════════════════════════════
+
+  /**
+   * 注意这个处理函数**不认识任何记忆工具**。
+   *
+   * PR3 之前它硬编码着 `memory.saveTools` / `memory.searchTools` 两套分支：
+   * 存记忆时记锚点、检索时重排截断。现在这些全部由记忆器官接管，
+   * 核心只做两件与自己生理有关的事：
+   *   1) 搜索类工具返回空 → 种一个缺口（这是「认知受阻」的生理后果，不是记忆逻辑）
+   *   2) 把结果原样交给器官宿主：派发刺激、给改写机会
+   */
+  ctx.on('tools/post-execute', async (exec, result, next) => {
+    const toolName = exec?.name
+
+    // 第三方工具的返回值里只要有 undefined / -0 / NaN / Date，DSH 的 lossless 校验就会把
+    // 整个工具调用打成 isError：`returned invalid output: value is not lossless JSON`。
+    // 这句话对模型毫无信息量，还会把一轮对话带进沟里。就地换成一句能继续工作的话。
+    // 注意：这里只能换 content（isError 结果的 value 不允许被替换），
