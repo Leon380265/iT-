@@ -1,0 +1,256 @@
+{
+  "topDiff": {
+    "features.json": {
+      "before": {
+        "exists": true,
+        "rel": "features.json",
+        "bytes": 2669191,
+        "mtime": "2026-11-30T07:11:03.673Z",
+        "md5": "27E384D0DB630092BA62481ADC8935E3",
+        "sha256": "7E533EFC5B20FD4E0650D43558DC05FEAA94BDA166D12CB86EDF558688C51B23"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 2675974,
+        "md5": "BD934130E5E3484D3BA4F741F97B1A91",
+        "sha256": "40165F602E7E24027F668177749DCEC11F904956E7FA67D87A46A7E84AD556F9"
+      },
+      "changed": true
+    },
+    "state.json": {
+      "before": {
+        "exists": true,
+        "rel": "state.json",
+        "bytes": 73057,
+        "mtime": "2026-11-30T07:10:05.951Z",
+        "md5": "14C847C432F9B5473A72F8CFC78ECDFE",
+        "sha256": "503C034909B13193BDEBC603B36239B2963C97A3A31AA666353FFBBD57D86818"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 74224,
+        "md5": "F6487C45EF76E16D9316FEF6852577F7",
+        "sha256": "A97366A0C3049E469453495911D28A6C6FFA0A56CF66C644F2E87102BB9EE573"
+      },
+      "changed": true
+    },
+    "bridge.log": {
+      "before": {
+        "exists": true,
+        "rel": "bridge.log",
+        "bytes": 336987,
+        "mtime": "2026-11-30T07:11:02.689Z",
+        "md5": "0DA9071AED45FB8C128F1CE8759C5991",
+        "sha256": "F3BA57EDDF203153E5F3DF6E9AF6C3A28A387941E4D74D9721632A6D37C0C9C5"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 343935,
+        "md5": "BBC6EC385A9CB862DD4C60AB47395CB0",
+        "sha256": "B5F5D891F2E6F35EC1800A249B785D5BF9046C7D771E34404B1130331FC1B9F1"
+      },
+      "changed": true
+    },
+    "memories.json": {
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": false
+      },
+      "changed": false
+    },
+    "messages.json": {
+      "before": {
+        "exists": true,
+        "rel": "messages.json",
+        "bytes": 181760,
+        "mtime": "2026-11-30T06:37:12.676Z",
+        "md5": "B417DF429D03D430AF6667013D091790",
+        "sha256": "F527B4330CCEF0C1BA724EE9FF1C192846D4CF392628D25EF457A495A8FA5A35"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 181495,
+        "md5": "F337DDC0D1F668F575AEF32C026466AE",
+        "sha256": "5AB3F9DC7B82B28E7F7509D586009DCB773A54DCFC9386FCB014980E211B8AAC"
+      },
+      "changed": true
+    },
+    "friends.json": {
+      "before": {
+        "exists": true,
+        "rel": "friends.json",
+        "bytes": 389,
+        "mtime": "2026-11-30T07:06:00.308Z",
+        "md5": "731706FA3CCBDCA8024AFA54C023A0FF",
+        "sha256": "B08E07F8476819821CBB1449ED681D323C5A5A0AB177E031BDEC3C7AADD5C976"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 389,
+        "md5": "59CBC6631B70897E1ADE9224546EECD8",
+        "sha256": "AEB806DA8849EE26D9431859935AFA4DDCB45B7DFE250E09E1988EF2B1251D9D"
+      },
+      "changed": true
+    },
+    "settings.json": {
+      "before": {
+        "exists": true,
+        "rel": "settings.json",
+        "bytes": 12868,
+        "mtime": "2026-11-27T11:47:40.760Z",
+        "md5": "56B2F568AEEBC63DFF22A141E94748CF",
+        "sha256": "1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 12868,
+        "md5": "56B2F568AEEBC63DFF22A141E94748CF",
+        "sha256": "1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B"
+      },
+      "changed": false
+    },
+    "life-execution.json": {
+      "before": {
+        "exists": true,
+        "rel": "life-execution.json",
+        "bytes": 269476,
+        "mtime": "2026-11-30T07:11:02.585Z",
+        "md5": "E437CAEF844D5FD615BCAE25FA62915C",
+        "sha256": "84327CC46DB7FF4A079EDA0C513567091133357B3569C51E5FC0C3A8A6B900E0"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 269476,
+        "md5": "E437CAEF844D5FD615BCAE25FA62915C",
+        "sha256": "84327CC46DB7FF4A079EDA0C513567091133357B3569C51E5FC0C3A8A6B900E0"
+      },
+      "changed": false
+    },
+    "usage.json": {
+      "before": {
+        "exists": true,
+        "rel": "usage.json",
+        "bytes": 91,
+        "mtime": "2026-11-30T06:37:04.681Z",
+        "md5": "A5888BE93138B7B1CEA402F0463DEB2A",
+        "sha256": "6FC07489E7F1EA7224F632C6DAC35A9ACE05742A133370B180A3E8299095C6C2"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 90,
+        "md5": "0AB4A2CAE6E0CDD267FF6B9DF7FAC9E1",
+        "sha256": "9B0EC62262378B61BA77812E373920769CC3675179AAF0D588765881890735A9"
+      },
+      "changed": true
+    },
+    "expression-learning.json": {
+      "before": {
+        "exists": true,
+        "rel": "expression-learning.json",
+        "bytes": 13168,
+        "mtime": "2026-11-26T23:41:28.941Z",
+        "md5": "3856888420ADA07C68D4100888C60FA4",
+        "sha256": "5C38E9A6FB2EA83F9312CED5A6D843447B544C2AAEA2F20EDA17D22CB33209EE"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 13168,
+        "md5": "3856888420ADA07C68D4100888C60FA4",
+        "sha256": "5C38E9A6FB2EA83F9312CED5A6D843447B544C2AAEA2F20EDA17D22CB33209EE"
+      },
+      "changed": false
+    },
+    "website-reading.json": {
+      "before": {
+        "exists": true,
+        "rel": "website-reading.json",
+        "bytes": 126018,
+        "mtime": "2026-11-30T06:41:40.762Z",
+        "md5": "F4ED6A275308447679270BCD9F28E776",
+        "sha256": "A30CF1133EB902581183C96DFFA5491383EDBCD7274C8026A5EBF4C5C0FB8420"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 126018,
+        "md5": "F4ED6A275308447679270BCD9F28E776",
+        "sha256": "A30CF1133EB902581183C96DFFA5491383EDBCD7274C8026A5EBF4C5C0FB8420"
+      },
+      "changed": false
+    },
+    "qzone-social.json": {
+      "before": {
+        "exists": true,
+        "rel": "qzone-social.json",
+        "bytes": 442,
+        "mtime": "2026-11-30T04:11:05.436Z",
+        "md5": "C3A962ECA60922ED356E37B0A86085A9",
+        "sha256": "8A4D9C2DCB0D29A4DDFB73355B34255A16FC37FD71D176B3537549C084828688"
+      },
+      "after": {
+        "exists": true,
+        "bytes": 442,
+        "md5": "C3A962ECA60922ED356E37B0A86085A9",
+        "sha256": "8A4D9C2DCB0D29A4DDFB73355B34255A16FC37FD71D176B3537549C084828688"
+      },
+      "changed": false
+    }
+  },
+  "hubDiff": {
+    "217100d05d59f06f6657fe29872f67551bd07a50c7da51de7bf2667ca542ef06.json": {
+      "key": "private:3042249573",
+      "factsBefore": 6,
+      "factsAfter": 6,
+      "lastRecallBefore": {
+        "at": 1795753075817,
+        "method": "本地断词＋同义词＋实体/时间范围检索",
+        "sourceVersion": 2678,
+        "ids": [
+          "be158659f51515669d843294ea4512f42b79de64707f8f6a8b66407a452c27eb",
+          "f663dfbbdd39f51c804b7cdbe992e87988793a6066c0f1e1754815c9d62242b1",
+          "d6d850631ef0671290c183547ed92f5ac5b94e93a3ec5f1f8e28645ef21dabc4",
+          "08c28a7573cab9983e4ba456d16dd87392d7c14896a6723878154e2eb9d5aa96",
+          "db0f5c3b0c0ecc030cc9ab6819138b3d8d17380e1a31c73904b9805e2d8df93b",
+          "ec49185ac7efffb19804d581cc9a0bc4f1dd77543bb4189fd214e23ed9111eb5"
+        ],
+        "scopeCount": 2
+      },
+      "lastRecallAfter": {
+        "at": 1795753075817,
+        "method": "本地断词＋同义词＋实体/时间范围检索",
+        "sourceVersion": 2678,
+        "ids": [
+          "be158659f51515669d843294ea4512f42b79de64707f8f6a8b66407a452c27eb",
+          "f663dfbbdd39f51c804b7cdbe992e87988793a6066c0f1e1754815c9d62242b1",
+          "d6d850631ef0671290c183547ed92f5ac5b94e93a3ec5f1f8e28645ef21dabc4",
+          "08c28a7573cab9983e4ba456d16dd87392d7c14896a6723878154e2eb9d5aa96",
+          "db0f5c3b0c0ecc030cc9ab6819138b3d8d17380e1a31c73904b9805e2d8df93b",
+          "ec49185ac7efffb19804d581cc9a0bc4f1dd77543bb4189fd214e23ed9111eb5"
+        ],
+        "scopeCount": 2
+      },
+      "recallAtChanged": false
+    },
+    "4e5dc76256a45866961d47ca39274282c77ba7f5e5c2d7cf90f454d872281e62.json": {
+      "key": "private:2802653820",
+      "factsBefore": 1,
+      "factsAfter": 1,
+      "lastRecallBefore": {
+        "at": 1794657435359,
+        "method": "本地断词＋同义词＋实体/时间范围检索",
+        "sourceVersion": 3,
+        "ids": [],
+        "scopeCount": 2
+      },
+      "lastRecallAfter": {
+        "at": 1794657435359,
+        "method": "本地断词＋同义词＋实体/时间范围检索",
+        "sourceVersion": 3,
+        "ids": [],
+        "scopeCount": 2
+      },
+      "recallAtChanged": false
+    }
+  }
+}
