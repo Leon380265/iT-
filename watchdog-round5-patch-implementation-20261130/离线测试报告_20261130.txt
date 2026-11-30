@@ -1,0 +1,89 @@
+Watchdog 第一轮正式修复补丁 · 离线测试报告
+================================================
+日期：2026-11-30
+测试约束：未启动小鱼、未运行生产任务、未发起真实 ComfyUI 请求；全部为确定性时间戳 + 模拟 Map 的离线/静态检查。
+测试脚本目录：D:\iT\watchdog-round5-patch-20261130\tests\
+  - test-protection.mjs（保护逻辑 + queue stale 用例）
+  - static-check.mjs（登记收尾 + ComfyUI signal 静态/隔离检查）
+  - protection-queue-results.json / static-check-results.json（机读结果）
+
+一、A. 语法与静态检查
+------------------------------------------------
+  1. node --check index.js：通过
+  2. node --check agent-capabilities.js：通过
+  3. 空白/行尾等价检查：无真实尾随空格、无冲突标记；index.js 全 CRLF、agent-capabilities.js 全 LF，无混合行尾。
+  说明：目标目录非 git 仓库，git diff --check 以备份 vs 改后等价 diff + 逐行核验替代。
+
+二、B. 活跃执行保护逻辑测试（12 项，全部通过）
+------------------------------------------------
+固定基准时间 NOW，保护期 WATCHDOG_EXECUTION_PROTECTION_MS = 20*60*1000。
+
+| 编号 | 场景 | 预期 | 实际 | 结果 |
+|------|------|------|------|------|
+| B1 | API 工具执行 179 秒 | 保护 | true | PASS |
+| B2 | API 工具执行 239 秒 | 保护 | true | PASS |
+| B3 | API 工具执行 15 分钟 | 保护 | true | PASS |
+| B4 | API 工具执行 19 分 59 秒 | 保护 | true | PASS |
+| B5 | API 工具满 20 分钟 | 不再保护 | false | PASS |
+| B6 | 执行 signal 已 aborted | 不保护 | false | PASS |
+| B7 | 本地任务执行 15 分钟 | 保护 | true | PASS |
+| B8 | 本地任务执行 19 分 59 秒 | 保护 | true | PASS |
+| B9 | 本地任务满 20 分钟 | 不再保护 | false | PASS |
+| B10a | 孤立记录超保护期 1 小时 | 不保护 | false | PASS |
+| B10b | 孤立记录超保护期 1 小时 | 记录被回收删除 | 已删除 | PASS |
+| B11 | 无活跃任务 | 保护为 false（不改变原 240s 进度判定） | false | PASS |
+
+三、C. queue stale 专项测试（6 项，全部通过）
+------------------------------------------------
+判定条件复刻补丁位置 C：!stuckAudit && !openProgressing && (!turns || turns.size===0) && oldest && 超 staleLimit。
+
+| 编号 | 场景 | 预期清理 | 实际 | 结果 |
+|------|------|----------|------|------|
+| C1 | T1 执行中，T2 排队 300 秒 | 不清理 | false | PASS |
+| C2 | T1 执行中，T2 排队 600 秒 | 不清理 | false | PASS |
+| C3 | T1 运行中工具刚启动 | 不清理 | false | PASS |
+| C4 | T1 已结束、无 active turn、等待超 staleLimit | 原清理保留 | true | PASS |
+| C5a | 当前 turn 存在但活跃保护已过期 | queue 不清理 | false | PASS |
+| C5b | 保护过期后 openProgressing=false | noprogress 原路径可进入 | 可进入 | PASS |
+| C6 | 无活动 turn、无活跃工具、无陈旧队列 | 不触发 | false | PASS |
+
+四、D. 执行登记收尾检查（15 项，全部通过）
+------------------------------------------------
+静态核对 + 离线隔离模拟：
+
+  - 登记 set 仅一处（D1）
+  - 移除登记 delete 共两处：成功路径(F) + catch 路径(G)（D2）
+  - 声明初始化一处、ID 清空两处（D3a/D3b）
+  - 旧回调 (args)=>services.comfyui(args) 无残留（D4）
+  - 登记块不含 arguments（D5）；含 key/turn/tool/startedAt/signal 字段（D6-D10）
+  - catch 开头先移除登记，且在 TOOL_TIMEOUT 分支之前（D11/D12）
+  - 离线隔离：删 idA 后 idA 不在登记，idB 不受影响（D13/D14）
+  - 不同执行 ID 互不覆盖；登记内容不含工具参数/凭据/聊天内容。
+
+四路径覆盖确认：
+  - 正常成功路径：F 段删除一次登记。
+  - 普通异常路径：G 段 catch 开头删除一次登记。
+  - AbortError 路径：统一进入 G 段 catch 开头删除一次登记。
+  - TOOL_TIMEOUT 路径：G 段 catch 开头先删除登记，再进入原超时分支。
+
+五、E. ComfyUI signal 传递检查（10 项，全部通过）
+------------------------------------------------
+  - E1 capabilities 回调收到 context、exec。
+  - E2 index 服务读取 exec?.signal || context?.signal。
+  - E3 interruptOnAbort:true 传入三处（caption/chat/image）。
+  - E4 release 透传 {signal}。
+  - E5 status 原功能保留；E6 queue 原功能保留。
+  - E7 未在 index 读取/改写 targetedInterrupt 配置。
+  - E8 caption 调用带 signal 选项；E9 chat run 带 signal 选项；E10 image run 带 signal 选项。
+  - 未发起真实 ComfyUI 请求；comfyui-runtime.js 本轮未改。
+
+六、汇总
+------------------------------------------------
+  - 保护/队列用例：19/19 通过
+  - 登记收尾 + signal 静态检查：25/25 通过
+  - 语法检查：2/2 通过
+  - 未通过项：0
+
+七、大白话总结
+------------------------------------------------
+离线测试全部跑通：保护时间边界（179s/239s/15min/19:59 保护，满 20min 放开）、本地任务同样规则、失效信号不保护、孤立记录自动回收；队列在有正在跑的回合时不会被误清，没回合时原有超时清理照旧；工具登记在成功、报错、取消、超时四条路上都能正确摘掉，且不同工具互不串；ComfyUI 的取消信号一路传到 Runtime，status/queue/release 老功能没动。全程没连真实服务、没启动小鱼。
