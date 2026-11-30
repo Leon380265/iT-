@@ -1,0 +1,24 @@
+[
+  {
+    "repo": "r1-stage2-tool-inventory-20261130.txt",
+    "bytes": 18512,
+    "md5": "3DEED14200A112244184201EA4A059E6",
+    "sha256": "963AD125C7FF003BF2E8FBBA8673B8CF3EBA954CED8493BD3427C68038B35C15",
+    "blob": "cce0e61eb6bff8a7c600ce58a858d9298333dca2",
+    "commit": "2ca5e6cf751191b2000ac394d40a24b1a058667e",
+    "apiEqual": true,
+    "rawEqual": true,
+    "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-tools-20261130/r1-stage2-tool-inventory-20261130.txt"
+  },
+  {
+    "repo": "tool-source-context.txt",
+    "bytes": 8435,
+    "md5": "36703A83991D028727CE2414416935A9",
+    "sha256": "822404437EFBC9356F8F323A81EF23BFD4B200920895EF2E3F1C54A4149E3867",
+    "blob": "e324d39bd8150b400a24d31cc4dfc7f1105ce140",
+    "commit": "bf85071f7197d86e020a43d638fa273e87689bc8",
+    "apiEqual": true,
+    "rawEqual": true,
+    "rawUrl": "https://raw.githubusercontent.com/Leon380265/iT-/main/group-msg-r1-stage2-tools-20261130/tool-source-context.txt"
+  }
+]
