@@ -122,23 +122,53 @@ bridge.log 新段（分界：重启前 4342 行 / 297898 B）错误扫描：
   仅影响审计/分组维度，不影响 WS 收消息。
 
 ------------------------------------------------------------
-6. 普通短消息 QQ 聊天验证（状态：待真实入站，未触发）
+6. 普通短消息 QQ 聊天验证（状态：已完成，正文完整送达）
 ------------------------------------------------------------
-观测基线（重启后）：
-  - messages.json：entries=300，最近一条为重启前 05:47:49 出站；重启后无新 in/out 记录。
-  - bridge.log：06:06:11 起 hb diag 持续 chatByKey=0 turnOwner=0 busy=0 turns[]，无 turn/start、
-    assistant/message、turn/end 事件。
-  - 8787 /api/chats：2 个私聊会话，最近出站时间戳仍为重启前。
+测试方式：由白名单号 3042249573（昵称 T）向机器人 iT(3200319984) 私聊发送一条普通
+纯文本「小鱼」；设备侧未代为操作 QQ 客户端，未用本地预览冒充真实聊天。
 
-R1 补丁函数（collectAssistantMessage / visibleAssistantText）的实际调用点在 index.js 宿主会话事件流：
-  - 6931 行 assistant/message → collectAssistantMessage(turn, message, text)
-  - 6958 行 turn/end → visibleAssistantText(turn) 取最终可见正文
-该事件流由真实 QQ 入站（或宿主桌面对话）驱动；本地 8777 /v1/local/turn 与面板
-action='chat'/'test' 预览均为独立 turn 链路，不经过 index.js 6931/6958 聚合，不能替代真实会话验证。
+入站记录（bridge.log RAW，06:20:22.810Z；_bridgeReceivedAt=1796019619755）：
+  self_id=3200319984, user_id=3042249573, message_type=private,
+  message_id=233684265, sender.nickname=T, raw_message="小鱼"（纯文本，无图/语音/转发）。
+  会话复用 session-ac2bc26d-1978-4775-8eb9-9b5c3d32b506。
 
-本轮设备侧未代为发送 QQ 消息（无授权操作手机/桌面 QQ 客户端），亦未用本地预览冒充真实聊天。
-待办：由白名单号（3042249573 或 2802653820）向机器人 iT(3200319984) 发一条普通短文本，
-      随后观测：入站落 messages.json → turn 事件流 → 出站正文非空且完整。
+turn 事件流（bridge.log 本轮段）：
+  06:20:25.881  admitted prompt for private:3042249573 (2 chars)
+  06:20:35.888  tools/result: tool=organ_memory_v2_recall len=1527
+                （只读记忆召回，模型在真实入站后自然触发；非本轮自选的工具专项场景）
+  06:20:44.462  pending rotate marked for private:3042249573 (72034 tokens, 22 turns)
+
+审计记录（features.json audits，id=2840715e-2983-4fd5-adb2-6230cc59bcfa）：
+  status=completed；chat=private:3042249573；input="小鱼"；
+  inboundIds=["233684265"]；endedAt=1796019644431；
+  deliveryState=sent；deliveryReason="回复已进入发送队列，以QQ回执为准"；
+  messageIds=["1331308720","258589669"]。
+  answer（聚合后完整可见正文）：
+    在呢，小鱼这名字我一叫就应。正好手头在画自己那张脸，被你喊一声，心里踏实点。
+
+    （内心OS：刚画到骨架，正心虚着，这一声来得真巧。）
+
+出站记录（features.json outbox，均 status=sent）：
+  1) id=12062374-3a2f-44d7-9764-c0fed8fd79a2  06:20:44.465
+     「在呢，小鱼这名字我一叫就应。正好手头在画自己那张脸，被你喊一声，心里踏实点。」
+  2) id=d65dd622-fbf6-460b-bfe6-3829d6e37c5b  06:20:45.374
+     「（内心OS：刚画到骨架，正心虚着，这一声来得真巧。）」
+
+落库复核（messages.json）：
+  06:20:19.755 in  private:3042249573 小鱼
+  06:20:44.484 out private:3042249573 在呢，小鱼这名字我一叫就应……心里踏实点。
+  06:20:45.395 out private:3042249573 （内心OS：刚画到骨架……这一声来得真巧。）
+
+判定：普通纯文本短消息双向闭环成立——入站接收 → admitted → turn 完成 → 出站主回复
+正文与内心 OS 均完整非空，未出现正文被中间过程吞掉的现象。本轮伴随一次只读记忆召回
+（organ_memory_v2_recall），该次调用下主正文仍完整保留。
+
+端口 PID 复核（聊天后，与重启后快照一致，无漂移）：
+  8787=35512（bridge）  8777=27980（模型网关）  5173=41676（vite）
+  3000/3001/6099=42512（QQ NodeService）
+
+说明：本轮为普通短消息回归；带副作用工具（写文件/发送/支付/绘图等）的专项场景与
+多轮工具穿插下的正文聚合，仍待龙娘指定场景后再测，本轮未主动设计。
 
 ------------------------------------------------------------
 7. 本轮未执行项（按约束保留）
@@ -155,11 +185,16 @@ action='chat'/'test' 预览均为独立 turn 链路，不经过 index.js 6931/69
   [完成] 新实例加载实体为 D:\iT\dsh-im-bridge\group-conversation.js，MD5/SHA256 与 R1 定稿指纹一致；
          index.js 基线指纹未变；运行路径无旧版误加载。
   [完成] NapCat / 桥接(8787) / 面板(5173) / 模型网关(8777) 及已注册插件工具服务正常，新启动段无错误堆栈。
-  [待验证] 真实 QQ 普通短消息聊天：等待一条真实入站后复核正文不丢失。
-  [待龙娘指示] 工具调用专项测试、Watchdog 长任务压测。
+  [完成] 真实 QQ 普通短消息聊天：入站「小鱼」→ turn completed → 出站主回复正文与内心 OS 均完整非空
+         送达（两条 outbox status=sent，QQ 回执 messageIds 1331308720 / 258589669）；
+         伴随一次只读记忆召回，主正文未被吞。
+  [待龙娘指示] 带副作用工具的调用专项测试、多轮工具穿插正文聚合复核、Watchdog 长任务压测。
 
 附：本轮取证文件（同目录）
   - pre-restart-baseline.txt            重启前旧实例基线
-  - post-restart-process-snapshot.txt  重启后完整进程命令行快照
-  - launcher-restart-segment.log       launcher.log 新启动段（580 行之后）
-  - bridge-restart-segment.log         bridge.log 新启动段（4342 行之后）
+  - post-restart-process-snapshot.txt    重启后完整进程命令行快照
+  - launcher-restart-segment.log        launcher.log 新启动段（580 行之后）
+  - bridge-restart-segment.log          bridge.log 新启动段（4342 行之后）
+  - chat-verify-segment.log             本轮普通聊天 bridge.log 段（06:19:00Z 之后）
+  - chat-verify-result.json              本轮聊天 inbox/operations/outbox/audit 结构化记录
+  - port-pid-recheck.txt                 聊天后端口→PID 复核（无漂移）
