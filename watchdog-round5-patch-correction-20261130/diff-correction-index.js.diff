@@ -1,0 +1,37 @@
+diff --git "a/D:\\iT\\watchdog-round5-patch-20261130\\backup-correction\\index.js" "b/D:\\iT\\dsh-im-bridge\\index.js"
+index 2c1ba18..baf27c0 100644
+--- "a/D:\\iT\\watchdog-round5-patch-20261130\\backup-correction\\index.js"
++++ "b/D:\\iT\\dsh-im-bridge\\index.js"
+@@ -10954,14 +10954,30 @@ activeToolExecutions.set(__activeToolId, {
+   startedAt: __activeToolStartedAt,
+   signal: exec.signal || context?.signal || null,
+ });
+-const shellHostTool=SHELL_TOOL_NAMES.has(exec.name);const hostToolCall=()=>apiModelScope.run({complement:chat.apiComplement===true,recordScope:scope},()=>next());try{const __p2a=typeof exec.arguments==='string'?exec.arguments:JSON.stringify(exec.arguments||{});const __p2m=String(__p2a||'').match(/[A-Za-z]:[\\/][^\s"'<>|?*]*?\.(?:png|jpe?g|gif|webp|bmp)/gi);if(__p2m&&__p2m.length){log('[p2-capture] candidates='+__p2m.length+' tool='+String(exec.name));const __p2t=[...(chat.turns?.values?.()||[])].at(-1);if(__p2t&&__p2t.meta){__p2t.meta.artifacts=__p2t.meta.artifacts||[];for(const __p2p of __p2m){const __p2q=String(__p2p).replace(/\\\\/g,'\\');if(!existsSync(__p2q)){log('[p2-capture] skip(no file) '+__p2q);}else if(!__p2t.meta.artifacts.includes(__p2q)){__p2t.meta.artifacts.push(__p2q);log('[p2-capture] hit '+__p2q+' total='+__p2t.meta.artifacts.length);}}}}}catch(e){log('[p2-capture] '+String(e&&e.message||e));}const rawHost=hostToolCall();rawHost.catch(()=>{});let toolTimer=null;const result=shellHostTool?await Promise.race([rawHost,new Promise((_,reject)=>{toolTimer=setTimeout(()=>reject(Object.assign(new Error('工具执行超时 180 秒'),{code:'TOOL_TIMEOUT'})),HOST_TOOL_TIMEOUT_MS);})]):await rawHost;
++const shellHostTool=SHELL_TOOL_NAMES.has(exec.name);const hostToolCall=()=>apiModelScope.run({complement:chat.apiComplement===true,recordScope:scope},()=>next());try{const __p2a=typeof exec.arguments==='string'?exec.arguments:JSON.stringify(exec.arguments||{});const __p2m=String(__p2a||'').match(/[A-Za-z]:[\\/][^\s"'<>|?*]*?\.(?:png|jpe?g|gif|webp|bmp)/gi);if(__p2m&&__p2m.length){log('[p2-capture] candidates='+__p2m.length+' tool='+String(exec.name));const __p2t=[...(chat.turns?.values?.()||[])].at(-1);if(__p2t&&__p2t.meta){__p2t.meta.artifacts=__p2t.meta.artifacts||[];for(const __p2p of __p2m){const __p2q=String(__p2p).replace(/\\\\/g,'\\');if(!existsSync(__p2q)){log('[p2-capture] skip(no file) '+__p2q);}else if(!__p2t.meta.artifacts.includes(__p2q)){__p2t.meta.artifacts.push(__p2q);log('[p2-capture] hit '+__p2q+' total='+__p2t.meta.artifacts.length);}}}}}catch(e){log('[p2-capture] '+String(e&&e.message||e));}const rawHost=hostToolCall();
++rawHost.catch(()=>{});
++// Promise.race 的 180 秒超时只代表停止等待，
++// 不代表底层 rawHost 已停止执行。
++// 因此只有 rawHost 自身真正 resolve/reject 时才删除活跃登记。
++const __releaseActiveTool = () => {
++  if (__activeToolId) {
++    activeToolExecutions.delete(__activeToolId);
++    __activeToolId = null;
++  }
++};
++rawHost.then(__releaseActiveTool, __releaseActiveTool);
++let toolTimer=null;
++const result=shellHostTool?await Promise.race([rawHost,new Promise((_,reject)=>{toolTimer=setTimeout(()=>reject(Object.assign(new Error('工具执行超时 180 秒'),{code:'TOOL_TIMEOUT'})),HOST_TOOL_TIMEOUT_MS);})]):await rawHost;
+ if(toolTimer)clearTimeout(toolTimer);
+ if(__activeToolId){
+   activeToolExecutions.delete(__activeToolId);
+   __activeToolId = null;
+ }
+ executionRuntime.finish(exec,context,result);recordInvocation({id,status:result?.isError||result?.value?.ok===false?'failed':'returned',result},scope);return capEchoToolResult(result,echoTool,cap.toolResultMaxChars,cap.valueArrayMax);}catch(error){
+-if(__activeToolId){
++// TOOL_TIMEOUT 可能只是 Promise.race 的等待超时。
++// 若原始 rawHost 尚未结束，必须保留登记。
++// rawHost 的 resolve/reject 回调负责最终删除。
++if(error?.code !== 'TOOL_TIMEOUT' && __activeToolId){
+   activeToolExecutions.delete(__activeToolId);
+   __activeToolId = null;
+ }
