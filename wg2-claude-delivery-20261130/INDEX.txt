@@ -1,0 +1,12 @@
+# INDEX · WG2 → Claude 资料交付
+# 目标仓库: Leon380265/iT-  分支: main  新目录: wg2-claude-delivery-20261130/
+# 说明: 下列 Raw 直链在豆包上传完成后生效；上传后逐字节核对 SHA256 应与本表一致。
+# 格式: Raw直链 | 字节数 | SHA256 | 用途(对应Claude需求项)
+
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-claude-delivery-20261130/%E7%AC%AC%E4%BA%8C%E5%B7%A5%E4%BD%9C%E7%BB%84-%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%E8%B5%84%E6%96%99%E4%BA%A4%E4%BB%98-Grok%E9%9C%80%E6%B1%82-20261130.md | 15207 | 26159AC9E655D9FC288CBB04F9F7AB3AE16464B5F1DADE4C9EB8EEA151014158 | 需求1：上一轮成果交付（Grok那份）
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-claude-delivery-20261130/index.ts-prompts-5260-5390.txt | 9735 | CB6421E165EA26FAD2987A8D5DD65B0A7EC4FBEF88810DAF8AA594225224866D | 需求2-1：index.ts 提示词区 5260-5390 行全文（身份铁律/拒绝权/主动限制/记忆用法）
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-claude-delivery-20261130/index.ts-prompts-5390-5450.txt | 3374 | 5B3F4035734203423F4FF1CEC100F0FC8CCD9B2E741FA0417E8D9B2A403E6181 | 需求2-1续：index.ts 提示词区 5390-5450 行全文（唤醒潜意识/情绪劫持）
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-claude-delivery-20261130/memory-v2.ts | 24726 | F387A66A6BF4711D8880C5E99C6F207FFA0ABC1384996C03032CF2CC4345D470 | 需求2-2：memory-v2.ts 全文 593 行
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-claude-delivery-20261130/life-memory.js | 55843 | 17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA | 需求2-3：life-memory.js 全文 515 行
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-claude-delivery-20261130/bridge-index.js | 955193 | DEFDE36A343AFAD0894C1225D8438D543A4639B35BD0AE3CCF632DBCBADB09EA | 需求2-4~8 取证底稿：桥接 index.js 全文 12048 行（成长/主动/情绪/session/calendar 定位来源）
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-claude-delivery-20261130/%E5%8F%96%E8%AF%81%E6%8A%A5%E5%91%8A-%E6%88%90%E9%95%BF%E4%B8%BB%E5%8A%A8%E6%83%85%E7%BB%AA%E8%BD%AE%E6%8D%A2%E6%97%A5%E5%8E%86-20261130.md | 8105 | 72859651C2EF01A8F0F3189A8A516827F7537117A6B2756BCCBA546F2F64D24D | 需求2-4~8：成长引擎/主动互动/情绪/会话轮换/日历结构 取证结论
