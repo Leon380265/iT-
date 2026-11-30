@@ -1,0 +1,37 @@
+{
+  "audit": "P0 补充审计 · TLS 验证脚本安全核查",
+  "auditAt": "2026-11-30T12:40:00Z",
+  "device": "client:582478:3950990851843482 (Windows / pwsh / Node v22.23.2)",
+  "mode": "read-only",
+  "report": {
+    "name": "P0_TLS验证脚本安全核查报告_20261130.md",
+    "localPath": "D:\\iT\\p0-tls-audit-20261130\\P0_TLS验证脚本安全核查报告_20261130.md",
+    "bytes": 18208,
+    "lines": 239,
+    "md5": "6AC9EB9629116FF33A93820B59950A81",
+    "sha256": "9B5109F2CC6E7C7854CA728B7EE47A9D14062D3AFD680C2A2EC10E6A58B37250"
+  },
+  "securityScan": {
+    "method": "同 security-scan.mjs 规则，人工正则扫描本报告",
+    "secret": 0,
+    "pii": 0,
+    "privateKey": 0,
+    "phone": 0,
+    "idCard": 0,
+    "qq": 0,
+    "tokenValueWritten": false
+  },
+  "uploadStatus": {
+    "state": "NOT_UPLOADED",
+    "reason": "任务书第四章明确禁止运行 GitHub 上传、回读或提交；第五章又要求上传后提供 Raw 直链与回读记录。两条要求冲突，本轮按更严格的禁止条款执行，未上传，待龙娘确认后另行授权。"
+  },
+  "plannedRepoPath": "p0-tls-audit-20261130/P0_TLS验证脚本安全核查报告_20261130.md",
+  "keyFindings": {
+    "directTlsDisableScripts": 4,
+    "textOnlyOccurrences": 2,
+    "tlsPreservingAlternativeScripts": 0,
+    "persistedEnvVar": false,
+    "ghTokenPresent": true,
+    "verifyRemoteExistenceEvidenceMissing": true
+  }
+}
