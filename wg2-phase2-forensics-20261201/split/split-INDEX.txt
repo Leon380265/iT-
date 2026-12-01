@@ -1,0 +1,13 @@
+# split-INDEX · WG2 phase2 小粒度重切（致 DeepSeek）
+# 目标: Leon380265/iT- / main / wg2-phase2-forensics-20261201/split/（只新建，不覆盖原文件）
+# 说明: Raw 直链上传后生效；源内行号=分段文件内部行号，原文件行号=对应 phase2 源文件行号。
+# 验证: 每组分段拼接后与源文件逐字节一致（本地校验 PASS）。
+# 格式: Raw直链 | 字节 | 行数 | MD5 | SHA256 | 源文件 | 源内行号 | 原文件行号
+
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-phase2-forensics-20261201/split/bridge-index-part1-a.txt | 48474 | 1000 | 82AF3578BA23C1203C3DED9ADA2D361B | 2621B0001EC07FB4EFA2BA731784BFBE389C00339AEFAFD9951AE679A7FDBFD5 | bridge-index-part1.txt | 1-1000 | 1-1000
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-phase2-forensics-20261201/split/bridge-index-part1-b.txt | 82602 | 1000 | ED0F25707C2C73868BB1FAE8ACEB6843 | 119D7C29F7B54DBF68835445007766071A740DC5DC7782843B7287FEEF9432FB | bridge-index-part1.txt | 1001-2000 | 1001-2000
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-phase2-forensics-20261201/split/bridge-index-part1-c.txt | 60042 | 1000 | E5A834F58C9E5533272EE6D3CAB0A932 | 3FB078B1EBA6DA51764586BBAFB99234816390807A66657785DD6CC1192DC5B6 | bridge-index-part1.txt | 2001-3000 | 2001-3000
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-phase2-forensics-20261201/split/bridge-index-part4-a.txt | 79445 | 1500 | 14E03F1E096F6E14AE8BC504E2DC3CAD | 940320D88A387D9BDC53DE71EC8B9B4073565E0AE637D362AA502EBE8CC3738D | bridge-index-part4.txt | 1-1500 | 9001-10500
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-phase2-forensics-20261201/split/bridge-index-part4-b.txt | 185894 | 1548 | E129DA159F6724695E4A9E681067F51C | C5791CAF8B0998AB96417CD4CA5580CB9F114DEFED2A3A25E430752732743937 | bridge-index-part4.txt | 1501-3048 | 10501-12048
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-phase2-forensics-20261201/split/interest-hits-a.txt | 23880 | 225 | 6A8D847D4DBD6ED1CC89EA2C1EF9E724 | 32B2746ADCFF4BE6BA08E4A5148109B93C227831464D76B04BB4A6F96D9DAF61 | 兴趣机制-命中上下文.txt | 1-225 | 1-225
+https://raw.githubusercontent.com/Leon380265/iT-/main/wg2-phase2-forensics-20261201/split/interest-hits-b.txt | 26221 | 224 | 11120ADA4CDB09545E125E3ADC98C148 | C036036209F07AB2EB9C9263E9D65AFAFA6BF2092A3202D226595F68A2642DC2 | 兴趣机制-命中上下文.txt | 226-449 | 226-449
