@@ -1,0 +1,1000 @@
+import {signatureAvailable,claimSignature,claimSpaceComment,proactiveDenial,reserveProactive} from './social-pacing.js';
+import {preferredPhotoSource,readPhotoResponse} from './photo-search.js';
+import {qzoneEnabled,dailySpaceOffer,claimSpaceOffer,spaceAccessAllowed,QZONE_DAILY_CUE} from './qzone-policy.js';
+import {connectionVideo} from './video-api.js';
+import {buildVideoPrompt,videoConfig} from './video-prompt.js';
+import {createVideoTasks,VIDEO_PARAMETERS} from './video-tasks.js';
+import {CONTEXT_TOPICS, CONTEXT_RULES, CORE_CONTEXT_RULES, CONTEXT_PARAMETERS, contextTopicsFor} from './context-demand.js';
+import {loadVideoModules} from './media-module-loader.js';
+import {mobileSessionRules} from './mobile-dialogue.js';
+import {mobileRule} from './mobile-prompt.js';
+import {normalizeQqPoke,qqHumanWords} from './qq-poke.js';
+import {queuedDeliverySelection,knownUnsentRetry,cancelOutgoingDelivery} from './delivery-outbox.js';
+import {createQzoneSession} from './qzone-session.js';
+import {loadQzoneCredentials,probeQzoneCredentials} from './qzone-auth.js';
+import {SOCIAL_SPEECH_RULES,paymentQuestionInput,paymentQuestionText} from './social-voice.js';
+import {phoneOperationObservation} from './phone-operation.js';
+import {loadSocialImage} from './social-images.js';
+import {initiativePolicy,selectInitiative,noteInitiative,sharingExpression,INITIATIVE_CREATIVE_RULES} from './api-initiative.js';
+import {apiOnlySettings,apiOnlyServices,mobileApiMessage} from './mobile-api-policy.js';
+import {personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply} from './local-persona-state.js';
+import {localGroupAttentionInput} from './local-group-attention.js';
+import {createLocalInitiative} from './local-initiative.js';
+import {localDailyDiaryInput} from './daily-journal.js';
+import {installServiceConnections} from './service-connections-plugin.js';
+import {providerForConnection,connectionMedia,mergeConnectionModelGroups} from './service-adapters.js';
+import {mixedHostMediaTools} from './service-media-tools.js';
+import {prepareLocalImagePrompt} from './local-image-prompt.js';
+import {installWebsiteMcpPlugin} from './website-mcp-plugin.js';
+import {createLocalGroupWindow} from './local-group-window.js';
+import {applyLocalPortraitPlan,resolveLocalPhotoSubject} from './local-portrait-plan.js';
+import {invocationOutputs,invocationOutputFiles,serveInvocationOutput} from './invocation-outputs.js';
+import {createBridgeIssues,unresolvedLocalReceipts} from './bridge-issues.js';
+import {resolveLocalMediaTask} from './local-media-task.js';
+import {localMediaPlanningCandidate} from './local-media-planner.js';
+import {HEADWEAR_RULE_ZH} from './image-persona.js';
+import {referencePromptPrefix} from './image-persona.js';
+import {createInvocationJournal,invocationKind} from './invocation-journal.js';
+import {AsyncLocalStorage} from 'node:async_hooks';
+import {runWithHostTools} from './local-tool-broker.js';
+import {localRequirements,chooseLocalRoute,waitForLocalRoute,createModelRouter,localCompletionInput} from './local-routing.js';
+import {estimateTokens} from './local-context.js';
+import {localImageRequest} from './media-intent.js';
+import {removeStreamedPrefix} from './local-fast-chat.js';
+import {localIssueReply} from './local-issue-reply.js';
+import {personaWaitStyle,cleanWaitNotice,fallbackWaitNotice} from './local-wait-notice.js';
+import {cleanLocalReply} from './local-reply.js';
+import {prepareLocalReply} from './local-repetition.js';
+import {localSharedContext,localAnalysisInput} from './local-chat-context.js';
+import {createQrDataUrl} from './qr-renderer.js';
+import {requestLocalJson, localReplyDelay, localErrorDetail} from './local-transport.js';
+import {BUDGET_MARKER,BRIEF_RULES,briefExpression,stickerDigest,uniqueRules,briefLifeJob,createPromptBudget} from './prompt-budget.js';
+import {installLive2dGateway,getLive2dGateway,acceptsLive2dScope,normalizeMoodIntensity} from './live2d-gateway.js';
+import {createDrawingStudio} from './drawing-studio.js';
+import {createComfyRuntime} from './comfyui-runtime.js';
+import {createGameSessions} from './game-session.js';
+import {managedMediaSnapshot,cleanManagedMedia,migrateManagedMedia,mediaRetention} from './managed-media.js';
+import {createMemeStudy} from './meme-study.js';
+import {cleanOutgoingText,deliveryFingerprint,existingDelivery,removeDuplicatePassages,parseQzoneResponse,qqActionTarget,qqActionResult} from './qq-reliability.js';
+import {createQqForwardReader} from './qq-forward-reader.js';
+import {createQqNativeCapabilities} from './qq-native-capabilities.js';
+import {digitalArtifact} from './digital-artifacts.js';
+import {DIGITAL_PERSON_RULES} from './digital-life.js';
+import {insightHint} from './companion-insight.js';
+import {createMusicInput,selectMusicInput} from './music-input.js';
+import {createSingingLibrary} from './singing-library.js';
+import {CORE_CONTINUITY_RULES,personaMood,updateCoreMood} from './companion-core.js';
+import {createWorkspaceLeases} from './workspace-lease.js';
+import {workspaceMode,browserWorkspaceMode,requestedWorkspaceDefault,WORKSPACE_RULES} from './agent-workspace.js';
+import {rechargeAmount,nativeRechargeEntry,RECHARGE_RULES} from './recharge-request.js';
+import {mergeSyncJson} from './sync-union.js';
+import {createMemoryHub,MEMORY_HUB_RULES} from './memory-hub.js';
+import {assertLifeOperation,lifeRisk} from './life-permissions.js';
+import {createOperationPolicy,approvalAnswer,describeOperation} from './operation-policy.js';
+import {createExecutionRuntime,executableOperation} from './execution-runtime.js';
+import {fallbackWakeDecision} from './sleep-wake.js';
+import {createLifeExecution,LIFE_EXECUTION_RULES,lifeQuestionText} from './life-execution.js';
+import {createExpressionLearning} from './expression-learning.js';
+import {performLocalLogin} from './local-login.js';
+import {localOneBotBinding} from './local-onebot.js';
+import {createDeviceProfiles} from './device-profiles.js';
+import {initiativeState,initiativeAllowed,initiativeWindow} from './initiative-state.js';
+import {createPersonaGrowth,growthConfig,validateGrowthArchive} from './persona-growth.js';
+import {createPlatformPhoneController as createPhoneController,createPlatformNapCat as createLocalNapCat,platform,isDesktop} from './device-platform.js';
+import {createDeviceSync} from './device-sync.js';
+import {phoneConfig} from './phone-policy.js';
+
+import {createMobileEndpoint} from './mobile-endpoint.js';
+import {isLoopbackUrl,validateLocalAttachment,LOCAL_MEDIA_DEFAULT} from './local-config.js';
+import {abortScopedLocalTurn,deliveryScopeCurrent,localScopeCurrent as currentScopedTurn,localScopeKey as scopedTurnKey} from './local-turn-state.js';
+import {companionConfig,conversationStep,conversationHint,expressionHint,initiativeHint,nudgeAllowed,realismConfig,realismHint} from './conversation-care.js';
+import {createQqImageInput,IMAGE_INPUT_REVISION} from './qq-image-input.js';
+import {createBrowserController} from './browser-controller.js';
+import {readBrowserVideo} from './browser-video.js';
+import {createNativeDesktop} from './native-desktop.js';
+import {createDesktopController} from './desktop-controller.js';
+import {createAudioAnalysis} from './audio-analysis.js';
+import {moodConfig,moodState,shouldJudgeMood,applyMood,consumeMoodHint,moodDelivery} from './companion-mood.js';
+import {recentOperationContext,operationContextStamp,operationContextHint,operationText,parseOperationReview,OPERATION_CONTEXT_RULES} from './operation-context.js';
+import {websiteConfig,websiteSource,createWebsiteReading} from './website-reading.js';
+import {personIdentity,speakerIdentity,allowedPrivateUsers,privateInitiativeAllowed,recipientIdentity,recipientDenial,wrongOwnerAddress,whitelistCommandAllowed} from './contact-policy.js';
+import {naturalPersonaText,HUMAN_DIALOGUE_STYLE,ownerToolDenial,directOwnerOperation,cosplayPrompt} from './dialogue-persona.js';
+import {visualStyles,matchesPersonaSubject,personaCamera,photoComposition,photoScheduleContext,normalizeSelfieScene,selfieDeviceConflict,referenceBindings,referenceReuseBindings,emptyReferenceInputs,routePersonaWorkflow,appearanceConversation} from './image-persona.js';
+import {voiceExtras,safeVoiceConfig,cleanVoiceError,normalizeVoiceEngine,voiceCacheKey,miniMaxSpeech,breezeSpeech,breezeDelivery,resolveVoiceDelivery,breezeBalance} from './voice-studio.js';
+import {sharingConfig,sharingLedger,sharingAllowed,reserveShare,finishShare,scheduleShareSeen,scheduleShareId} from './media-sharing.js';
+import {memeKnowledge,memeKnowledgeHint} from './meme-knowledge.js';
+import {directMediaIntent,selectMediaIntent,mediaIntentHint,requestsImage,completeMediaReply,imageFirstReply,IMAGE_DELIVERY_RULES} from './media-intent.js';
+import {createLearningMemory,learningConfig,validateLearningArchive} from './learning-memory.js';
+import {researchLearning} from './learning-research.js';
+import {calendarHistory} from './calendar-history.js';
+import {createLifeMemory,lifeConfig,calendarNow,validateCalendarArchive} from './life-memory.js';
+import {naturalBubbleParts,stickerMessageGroups,shareBubbleParts} from './chat-bubbles.js';
+import {createWalletAwareness,walletConfig,nativeWalletEntries} from './wallet-awareness.js';
+import { replyTurnHint, replyRepetition, shouldLookupReply, DEFAULT_NATURAL_PERSONA, NATURAL_TASK_RULES, planMediaVerification, verifyMediaTask, mediaEvidenceNote, guardMediaReply, normalizeSearchSources } from './tone-routing.js';
+import {watchSegment,playerPosition} from './watch-live.js';
+/**
+ * dsh-im-bridge — bridge a chat platform (QQ via NapCat / OneBot 11 today)
+ * into DeepSeek Harness sessions.
+ *
+ * Design notes
+ * ------------
+ * - Runs as a Host plugin inside the DSH process, so it talks to the same
+ *   services the Web GUI uses: `ctx.sessionController` creates a Session,
+ *   admits a prompt, and `session/event` feeds every committed Session event
+ *   back to us. Replies are collected per turn and pushed back to the chat.
+ * - Chat ⇄ Session mapping is persisted in a small JSON state file, so a
+ *   restart continues the same conversation.
+ * - The WebSocket client is implemented on `node:net` + `node:crypto` on
+ *   purpose: a profile-installed bundle must not depend on packages that only
+ *   exist inside the DSH installation (`ws`), and global `WebSocket` is not
+ *   guaranteed in every Electron main process.
+ * - Owner sessions use DSH's native tools and permission presets. Ordinary
+ *   contacts and autonomous turns do not inherit that owner authority.
+ */
+
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
+import { dirname, join,resolve,basename } from 'node:path';
+import { homedir } from 'node:os';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { connect } from 'node:net';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawn, spawnSync } from 'node:child_process';
+
+import { chatKeyValid, segmentsOf, extractIncoming, readSharedLink, describeSharedCard, describeSharedLink, normalizeMemory, memoryText, memoryOverview, extractionEvidence, normalizeProfile, textHash, safeBackup, validateBackup, safeAssetName } from './bridge-features.js';
+
+import { parseRunningHubExample, createImageStudio, parseRunningHubTarget, modelImagePrompt, normalizePromptLanguage, studioClean } from './image-studio.js';
+import {promptModelProfile} from './image-model-prompts.js';
+
+import { normalizeRunningHub, chooseRunningHub, splitWorkflowRequest } from './image-workflows.js';
+
+import { createNapCatLoginClient } from './napcat-login-client.js';
+import { createQrSvg } from './qr-renderer.js';
+
+export const name = isDesktop?'dsh-im-bridge':'dsh-im-bridge-mobile';
+/** The Session Remote controller is the only service this bridge needs. */
+export const inject = ['sessionController'];
+
+const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+const DEFAULT_MAX_REPLY_CHARS = 1500;
+const MAX_PARTIAL_LOG = 400;
+// 单个 turn 总超时：从 admit 提交到模型层起算，到点 abort 并释放会话锁。
+const TURN_TIMEOUT_MS = 300_000;
+// 开场白（底层准则/号主权限/表情清单）改了就把这个数字 +1，旧会话会自动退休。
+const PREAMBLE_REV = 32;
+const USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+
+function mergeAbortSignals(...signals) {
+  const active = signals.filter(Boolean);
+  const controller = new AbortController();
+  const abort = signal => controller.abort(signal.reason);
+  const listeners = new Map();
+  for (const signal of active) {
+    if (signal.aborted) {
+      abort(signal);
+      break;
+    }
+    const listener = () => abort(signal);
+    listeners.set(signal, listener);
+    signal.addEventListener?.('abort', listener, {once: true});
+  }
+  return {
+    signal: controller.signal,
+    close() {
+      for (const [signal, listener] of listeners) signal.removeEventListener?.('abort', listener);
+    },
+  };
+}
+
+const PLUGIN_VERSION = (() => { try { return JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version || ''; } catch { return ''; } })();
+// All video execution modules share a release identity; a reimported entry must
+// not reuse pre-update media factories from Node's static dependency cache.
+const {createQzoneService}=await import(new URL('./qzone-service.js?socialRevision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+const {createSocialAssets,SOCIAL_IMAGE_RULES}=await import(new URL('./social-assets.js?socialRevision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+const {publicExpression}=await import(new URL('./social-expression.js?socialRevision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+const {verifyDelivery,compareDeliveryMessage}=await import(new URL('./delivery-verification.js?revision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+const {naturalLinkReply,sharedUrls}=await import(new URL('./link-sharing.js?socialRevision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+const {applyNonpaymentPolicy,nonpaymentOpen}=await import(new URL('./nonpayment-policy.js?socialRevision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+const {GROUP_ATTENTION_PROMPT,GROUP_REPLY_RULES,CONVERSATION_PARTICIPATION_RULES,IMAGE_CONVERSATION_HINT,parseGroupDecision,groupTurnHint,mergeGroupWindow,collectAssistantMessage,visibleAssistantText,silentGroupReply,silentConversationReply}=await import(new URL('./group-conversation.js?socialRevision='+encodeURIComponent(PLUGIN_VERSION),import.meta.url));
+const MEDIA_MODULES=await loadVideoModules(import.meta.url,PLUGIN_VERSION||'development');
+const {createVideoReader,VIDEO_READER_REVISION}=MEDIA_MODULES.reader;
+const {createBilibiliService,BILIBILI_MEDIA_REVISION}=MEDIA_MODULES.bilibili;
+const {createBilibiliTool}=MEDIA_MODULES.tool;
+const {isBiliVideoLink,resolveBiliVideoLink}=MEDIA_MODULES.links;
+const {createAgentCapabilities,agencyConfig,AGENCY_RULES,AGENCY_REVISION}=MEDIA_MODULES.capabilities;
+const MEDIA_MODULE_STATUS={version:MEDIA_MODULES.version,readerRevision:VIDEO_READER_REVISION||'unknown',bilibiliRevision:BILIBILI_MEDIA_REVISION||'unknown',frameTool:MEDIA_MODULES.bilibili.BILIBILI_TOOL_PARAMETERS.properties.action.enum.includes('frames')};
+
+
+/**
+ * Baseline behaviour every conversation inherits, above the per-persona prompt.
+ * Editable from the panel; this constant is only the seed value.
+ */
+const DEFAULT_BASE_PERSONA = DEFAULT_NATURAL_PERSONA;
+
+/* ------------------------------------------------------------------ */
+/* config                                                              */
+/* ------------------------------------------------------------------ */
+
+function str(value, fallback = '') {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : fallback;
+}
+
+function strList(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => String(item).trim()).filter((item) => item !== '');
+}
+
+/** `proactive: { enabled, minMinutes, maxMinutes, ... }` — the bot may speak first. */
+function normalizeProactive(value) {
+  if (!value || typeof value !== 'object' || value.enabled === false) return null;
+  const clamp = (input, fallback, min, max) => {
+    const number = Number(input);
+    return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+  };
+  const minMinutes = clamp(value.minMinutes, 120, 10, 24 * 60);
+  const maxMinutes = Math.max(minMinutes, clamp(value.maxMinutes, 300, 10, 24 * 60));
+  return {
+    minMinutes,
+    maxMinutes,
+    startHour: clamp(value.startHour, 9, 0, 23),
+    endHour: clamp(value.endHour, 23, 1, 24),
+    maxPerDay: clamp(value.maxPerDay, 3, 1, 20),
+    minIdleMinutes: clamp(value.minIdleMinutes, 30, 0, 24 * 60),
+    cue: str(
+      value.cue,
+      '（现在没人在跟你说话。你想主动找他聊聊，就发一句；没兴趣就只回 [skip]。）',
+    ),
+  };
+}
+
+/** `silence: { enabled, minMinutes, maxMinutes, maxNudges }` — react to being ignored. */
+function normalizeSilence(value) {
+  if (!value || typeof value !== 'object' || value.enabled === false) return null;
+  const clamp = (input, fallback, min, max) => {
+    const number = Number(input);
+    return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+  };
+  const minMinutes = clamp(value.minMinutes, 18, 1, 24 * 60);
+  return {
+    minMinutes,
+    maxMinutes: Math.max(minMinutes, clamp(value.maxMinutes, 35, 1, 24 * 60)),
+    maxNudges: clamp(value.maxNudges, 2, 1, 5),
+    cue: str(
+      value.cue,
+      '（他有一阵没吭声了。你想催一句、损他一句、或者自己起个新话题，就发；不想就只回 [skip]。）',
+    ),
+  };
+}
+
+/** `afterthought: { enabled, chance, minSeconds, maxSeconds }` — one more bubble after a reply. */
+function normalizeAfterthought(value) {
+  if (!value || typeof value !== 'object' || value.enabled === false) return null;
+  const clamp = (input, fallback, min, max) => {
+    const number = Number(input);
+    return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+  };
+  const minSeconds = clamp(value.minSeconds, 25, 5, 600);
+  return {
+    chance: clamp(value.chance, 0.25, 0, 1),
+    minSeconds,
+    maxSeconds: Math.max(minSeconds, clamp(value.maxSeconds, 70, 5, 600)),
+    cue: str(
+      value.cue,
+      '（你刚说完，忽然又想起一句。想说就发，不想就只回 [skip]。）',
+    ),
+  };
+}
+
+/** `model: { provider, model, reasoningEffort }` — the Session-local route. */
+function normalizeModel(value) {
+  if (!value || typeof value !== 'object') return null;
+  const provider = str(value.provider, '');
+  const model = str(value.model, '');
+  if (provider === '' || model === '') return null;
+  const reasoningEffort = str(value.reasoningEffort, '');
+  return { provider, model, ...(reasoningEffort === '' ? {} : { reasoningEffort }) };
+}
+
+function normalizeConfig(raw) {
+  const config = raw && typeof raw === 'object' ? raw : {};
+  const dataDir = str(config.dataDir, join(process.env.DSH_HOME || join(homedir(), '.dsh'), isDesktop?'im-bridge':'im-bridge-mobile'));
+  const maxReplyChars = Number(config.maxReplyChars);
+  return {
+    wsUrl: str(config.wsUrl, 'ws://127.0.0.1:3001'),
+    accessToken: str(config.accessToken, ''),
+    allowUsers: strList(config.allowUsers),
+    allowGroups: strList(config.allowGroups),
+    groupRequireAt: config.groupRequireAt !== false,
+    cwd: str(config.cwd, process.cwd()),
+    agentPreset: str(config.agentPreset, ''),
+    model: normalizeModel(config.model),
+    proactive: normalizeProactive(config.proactive),
+    silence: normalizeSilence(config.silence),
+    afterthought: normalizeAfterthought(config.afterthought),
+    dataDir,
+    stateFile: str(config.stateFile, join(dataDir, 'state.json')),
+    logFile: str(config.logFile, join(dataDir, 'bridge.log')),
+    stickerDir: str(config.stickerDir, join(dataDir, 'stickers')),
+    maxReplyChars: Number.isFinite(maxReplyChars) && maxReplyChars >= 200 ? Math.floor(maxReplyChars) : DEFAULT_MAX_REPLY_CHARS,
+    plainText: config.plainText !== false,
+    denyReply: str(config.denyReply, '抱歉，我不在这个账号的可回复名单里。'),
+    errorReply: str(config.errorReply, '（这边出错了，稍后再试一次吧）'),
+    emptyReply: str(config.emptyReply, '（这一轮没有产生文字回复）'),
+    selfTest: config.selfTest === true,
+    selfTestPrompt: str(config.selfTestPrompt, '用一句话介绍你自己。'),
+    selfTestImage: str(config.selfTestImage, ''),
+    presetRev: str(config.presetRev, ''),
+    napcat: {
+      dir: str(config.napcat?.dir, platform.napcatDir),
+      qq: str(config.napcat?.qq, ''),
+      launcher: str(config.napcat?.launcher, ''),
+    },
+    presetDir: str(config.presetDir, platform.presetDir),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* logging                                                             */
+/* ------------------------------------------------------------------ */
+
+function makeLogger(pathOrGetter) {
+  const resolve = typeof pathOrGetter === 'function' ? pathOrGetter : () => pathOrGetter;
+  let bytes = -1;
+  let known = '';
+  return function log(message) {
+    const line = `[${new Date().toISOString()}] ${message}\n`;
+    try {
+      const file = resolve();
+      if (file !== known) {
+        known = file;
+        bytes = -1;
+        mkdirSync(dirname(file), { recursive: true });
+      }
+      if (bytes < 0 || bytes > 2 * 1024 * 1024) {
+        if (bytes > 2 * 1024 * 1024) writeFileSync(file, '');
+        try {
+          bytes = statSync(file).size;
+        } catch {
+          bytes = 0;
+        }
+      }
+      appendFileSync(file, line);
+      bytes += Buffer.byteLength(line);
+    } catch {
+      /* a broken log must never break the bridge */
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* minimal RFC 6455 client                                             */
+/* ------------------------------------------------------------------ */
+
+class MiniWebSocket {
+  constructor(url, { token = '', onOpen, onMessage, onClose } = {}) {
+    this.url = url;
+    this.token = token;
+    this.onOpen = onOpen;
+    this.onMessage = onMessage;
+    this.onClose = onClose;
+    this.socket = null;
+    this.ready = false;
+    this.closed = false;
+    this.buffer = Buffer.alloc(0);
+    this.handshake = Buffer.alloc(0);
+    this.fragments = [];
+    this.pendingPing = 0;
+  }
+
+  open() {
+    const target = new URL(this.url);
+    if (target.protocol === 'wss:') throw new Error('wss:// is not supported by this bridge; use ws:// on loopback');
+    const port = Number(target.port || 80);
+    const key = randomBytes(16).toString('base64');
+    const socket = connect({ host: target.hostname, port });
+    this.socket = socket;
+    socket.setNoDelay(true);
+
+    socket.on('connect', () => {
+      const lines = [
+        `GET ${target.pathname || '/'}${target.search || ''} HTTP/1.1`,
+        `Host: ${target.host}`,
+        'Upgrade: websocket',
+        'Connection: Upgrade',
+        `Sec-WebSocket-Key: ${key}`,
+        'Sec-WebSocket-Version: 13',
+      ];
+      if (this.token) lines.push(`Authorization: Bearer ${this.token}`);
+      socket.write(`${lines.join('\r\n')}\r\n\r\n`);
+    });
+
+    socket.on('data', (chunk) => {
+      if (this.closed) return;
+      if (!this.ready) {
+        this.handshake = Buffer.concat([this.handshake, chunk]);
+        const end = this.handshake.indexOf('\r\n\r\n');
+        if (end < 0) return;
+        const head = this.handshake.subarray(0, end).toString('latin1');
+        const rest = this.handshake.subarray(end + 4);
+        const status = head.split('\r\n')[0] || '';
+        if (!/ 101 /.test(` ${status} `)) {
+          this.fail(new Error(`websocket handshake rejected: ${status}`));
+          return;
+        }
+        const accept = /sec-websocket-accept:\s*(\S+)/i.exec(head);
+        const expected = createHash('sha1').update(key + WS_GUID).digest('base64');
+        if (accept && accept[1] !== expected) {
+          this.fail(new Error('websocket handshake failed: bad Sec-WebSocket-Accept'));
+          return;
+        }
+        this.ready = true;
+        this.onOpen?.();
+        if (rest.length > 0) this.consume(rest);
+        return;
+      }
+      this.consume(chunk);
+    });
+
+    socket.on('error', (error) => this.fail(error));
+    socket.on('close', () => this.fail(new Error('socket closed')));
+  }
+
+  fail(error) {
+    if (this.closed && this.ready === false && this.failed) return;
+    this.failed = true;
+    const wasReady = this.ready;
+    this.ready = false;
+    this.closed = true;
+    try {
+      this.socket?.destroy();
+    } catch {
+      /* ignore */
+    }
+    this.socket = null;
+    if (wasReady || !this.silent) this.onClose?.(error);
+  }
+
+  /** Close from our side without waiting for the peer. */
+  close() {
+    this.silent = true;
+    if (this.ready && this.socket) {
+      try {
+        this.writeFrame(0x8, Buffer.alloc(0));
+      } catch {
+        /* ignore */
+      }
+    }
+    this.closed = true;
+    this.ready = false;
+    try {
+      this.socket?.destroy();
+    } catch {
+      /* ignore */
+    }
+    this.socket = null;
+  }
+
+  send(text) {
+    if (!this.ready || !this.socket || this.socket.destroyed || this.socket.writable === false) return false;
+    return this.writeFrame(0x1, Buffer.from(text, 'utf8')) !== false;
+  }
+
+  ping() {
+    if (!this.ready) return;
+    this.pendingPing = Date.now();
+    this.writeFrame(0x9, Buffer.alloc(0));
+  }
+
+  writeFrame(opcode, payload) {
+    const socket = this.socket;
+    if (!socket || socket.destroyed || socket.writable === false) return false;
+    const length = payload.length;
+    const mask = randomBytes(4);
+    let header;
+    if (length < 126) {
+      header = Buffer.alloc(2);
+      header[1] = 0x80 | length;
+    } else if (length < 65536) {
+      header = Buffer.alloc(4);
+      header[1] = 0x80 | 126;
+      header.writeUInt16BE(length, 2);
+    } else {
+      header = Buffer.alloc(10);
+      header[1] = 0x80 | 127;
+      header.writeBigUInt64BE(BigInt(length), 2);
+    }
+    header[0] = 0x80 | opcode;
+    const masked = Buffer.allocUnsafe(length);
+    for (let i = 0; i < length; i += 1) masked[i] = payload[i] ^ mask[i & 3];
+    socket.write(Buffer.concat([header, mask, masked]));
+    return true; // false from socket.write means buffered backpressure, not rejection.
+  }
+
+  consume(chunk) {
+    this.buffer = this.buffer.length === 0 ? chunk : Buffer.concat([this.buffer, chunk]);
+    for (;;) {
+      const buffer = this.buffer;
+      if (buffer.length < 2) return;
+      const fin = (buffer[0] & 0x80) !== 0;
+      const opcode = buffer[0] & 0x0f;
+      const masked = (buffer[1] & 0x80) !== 0;
+      let length = buffer[1] & 0x7f;
+      let offset = 2;
+      if (length === 126) {
+        if (buffer.length < 4) return;
+        length = buffer.readUInt16BE(2);
+        offset = 4;
+      } else if (length === 127) {
+        if (buffer.length < 10) return;
+        length = Number(buffer.readBigUInt64BE(2));
+        offset = 10;
+      }
+      let mask = null;
+      if (masked) {
+        if (buffer.length < offset + 4) return;
+        mask = buffer.subarray(offset, offset + 4);
+        offset += 4;
+      }
+      if (buffer.length < offset + length) return;
+      const payload = Buffer.from(buffer.subarray(offset, offset + length));
+      this.buffer = buffer.subarray(offset + length);
+      if (mask) for (let i = 0; i < payload.length; i += 1) payload[i] ^= mask[i & 3];
+      this.handleFrame(fin, opcode, payload);
+      if (this.closed) return;
+    }
+  }
+
+  handleFrame(fin, opcode, payload) {
+    if (opcode === 0x8) {
+      try {
+        if (this.ready) this.writeFrame(0x8, Buffer.alloc(0));
+      } catch {
+        /* ignore */
+      }
+      this.fail(new Error('peer closed the websocket'));
+      return;
+    }
+    if (opcode === 0x9) {
+      try {
+        this.writeFrame(0xa, payload);
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
+    if (opcode === 0xa) {
+      this.pendingPing = 0;
+      return;
+    }
+    if (opcode === 0x1 || opcode === 0x2) {
+      this.fragments = [payload];
+    } else if (opcode === 0x0) {
+      this.fragments.push(payload);
+    } else {
+      return;
+    }
+    if (!fin) return;
+    const text = Buffer.concat(this.fragments).toString('utf8');
+    this.fragments = [];
+    this.onMessage?.(text);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* OneBot helpers                                                      */
+/* ------------------------------------------------------------------ */
+
+function messageSegments(message) {
+  return segmentsOf(message);
+}
+
+
+
+function mentionsSelf(message, selfId) {
+  return messageSegments(message).some(
+    (segment) => segment?.type === 'at' && String(segment?.data?.qq ?? '') === String(selfId),
+  );
+}
+
+/** Pull the visible text out of an AssistantMessage content array. */
+function textOfContent(content) {
+  if (!Array.isArray(content)) return '';
+  const parts = [];
+  for (const block of content) {
+    if (block && block.type === 'text' && typeof block.text === 'string') parts.push(block.text);
+  }
+  return parts.join('');
+}
+
+/** 模型吐出来的思考内容（不同 provider 字段名不同，见到就收）。 */
+function reasoningOfContent(content) {
+  if (!Array.isArray(content)) return '';
+  const parts = [];
+  for (const block of content) {
+    if (!block) continue;
+    if (block.type === 'reasoning' || block.type === 'thinking') {
+      const value = block.text ?? block.reasoning ?? block.content;
+      if (typeof value === 'string' && value.trim() !== '') parts.push(value);
+    }
+  }
+  return parts.join('\n');
+}
+
+/**
+ * QQ renders no Markdown, so headings, bold markers, inline-code ticks and
+ * pipe tables arrive as literal noise. Keep the prose, drop the syntax.
+ * Deliberately conservative: single `*`/`_` are left alone so snake_case and
+ * maths survive, and fenced blocks keep their code, only losing the fences.
+ */
+function renderForChat(text) {
+  const lines = String(text ?? '').split(/\r?\n/);
+  const kept = [];
+  let inFence = false;
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence && /^\s*\|/.test(line)) {
+      const cells = line
+        .trim()
+        .replace(/^\|/, '')
+        .replace(/\|$/, '')
+        .split('|')
+        .map((cell) => cell.trim());
+      if (cells.length > 0 && cells.every((cell) => /^:?-{2,}:?$/.test(cell))) continue;
+      kept.push(cells.filter((cell) => cell !== '').join(' · '));
+      continue;
+    }
+    kept.push(line);
+  }
+  return kept
+    .join('\n')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/** Bound short chat bubbles without losing text, operation boundaries or length limits. */
+function splitBursts(text, limit, options={maxBubbles:1}) {
+  const sharing=options.shareLinks===true&&/https?:\/\//i.test(text)&&!/[\uE200]|\[(?:发送|群发|定时|语音|表情包)[:：\]]/.test(text);
+  return (sharing?shareBubbleParts(text):naturalBubbleParts(text,options)).flatMap(part=>splitMessage(part,limit));
+}
+
+/* ------------------------------------------------------------------ */
+/* QQ expressions                                                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Built-in QQ face ids (the classic 0–105 set every client renders). The
+ * persona may end a burst with `[表情:白眼]`; unknown names are dropped rather
+ * than shown as literal text.
+ */
+const FACE_IDS = {
+  微笑: 14,
+  呲牙: 13,
+  笑: 13,
+  偷笑: 21,
+  憨笑: 29,
+  坏笑: 45,
+  大笑: 9,
+  哭: 9,
+  流泪: 5,
+  快哭了: 51,
+  委屈: 50,
+  难过: 16,
+  白眼: 23,
+  抠鼻: 42,
+  鄙视: 49,
+  傲慢: 24,
+  疑问: 33,
+  惊讶: 15,
+  惊恐: 27,
+  尴尬: 10,
+  汗: 28,
+  擦汗: 41,
+  困: 26,
+  哈欠: 48,
+  晕: 35,
+  发怒: 11,
+  咒骂: 32,
+  敲打: 39,
+  抓狂: 19,
+  鼓掌: 43,
+  强: 80,
+  弱: 81,
+  握手: 82,
+  胜利: 83,
+  抱拳: 84,
+  爱心: 67,
+  心碎: 68,
+  亲亲: 53,
+  再见: 40,
+  猪头: 63,
+  饭: 62,
+  月亮: 76,
+  太阳: 77,
+};
+
+/** Raster media type from magic bytes; the attachment service trusts this over a URL suffix. */
+function sniffImage(bytes) {
+  if (bytes.length < 12) return null;
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'image/png';
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return 'image/gif';
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return 'image/webp';
+  }
+  return null;
+}
+
+function splitMessage(text, limit) {
+  const chunks = [];
+  let rest = text;
+  while (rest.length > limit) {
+    let cut = rest.lastIndexOf('\n', limit);
+    if (cut < limit * 0.5) cut = limit;
+    chunks.push(rest.slice(0, cut));
+    rest = rest.slice(cut).replace(/^\n+/, '');
+  }
+  if (rest.trim() !== '') chunks.push(rest);
+  return chunks.length === 0 ? [''] : chunks;
+}
+
+/* ------------------------------------------------------------------ */
+/* plugin                                                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Standalone console page. Served by the host as plain HTML on purpose: a
+ * client-half module is injected into the main window, and a mistake there can
+ * take the whole UI down with it. A separate page can only break itself.
+ */
+const CONSOLE_HTML = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QQ 桥接 · 控制台</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin:0; font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; background:#fafafa; color:#1a1a1a; }
+  .wrap { max-width:720px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { opacity:.6; font-size:12px; margin-bottom:18px; }
+  .card { border:1px solid #e3e3e8; border-radius:12px; padding:14px 16px; margin-bottom:12px; background:#fff; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; }
+  button { border:1px solid #d5d5dc; background:transparent; color:inherit; border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer; }
+  button:hover { border-color:#999; }
+  code { background:rgba(128,128,128,.14); padding:1px 6px; border-radius:5px; }
+  .muted { opacity:.6; font-size:12px; }
+  .err { color:#d33; font-size:12px; min-height:18px; }
+  @media (prefers-color-scheme: dark) {
+    body { background:#141416; color:#eee; }
+    .card { background:#1d1d21; border-color:#2e2e35; }
+    button { border-color:#3a3a42; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>QQ 桥接 · 控制台</h1>
+  <div class="sub">这个页面由插件自己提供，和主界面无关；它坏了也不影响 DSH。</div>
+
+  <div class="card">
+    <div class="row"><span id="conn">…</span><span class="muted" id="who"></span></div>
+    <div class="row"><span>人格</span><code id="preset">-</code></div>
+    <div class="row"><span>白名单</span><span class="muted" id="users">-</span></div>
+    <div class="row"><span>会话</span><span class="muted" id="chats">-</span></div>
+    <div class="row" style="justify-content:flex-start;gap:10px;padding-top:10px">
+      <button id="reconnect">重连 NapCat</button>
+      <button id="test">发测试消息</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row"><b>主动行为</b><span class="muted">本页开关只对这次运行生效</span></div>
+    <div class="row"><span>定时找你（2–5 小时）</span><button data-toggle="proactive">-</button></div>
+    <div class="row"><span>沉默后追问（18–35 分钟）</span><button data-toggle="silence">-</button></div>
+    <div class="row"><span>说完再补一句</span><button data-toggle="afterthought">-</button></div>
+  </div>
+
+  <div class="err" id="err"></div>
+  <div class="muted" id="log"></div>
+</div>
+<script>
+(function () {
+  var state = null;
+  function $(id) { return document.getElementById(id); }
+  function render() {
+    if (!state) return;
+    $('conn').innerHTML = '<span class="dot" style="background:' + (state.connected ? '#3ecf8e' : '#e05a5a') + '"></span>' + (state.connected ? 'NapCat 已连接' : 'NapCat 未连接');
+    $('who').textContent = state.selfId ? ('账号 ' + state.selfId) : '等待登录';
+    $('preset').textContent = state.preset;
+    $('users').textContent = state.allowUsers.length ? state.allowUsers.join('、') : '（空，谁都不理）';
+    $('chats').textContent = state.chats.length + ' 个';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-toggle]'), function (btn) {
+      var key = btn.getAttribute('data-toggle');
+      btn.textContent = state[key] ? '已开启' : '已关闭';
+      btn.style.opacity = state[key] ? '1' : '.55';
+    });
+    $('log').textContent = '日志：' + state.logFile;
+  }
+  function refresh() {
+    fetch('/im-bridge/status', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (v) { state = v; render(); $('err').textContent = ''; })
+      .catch(function (e) { $('err').textContent = '读取失败：' + e.message; });
+  }
+  function act(payload) {
+    return fetch('/im-bridge/action', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (v) { state = v; render(); $('err').textContent = ''; })
+      .catch(function (e) { $('err').textContent = '操作失败：' + e.message; });
+  }
+  $('reconnect').onclick = function () { act({ kind: 'reconnect' }); };
+  $('test').onclick = function () { act({ kind: 'test' }); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-toggle]'), function (btn) {
+    btn.onclick = function () { act({ kind: 'toggle', target: btn.getAttribute('data-toggle') }); };
+  });
+  refresh();
+  setInterval(refresh, 5000);
+})();
+</script>
+</body>
+</html>`;
+
+export function apply(ctx, rawConfig) {
+  const cfg = normalizeConfig(rawConfig);
+  const localNapCat=createLocalNapCat({getDir:()=>cfg.napcat.dir,getLauncher:()=>cfg.napcat.launcher,getAccount:()=>lastSelfId||cfg.napcat.qq,getDataDir:()=>cfg.dataDir,getCacheDir:()=>cacheRoot});
+  const configuredLoginWsUrl = cfg.wsUrl;
+  // Keep chat sessions outside the development repository and the credential directory.
+  // Hindsight's scoped path exclusion is installed for this root, leaving coding memory enabled.
+  // 把所有 QQ 会话工作区统一归类到 D:\iT（保留子目录防止串台）
+  const chatWorkspaceRoot = 'D:/iT';
+  function chatWorkspace(chat) {
+    if (!chatKeyValid(chat.key)) throw new Error('无效的对话标识');
+    const account = textHash(String(settings.activeAccountId || 'default')).slice(0, 16);
+    return join(chatWorkspaceRoot, account, chat.key.replace(':', '-'));
+  }
+
+  // Heavy files (log, monitor history, voice, stickers) live under a movable
+  // cache root; settings.json and state.json stay in the profile data dir so
+  // the pointer itself survives a move.
+  let cacheRoot = cfg.dataDir;
+  let logFile = cfg.logFile;
+  let messagesFile = join(cacheRoot, 'messages.json');
+  let messagesDir = join(cacheRoot, 'messages');
+  let voiceDir = join(cacheRoot, 'voice');
+  let stickerDir = cfg.stickerDir;
+
+  function repoint(nextRoot) {
+    const root = typeof nextRoot === 'string' && nextRoot.trim() !== '' ? nextRoot.trim() : '';
+    if (root !== '') {
+      cacheRoot = root;
+      logFile = join(root, 'bridge.log');
+      messagesFile = join(root, 'messages.json');
+      messagesDir = join(root, 'messages');
+      voiceDir = join(root, 'voice');
+      stickerDir = join(root, 'stickers');
+    } else {
+      cacheRoot = cfg.dataDir;
+      logFile = cfg.logFile;
+      messagesFile = join(cacheRoot, 'messages.json');
+      messagesDir = join(cacheRoot, 'messages');
+      voiceDir = join(cacheRoot, 'voice');
+      stickerDir = cfg.stickerDir;
+    }
+  }
+
+  const log = makeLogger(() => logFile);
+  log(`apply: ws=${cfg.wsUrl} users=${JSON.stringify(cfg.allowUsers)} groups=${JSON.stringify(cfg.allowGroups)} cwd=${cfg.cwd}`);
+
+  if (cfg.allowUsers.length === 0 && cfg.allowGroups.length === 0) {
+    log('WARNING: allowUsers and allowGroups are both empty — every incoming message will be denied.');
+  }
+
+  const timeZone = (() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai';
+    } catch {
+      return 'Asia/Shanghai';
+    }
+  })();
+
+  /* ---------------- state ---------------- */
+
+  const state = loadState(cfg.stateFile, log);
+  for(const ledger of Object.values(state.mediaSharing||{}))for(const item of ledger?.log||[])if(item.status==='generating')item.status='cancelled';
+  // 旧版本把轮数存在 state.chats[key].turns 里，搬到独立的 state.turns。
+  state.turns = state.turns ?? {};
+  for (const [key, entry] of Object.entries(state.chats ?? {})) {
+    if (typeof entry?.turns === 'number' && (state.turns[key] ?? 0) < entry.turns) state.turns[key] = entry.turns;
+    if (entry !== undefined) delete entry.turns;
+  }
+  const chats = new Map(); // sessionId -> chat runtime
+  const chatByKey = new Map();          // 新增：投递唯一依据
+  const justRotatedAt = new Map();   // [patch 2026-11-20] 记录每个会话最近一次换本子的时刻
+  const turnOwner = new Map();          // 新增：turnId 到目标 chat 的锁定
+  const panelChats = new Map(); // DSH 面板会话 -> 面板号主上下文（不进入 QQ 消息路由）
+  let lifeMemory=null,lifeExecution=null,expressionLearning=null,memoryHub=null,lifeSchedulePending=null;
+  let memeStudy=null;
+  let operationPolicy=null,executionRuntime=null;
+  let personaGrowth=null,phoneController=null;
+  let phoneLastStatus={installed:false,connected:false,devices:[],passwordConfigured:false};
+  let phoneLearningToolRegistered=false;
+  let learningMemory=null;
+  const learningSearchSessions=new Map();
+  let wallet=null;
+  let calendarError='';
+  let calendarLastRun=null;
+  let calendarMaintaining=false;
+  const calendarModelStats=[];
+  const creating = new Map(); // chatKey -> Promise<sessionId>
+  const configuredModels = new Set(); // sessionIds already routed
+  const personaPreamble = new Map(); // sessionId -> persona text for the first prompt
+  const inputBudgetKeyFile=join(cfg.dataDir,'input-budget-key.json');let inputBudgetKey;try{inputBudgetKey=JSON.parse(readFileSync(inputBudgetKeyFile,'utf8')).key;}catch{}if(!/^[a-f\d]{64}$/i.test(inputBudgetKey||'')){inputBudgetKey=randomBytes(32).toString('hex');writeAtomic(inputBudgetKeyFile,{key:inputBudgetKey});}const promptBudget=createPromptBudget({secret:inputBudgetKey});
+  const sessionInstructions = new Map(); // stable, scoped system persona
+  const sessionDigests = new Map(); // untrusted dialogue data, never a system rule
+  const installedAgentContexts = new WeakMap();
+  const agentContextCleanups = [];
+  let socket = null;
+  let reconnectDelay = 1000;
+  let reconnectTimer = null;
+  let heartbeat = null;
+  let stopped = false;
+  const onebotEchoPrefix=randomUUID()+':';
+  let echoSeq = 0;
+  const pendingCalls = new Map(); // echo -> {name, resolve, reject, timer}
+  // Consume an obsolete maintenance flag from older versions. Login is always silent.
+  const quietReloadFile=join(cfg.dataDir,'quiet-reload.once');
+  if(existsSync(quietReloadFile))unlinkSync(quietReloadFile);
+  let lastSelfId = '';
+  let accountPaused = state.accountPaused === true;
+  let deviceSync=null;
+  const actualCaptures=new Map();
+  const localTurns=new Map();
+  let bilibiliService=null,videoReader=null;
+  let bilibiliTool=null;
+  function pinnedMedia(){const files=new Set();function walk(v){if(typeof v==='string'&&v.startsWith(cacheRoot))files.add(v);else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')Object.values(v).forEach(walk);}walk((featureState.outbox||[]).filter(j=>['queued','sending','unknown'].includes(j.status)));walk((featureState.mediaTasks||[]).filter(j=>!['completed','cancelled','failed'].includes(j.status)));walk([...actualCaptures.values()]);return [...files];}
+  function mediaCleanup(dryRun=false){return cleanManagedMedia(cacheRoot,{config:settings.mediaRetention,pinned:pinnedMedia(),dryRun});}
+  const rechargePreparations=new Map();
+  const workspaceLeases=createWorkspaceLeases();
+  function rechargePreparation(context){const p=rechargePreparations.get(context.sessionId);return p&&p.scope===context.scope&&p.generation===context.generation&&Date.now()-p.at<10*60000?p:null;}
+  function desktopEnvironmentAllowed(context){return context?.localDesktopObservation===true||workspaceMode(settings.agency,context)==='desktop'||context?.workspaceLease?.mode==='desktop'||!!rechargePreparation(context);}
+  let serviceConnections=null,serviceRoutingEpoch=0;const serviceMediaScope=new AsyncLocalStorage();
+  let websiteMcp=null;
+  let agencyTools=null,browserController=null,desktopController=null,audioAnalysis=null,musicInput=null,singingLibrary=null,drawingStudio=null,comfyuiRuntime=null,gameSessions=null;
+  let skipCatchUpOnce=false;
+  let deviceProfiles=null,profilesReloading=false;
+  const pairedConfigFile=join(cfg.dataDir,'device-sync','pairing.json');
+  const runtimeFile=fileURLToPath(new URL(isDesktop?'./tools/media-runtime-desktop.json':'./tools/media-runtime-mobile.json',import.meta.url));
+  let selfTest = null;
+
+  // 号主默认工作区内修改（workspace-write）；越界操作由 DSH 预设拦截并报错，模型自行决定如何应对。
+  async function pinApprovalPolicy(sessionId) {
+    try {
+      let agent = ctx.get('agents')?.get(sessionId);
+      if(!agent&&typeof ctx.sessionController.resolveAgent==='function'){const resolved=await ctx.sessionController.resolveAgent(sessionId);if(resolved?.error)throw resolved.error;agent=ctx.get('agents')?.get(sessionId)||resolved?.agent;}
+      if (agent === undefined) {if(chats.get(sessionId)?.isOwner)throw Error('DSH 会话未激活，无法授予全局权限');return;}
+      const chat = chats.get(sessionId);
+      if (chat?.kind === 'private' && chat.isOwner && settings.owners.includes(String(chat.userId))) {
+        const permissions = ctx.get('permissionPresets');
+        if (typeof permissions?.set !== 'function') throw Error('DSH permissionPresets 服务不可用，不能授予全局权限');
+        permissions.set(agent.session, 'workspace-write');   // 工作区内修改
+        chat.ownerAccess = 'workspace';
+      } else ctx.get('approval')?.setPolicy(agent, 'never');
+    } catch (error) {
+      log(`approval policy pin failed for ${sessionId}: ${error?.message ?? error}`);
