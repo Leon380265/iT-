@@ -58,9 +58,9 @@
 - [x] 未调用真实 `bridge_context`/`organ_memory_v2_*`。
 - [x] 未重跑 R1、未部署、未提交生产变更。
 - [x] 未运行 TLS 上传脚本或历史上传工具。
-- [ ] 上传前敏感信息扫描（待执行）。
-- [ ] GitHub 独立目录上传（待执行）。
-- [ ] 上传后逐文件 Raw 回读 SHA256（待执行）。
+- [x] 上传前敏感信息扫描：0 hits，见 `evidence/r2.3/SECRET_SCAN.txt`。
+- [x] GitHub 独立目录 `forensics/r1-m1-m2-m3-review-20261201-r2.3` 已上传；最终树无临时 workflow。
+- [x] 上传后逐文件 Raw 回读 SHA256：61/61 OK，见 `REMOTE_READBACK_R2.3.csv` 与 `DELIVERY_RECEIPT_R2.3.md`。
 
 ## 明确不接受/不声称
 

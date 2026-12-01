@@ -26,7 +26,7 @@
 | TypeScript tests | exit 0，无输出 | `evidence/r2.3/TSC_TESTS.txt`（空）、`EXIT_CODES.txt` |
 | 静态代码审查 | 完成 | `REVISION_20261202_R2.3.md` 第 6 节、`REVIEW_CHECKLIST_R2.3.md` |
 | 真实 DSH/真实 agent 运行 | 未执行 | 本轮边界明确禁止 |
-| GitHub 上传与 Raw 回读 | 待执行/以上传回执为准 | `DELIVERY_RECEIPT_R2.3.md` |
+| GitHub 上传与 Raw 回读 | 完成 | 独立目录已上传；61/61 Raw 回读 OK，见 `DELIVERY_RECEIPT_R2.3.md`；最终树无临时 workflow |
 
 ## 结论
 
