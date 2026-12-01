@@ -1,0 +1,42 @@
+name: r24-upload
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/r24-upload.yml
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and verify R2.4 package
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 5 --retry-delay 3 -o /tmp/r24.zip "https://aka.doubaocdn.com/s/NP5j9VVXwV"
+          echo "2F772F6135BD9C0A9039FDD86DB9E1D59891F2C97BC5C31D2D86072EFA900050  /tmp/r24.zip" | sha256sum -c -
+      - name: Extract and commit R2.4 package
+        run: |
+          set -euo pipefail
+          target="forensics/r1-m1-m2-m3-review-20261201-r2.4"
+          rm -rf "$target"
+          mkdir -p "$target"
+          unzip -q /tmp/r24.zip -d "$target"
+          git config user.name "R1 R2.4 Upload"
+          git config user.email "actions@users.noreply.github.com"
+          git add "$target"
+          git diff --cached --quiet && { echo "no R2.4 changes to commit"; exit 1; }
+          git commit -m "R2.4: separate audit write failures from disposer results"
+          git push
+      - name: Remove temporary workflow
+        run: |
+          set -euo pipefail
+          git rm .github/workflows/r24-upload.yml
+          git commit -m "chore: remove temporary R2.4 upload workflow"
+          git push
