@@ -1,0 +1,240 @@
+warning: in the working copy of 'history/r2.2/m1-test-tool-allowlist.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'candidates/m1-test-tool-allowlist.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git a/history/r2.2/m1-test-tool-allowlist.ts b/candidates/m1-test-tool-allowlist.ts
+index cf37aad..aad11ca 100644
+--- a/history/r2.2/m1-test-tool-allowlist.ts
++++ b/candidates/m1-test-tool-allowlist.ts
+@@ -29,9 +29,21 @@
+  *
+  * R2.2 adds resource-level rollback evidence: a resource is marked released only after
+  * its disposer returns normally. A throwing or explicitly failing disposer is recorded as
+- * `dispose_failed`; an unavailable/non-function disposer is `dispose_unknown`. The resource
+- * boolean stays true when release is not proven, and `rollbackErrors`/`rollbackErrorDetails`
+- * keep the complete failure set.
++ * `dispose_failed`; an unavailable/non-function disposer is `dispose_unknown`.
++ *
++ * R2.3 tightens the evidence semantics:
++ * - a resource `Active` boolean means "this resource may still be active", not "install was
++ *   proven successful"; it becomes true when installation starts and stays true through
++ *   `installing`, `installed`, `disposing`, `dispose_failed`, and `dispose_unknown`;
++ * - only `not_attempted` (never touched) and a confirmed `disposed` result clear it;
++ * - a disposer may return a promise even where the public DSH type declares `() => void`
++ *   (Cordis effect disposers are typed as awaitable); release therefore awaits sync and
++ *   async results, and leaves the resource in `disposing`/Active while a promise is pending.
++ *
++ * There is intentionally no forced timeout: an unsettled disposer leaves the resource in
++ * `disposing`/Active so the caller cannot mistake it for a completed release. A real
++ * disposer that never settles therefore leaves cleanup in progress rather than falsely
++ * reporting success.
+  */
+ 
+ import { createHash } from 'node:crypto'
+@@ -373,6 +385,18 @@ function isFailureReturn(value: unknown): boolean {
+   return false
+ }
+ 
++function isThenable(value: unknown): value is PromiseLike<unknown> {
++  if (value === null) return false
++  const kind = typeof value
++  if (kind !== 'object' && kind !== 'function') return false
++  try {
++    return typeof (value as { then?: unknown }).then === 'function'
++  } catch {
++    // A throwing `then` getter is treated as a broken disposer result, not a success.
++    return true
++  }
++}
++
+ function bridgeDefinitionHash(definition: R1ToolDefinition | undefined): string {
+   if (definition === undefined) return ''
+   return sha256(JSON.stringify({
+@@ -437,10 +461,10 @@ export async function installR1TestToolAllowlist(
+     })
+   }
+ 
+-  let restrictionDispose: (() => void) | undefined
+-  let guardDispose: (() => void) | undefined
+-  let offToolsChange: (() => void) | undefined
+-  let disposed = false
++  let restrictionDispose: (() => unknown) | undefined
++  let guardDispose: (() => unknown) | undefined
++  let offToolsChange: (() => unknown) | undefined
++  let disposeTask: Promise<void> | undefined
+   const state: GuardState = {
+     attempts: 0,
+     violation: undefined,
+@@ -490,25 +514,22 @@ export async function installR1TestToolAllowlist(
+     }
+     if (resource === 'listener') {
+       stateView.listenerState = next
+-      if (status === 'installed') stateView.listenerActive = true
+-      else if (status === 'disposed') stateView.listenerActive = false
++      stateView.listenerActive = status !== 'not_attempted' && status !== 'disposed'
+     } else if (resource === 'guard') {
+       stateView.guardState = next
+-      if (status === 'installed') stateView.guardActive = true
+-      else if (status === 'disposed') stateView.guardActive = false
++      stateView.guardActive = status !== 'not_attempted' && status !== 'disposed'
+     } else {
+       stateView.restrictionState = next
+-      if (status === 'installed') stateView.restrictionActive = true
+-      else if (status === 'disposed') stateView.restrictionActive = false
++      stateView.restrictionActive = status !== 'not_attempted' && status !== 'disposed'
+     }
+   }
+ 
+-  const disposeResource = (
++  const disposeResource = async (
+     resource: 'listener' | 'guard' | 'restriction',
+     phase: R1TestCleanupError['phase'],
+     disposer: (() => unknown) | undefined,
+     details: R1TestCleanupError[],
+-  ): boolean => {
++  ): Promise<boolean> => {
+     const current = resource === 'listener'
+       ? stateView.listenerState
+       : resource === 'guard'
+@@ -531,8 +552,12 @@ export async function installR1TestToolAllowlist(
+       return true
+     }
+     markResource(resource, 'disposing', operationPhase)
++    // Expose the in-flight state before awaiting so a pending disposer is never
++    // mistaken for a completed release.
++    audit.setAuthorization(stateView)
+     try {
+-      const result = disposer()
++      const raw = disposer()
++      const result = isThenable(raw) ? await Promise.resolve(raw) : raw
+       if (isFailureReturn(result)) {
+         const message = 'disposer returned an explicit failure result'
+         markResource(resource, 'dispose_failed', operationPhase, { category: 'invalid_return', message })
+@@ -613,10 +638,10 @@ export async function installR1TestToolAllowlist(
+     }
+     markResource('listener', 'installing', 'install')
+     const changeDisposer = agentCtx.on('tools/change', onChange)
++    offToolsChange = changeDisposer as unknown as (() => unknown) | undefined
+     if (typeof changeDisposer !== 'function') {
+       fail('agentCtx.on("tools/change") did not return a valid disposer; refusing to install')
+     }
+-    offToolsChange = changeDisposer
+     markResource('listener', 'installed', 'install')
+     audit.setAuthorization(stateView)
+ 
+@@ -642,55 +667,60 @@ export async function installR1TestToolAllowlist(
+       agentIdentity: identity,
+       bridgeSource: backingSource,
+       attempts: () => state.attempts,
+-      dispose: async () => {
+-        if (disposed) return
+-        disposed = true
+-        const cleanupDetails: R1TestCleanupError[] = []
+-        const cleanupErrors: string[] = []
+-        stateView.disposeState = 'in_progress'
+-        audit.setAuthorization(stateView)
+-
+-        const listenerOk = disposeResource('listener', 'listener-dispose', offToolsChange as (() => unknown) | undefined, cleanupDetails)
+-        if (listenerOk) offToolsChange = undefined
+-        const guardOk = disposeResource('guard', 'guard-dispose', guardDispose as (() => unknown) | undefined, cleanupDetails)
+-        if (guardOk) guardDispose = undefined
+-        const restrictionOk = disposeResource('restriction', 'restriction-dispose', restrictionDispose as (() => unknown) | undefined, cleanupDetails)
+-        if (restrictionOk) restrictionDispose = undefined
+-
+-        for (const detail of cleanupDetails) {
+-          cleanupErrors.push(detail.resource + ' ' + detail.phase + ' [' + detail.errorCategory + ']: ' + detail.message)
+-        }
+-
+-        stateView.active = false
+-        audit.setAuthorization(stateView)
+-
+-        try {
+-          const restoredDefinitions = toolNames(agentCtx, agent)
+-          const restoredModelTools = await modelToolNames(agentCtx, agent)
+-          if (!sameNames(restoredDefinitions, baselineDefinitions) || !sameNames(restoredModelTools, baselineModelTools)) {
+-            cleanupErrors.push('tool table was not restored after cleanup')
++      dispose: () => {
++        if (disposeTask !== undefined) return disposeTask
++        disposeTask = (async () => {
++          const cleanupDetails: R1TestCleanupError[] = []
++          const cleanupErrors: string[] = []
++          stateView.disposeState = 'in_progress'
++          audit.setAuthorization(stateView)
++
++          const listenerOk = await disposeResource('listener', 'listener-dispose', offToolsChange, cleanupDetails)
++          if (listenerOk) offToolsChange = undefined
++          const guardOk = await disposeResource('guard', 'guard-dispose', guardDispose, cleanupDetails)
++          if (guardOk) guardDispose = undefined
++          const restrictionOk = await disposeResource('restriction', 'restriction-dispose', restrictionDispose, cleanupDetails)
++          if (restrictionOk) restrictionDispose = undefined
++
++          for (const detail of cleanupDetails) {
++            cleanupErrors.push(detail.resource + ' ' + detail.phase + ' [' + detail.errorCategory + ']: ' + detail.message)
+           }
+-          const restoredSource = verifyBridgeRegistrationSource(tools, agent)
+-          if (!restoredSource.verified || restoredSource.globalDefinition !== state.globalDefinitionIdentity) {
+-            cleanupErrors.push('bridge_context registration source was not restored after cleanup: ' + restoredSource.reason)
++
++          // The authorization itself is ended only after every cleanup await has
++          // settled. Per-resource Active flags above remain true when release was
++          // failed or unknown; this flag is not a substitute for them.
++          stateView.active = false
++          audit.setAuthorization(stateView)
++
++          try {
++            const restoredDefinitions = toolNames(agentCtx, agent)
++            const restoredModelTools = await modelToolNames(agentCtx, agent)
++            if (!sameNames(restoredDefinitions, baselineDefinitions) || !sameNames(restoredModelTools, baselineModelTools)) {
++              cleanupErrors.push('tool table was not restored after cleanup')
++            }
++            const restoredSource = verifyBridgeRegistrationSource(tools, agent)
++            if (!restoredSource.verified || restoredSource.globalDefinition !== state.globalDefinitionIdentity) {
++              cleanupErrors.push('bridge_context registration source was not restored after cleanup: ' + restoredSource.reason)
++            }
++          } catch (error) {
++            cleanupErrors.push('post-cleanup tool table verification failed: ' + String(error))
+           }
+-        } catch (error) {
+-          cleanupErrors.push('post-cleanup tool table verification failed: ' + String(error))
+-        }
+ 
+-        stateView.disposeState = cleanupErrors.length > 0 ? 'partial_failure' : 'complete'
+-        audit.setAuthorization(stateView)
++          stateView.disposeState = cleanupErrors.length > 0 ? 'partial_failure' : 'complete'
++          audit.setAuthorization(stateView)
+ 
+-        if (cleanupErrors.length > 0) {
+-          audit.record({ type: 'authorization/cleanup_failed', errors: cleanupErrors, details: cleanupDetails })
+-          throw new R1TestHarnessFailure('R1 authorization cleanup failed; the test must not be treated as passed', {
+-            cleanupErrors,
+-            cleanupErrorDetails: cleanupDetails,
+-            state: stateView,
+-          })
+-        }
++          if (cleanupErrors.length > 0) {
++            audit.record({ type: 'authorization/cleanup_failed', errors: cleanupErrors, details: cleanupDetails })
++            throw new R1TestHarnessFailure('R1 authorization cleanup failed; the test must not be treated as passed', {
++              cleanupErrors,
++              cleanupErrorDetails: cleanupDetails,
++              state: stateView,
++            })
++          }
+ 
+-        audit.record({ type: 'authorization/dispose', restored: true })
++          audit.record({ type: 'authorization/dispose', restored: true })
++        })()
++        return disposeTask
+       },
+     }
+ 
+@@ -704,9 +734,9 @@ export async function installR1TestToolAllowlist(
+     stateView.rollbackState = 'in_progress'
+     audit.setAuthorization(stateView)
+ 
+-    disposeResource('listener', 'listener-rollback', offToolsChange as (() => unknown) | undefined, rollbackDetails)
+-    disposeResource('guard', 'guard-rollback', guardDispose as (() => unknown) | undefined, rollbackDetails)
+-    disposeResource('restriction', 'restriction-rollback', restrictionDispose as (() => unknown) | undefined, rollbackDetails)
++    await disposeResource('listener', 'listener-rollback', offToolsChange, rollbackDetails)
++    await disposeResource('guard', 'guard-rollback', guardDispose, rollbackDetails)
++    await disposeResource('restriction', 'restriction-rollback', restrictionDispose, rollbackDetails)
+ 
+     for (const detail of rollbackDetails) {
+       rollbackErrors.push(detail.resource + ' ' + detail.phase + ' [' + detail.errorCategory + ']: ' + detail.message)

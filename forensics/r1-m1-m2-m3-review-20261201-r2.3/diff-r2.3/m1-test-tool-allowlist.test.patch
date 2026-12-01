@@ -1,0 +1,449 @@
+warning: in the working copy of 'history/r2.2/m1-test-tool-allowlist.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'candidates/m1-test-tool-allowlist.test.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git a/history/r2.2/m1-test-tool-allowlist.test.ts b/candidates/m1-test-tool-allowlist.test.ts
+index 3737b1b..6f915d3 100644
+--- a/history/r2.2/m1-test-tool-allowlist.test.ts
++++ b/candidates/m1-test-tool-allowlist.test.ts
+@@ -1,9 +1,14 @@
+ /**
+- * Offline negative/positive tests for M1 revision 2026-12-02 (R2.2).
++ * Offline negative/positive tests for M1 revision 2026-12-02 (R2.3).
+  *
+  * These tests use fake context/tools only. They never register a real DSH tool, never start an
+  * agent, and never call a real memory tool. The malicious body is a local closure that only
+  * increments a counter, so a denial is observable without any real side effect.
++ *
++ * R2.3 adds: resource Active=true while installing/failed/unknown; side-effect-then-throw and
++ * side-effect-then-invalid-return at each install step; sync/async/Promise-reject/async-false
++ * disposers; a gated Promise proving `disposing`/Active while release is pending; and async
++ * cleanup on both normal dispose and install-failure rollback.
+  */
+ 
+ import assert from 'node:assert/strict'
+@@ -29,6 +34,9 @@ process.env[R1_TEST_ENV_FLAG] = '1'
+ 
+ interface ToolDef { name: string; description?: string; parameters?: unknown }
+ 
++type DisposeMode = 'sync' | 'async_resolve' | 'async_reject' | 'async_false'
++type DisposeResource = 'none' | 'listener' | 'guard' | 'restriction'
++
+ class FakeTools implements R1ToolsLike {
+   readonly globalBridge: ToolDef = { name: R1_TEST_ALLOWED_TOOL, description: 'trusted offline global definition', parameters: { type: 'object' } }
+   readonly organ: ToolDef = { name: 'organ_memory_v2_recall', description: 'fake organ tool' }
+@@ -40,16 +48,31 @@ class FakeTools implements R1ToolsLike {
+   throwOnRestrictDispose = false
+   throwOnGuardDispose = false
+   throwOnChangeDispose = false
++  throwOnRestrictCall = false
++  throwOnGuardCall = false
++  restrictNonFunctionReturn = false
++  guardNonFunctionReturn = false
++  restrictDisposeMode: DisposeMode = 'sync'
++  guardDisposeMode: DisposeMode = 'sync'
++  changeDisposeMode: DisposeMode = 'sync'
++  pendingDispose: DisposeResource = 'none'
+   restrictCalls = 0
+   guardCalls = 0
+   changeDisposeCalls = 0
+   disposeOrder: string[] = []
+   registeredGuard: ToolGuard | undefined
++  readonly pendingStarted: Promise<void>
++  private pendingStartResolve: (() => void) | undefined
++  private pendingGate: Promise<void> | undefined
++  private pendingGateResolve: (() => void) | undefined
+   private readonly changeListeners = new Set<() => void>()
+   private readonly extraAgentTools: ToolDef[] = []
+ 
+   constructor(agent: Agent) {
+     this.agent = agent
++    let resolveStart!: () => void
++    this.pendingStarted = new Promise<void>(resolve => { resolveStart = resolve })
++    this.pendingStartResolve = resolveStart
+   }
+ 
+   definitions(scope?: unknown): readonly ToolDef[] {
+@@ -69,26 +92,59 @@ class FakeTools implements R1ToolsLike {
+     return this.globalBridge
+   }
+ 
++  private makeDisposer(resource: Exclude<DisposeResource, 'none'>, mode: DisposeMode, onSuccess: () => void): () => unknown {
++    return () => {
++      this.disposeOrder.push(resource)
++      if (this.pendingDispose === resource) {
++        this.pendingStartResolve?.()
++        return this.makePendingGate().then(() => {
++          if (mode === 'async_reject') throw new Error('simulated ' + resource + ' async disposer rejection')
++          if (mode === 'async_false') return false
++          onSuccess()
++          return undefined
++        })
++      }
++      if (mode === 'async_reject') return Promise.reject(new Error('simulated ' + resource + ' async disposer rejection'))
++      if (mode === 'async_false') return Promise.resolve(false)
++      if (mode === 'async_resolve') return Promise.resolve().then(() => { onSuccess() })
++      onSuccess()
++      return undefined
++    }
++  }
++
++  private makePendingGate(): Promise<void> {
++    if (this.pendingGate === undefined) {
++      this.pendingGate = new Promise<void>(resolve => { this.pendingGateResolve = resolve })
++    }
++    return this.pendingGate
++  }
++
++  releasePendingDispose(): void {
++    this.pendingGateResolve?.()
++  }
++
+   restrict(filter: ToolRestriction): () => void {
+     const allow = filter.allow ?? []
+     if (!allow.includes(R1_TEST_ALLOWED_TOOL)) throw new Error('fake restrict did not receive bridge_context')
+     this.restrictCalls += 1
+     this.restricted = true
+-    return () => {
+-      this.disposeOrder.push('restriction')
++    if (this.throwOnRestrictCall) throw new Error('simulated restriction installation failure after side effect')
++    if (this.restrictNonFunctionReturn) return ({ dispose() { /* deliberately not a function */ } }) as unknown as () => void
++    return this.makeDisposer('restriction', this.restrictDisposeMode, () => {
+       if (this.throwOnRestrictDispose) throw new Error('simulated restriction disposer failure')
+       this.restricted = false
+-    }
++    }) as () => void
+   }
+ 
+   guard(fn: ToolGuard): () => void {
+     this.guardCalls += 1
+     this.registeredGuard = fn
+-    return () => {
+-      this.disposeOrder.push('guard')
++    if (this.throwOnGuardCall) throw new Error('simulated guard installation failure after side effect')
++    if (this.guardNonFunctionReturn) return ({ dispose() { /* deliberately not a function */ } }) as unknown as () => void
++    return this.makeDisposer('guard', this.guardDisposeMode, () => {
+       if (this.throwOnGuardDispose) throw new Error('simulated guard disposer failure')
+       this.registeredGuard = undefined
+-    }
++    }) as () => void
+   }
+ 
+   addShadow(shadow: ToolDef): void {
+@@ -118,12 +174,11 @@ class FakeTools implements R1ToolsLike {
+ 
+   onChange(listener: () => void): () => void {
+     this.changeListeners.add(listener)
+-    return () => {
+-      this.disposeOrder.push('listener')
++    return this.makeDisposer('listener', this.changeDisposeMode, () => {
+       this.changeDisposeCalls += 1
+       if (this.throwOnChangeDispose) throw new Error('simulated tools/change disposer failure')
+       this.changeListeners.delete(listener)
+-    }
++    }) as () => void
+   }
+ 
+   emitChange(): void {
+@@ -154,7 +209,7 @@ function makeAgent(options: {
+   } as unknown as Agent
+ }
+ 
+-type HarnessOnMode = 'normal' | 'missing' | 'non_function' | 'throw' | 'invalid_return'
++type HarnessOnMode = 'normal' | 'missing' | 'non_function' | 'throw' | 'invalid_return' | 'throw_after_register' | 'non_function_after_register'
+ 
+ function makeHarness(agent: Agent, options: { onMode?: HarnessOnMode; failAuditRecordType?: string } = {}): {
+   ctx: Context
+@@ -204,6 +259,18 @@ function makeHarness(agent: Agent, options: { onMode?: HarnessOnMode; failAuditR
+     }
+   } else if (onMode === 'invalid_return') {
+     ctx.on = () => ({ dispose() { /* deliberately not a function */ } })
++  } else if (onMode === 'throw_after_register') {
++    ctx.on = (name: string, listener: () => void) => {
++      if (name !== 'tools/change') throw new Error('unexpected event: ' + name)
++      tools.onChange(listener)
++      throw new Error('simulated tools/change subscription failure after registering listener')
++    }
++  } else if (onMode === 'non_function_after_register') {
++    ctx.on = (name: string, listener: () => void) => {
++      if (name !== 'tools/change') throw new Error('unexpected event: ' + name)
++      tools.onChange(listener)
++      return ({ dispose() { /* deliberately not a function */ } })
++    }
+   }
+   return {
+     ctx: ctx as unknown as Context,
+@@ -488,7 +555,7 @@ async function testRollbackListenerInstallFailureStatus(): Promise<void> {
+   assert.equal(result.state.listenerState?.status, 'dispose_unknown')
+   assert.equal(result.state.guardActive, false)
+   assert.equal(result.state.restrictionActive, false)
+-  assert.equal(result.state.listenerActive, false)
++  assert.equal(result.state.listenerActive, true)
+   assert.equal(result.state.rollbackState === 'partial_failure', true)
+ }
+ 
+@@ -608,6 +675,242 @@ async function testDisposeNotRepeated(): Promise<void> {
+   assert.equal(tools.changeListenerCount, 0)
+ }
+ 
++async function testInstallRestrictionThrowsAfterEffect(): Promise<void> {
++  const result = await installFailure(
++    makeAgent(),
++    {},
++    tools => { tools.throwOnRestrictCall = true },
++  )
++  assert.match(String(result.error), /simulated restriction installation failure after side effect/)
++  assert.deepEqual(result.tools.disposeOrder, [])
++  assert.equal(result.tools.restricted, true)
++  assert.equal(result.state.active, false)
++  assert.equal(result.state.rollbackState, 'partial_failure')
++  assert.equal(result.state.restrictionState?.status, 'dispose_unknown')
++  assert.equal(result.state.restrictionState?.errorCategory, 'unknown')
++  assert.equal(result.state.restrictionActive, true)
++  assert.equal(result.state.guardState?.status, 'not_attempted')
++  assert.equal(result.state.guardActive, false)
++  assert.equal(result.state.listenerState?.status, 'not_attempted')
++  assert.equal(result.state.listenerActive, false)
++  const failure = result.error as { details?: Record<string, unknown> }
++  assert.equal((failure.details?.rollbackErrors as string[]).length, 1)
++  assert.equal((failure.details?.rollbackErrorDetails as unknown[]).length, 1)
++}
++
++async function testInstallRestrictionNonFunctionAfterEffect(): Promise<void> {
++  const result = await installFailure(
++    makeAgent(),
++    {},
++    tools => { tools.restrictNonFunctionReturn = true },
++  )
++  assert.match(String(result.error), /tools\.restrict did not return a valid disposer/)
++  assert.equal(result.tools.restricted, true)
++  assert.equal(result.state.rollbackState, 'partial_failure')
++  assert.equal(result.state.restrictionState?.status, 'dispose_unknown')
++  assert.equal(result.state.restrictionState?.errorCategory, 'invalid_return')
++  assert.equal(result.state.restrictionActive, true)
++  assert.deepEqual(result.tools.disposeOrder, [])
++}
++
++async function testInstallGuardThrowsAfterEffect(): Promise<void> {
++  const result = await installFailure(
++    makeAgent(),
++    {},
++    tools => { tools.throwOnGuardCall = true },
++  )
++  assert.match(String(result.error), /simulated guard installation failure after side effect/)
++  assert.deepEqual(result.tools.disposeOrder, ['restriction'])
++  assert.equal(result.tools.registeredGuard !== undefined, true)
++  assert.equal(result.state.rollbackState, 'partial_failure')
++  assert.equal(result.state.guardState?.status, 'dispose_unknown')
++  assert.equal(result.state.guardState?.errorCategory, 'unknown')
++  assert.equal(result.state.guardActive, true)
++  assert.equal(result.state.restrictionState?.status, 'disposed')
++  assert.equal(result.state.restrictionActive, false)
++  const failure = result.error as { details?: Record<string, unknown> }
++  assert.equal((failure.details?.rollbackErrors as string[]).length, 1)
++}
++
++async function testInstallGuardNonFunctionAfterEffect(): Promise<void> {
++  const result = await installFailure(
++    makeAgent(),
++    {},
++    tools => { tools.guardNonFunctionReturn = true },
++  )
++  assert.match(String(result.error), /tools\.guard did not return a valid disposer/)
++  assert.deepEqual(result.tools.disposeOrder, ['restriction'])
++  assert.equal(result.tools.registeredGuard !== undefined, true)
++  assert.equal(result.state.guardState?.status, 'dispose_unknown')
++  assert.equal(result.state.guardState?.errorCategory, 'invalid_return')
++  assert.equal(result.state.guardActive, true)
++  assert.equal(result.state.restrictionState?.status, 'disposed')
++  assert.equal(result.state.restrictionActive, false)
++}
++
++async function testInstallListenerThrowsAfterRegister(): Promise<void> {
++  const result = await installFailure(makeAgent(), { onMode: 'throw_after_register' })
++  assert.match(String(result.error), /simulated tools\/change subscription failure after registering listener/)
++  assert.deepEqual(result.tools.disposeOrder, ['guard', 'restriction'])
++  assert.equal(result.tools.changeListenerCount, 1)
++  assert.equal(result.state.rollbackState, 'partial_failure')
++  assert.equal(result.state.listenerState?.status, 'dispose_unknown')
++  assert.equal(result.state.listenerState?.errorCategory, 'unknown')
++  assert.equal(result.state.listenerActive, true)
++  assert.equal(result.state.guardState?.status, 'disposed')
++  assert.equal(result.state.guardActive, false)
++  assert.equal(result.state.restrictionState?.status, 'disposed')
++  assert.equal(result.state.restrictionActive, false)
++  const failure = result.error as { details?: Record<string, unknown> }
++  assert.equal((failure.details?.rollbackErrors as string[]).length, 1)
++}
++
++async function testInstallListenerNonFunctionAfterRegister(): Promise<void> {
++  const result = await installFailure(makeAgent(), { onMode: 'non_function_after_register' })
++  assert.match(String(result.error), /agentCtx\.on\("tools\/change"\) did not return a valid disposer/)
++  assert.deepEqual(result.tools.disposeOrder, ['guard', 'restriction'])
++  assert.equal(result.tools.changeListenerCount, 1)
++  assert.equal(result.state.listenerState?.status, 'dispose_unknown')
++  assert.equal(result.state.listenerState?.errorCategory, 'invalid_return')
++  assert.equal(result.state.listenerActive, true)
++  assert.equal(result.state.guardActive, false)
++  assert.equal(result.state.restrictionActive, false)
++}
++
++async function testAsyncDisposeSuccess(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit, lastState } = makeHarness(agent)
++  tools.changeDisposeMode = 'async_resolve'
++  tools.guardDisposeMode = 'async_resolve'
++  tools.restrictDisposeMode = 'async_resolve'
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  await authorization.dispose()
++  const state = lastState()
++  assert.deepEqual(tools.disposeOrder, ['listener', 'guard', 'restriction'])
++  assert.equal(tools.changeListenerCount, 0)
++  assert.equal(tools.registeredGuard, undefined)
++  assert.equal(tools.restricted, false)
++  assert.equal(state.disposeState, 'complete')
++  assert.equal(state.listenerState?.status, 'disposed')
++  assert.equal(state.guardState?.status, 'disposed')
++  assert.equal(state.restrictionState?.status, 'disposed')
++  assert.equal(state.listenerActive, false)
++  assert.equal(state.guardActive, false)
++  assert.equal(state.restrictionActive, false)
++}
++
++async function testAsyncRejectContinuesCleanup(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit, lastState } = makeHarness(agent)
++  tools.changeDisposeMode = 'async_resolve'
++  tools.guardDisposeMode = 'async_reject'
++  tools.restrictDisposeMode = 'async_resolve'
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  await assert.rejects(() => authorization.dispose(), /cleanup failed/)
++  const state = lastState()
++  assert.deepEqual(tools.disposeOrder, ['listener', 'guard', 'restriction'])
++  assert.equal(state.disposeState, 'partial_failure')
++  assert.equal(state.listenerState?.status, 'disposed')
++  assert.equal(state.guardState?.status, 'dispose_failed')
++  assert.equal(state.guardState?.errorCategory, 'throw')
++  assert.equal(state.restrictionState?.status, 'disposed')
++  assert.equal(state.listenerActive, false)
++  assert.equal(state.guardActive, true)
++  assert.equal(state.restrictionActive, false)
++}
++
++async function testAsyncExplicitFailure(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit, lastState } = makeHarness(agent)
++  tools.changeDisposeMode = 'async_resolve'
++  tools.guardDisposeMode = 'async_resolve'
++  tools.restrictDisposeMode = 'async_false'
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  await assert.rejects(() => authorization.dispose(), /cleanup failed/)
++  const state = lastState()
++  assert.deepEqual(tools.disposeOrder, ['listener', 'guard', 'restriction'])
++  assert.equal(state.listenerState?.status, 'disposed')
++  assert.equal(state.guardState?.status, 'disposed')
++  assert.equal(state.restrictionState?.status, 'dispose_failed')
++  assert.equal(state.restrictionState?.errorCategory, 'invalid_return')
++  assert.equal(state.listenerActive, false)
++  assert.equal(state.guardActive, false)
++  assert.equal(state.restrictionActive, true)
++}
++
++async function testAsyncPendingKeepsDisposing(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit, lastState } = makeHarness(agent)
++  tools.pendingDispose = 'listener'
++  tools.changeDisposeMode = 'async_resolve'
++  tools.guardDisposeMode = 'async_resolve'
++  tools.restrictDisposeMode = 'async_resolve'
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  const pending = authorization.dispose()
++  await tools.pendingStarted
++  const inFlight = lastState()
++  assert.equal(inFlight.active, true)
++  assert.equal(inFlight.disposeState, 'in_progress')
++  assert.equal(inFlight.listenerState?.status, 'disposing')
++  assert.equal(inFlight.listenerActive, true)
++  assert.equal(inFlight.guardState?.status, 'installed')
++  assert.equal(inFlight.guardActive, true)
++  assert.equal(inFlight.restrictionState?.status, 'installed')
++  assert.equal(inFlight.restrictionActive, true)
++  assert.deepEqual(tools.disposeOrder, ['listener'])
++  tools.releasePendingDispose()
++  await pending
++  const final = lastState()
++  assert.equal(final.disposeState, 'complete')
++  assert.equal(final.listenerState?.status, 'disposed')
++  assert.equal(final.guardState?.status, 'disposed')
++  assert.equal(final.restrictionState?.status, 'disposed')
++  assert.equal(final.listenerActive, false)
++  assert.equal(final.guardActive, false)
++  assert.equal(final.restrictionActive, false)
++}
++
++async function testAsyncRollback(): Promise<void> {
++  const result = await installFailure(
++    makeAgent(),
++    { failAuditRecordType: 'authorization/install' },
++    tools => {
++      tools.changeDisposeMode = 'async_resolve'
++      tools.guardDisposeMode = 'async_reject'
++      tools.restrictDisposeMode = 'async_resolve'
++    },
++  )
++  assert.match(String(result.error), /simulated audit failure after listener installation/)
++  assert.deepEqual(result.tools.disposeOrder, ['listener', 'guard', 'restriction'])
++  assert.equal(result.state.rollbackState, 'partial_failure')
++  assert.equal(result.state.listenerState?.status, 'disposed')
++  assert.equal(result.state.guardState?.status, 'dispose_failed')
++  assert.equal(result.state.guardState?.errorCategory, 'throw')
++  assert.equal(result.state.restrictionState?.status, 'disposed')
++  assert.equal(result.state.listenerActive, false)
++  assert.equal(result.state.guardActive, true)
++  assert.equal(result.state.restrictionActive, false)
++  const failure = result.error as { details?: Record<string, unknown> }
++  assert.equal((failure.details?.rollbackErrors as string[]).length, 1)
++  assert.equal((failure.details?.rollbackErrorDetails as unknown[]).length, 1)
++}
++
++async function testAsyncDisposeNotRepeated(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent)
++  tools.changeDisposeMode = 'async_resolve'
++  tools.guardDisposeMode = 'async_resolve'
++  tools.restrictDisposeMode = 'async_resolve'
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  const first = authorization.dispose()
++  const second = authorization.dispose()
++  assert.equal(first, second)
++  await first
++  await second
++  assert.deepEqual(tools.disposeOrder, ['listener', 'guard', 'restriction'])
++  assert.equal(tools.changeDisposeCalls, 1)
++}
++
+ async function runCase(name: string, fn: () => Promise<void>): Promise<void> {
+   await fn()
+   process.stdout.write('CASE PASS ' + name + '\n')
+@@ -639,10 +942,22 @@ async function main(): Promise<void> {
+   await runCase('r22_rollback_success_marks_all_inactive', testRollbackSuccessMarksAllInactive)
+   await runCase('r22_dispose_status_accuracy', testDisposeStatusAccuracy)
+   await runCase('r22_dispose_not_repeated', testDisposeNotRepeated)
++  await runCase('r23_install_restriction_throws_after_effect', testInstallRestrictionThrowsAfterEffect)
++  await runCase('r23_install_restriction_non_function_after_effect', testInstallRestrictionNonFunctionAfterEffect)
++  await runCase('r23_install_guard_throws_after_effect', testInstallGuardThrowsAfterEffect)
++  await runCase('r23_install_guard_non_function_after_effect', testInstallGuardNonFunctionAfterEffect)
++  await runCase('r23_install_listener_throws_after_register', testInstallListenerThrowsAfterRegister)
++  await runCase('r23_install_listener_non_function_after_register', testInstallListenerNonFunctionAfterRegister)
++  await runCase('r23_async_dispose_success', testAsyncDisposeSuccess)
++  await runCase('r23_async_reject_continues_cleanup', testAsyncRejectContinuesCleanup)
++  await runCase('r23_async_explicit_failure', testAsyncExplicitFailure)
++  await runCase('r23_async_pending_keeps_disposing_active', testAsyncPendingKeepsDisposing)
++  await runCase('r23_async_rollback', testAsyncRollback)
++  await runCase('r23_async_dispose_not_repeated', testAsyncDisposeNotRepeated)
+   // Export a compact, reviewable result only after all assertions pass.
+   process.stdout.write(JSON.stringify({
+     ok: true,
+-    cases: 24,
++    cases: 36,
+     note: 'fake tools only; no real agent, tool, or memory call',
+   }) + '\n')
+ }

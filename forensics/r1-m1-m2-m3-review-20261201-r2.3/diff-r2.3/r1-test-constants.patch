@@ -1,0 +1,26 @@
+warning: in the working copy of 'history/r2.2/r1-test-constants.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'candidates/r1-test-constants.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git a/history/r2.2/r1-test-constants.ts b/candidates/r1-test-constants.ts
+index 12e0496..34086ab 100644
+--- a/history/r2.2/r1-test-constants.ts
++++ b/candidates/r1-test-constants.ts
+@@ -78,9 +78,19 @@ export interface R1TestResourceState {
+ export type R1TestRollbackState = 'not_started' | 'in_progress' | 'complete' | 'partial_failure' | 'unknown'
+ 
+ export interface R1TestAuthorizationState {
++  /**
++   * Overall authorization gate. `false` means the authorization is failed/ended;
++   * it is not evidence that individual resources were released.
++   */
+   active: boolean
+   allowedTool: string
+   maxCalls: number
++  /**
++   * Resource-level "may still be active" flags. They are true from installation
++   * start through `installing`, `installed`, `disposing`, `dispose_failed`, and
++   * `dispose_unknown`; only `not_attempted` and confirmed `disposed` clear them.
++   * A false value is never used to paper over an unknown release.
++   */
+   restrictionActive: boolean
+   guardActive: boolean
+   listenerActive?: boolean
