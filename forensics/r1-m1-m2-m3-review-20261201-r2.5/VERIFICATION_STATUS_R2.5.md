@@ -46,9 +46,18 @@
 - 真实审计 sink 的磁盘满、权限拒绝、序列化失败。
 - 真实 `tools/change` 事件的同步/异步宿主行为。
 - 真实生产 TypeScript 编译（只跑了候选 `tooling` 的 3 个 tsconfig）。
-- GitHub 上传与 Raw 回读：见 `DELIVERY_RECEIPT_R2.5.md` 的最终状态。
 
-## 5. 结论
+## 5. GitHub 上传状态
+
+- 仓库：`Leon380265/iT-`，分支 `main`
+- R2.5 包提交：`1c759d32f75320032649bfa67af06f0d0ed8ff08`
+- 父提交：`7e28b956b301d219aa80543310de530548257aed`
+- 远端目录：`forensics/r1-m1-m2-m3-review-20261201-r2.5`
+- 种子 zip：`D:\iT\r1-m1-m2-m3-review-20261201-r2.5.zip`，296,100 B，SHA256 `A2964C14CD4521A76DF885143C59615639C4E376E771D455F316F78BC5C5EDD3`
+- 上传方式：临时分支 `r25-seed-1` 上的 one-shot workflow；workflow 只存在于临时分支，main 不含 workflow 文件。
+- 最终文档提交与 Raw 回读：见本地 `DELIVERY_RECEIPT_R2.5.md` 与 `REMOTE_READBACK_R2.5.csv`。
+
+## 6. 结论
 
 离线层面：R2.5 的 12 个新增用例、59 个 M1 用例、M1 isSeeded、M2、M3、Lifecycle 和 3 个 tsc 检查均 exit 0。  
 但不能把离线 exit 0 等同于真实 DSH 通过；本包等待龙娘静态终审。
