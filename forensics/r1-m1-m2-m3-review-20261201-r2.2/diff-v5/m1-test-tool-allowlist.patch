@@ -1,0 +1,273 @@
+warning: in the working copy of 'history/v4/m1-test-tool-allowlist.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'candidates/m1-test-tool-allowlist.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git a/history/v4/m1-test-tool-allowlist.ts b/candidates/m1-test-tool-allowlist.ts
+index 0099fb8..bae6fa3 100644
+--- a/history/v4/m1-test-tool-allowlist.ts
++++ b/candidates/m1-test-tool-allowlist.ts
+@@ -44,6 +44,9 @@ import {
+   type R1AuditSink,
+   type R1TestAgentIdentityEvidence,
+   type R1TestAuthorizationState,
++  type R1TestResourceErrorCategory,
++  type R1TestResourceState,
++  type R1TestResourceStatus,
+ } from './r1-test-constants'
+ 
+ // Keep this local to avoid a circular import with M3.
+@@ -344,6 +347,26 @@ export interface R1TestAuthorization {
+   dispose(): Promise<void>
+ }
+ 
++export interface R1TestCleanupError {
++  resource: 'listener' | 'guard' | 'restriction'
++  phase: 'listener-rollback' | 'guard-rollback' | 'restriction-rollback' | 'listener-dispose' | 'guard-dispose' | 'restriction-dispose'
++  errorCategory: R1TestResourceErrorCategory
++  message: string
++}
++
++function resourceState(status: R1TestResourceStatus, phase: R1TestResourceState['phase']): R1TestResourceState {
++  return { status, phase }
++}
++
++function isFailureReturn(value: unknown): boolean {
++  if (value === false) return true
++  if (value !== null && typeof value === 'object') {
++    const record = value as Record<string, unknown>
++    if (record.ok === false || record.success === false || record.disposed === false) return true
++  }
++  return false
++}
++
+ function bridgeDefinitionHash(definition: R1ToolDefinition | undefined): string {
+   if (definition === undefined) return ''
+   return sha256(JSON.stringify({
+@@ -436,14 +459,97 @@ export async function installR1TestToolAllowlist(
+     maxCalls: MAX_CALLS,
+     restrictionActive: false,
+     guardActive: false,
++    listenerActive: false,
++    restrictionState: resourceState('not_attempted', 'install'),
++    guardState: resourceState('not_attempted', 'install'),
++    listenerState: resourceState('not_attempted', 'install'),
++    rollbackState: 'not_started',
++    disposeState: 'not_started',
+     agentIdentityVerified: true,
+     bridgeSourceVerified: true,
+   }
+   audit.setAuthorization(stateView)
+ 
++
++  const markResource = (
++    resource: 'listener' | 'guard' | 'restriction',
++    status: R1TestResourceStatus,
++    phase: R1TestResourceState['phase'],
++    error?: { category: R1TestResourceErrorCategory; message: string },
++  ): void => {
++    const next: R1TestResourceState = { status, phase }
++    if (error !== undefined) {
++      next.errorCategory = error.category
++      next.error = error.message
++    }
++    if (resource === 'listener') {
++      stateView.listenerState = next
++      if (status === 'installed') stateView.listenerActive = true
++      else if (status === 'disposed') stateView.listenerActive = false
++    } else if (resource === 'guard') {
++      stateView.guardState = next
++      if (status === 'installed') stateView.guardActive = true
++      else if (status === 'disposed') stateView.guardActive = false
++    } else {
++      stateView.restrictionState = next
++      if (status === 'installed') stateView.restrictionActive = true
++      else if (status === 'disposed') stateView.restrictionActive = false
++    }
++  }
++
++  const disposeResource = (
++    resource: 'listener' | 'guard' | 'restriction',
++    phase: R1TestCleanupError['phase'],
++    disposer: (() => unknown) | undefined,
++    details: R1TestCleanupError[],
++  ): boolean => {
++    const current = resource === 'listener'
++      ? stateView.listenerState
++      : resource === 'guard'
++        ? stateView.guardState
++        : stateView.restrictionState
++    const operationPhase: R1TestResourceState['phase'] = phase.includes('rollback') ? 'rollback' : 'dispose'
++    if (typeof disposer !== 'function') {
++      if (current !== undefined && (current.status === 'installed' || current.status === 'installing')) {
++        const message = disposer === undefined
++          ? 'disposer is unavailable; release cannot be confirmed'
++          : 'disposer is not a function; release cannot be confirmed'
++        const category: R1TestResourceErrorCategory = disposer === undefined ? 'unknown' : 'invalid_return'
++        markResource(resource, 'dispose_unknown', operationPhase, { category, message })
++        details.push({ resource, phase, errorCategory: category, message })
++        return false
++      }
++      return true
++    }
++    if (current !== undefined && (current.status === 'disposed' || current.status === 'not_attempted')) {
++      return true
++    }
++    markResource(resource, 'disposing', operationPhase)
++    try {
++      const result = disposer()
++      if (isFailureReturn(result)) {
++        const message = 'disposer returned an explicit failure result'
++        markResource(resource, 'dispose_failed', operationPhase, { category: 'invalid_return', message })
++        details.push({ resource, phase, errorCategory: 'invalid_return', message })
++        return false
++      }
++      markResource(resource, 'disposed', operationPhase)
++      return true
++    } catch (error) {
++      const message = String(error)
++      markResource(resource, 'dispose_failed', operationPhase, { category: 'throw', message })
++      details.push({ resource, phase, errorCategory: 'throw', message })
++      return false
++    }
++  }
++
+   try {
++    markResource('restriction', 'installing', 'install')
+     restrictionDispose = tools.restrict({ allow: [R1_TEST_ALLOWED] })
+-    stateView.restrictionActive = true
++    if (typeof restrictionDispose !== 'function') {
++      fail('tools.restrict did not return a valid disposer; refusing to claim the restriction is installed')
++    }
++    markResource('restriction', 'installed', 'install')
+     audit.setAuthorization(stateView)
+ 
+     const restrictedDefinitions = toolNames(agentCtx, agent)
+@@ -470,8 +576,12 @@ export async function installR1TestToolAllowlist(
+     }
+ 
+     const guard = createR1TestGuard(audit, state)
++    markResource('guard', 'installing', 'install')
+     guardDispose = tools.guard(guard)
+-    stateView.guardActive = true
++    if (typeof guardDispose !== 'function') {
++      fail('tools.guard did not return a valid disposer; refusing to claim the guard is installed')
++    }
++    markResource('guard', 'installed', 'install')
+     audit.setAuthorization(stateView)
+ 
+     // Any later scoped registration/shadows must fail closed. The guard also rechecks the source per call.
+@@ -495,11 +605,14 @@ export async function installR1TestToolAllowlist(
+         audit.record({ type: 'authorization/table_violation', detail: state.violation })
+       }
+     }
++    markResource('listener', 'installing', 'install')
+     const changeDisposer = agentCtx.on('tools/change', onChange)
+     if (typeof changeDisposer !== 'function') {
+       fail('agentCtx.on("tools/change") did not return a valid disposer; refusing to install')
+     }
+     offToolsChange = changeDisposer
++    markResource('listener', 'installed', 'install')
++    audit.setAuthorization(stateView)
+ 
+     audit.record({
+       type: 'authorization/install',
+@@ -526,23 +639,23 @@ export async function installR1TestToolAllowlist(
+       dispose: async () => {
+         if (disposed) return
+         disposed = true
++        const cleanupDetails: R1TestCleanupError[] = []
+         const cleanupErrors: string[] = []
+-        if (offToolsChange === undefined) {
+-          cleanupErrors.push('tools/change listener: disposer was not installed')
+-        } else {
+-          try {
+-            offToolsChange()
+-            offToolsChange = undefined
+-          } catch (error) {
+-            cleanupErrors.push('tools/change listener: ' + String(error))
+-          }
++        stateView.disposeState = 'in_progress'
++        audit.setAuthorization(stateView)
++
++        const listenerOk = disposeResource('listener', 'listener-dispose', offToolsChange as (() => unknown) | undefined, cleanupDetails)
++        if (listenerOk) offToolsChange = undefined
++        const guardOk = disposeResource('guard', 'guard-dispose', guardDispose as (() => unknown) | undefined, cleanupDetails)
++        if (guardOk) guardDispose = undefined
++        const restrictionOk = disposeResource('restriction', 'restriction-dispose', restrictionDispose as (() => unknown) | undefined, cleanupDetails)
++        if (restrictionOk) restrictionDispose = undefined
++
++        for (const detail of cleanupDetails) {
++          cleanupErrors.push(detail.resource + ' ' + detail.phase + ' [' + detail.errorCategory + ']: ' + detail.message)
+         }
+-        try { guardDispose?.() } catch (error) { cleanupErrors.push('tools.guard disposer: ' + String(error)) }
+-        try { restrictionDispose?.() } catch (error) { cleanupErrors.push('tools.restrict disposer: ' + String(error)) }
+ 
+         stateView.active = false
+-        stateView.guardActive = false
+-        stateView.restrictionActive = false
+         audit.setAuthorization(stateView)
+ 
+         try {
+@@ -559,9 +672,16 @@ export async function installR1TestToolAllowlist(
+           cleanupErrors.push('post-cleanup tool table verification failed: ' + String(error))
+         }
+ 
++        stateView.disposeState = cleanupErrors.length > 0 ? 'partial_failure' : 'complete'
++        audit.setAuthorization(stateView)
++
+         if (cleanupErrors.length > 0) {
+-          audit.record({ type: 'authorization/cleanup_failed', errors: cleanupErrors })
+-          throw new R1TestHarnessFailure('R1 authorization cleanup failed; the test must not be treated as passed', { cleanupErrors })
++          audit.record({ type: 'authorization/cleanup_failed', errors: cleanupErrors, details: cleanupDetails })
++          throw new R1TestHarnessFailure('R1 authorization cleanup failed; the test must not be treated as passed', {
++            cleanupErrors,
++            cleanupErrorDetails: cleanupDetails,
++            state: stateView,
++          })
+         }
+ 
+         audit.record({ type: 'authorization/dispose', restored: true })
+@@ -570,19 +690,38 @@ export async function installR1TestToolAllowlist(
+ 
+     return authorization
+   } catch (error) {
+-    // Best-effort rollback: order is watcher, guard, restriction. Any rollback error is attached to the failure.
++    // Rollback order is listener, guard, restriction. A failed disposer is recorded but
++    // never causes the remaining cleanup to be skipped, and a resource is marked inactive
++    // only after its disposer confirms release.
+     const rollbackErrors: string[] = []
+-    try { offToolsChange?.() } catch (rollbackError) { rollbackErrors.push(String(rollbackError)) }
+-    try { guardDispose?.() } catch (rollbackError) { rollbackErrors.push(String(rollbackError)) }
+-    try { restrictionDispose?.() } catch (rollbackError) { rollbackErrors.push(String(rollbackError)) }
++    const rollbackDetails: R1TestCleanupError[] = []
++    stateView.rollbackState = 'in_progress'
++    audit.setAuthorization(stateView)
++
++    disposeResource('listener', 'listener-rollback', offToolsChange as (() => unknown) | undefined, rollbackDetails)
++    disposeResource('guard', 'guard-rollback', guardDispose as (() => unknown) | undefined, rollbackDetails)
++    disposeResource('restriction', 'restriction-rollback', restrictionDispose as (() => unknown) | undefined, rollbackDetails)
++
++    for (const detail of rollbackDetails) {
++      rollbackErrors.push(detail.resource + ' ' + detail.phase + ' [' + detail.errorCategory + ']: ' + detail.message)
++    }
++
++    // The install as a whole is failed. Resource flags follow the evidence above: a failed
++    // or unknown disposer leaves its resource flag set instead of pretending it was released.
+     stateView.active = false
+-    stateView.guardActive = false
+-    stateView.restrictionActive = false
++    stateView.rollbackState = rollbackDetails.length > 0 ? 'partial_failure' : 'complete'
+     audit.setAuthorization(stateView)
+-    audit.record({ type: 'authorization/install_failed', error: String(error), rollbackErrors })
++    audit.record({
++      type: 'authorization/install_failed',
++      error: String(error),
++      rollbackErrors,
++      rollbackErrorDetails: rollbackDetails,
++    })
+     throw new R1TestHarnessFailure('R1 authorization install failed; refusing to continue: ' + String(error), {
+       cause: String(error),
+       rollbackErrors,
++      rollbackErrorDetails: rollbackDetails,
++      state: stateView,
+     })
+   }
+ }

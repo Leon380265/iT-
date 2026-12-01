@@ -1,0 +1,206 @@
+warning: in the working copy of 'history/v4/r1-test-harness-lifecycle.test.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git a/history/v4/r1-test-harness-lifecycle.test.ts b/candidates/r1-test-harness-lifecycle.test.ts
+index 71c4b18..74eddc0 100644
+--- a/history/v4/r1-test-harness-lifecycle.test.ts
++++ b/candidates/r1-test-harness-lifecycle.test.ts
+@@ -30,18 +30,35 @@ interface FakeOptions {
+   m2DisposeFail?: boolean
+   m3FinishFail?: boolean
+   m3DisposeFail?: boolean
++  probeM1AfterTransfer?: boolean
++  probeM2AfterTransfer?: boolean
+ }
+ 
+ interface FakeHarness {
+   factories: R1TestLifecycleFactories
+   order: string[]
+   summaryOptions: { cleanupSuccess: boolean; cleanupErrors: string[] } | undefined
++  registers: Partial<Record<'m1' | 'm2' | 'm3', R1LifecycleCleanupRegistry>>
++  lateRegisterResults: string[]
+ }
+ 
+ function makeFakeHarness(order: string[], options: FakeOptions = {}): FakeHarness {
+   let summaryOptions: FakeHarness['summaryOptions']
++  const registers: FakeHarness['registers'] = {}
++  const lateRegisterResults: string[] = []
++  const probe = (owner: 'm1' | 'm2', label: string): void => {
+warning: in the working copy of 'candidates/r1-test-harness-lifecycle.test.ts', LF will be replaced by CRLF the next time Git touches it
++    const holder = registers[owner]
++    if (holder === undefined) return
++    try {
++      holder(label, () => { order.push(label) })
++      lateRegisterResults.push(owner + ':accepted:' + label)
++    } catch (error) {
++      lateRegisterResults.push(owner + ':rejected:' + String(error))
++    }
++  }
+   const factories: R1TestLifecycleFactories = {
+     async installM1(register: R1LifecycleCleanupRegistry): Promise<R1LifecycleDisposable> {
++      registers.m1 = register
+       order.push('m1.install')
+       if (options.m1InstallFail) {
+         if (options.m1PartialOnFail) register('m1.partial.dispose', () => { order.push('m1.partial.dispose') })
+@@ -60,6 +77,8 @@ function makeFakeHarness(order: string[], options: FakeOptions = {}): FakeHarnes
+       }
+     },
+     async installM2(register: R1LifecycleCleanupRegistry): Promise<R1LifecycleDisposable> {
++      registers.m2 = register
++      if (options.probeM1AfterTransfer) probe('m1', 'm1.late.after.transfer')
+       order.push('m2.install')
+       if (options.m2InstallFail) {
+         if (options.m2PartialOnFail) register('m2.partial.dispose', () => { order.push('m2.partial.dispose') })
+@@ -81,6 +100,8 @@ function makeFakeHarness(order: string[], options: FakeOptions = {}): FakeHarnes
+       }
+     },
+     async startM3(register: R1LifecycleCleanupRegistry): Promise<R1LifecycleSummarySink> {
++      registers.m3 = register
++      if (options.probeM2AfterTransfer) probe('m2', 'm2.late.after.transfer')
+       order.push('m3.start')
+       if (options.m3StartFail) {
+         if (options.m3PartialOnFail) register('m3.partial.dispose', () => { order.push('m3.partial.dispose') })
+@@ -106,6 +127,8 @@ function makeFakeHarness(order: string[], options: FakeOptions = {}): FakeHarnes
+     get summaryOptions() {
+       return summaryOptions
+     },
++    registers,
++    lateRegisterResults,
+   }
+ }
+ 
+@@ -345,6 +368,117 @@ async function testDuplicatePartialRegistrationRejected(): Promise<void> {
+   assert.equal(order.includes('m1.partial.dup.second'), false)
+ }
+ 
++async function testLateM1RegisterAfterTransferRejected(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order, { m1PartialOnSuccess: true, probeM1AfterTransfer: true })
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_late_m1_after_transfer', order)
++  assert.equal(result.installOk, true)
++  assert.equal(harness.lateRegisterResults.length, 1)
++  assert.match(harness.lateRegisterResults[0]!, /m1:rejected:.*owner is installed/)
++  assert.equal(order.includes('m1.late.after.transfer'), false)
++  assert.equal(result.cleanupCounts['m1:partial:m1.late.after.transfer'], undefined)
++  assert.equal(result.ownerStates.m1, 'disposed')
++}
++
++async function testLateM2RegisterAfterTransferRejected(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order, { m2PartialOnSuccess: true, probeM2AfterTransfer: true })
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_late_m2_after_transfer', order)
++  assert.equal(result.installOk, true)
++  assert.equal(harness.lateRegisterResults.length, 1)
++  assert.match(harness.lateRegisterResults[0]!, /m2:rejected:.*owner is installed/)
++  assert.equal(order.includes('m2.late.after.transfer'), false)
++  assert.equal(result.cleanupCounts['m2:partial:m2.late.after.transfer'], undefined)
++}
++
++async function testLateRegisterAfterM1FailureRejected(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order, { m1InstallFail: true, m1PartialOnFail: true })
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_late_m1_after_failure', order)
++  assert.equal(result.ownerStates.m1, 'failed')
++  assert.throws(
++    () => harness.registers.m1!('m1.late.failed', () => { order.push('m1.late.failed') }),
++    /owner is failed/,
++  )
++  assert.equal(order.includes('m1.late.failed'), false)
++  assert.equal(result.cleanupCounts['m1:partial:m1.late.failed'], undefined)
++}
++
++async function testLateRegisterAfterM2FailureRejected(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order, { m2InstallFail: true, m2PartialOnFail: true })
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_late_m2_after_failure', order)
++  assert.equal(result.ownerStates.m2, 'failed')
++  assert.throws(
++    () => harness.registers.m2!('m2.late.failed', () => { order.push('m2.late.failed') }),
++    /owner is failed/,
++  )
++  assert.equal(order.includes('m2.late.failed'), false)
++}
++
++async function testLateRegisterAfterM3FailureRejected(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order, { m3StartFail: true, m3PartialOnFail: true })
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_late_m3_after_failure', order)
++  assert.equal(result.ownerStates.m3, 'failed')
++  assert.throws(
++    () => harness.registers.m3!('m3.late.failed', () => { order.push('m3.late.failed') }),
++    /owner is failed/,
++  )
++  assert.equal(order.includes('m3.late.failed'), false)
++}
++
++async function testLateRegisterAfterDisposedRejected(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order)
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_late_after_disposed', order)
++  assert.equal(result.ownerStates.m1, 'disposed')
++  assert.equal(result.ownerStates.m2, 'disposed')
++  assert.equal(result.ownerStates.m3, 'disposed')
++  for (const owner of ['m1', 'm2', 'm3'] as const) {
++    assert.throws(
++      () => harness.registers[owner]!('late.' + owner, () => { order.push('late.' + owner) }),
++      /owner is disposed/,
++    )
++    assert.equal(order.includes('late.' + owner), false)
++  }
++}
++
++async function testRejectedRegistrationDoesNotPolluteOtherOwner(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order, {
++    m1PartialOnSuccess: true,
++    m2InstallFail: true,
++    m2PartialOnFail: true,
++    probeM1AfterTransfer: true,
++  })
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_rejected_registration_isolation', order)
++  assert.match(harness.lateRegisterResults[0]!, /m1:rejected:/)
++  assert.deepEqual(order, ['m1.install', 'm2.install', 'm2.partial.dispose', 'm1.dispose'])
++  assert.equal(result.cleanupCounts['m1:partial:m1.late.after.transfer'], undefined)
++  assert.equal(result.cleanupCounts['m2:partial:m2.partial.dispose'], 1)
++  assert.equal(result.ownerStates.m1, 'disposed')
++  assert.equal(result.ownerStates.m2, 'failed')
++}
++
++async function testInstallingCanRegisterMultiplePartials(): Promise<void> {
++  const order: string[] = []
++  const harness = makeFakeHarness(order, { m2InstallFail: true, m2MultiPartialFail: true })
++  const result = await runR1TestLifecycle(harness.factories)
++  recordOrder('r22_multiple_partials_while_installing', order)
++  assert.deepEqual(order, ['m1.install', 'm2.install', 'm2.partial.two', 'm2.partial.one', 'm1.dispose'])
++  assert.equal(result.cleanupCounts['m2:partial:m2.partial.one'], 1)
++  assert.equal(result.cleanupCounts['m2:partial:m2.partial.two'], 1)
++  assert.equal(result.ownerStates.m2, 'failed')
++}
++
+ async function main(): Promise<void> {
+   await runCase('normal_success', testNormalSuccess)
+   await runCase('m1_dispose_failure', testM1DisposeFailure)
+@@ -362,9 +496,17 @@ async function main(): Promise<void> {
+   await runCase('r21_m2_midway_partials_and_m1_full_once', testM2MidwayPartialsAndM1FullOnce)
+   await runCase('r21_one_partial_failure_does_not_stop_others', testOnePartialFailureDoesNotStopOthers)
+   await runCase('r21_duplicate_partial_registration_rejected', testDuplicatePartialRegistrationRejected)
++  await runCase('r22_late_m1_register_after_transfer_rejected', testLateM1RegisterAfterTransferRejected)
++  await runCase('r22_late_m2_register_after_transfer_rejected', testLateM2RegisterAfterTransferRejected)
++  await runCase('r22_late_register_after_m1_failure_rejected', testLateRegisterAfterM1FailureRejected)
++  await runCase('r22_late_register_after_m2_failure_rejected', testLateRegisterAfterM2FailureRejected)
++  await runCase('r22_late_register_after_m3_failure_rejected', testLateRegisterAfterM3FailureRejected)
++  await runCase('r22_late_register_after_disposed_rejected', testLateRegisterAfterDisposedRejected)
++  await runCase('r22_rejected_registration_does_not_pollute_other_owner', testRejectedRegistrationDoesNotPolluteOtherOwner)
++  await runCase('r22_multiple_partials_while_installing', testInstallingCanRegisterMultiplePartials)
+   process.stdout.write(JSON.stringify({
+     ok: true,
+-    cases: 16,
++    cases: 24,
+     orders: observedOrders,
+     note: 'fake M1/M2/M3 lifecycle components only; no real agent, session, tool, or DSH runtime',
+   }) + '\n')

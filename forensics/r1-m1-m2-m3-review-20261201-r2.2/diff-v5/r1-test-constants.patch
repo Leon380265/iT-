@@ -1,0 +1,45 @@
+warning: in the working copy of 'history/v4/r1-test-constants.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'candidates/r1-test-constants.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git a/history/v4/r1-test-constants.ts b/candidates/r1-test-constants.ts
+index 8611a3f..12e0496 100644
+--- a/history/v4/r1-test-constants.ts
++++ b/candidates/r1-test-constants.ts
+@@ -57,12 +57,38 @@ export const R1_TEST_AGENT_ID_PREFIX = 'r1-test-'
+  */
+ export const R1_TEST_AUDIT_ROOT = 'D:\\iT\\r1-m1-m2-m3-review-20261201\\evidence\\runtime-audit'
+ 
++export type R1TestResourceStatus =
++  | 'not_attempted'
++  | 'installing'
++  | 'installed'
++  | 'disposing'
++  | 'disposed'
++  | 'dispose_failed'
++  | 'dispose_unknown'
++
++export type R1TestResourceErrorCategory = 'throw' | 'invalid_return' | 'unknown'
++
++export interface R1TestResourceState {
++  status: R1TestResourceStatus
++  phase: 'install' | 'rollback' | 'dispose'
++  errorCategory?: R1TestResourceErrorCategory
++  error?: string
++}
++
++export type R1TestRollbackState = 'not_started' | 'in_progress' | 'complete' | 'partial_failure' | 'unknown'
++
+ export interface R1TestAuthorizationState {
+   active: boolean
+   allowedTool: string
+   maxCalls: number
+   restrictionActive: boolean
+   guardActive: boolean
++  listenerActive?: boolean
++  restrictionState?: R1TestResourceState
++  guardState?: R1TestResourceState
++  listenerState?: R1TestResourceState
++  rollbackState?: R1TestRollbackState
++  disposeState?: R1TestRollbackState
+   agentIdentityVerified?: boolean
+   bridgeSourceVerified?: boolean
+   installSeq?: number

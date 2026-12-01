@@ -1,0 +1,19 @@
+CASE PASS audit_path_rejection
+CASE PASS clean_verified
+CASE PASS missing_tool_table
+CASE PASS valid_empty_tool_table
+CASE PASS organ_table_makes_overall_false
+CASE PASS data_error_without_is_error
+CASE PASS organ_called_twice
+CASE PASS call_id_anomalies
+CASE PASS empty_call_id_does_not_share_map_key
+CASE PASS pending_and_malformed
+CASE PASS auth_flag_false_at_bridge
+CASE PASS error_true_without_data_error
+CASE PASS error_false_with_data_error
+CASE PASS error_true_with_data_error
+CASE PASS error_false_without_data_error
+CASE PASS error_missing_iserror_with_data_error
+CASE PASS error_both_fields_missing
+CASE PASS error_invalid_data_error_type
+{"ok":true,"cases":18,"note":"fake session events only; audit files under dedicated runtime-audit root"}

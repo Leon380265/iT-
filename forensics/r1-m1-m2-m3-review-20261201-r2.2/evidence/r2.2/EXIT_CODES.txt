@@ -1,0 +1,15 @@
+R2.2 测试与 TypeScript 退出码（2026-12-02 UTC+9）
+工作目录：D:\iT\r1-m1-m2-m3-review-20261201-r2.2\tooling
+环境：R1_TEST_ENV_FLAG=1
+
+命令 | 退出码 | stdout 文件
+node_modules\.bin\tsx.cmd src\m1-test-identity-is-seeded.test.ts | 0 | evidence/r2.2/M1_ISSEEDED.txt
+node_modules\.bin\tsx.cmd src\m2-test-authorization-prompt.test.ts | 0 | evidence/r2.2/M2.txt
+node_modules\.bin\tsx.cmd src\m3-test-session-audit.test.ts | 0 | evidence/r2.2/M3.txt
+node_modules\.bin\tsx.cmd src\m1-test-tool-allowlist.test.ts | 0 | evidence/r2.2/M1.txt
+node_modules\.bin\tsx.cmd src\r1-test-harness-lifecycle.test.ts | 0 | evidence/r2.2/LIFECYCLE.txt
+node_modules\.bin\tsc.cmd -p tsconfig-m1m2.json | 0 | evidence/r2.2/TSC_M1M2.txt（空）
+node_modules\.bin\tsc.cmd -p tsconfig-m3.json | 0 | evidence/r2.2/TSC_M3.txt（空）
+node_modules\.bin\tsc.cmd -p tsconfig-tests.json | 0 | evidence/r2.2/TSC_TESTS.txt（空）
+
+说明：tsc 成功时不输出内容，空文件不等于未运行；退出码以本文件记录为准。
