@@ -1,0 +1,30 @@
+name: r25-upload
+on:
+  push:
+    branches: [ r25-seed-1 ]
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      - name: Download and extract R2.5 package
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/hARE237h0i" -o /tmp/r25.zip
+          rm -rf forensics/r1-m1-m2-m3-review-20261201-r2.5
+          mkdir -p forensics/r1-m1-m2-m3-review-20261201-r2.5
+          unzip -o /tmp/r25.zip -d forensics/r1-m1-m2-m3-review-20261201-r2.5
+      - name: Commit package
+        run: |
+          git config user.name "r25-upload-bot"
+          git config user.email "r25-upload-bot@users.noreply.github.com"
+          git add -A -- forensics/r1-m1-m2-m3-review-20261201-r2.5
+          if git diff --cached --quiet; then echo "no changes to commit"; exit 1; fi
+          git commit -m "R2.5 candidate: isolate M1 guard and tools/change audit failures"
+          git push origin HEAD:main
