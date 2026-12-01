@@ -1,6 +1,6 @@
 # B：M1 测试工具白名单候选代码审查（V1，已过时）
 
-> **V1 REVIEW — SUPERSEDED 2026-12-02.** 本文件描述的是旧版 M1（只比较安装后的 agent view 定义、不比较 global view、不校验测试 agent 身份）。请以 `REVISION_20261202.md`、`A2_DSH_TOOL_SOURCE_PROVENANCE.md` 和新版 `candidates/m1-test-tool-allowlist.ts` 为准。旧版源码/证据保留在 commit `ee1753f5de3b0d70bdd0e8a69457780d7901cdf1` 与 `history/v1/`。
+> **V1 REVIEW — SUPERSEDED 2026-12-02.** 本文件描述的是旧版 M1（只比较安装后的 agent view 定义、不比较 global view、不校验测试 agent 身份）。R2 以 `REVISION_20261202_R2.md`、`UNRESOLVED_20261202_R2.md`、`A2_DSH_TOOL_SOURCE_PROVENANCE.md` 和 R2 `candidates/m1-test-tool-allowlist.ts` 为准；R2 已改为只有 `header.isSeeded === false` 才通过，`missing/invalid_type/true` 全部拒绝。旧版源码/证据保留在 commit `ee1753f5de3b0d70bdd0e8a69457780d7901cdf1` 与 `history/v1/`。
 >
 > 文件：`candidates/m1-test-tool-allowlist.ts`、`candidates/r1-test-constants.ts`、`candidates/m1-test-tool-allowlist.test.ts`。  
 > 状态：**候选代码，仅独立审查材料**；未写生产文件，未接真实 harness，未启动/重启 DSH。纯 guard 离线测试已通过；TypeScript 5.9.2 对 `@deepseek-ai/*@0.2.2-rc.5` 的 d.ts 做 `--noEmit` 类型检查已通过。
