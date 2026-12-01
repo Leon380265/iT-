@@ -1,0 +1,158 @@
+{
+  "report": "R1 第二阶段工具路由/授权一致性只读取证",
+  "generatedAt": "2026-12-01T09:33:38+08:00",
+  "scope": {
+    "device": "[REDACTED_DEVICE_ID]",
+    "chat": "private:[REDACTED_CHAT_ID]",
+    "turn": 3,
+    "testMessageId": "[REDACTED_MESSAGE_ID]",
+    "auditId": "[REDACTED_AUDIT_ID]"
+  },
+  "session": {
+    "path": "D:\\iT\\dsh-home\\sessions\\[REDACTED_SESSION_DIR]\\session.v4.jsonl.zstd",
+    "bytes": 941307,
+    "sha256": "E9AB450EBF955BE453C8B342BE4038538AB414F7A7B518E90EB0E7EE72A1CD2C"
+  },
+  "actualSystemPrompt": {
+    "step1": {
+      "seq": 153,
+      "chars": 10504,
+      "sha256": "DA630DE70F2213C98A4B2B7E1F9A090234CC82D207C58B430F3E180E6566B160"
+    },
+    "step2": {
+      "seq": 162,
+      "chars": 10527,
+      "sha256": "E83F5187D9942FA7BE250E2F03D529580F8E8084F836C0C2ADEF84D119373780"
+    },
+    "step3": {
+      "seq": 171,
+      "chars": 10527,
+      "sha256": "C4B00F793689D751A968D444D1E76B956FB92F940EADDE71E310BFC3E5AECA6E"
+    },
+    "step4": {
+      "seq": 178,
+      "chars": 10527,
+      "sha256": "60661A7115289DE0A3204571C40018E71428A6266CDE1826D99352FCD01CA7A4"
+    },
+    "bridgeContextMentions": 0,
+    "bridgePrefixMentions": 0,
+    "organMemoryMentions": 7,
+    "keyExcerpts": [
+      "第5行：你拥有长期记忆系统（工具 organ_memory_v2_recall 与 organ_memory_v2_remember）：开口前先调用 organ_memory_v2_recall 检索与当下话题、这个人相关的记忆……",
+      "第7行：【工具报错怎么办】调用 organ_memory_v2_recall / organ_memory_v2_remember 报错时……如果这两个工具确实不在你的工具表里，就直说“这个会话没挂上记忆工具”……",
+      "第8行：【记忆用法】拿不准、或聊到以前的事，就先查一眼目录：用当下话题去海马体里召回最相关的两三条摘要即可，点中哪条再用 detail 看全文……",
+      "第56行：organ_memory_v2_remember 存入长期记忆，并在正文里带上情绪标签……"
+    ]
+  },
+  "actualToolTable": {
+    "count": 91,
+    "jsonChars": 61371,
+    "jsonSha256": "DFDF0E0FD5FA13726C05724BBB97F14EC53170227D6736CC29A512AC74040030",
+    "namesSha256": "14A66830BC4FF052046EF4E5D419205CB703E99200376B2F4A282867FFBEC763",
+    "bridgeContextIndex": 8,
+    "organMemoryV2DetailIndex": 60,
+    "organMemoryV2RecallIndex": 61,
+    "stableAtSteps": ["request/header seq 156", "seq 163", "seq 172", "seq 179"],
+    "bridgeContextDescriptionSha256": "3069AD5907BF3523A2FD33D68D9B113B024A5CE3CD4B857BF92EF978A0B82CEB"
+  },
+  "actualCalls": [
+    {
+      "seq": 158,
+      "localTime": "2026-11-30T15:15:46.154+08:00",
+      "name": "organ_memory_v2_recall",
+      "arguments": {
+        "query": "[REDACTED_PRIVATE_QUERY_1]",
+        "topK": 6
+      },
+      "resultLog": "tool=organ_memory_v2_recall len=2185"
+    },
+    {
+      "seq": 165,
+      "localTime": "2026-11-30T15:15:52.404+08:00",
+      "name": "organ_memory_v2_detail",
+      "arguments": {
+        "id": "hp-158"
+      },
+      "resultLog": "len=824"
+    },
+    {
+      "seq": 167,
+      "localTime": "2026-11-30T15:15:52.504+08:00",
+      "name": "organ_memory_v2_recall",
+      "arguments": {
+        "query": "[REDACTED_PRIVATE_QUERY_2]",
+        "topK": 6
+      },
+      "resultLog": "len=2299"
+    },
+    {
+      "seq": 174,
+      "localTime": "2026-11-30T15:15:57.544+08:00",
+      "name": "organ_memory_v2_detail",
+      "arguments": {
+        "id": "hp-144"
+      },
+      "resultLog": "len=970"
+    }
+  ],
+  "bridgeContextCalls": 0,
+  "audit": {
+    "status": "completed",
+    "deliveryState": "sent",
+    "hubMemoryIds": [],
+    "memoryMethod": "none",
+    "endedAtLocal": "2026-11-30T15:16:14.415+08:00"
+  },
+  "runtimeAuthorization": {
+    "permissionPreset": "read-only",
+    "approvalPolicy": "ask",
+    "toolsRestrictCallsInBridge": 0,
+    "toolsRestrictCallsInDigitalLifeCore": 0,
+    "guard": "tools.guard(exec => currentOwnerToolDenial(chat, exec))",
+    "currentOwnerToolDenial": "无条件 return undefined（no-op）"
+  },
+  "profile": {
+    "packageJson": {
+      "path": "D:\\iT\\dsh-home\\profiles\\desktop\\package.json",
+      "bytes": 598,
+      "sha256": "1EF3E6DB2C39B34DFB407E6D6860A52FECC0FAABBB16928B6DC1A3FED4DB1777",
+      "bundlesDshImBridge": true,
+      "bundlesDigitalLifeCore": true
+    },
+    "cordisPatch": {
+      "path": "D:\\iT\\dsh-home\\profiles\\desktop\\cordis.patch.yml",
+      "bytes": 6492,
+      "sha256": "4E5FA6AC95D90ED32C26DB56FAF5B8B94B2001D6DFE394952D27FE6ABD9B1A08",
+      "meowMemoryEntryLines": "137-140",
+      "digitalLifeCoreEntryLines": "170-178",
+      "systemPromptEntryLines": "179-183"
+    },
+    "meowMemoryResidual": "cordis 有 meow-memory 配置，但 profile node_modules 无同名包目录，91 个工具中无 meow 名称；贡献未定位，不作为本轮主因。"
+  },
+  "memoryStores": {
+    "hostHippocampus": {
+      "path": "D:\\iT\\digital-life-state\\organs\\kv\\memory-v2.json",
+      "bytes": 95135,
+      "entries": 160,
+      "cold": 0,
+      "entryFields": ["id", "kind", "text", "weight", "createdAt", "lastAccessAt", "hits"],
+      "hasChatKey": false,
+      "hasSpeakerId": false,
+      "hasPersonaId": false,
+      "hasSource": false
+    },
+    "bridgeMemoryHub": {
+      "directory": "D:\\iT\\dsh-home\\im-bridge\\memory-hub",
+      "files": 2961,
+      "scope": "按 memoryHub meta / speakerId 作用域"
+    }
+  },
+  "conclusion": {
+    "primaryCause": "测试授权没有进入模型上下文；实际 system prompt 明确要求 organ_memory_v2_recall，且 bridge_context 从未在 prompt 中出现。",
+    "coCause": "测试的“只授权 bridge_context”没有落成 tools.restrict 或调用次数 guard；91 个工具全部可见，currentOwnerToolDenial 为 no-op。",
+    "excluded": "bridge 路由层把 bridge_context 改写成 organ 工具：未发现任何别名/改写；tool/call 名称由模型直接输出，pipeline 按 exec.name 精确查找。",
+    "notARoutingBug": true,
+    "bridgeContextAvailable": true,
+    "bridgeContextPreviouslySuccessfulAt": "2026-11-30T13:47:07.603+08:00"
+  }
+}

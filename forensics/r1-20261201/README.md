@@ -6,6 +6,7 @@ This directory contains the redacted, reviewer-facing copies of the R1 tool-rout
 
 - `R1_工具路由越权专项只读取证报告_20261201_REDACTED.md`
 - `R1_工具路由越权专项只读取证证据_20261201_REDACTED.json`
+- `segments/` — 7 report segments covering original lines L0001–L1048, plus 1 JSON segment covering L0001–L0158. These are the exact chunked delivery copies, with each segment headed by its filename and original line range.
 
 ## Integrity
 
@@ -13,6 +14,8 @@ This directory contains the redacted, reviewer-facing copies of the R1 tool-rout
 |---|---:|---:|---|
 | `R1_工具路由越权专项只读取证报告_20261201_REDACTED.md` | 73,195 | 1,048 | `F330A62F66F664FEA3103E8CC9196BC370CD907CBA9D5627EA6D6FDFA9A792C8` |
 | `R1_工具路由越权专项只读取证证据_20261201_REDACTED.json` | 6,092 | 158 | `A0DDAD2D27E97BC8EFF9479BBA45EA38F5D8BD1EA0B4196F0EAF5396B1363619` |
+
+The 7 report segments concatenate to the full report byte-for-byte. The JSON segment is identical to the full JSON.
 
 ## Notes
 
