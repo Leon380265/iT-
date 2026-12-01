@@ -1,0 +1,18 @@
+R2.6 M1 源码异常边界检查（2026-12-02）
+文件：candidates/m1-test-tool-allowlist.ts
+
+SAFE_FORMATTER_LINES=134,187,191
+UNSAFE_STRING_ERROR_COUNT=0
+UNSAFE_STRING_SECONDARY_COUNT=0
+UNSAFE_STRING_TOOL_NAME_COUNT=0
+SOURCE_VERIFIER_CALL_SITES=549,1158
+STRICT_INSTALL_AUDIT_LINES=782,808,822,1220
+AUDIT_RECORD_CALL_SITES=59,436,474,746,787,908,1082,1119
+
+说明：
+- safeErrorDescriptor 包住 name/message getter 与 String(value)；无法读取返回 <unreadable error>。
+- 所有 error/secondary 文本转换均使用 safeErrorDescriptor / safeErrorText；源码中没有 String(error) 或 String(secondary)。
+- Guard 的 sourceVerifier 调用在 try 内；抛出后先写 state.violation 再审计和 denial。
+- tools/change 的 sourceVerifier 调用在独立 try 内，避免外层 catch 误记为 table check failure。
+- installR1TestToolAllowlist 的 identity/source-check/install 均走 await strictInstallAudit。
+- 其余 audit.record 调用点均在 noteGuardAuditFailure、safeGuardRecord、recordAuditFailure、strictInstallAudit、safeRecord、noteChangeAuditFailure、safeChangeRecord 内，具有同步异常与 thenable 处理。

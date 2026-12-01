@@ -1,0 +1,8 @@
+CASE PASS is_seeded_explicitly_false
+CASE PASS is_seeded_true_rejected
+CASE PASS is_seeded_undefined_rejected
+CASE PASS is_seeded_null_rejected
+CASE PASS is_seeded_string_false_rejected
+CASE PASS header_missing_rejected
+{"ok":true,"cases":6,"note":"fake Agent identity objects only; no real agent or session"}
+EXITCODE=0

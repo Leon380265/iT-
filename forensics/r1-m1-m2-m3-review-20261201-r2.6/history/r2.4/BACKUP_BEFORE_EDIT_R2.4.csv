@@ -1,0 +1,4 @@
+"path","backup","bytes","lines","md5","sha256","byte_verify"
+"candidates\m1-test-tool-allowlist.ts","backup-r2.4-before-edit\candidates__m1-test-tool-allowlist.ts","30958","766","0170B9AE5B58781FF5563935EBCF17F0","1368DB0342C92DE1B5224EFD05FACEBCB512A6269C1A1826594DBF06009FEA3D","OK"
+"candidates\m1-test-tool-allowlist.test.ts","backup-r2.4-before-edit\candidates__m1-test-tool-allowlist.test.ts","43387","976","D590F88F32A698B30973D9286802E443","A3EBC4F937A34A21A8B7D17B9CE42D1A30375EFF13472C284CFE7AA9F58272D0","OK"
+"candidates\r1-test-constants.ts","backup-r2.4-before-edit\candidates__r1-test-constants.ts","5280","142","996E4AF78F605068D9599646E6BB182E","6DBAEE2D8EF7A0F482AA05B28C83D95AC3151DF2FBF177BAC6DCEDDE8C7CB4F3","OK"

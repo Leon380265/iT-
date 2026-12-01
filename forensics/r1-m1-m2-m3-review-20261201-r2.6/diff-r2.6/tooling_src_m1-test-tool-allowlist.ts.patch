@@ -1,0 +1,658 @@
+warning: in the working copy of 'D:\iT\r1-m1-m2-m3-review-20261201-r2.5\tooling\src\m1-test-tool-allowlist.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\iT\r1-m1-m2-m3-review-20261201-r2.6\tooling\src\m1-test-tool-allowlist.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.5\\tooling\\src\\m1-test-tool-allowlist.ts" "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\tooling\\src\\m1-test-tool-allowlist.ts"
+index ba2dcc6..d4113c4 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.5\\tooling\\src\\m1-test-tool-allowlist.ts"
++++ "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\tooling\\src\\m1-test-tool-allowlist.ts"
+@@ -65,6 +65,15 @@
+  * - listener check errors and audit errors are preserved in separate channels;
+  * - audit failure reasons stay in `auditErrors` / `auditFailureDetails`, while the policy
+  *   reason stays in the denial `info.reason`.
++ *
++ * R2.6 hardens the remaining exception boundaries:
++ * - every error-message conversion goes through a formatter that never calls a throwing
++ *   getter/`toString()` unguarded; an unreadable error becomes a fixed safe placeholder,
++ *   while the original audit failure and any formatter failure stay separate;
++ * - `sourceVerifier()` throwing is a sticky source violation, denied fail-closed;
++ * - `authorization/identity`, `authorization/source-check`, and `authorization/install`
++ *   audit writes are awaited/fail-closed during install; a rejecting thenable cannot be
++ *   mistaken for a completed install, and rollback still uses listener -> guard -> restriction.
+  */
+ 
+ import { createHash } from 'node:crypto'
+@@ -109,6 +118,89 @@ function fail(message: string, details: Record<string, unknown> = {}): never {
+   throw new R1TestHarnessFailure(message, details)
+ }
+ 
++/** Fixed text used when an exception object cannot be inspected safely. */
++export const R1_SAFE_ERROR_TEXT = '<unreadable error>'
++
++interface SafeErrorDescriptor {
++  text: string
++  formatFailure?: string
++}
++
++/**
++ * Convert an arbitrary thrown value to text without letting a throwing
++ * `name`/`message` getter, `toString`, or primitive conversion escape.
++ * The original audit failure is stored separately from this formatter failure.
++ */
++function safeErrorDescriptor(value: unknown): SafeErrorDescriptor {
++  const failures: string[] = []
++  const addFailure = (code: string): void => {
++    if (!failures.includes(code)) failures.push(code)
++  }
++  const finish = (text: string): SafeErrorDescriptor => {
++    const result: SafeErrorDescriptor = { text }
++    if (failures.length > 0) result.formatFailure = failures.join('; ')
++    return result
++  }
++
++  if (value === null) return finish('null')
++  if (value === undefined) return finish('undefined')
++  const kind = typeof value
++  if (kind === 'string') return finish(value as string)
++  if (kind === 'number' || kind === 'boolean' || kind === 'bigint' || kind === 'symbol') {
++    try {
++      return finish(String(value))
++    } catch {
++      addFailure('primitive conversion threw')
++      return finish(R1_SAFE_ERROR_TEXT)
++    }
++  }
++  if (kind === 'object' || kind === 'function') {
++    const candidate = value as { name?: unknown; message?: unknown }
++    let name: string | undefined
++    let message: string | undefined
++    try {
++      const raw = candidate.name
++      if (typeof raw === 'string' && raw.length > 0) name = raw
++    } catch {
++      addFailure('name getter threw')
++    }
++    try {
++      const raw = candidate.message
++      if (typeof raw === 'string' && raw.length > 0) message = raw
++    } catch {
++      addFailure('message getter threw')
++    }
++    if (message !== undefined) return finish(name === undefined ? message : name + ': ' + message)
++    if (name !== undefined) return finish(name)
++    try {
++      const text = String(value)
++      if (text.length > 0) return finish(text)
++    } catch {
++      addFailure('toString threw')
++    }
++    return finish(R1_SAFE_ERROR_TEXT)
++  }
++  return finish(R1_SAFE_ERROR_TEXT)
++}
++
++/** Safe text conversion for error paths; never throws. */
++export function safeErrorText(value: unknown): string {
++  return safeErrorDescriptor(value).text
++}
++
++function appendFormatFailure(
++  failures: R1TestAuditFailure[],
++  phase: string,
++  descriptor: SafeErrorDescriptor,
++): void {
++  if (descriptor.formatFailure === undefined) return
++  failures.push({
++    operation: 'record',
++    phase: phase + '-format',
++    message: 'error formatting failed: ' + descriptor.formatFailure,
++  })
++}
++
+ interface R1ToolDefinition {
+   name: string
+   description?: string
+@@ -335,8 +427,9 @@ export function createR1TestGuard(
+       phase: string,
+       error: unknown,
+     ): void => {
+-      const message = String(error)
+-      guardAuditFailures.push({ operation: 'record', phase, message })
++      const descriptor = safeErrorDescriptor(error)
++      guardAuditFailures.push({ operation: 'record', phase, message: descriptor.text })
++      appendFormatFailure(guardAuditFailures, phase, descriptor)
+       // Best effort: keep the original audit failure even if the failure record
+       // itself fails or returns a rejecting promise.
+       try {
+@@ -344,7 +437,8 @@ export function createR1TestGuard(
+           type: 'authorization/audit_failure',
+           operation: 'record',
+           phase,
+-          message,
++          message: descriptor.text,
++          ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
+         }) as unknown
+         if (isThenable(result)) {
+           guardAuditFailures.push({
+@@ -353,20 +447,24 @@ export function createR1TestGuard(
+             message: 'audit.record returned a promise; synchronous completion was not confirmed',
+           })
+           void Promise.resolve(result).catch(secondary => {
++            const secondaryDescriptor = safeErrorDescriptor(secondary)
+             guardAuditFailures.push({
+               operation: 'record',
+               phase: phase + '-audit_failure_record_rejection',
+-              message: String(secondary),
++              message: secondaryDescriptor.text,
+             })
++            appendFormatFailure(guardAuditFailures, phase + '-audit_failure_record_rejection', secondaryDescriptor)
+             markAuditBlocked()
+           })
+         }
+       } catch (secondary) {
++        const secondaryDescriptor = safeErrorDescriptor(secondary)
+         guardAuditFailures.push({
+           operation: 'record',
+           phase: phase + '-audit_failure_record',
+-          message: String(secondary),
++          message: secondaryDescriptor.text,
+         })
++        appendFormatFailure(guardAuditFailures, phase + '-audit_failure_record', secondaryDescriptor)
+       }
+       markAuditBlocked()
+     }
+@@ -385,11 +483,13 @@ export function createR1TestGuard(
+             message: 'audit.record returned a promise; synchronous completion was not confirmed',
+           })
+           void Promise.resolve(result).catch(secondary => {
++            const secondaryDescriptor = safeErrorDescriptor(secondary)
+             guardAuditFailures.push({
+               operation: 'record',
+               phase: phase + '-promise-rejection',
+-              message: String(secondary),
++              message: secondaryDescriptor.text,
+             })
++            appendFormatFailure(guardAuditFailures, phase + '-promise-rejection', secondaryDescriptor)
+             markAuditBlocked()
+           })
+           return false
+@@ -417,7 +517,7 @@ export function createR1TestGuard(
+       safeGuardRecord({
+         type: 'authorization/deny',
+         code: DENIAL_CODE,
+-        tool: String(exec.name),
++        tool: safeErrorText(exec.name),
+         reason: 'audit_failure_blocked',
+         attempt: state.attempts,
+         limit: MAX_CALLS,
+@@ -433,7 +533,7 @@ export function createR1TestGuard(
+       safeGuardRecord({
+         type: 'authorization/deny',
+         code: DENIAL_CODE,
+-        tool: String(exec.name),
++        tool: safeErrorText(exec.name),
+         reason: 'agent_mismatch',
+         attempt: state.attempts + 1,
+       }, 'guard-agent-mismatch')
+@@ -444,16 +544,49 @@ export function createR1TestGuard(
+       )
+     }
+ 
+-    const sourceViolation = state.sourceVerifier?.()
+-    if (sourceViolation !== undefined) {
+-      state.violation = sourceViolation
++    let sourceResult: unknown
++    try {
++      sourceResult = state.sourceVerifier?.()
++    } catch (error) {
++      const descriptor = safeErrorDescriptor(error)
++      const detail = 'bridge_context source verifier threw: ' + descriptor.text
++      state.violation = detail
++      appendFormatFailure(guardAuditFailures, 'guard-source-verifier-throw', descriptor)
+       safeGuardRecord(
+-        { type: 'authorization/table_violation', detail: sourceViolation },
++        {
++          type: 'authorization/table_violation',
++          detail,
++          cause: descriptor.text,
++          ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
++        },
++        'guard-source-verifier-throw',
++      )
++      return denial(
++        'bridge_context registration source verification threw; refusing the call',
++        detail,
++        guardAuditFailures,
++      )
++    }
++    if (sourceResult !== undefined) {
++      const descriptor = typeof sourceResult === 'string'
++        ? { text: sourceResult } as SafeErrorDescriptor
++        : safeErrorDescriptor(sourceResult)
++      const detail = typeof sourceResult === 'string'
++        ? sourceResult
++        : 'bridge_context source verifier returned a non-string violation: ' + descriptor.text
++      state.violation = detail
++      appendFormatFailure(guardAuditFailures, 'guard-source-violation', descriptor)
++      safeGuardRecord(
++        {
++          type: 'authorization/table_violation',
++          detail,
++          ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
++        },
+         'guard-source-violation',
+       )
+       return denial(
+         'bridge_context registration source is not the pre-install global definition',
+-        sourceViolation,
++        detail,
+         guardAuditFailures,
+       )
+     }
+@@ -462,7 +595,7 @@ export function createR1TestGuard(
+       safeGuardRecord({
+         type: 'authorization/deny',
+         code: DENIAL_CODE,
+-        tool: String(exec.name),
++        tool: safeErrorText(exec.name),
+         reason: 'tool_not_allowed',
+         attempt: state.attempts + 1,
+       }, 'guard-tool-not-allowed')
+@@ -570,7 +703,11 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
+ }
+ 
+ function formatAuditFailure(failure: R1TestAuditFailure): string {
+-  return 'audit.' + failure.operation + '[' + failure.phase + ']: ' + failure.message
++  try {
++    return 'audit.' + safeErrorText(failure.operation) + '[' + safeErrorText(failure.phase) + ']: ' + safeErrorText(failure.message)
++  } catch {
++    return 'audit.<unreadable failure>'
++  }
+ }
+ 
+ function bridgeDefinitionHash(definition: R1ToolDefinition | undefined): string {
+@@ -593,8 +730,82 @@ export async function installR1TestToolAllowlist(
+ ): Promise<R1TestAuthorization> {
+   assertR1TestEnvironment()
+ 
++  const installAuditFailures: R1TestAuditFailure[] = []
++  const recordAuditFailure = (
++    failures: R1TestAuditFailure[],
++    operation: R1TestAuditFailure['operation'],
++    phase: string,
++    error: unknown,
++  ): void => {
++    const descriptor = safeErrorDescriptor(error)
++    failures.push({ operation, phase, message: descriptor.text })
++    appendFormatFailure(failures, phase, descriptor)
++    // Best effort: a failing audit sink must not replace the original failure. If this
++    // record also fails or returns a rejecting thenable, keep the secondary error too.
++    try {
++      const result = audit.record({
++        type: 'authorization/audit_failure',
++        operation,
++        phase,
++        message: descriptor.text,
++        ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
++      }) as unknown
++      if (isThenable(result)) {
++        failures.push({
++          operation: 'record',
++          phase: phase + '-audit_failure_record_promise',
++          message: 'audit.record returned a promise; synchronous completion was not confirmed',
++        })
++        void Promise.resolve(result).catch(secondary => {
++          const secondaryDescriptor = safeErrorDescriptor(secondary)
++          failures.push({
++            operation: 'record',
++            phase: phase + '-audit_failure_record_rejection',
++            message: secondaryDescriptor.text,
++          })
++          appendFormatFailure(failures, phase + '-audit_failure_record_rejection', secondaryDescriptor)
++        })
++      }
++    } catch (secondary) {
++      const secondaryDescriptor = safeErrorDescriptor(secondary)
++      failures.push({
++        operation: 'record',
++        phase: phase + '-audit_failure_record',
++        message: secondaryDescriptor.text,
++      })
++      appendFormatFailure(failures, phase + '-audit_failure_record', secondaryDescriptor)
++    }
++  }
++  const auditErrorMessages = (failures: R1TestAuditFailure[]): string[] =>
++    failures.map(formatAuditFailure)
++
++  const strictInstallAudit = async (
++    event: Record<string, unknown>,
++    phase: string,
++  ): Promise<void> => {
++    try {
++      const result = audit.record(event) as unknown
++      if (isThenable(result)) {
++        // Installation is asynchronous, so await the sink here. A rejecting
++        // thenable is not a completed audit write and must not permit success.
++        await Promise.resolve(result)
++      }
++    } catch (error) {
++      const descriptor = safeErrorDescriptor(error)
++      recordAuditFailure(installAuditFailures, 'record', phase, error)
++      throw new R1TestHarnessFailure(
++        'R1 audit write failed during install; refusing to continue: ' + descriptor.text,
++        {
++          cause: descriptor.text,
++          auditErrors: auditErrorMessages(installAuditFailures),
++          auditFailureDetails: installAuditFailures.slice(),
++        },
++      )
++    }
++  }
++
+   const identity = verifyR1TestAgentIdentity(agent)
+-  audit.record({ type: 'authorization/identity', ...identity })
++  await strictInstallAudit({ type: 'authorization/identity', ...identity }, 'install-identity')
+   if (!identity.verified) {
+     fail('the current Agent is not the dedicated unpublished R1 test agent', identity as unknown as Record<string, unknown>)
+   }
+@@ -608,7 +819,7 @@ export async function installR1TestToolAllowlist(
+   }
+ 
+   const backingSource = verifyBridgeRegistrationSource(tools, agent)
+-  audit.record({
++  await strictInstallAudit({
+     type: 'authorization/source-check',
+     phase: 'pre-install',
+     verified: backingSource.verified,
+@@ -616,7 +827,7 @@ export async function installR1TestToolAllowlist(
+     agentPresent: backingSource.agentPresent,
+     sameDefinitionIdentity: backingSource.sameDefinitionIdentity,
+     reason: backingSource.reason,
+-  })
++  }, 'install-source-check')
+   if (!backingSource.verified) {
+     fail('cannot prove bridge_context comes from the pre-install global registration; refusing to install', {
+       reason: backingSource.reason,
+@@ -677,32 +888,6 @@ export async function installR1TestToolAllowlist(
+     bridgeSourceVerified: true,
+   }
+ 
+-  const recordAuditFailure = (
+-    failures: R1TestAuditFailure[],
+-    operation: R1TestAuditFailure['operation'],
+-    phase: string,
+-    error: unknown,
+-  ): void => {
+-    const message = String(error)
+-    failures.push({ operation, phase, message })
+-    // Best effort: a failing audit sink must not replace the original failure. If this
+-    // record also fails, keep both the original and the secondary error.
+-    try {
+-      audit.record({
+-        type: 'authorization/audit_failure',
+-        operation,
+-        phase,
+-        message,
+-      })
+-    } catch (secondary) {
+-      failures.push({
+-        operation: 'record',
+-        phase: phase + '-audit_failure_record',
+-        message: String(secondary),
+-      })
+-    }
+-  }
+-
+   const safeSetAuthorization = (
+     phase: string,
+     failures: R1TestAuditFailure[],
+@@ -720,16 +905,28 @@ export async function installR1TestToolAllowlist(
+     failures: R1TestAuditFailure[],
+   ): void => {
+     try {
+-      audit.record(event)
++      const result = audit.record(event) as unknown
++      if (isThenable(result)) {
++        failures.push({
++          operation: 'record',
++          phase: phase + '-promise',
++          message: 'audit.record returned a promise; synchronous completion was not confirmed',
++        })
++        void Promise.resolve(result).catch(secondary => {
++          const descriptor = safeErrorDescriptor(secondary)
++          failures.push({
++            operation: 'record',
++            phase: phase + '-promise-rejection',
++            message: descriptor.text,
++          })
++          appendFormatFailure(failures, phase + '-promise-rejection', descriptor)
++        })
++      }
+     } catch (error) {
+       recordAuditFailure(failures, 'record', phase, error)
+     }
+   }
+ 
+-  const auditErrorMessages = (failures: R1TestAuditFailure[]): string[] =>
+-    failures.map(formatAuditFailure)
+-
+-  const installAuditFailures: R1TestAuditFailure[] = []
+   const strictSetAuthorization = (phase: string): void => {
+     try {
+       audit.setAuthorization(stateView)
+@@ -823,7 +1020,7 @@ export async function installR1TestToolAllowlist(
+       markResource(resource, 'disposed', operationPhase)
+       return true
+     } catch (error) {
+-      const message = String(error)
++      const message = safeErrorText(error)
+       markResource(resource, 'dispose_failed', operationPhase, { category: 'throw', message })
+       details.push({ resource, phase, errorCategory: 'throw', message })
+       return false
+@@ -877,15 +1074,17 @@ export async function installR1TestToolAllowlist(
+     const changeAuditFailures = state.auditFailures ?? (state.auditFailures = [])
+ 
+     const noteChangeAuditFailure = (phase: string, error: unknown): void => {
+-      const message = String(error)
+-      changeAuditFailures.push({ operation: 'record', phase, message })
++      const descriptor = safeErrorDescriptor(error)
++      changeAuditFailures.push({ operation: 'record', phase, message: descriptor.text })
++      appendFormatFailure(changeAuditFailures, phase, descriptor)
+       state.auditFailureBlocked = true
+       try {
+         const result = audit.record({
+           type: 'authorization/audit_failure',
+           operation: 'record',
+           phase,
+-          message,
++          message: descriptor.text,
++          ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
+         }) as unknown
+         if (isThenable(result)) {
+           changeAuditFailures.push({
+@@ -894,20 +1093,24 @@ export async function installR1TestToolAllowlist(
+             message: 'audit.record returned a promise; synchronous completion was not confirmed',
+           })
+           void Promise.resolve(result).catch(secondary => {
++            const secondaryDescriptor = safeErrorDescriptor(secondary)
+             changeAuditFailures.push({
+               operation: 'record',
+               phase: phase + '-audit_failure_record_rejection',
+-              message: String(secondary),
++              message: secondaryDescriptor.text,
+             })
++            appendFormatFailure(changeAuditFailures, phase + '-audit_failure_record_rejection', secondaryDescriptor)
+             state.auditFailureBlocked = true
+           })
+         }
+       } catch (secondary) {
++        const secondaryDescriptor = safeErrorDescriptor(secondary)
+         changeAuditFailures.push({
+           operation: 'record',
+           phase: phase + '-audit_failure_record',
+-          message: String(secondary),
++          message: secondaryDescriptor.text,
+         })
++        appendFormatFailure(changeAuditFailures, phase + '-audit_failure_record', secondaryDescriptor)
+       }
+     }
+ 
+@@ -922,11 +1125,13 @@ export async function installR1TestToolAllowlist(
+             message: 'audit.record returned a promise; synchronous completion was not confirmed',
+           })
+           void Promise.resolve(result).catch(secondary => {
++            const secondaryDescriptor = safeErrorDescriptor(secondary)
+             changeAuditFailures.push({
+               operation: 'record',
+               phase: phase + '-promise-rejection',
+-              message: String(secondary),
++              message: secondaryDescriptor.text,
+             })
++            appendFormatFailure(changeAuditFailures, phase + '-promise-rejection', secondaryDescriptor)
+             state.auditFailureBlocked = true
+           })
+         }
+@@ -948,21 +1153,57 @@ export async function installR1TestToolAllowlist(
+           )
+           return
+         }
+-        const currentSource = sourceVerifier()
++        let currentSource: unknown
++        try {
++          currentSource = sourceVerifier()
++        } catch (error) {
++          const descriptor = safeErrorDescriptor(error)
++          const detail = 'bridge_context source verifier threw during tools/change: ' + descriptor.text
++          state.violation = detail
++          appendFormatFailure(changeAuditFailures, 'tools-change-source-verifier-throw', descriptor)
++          safeChangeRecord(
++            {
++              type: 'authorization/table_violation',
++              detail,
++              cause: descriptor.text,
++              ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
++            },
++            'tools-change-source-verifier-throw',
++          )
++          return
++        }
+         if (currentSource !== undefined) {
+-          state.violation = currentSource
++          const descriptor = typeof currentSource === 'string'
++            ? { text: currentSource } as SafeErrorDescriptor
++            : safeErrorDescriptor(currentSource)
++          const detail = typeof currentSource === 'string'
++            ? currentSource
++            : 'bridge_context source verifier returned a non-string violation: ' + descriptor.text
++          state.violation = detail
++          appendFormatFailure(changeAuditFailures, 'tools-change-source-violation', descriptor)
+           safeChangeRecord(
+-            { type: 'authorization/table_violation', detail: state.violation },
++            {
++              type: 'authorization/table_violation',
++              detail,
++              ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
++            },
+             'tools-change-source-violation',
+           )
+         }
+       } catch (error) {
+         // The table check itself failed. Preserve that original failure first;
+         // the audit failure below is a separate channel and cannot overwrite it.
+-        const message = 'tool table verification failed during tools/change: ' + String(error)
++        const descriptor = safeErrorDescriptor(error)
++        const message = 'tool table verification failed during tools/change: ' + descriptor.text
+         state.violation = message
++        appendFormatFailure(changeAuditFailures, 'tools-change-check-failure', descriptor)
+         safeChangeRecord(
+-          { type: 'authorization/table_violation', detail: message, cause: String(error) },
++          {
++            type: 'authorization/table_violation',
++            detail: message,
++            cause: descriptor.text,
++            ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
++          },
+           'tools-change-check-failure',
+         )
+       }
+@@ -976,7 +1217,7 @@ export async function installR1TestToolAllowlist(
+     markResource('listener', 'installed', 'install')
+     strictSetAuthorization('install-listener')
+ 
+-    audit.record({
++    await strictInstallAudit({
+       type: 'authorization/install',
+       allowedTool: R1_TEST_ALLOWED,
+       maxCalls: MAX_CALLS,
+@@ -990,7 +1231,7 @@ export async function installR1TestToolAllowlist(
+       agentIdPrefixMatched: identity.agentIdPrefixMatched,
+       agentPresetMatched: identity.presetMatched,
+       agentIdSha256: identity.agentIdSha256,
+-    })
++    }, 'install-audit')
+ 
+     const authorization: R1TestAuthorization = {
+       allowedTool: R1_TEST_ALLOWED,
+@@ -1037,7 +1278,7 @@ export async function installR1TestToolAllowlist(
+               cleanupErrors.push('bridge_context registration source was not restored after cleanup: ' + restoredSource.reason)
+             }
+           } catch (error) {
+-            cleanupErrors.push('post-cleanup tool table verification failed: ' + String(error))
++            cleanupErrors.push('post-cleanup tool table verification failed: ' + safeErrorText(error))
+           }
+ 
+           stateView.disposeState = cleanupErrors.length > 0 || disposeAuditFailures.length > 0
+@@ -1097,6 +1338,10 @@ export async function installR1TestToolAllowlist(
+     const rollbackErrors: string[] = []
+     const rollbackDetails: R1TestCleanupError[] = []
+     const rollbackAuditFailures: R1TestAuditFailure[] = installAuditFailures.slice()
++    const rollbackAuditBaseline = rollbackAuditFailures.filter(
++      item => item.phase === 'install-audit' || item.phase === 'install-audit-format',
++    ).length
++    const rollbackAuditFailureCount = (): number => rollbackAuditFailures.length - rollbackAuditBaseline
+     stateView.rollbackState = 'in_progress'
+     safeSetAuthorization('rollback-start', rollbackAuditFailures)
+ 
+@@ -1111,30 +1356,38 @@ export async function installR1TestToolAllowlist(
+     // The install as a whole is failed. Resource flags follow the evidence above: a failed
+     // or unknown disposer leaves its resource flag set instead of pretending it was released.
+     stateView.active = false
+-    stateView.rollbackState = rollbackDetails.length > 0 || rollbackAuditFailures.length > 0
++    stateView.rollbackState = rollbackDetails.length > 0 || rollbackAuditFailureCount() > 0
+       ? 'partial_failure'
+       : 'complete'
+     safeSetAuthorization('rollback-final', rollbackAuditFailures)
+-    if (stateView.rollbackState === 'complete' && rollbackAuditFailures.length > 0) {
++    if (stateView.rollbackState === 'complete' && rollbackAuditFailureCount() > 0) {
+       stateView.rollbackState = 'partial_failure'
+       safeSetAuthorization('rollback-final-after-audit-failure', rollbackAuditFailures)
+     }
+ 
++    const errorDescriptor = safeErrorDescriptor(error)
++    const errorText = errorDescriptor.text
++    const causeText = error instanceof R1TestHarnessFailure && typeof error.details?.cause === 'string'
++      ? error.details.cause
++      : errorText
++    if (!(error instanceof R1TestHarnessFailure && typeof error.details?.cause === 'string')) {
++      appendFormatFailure(rollbackAuditFailures, 'rollback-install-failed-cause', errorDescriptor)
++    }
+     safeRecord({
+       type: 'authorization/install_failed',
+-      error: String(error),
++      error: errorText,
+       rollbackErrors,
+       rollbackErrorDetails: rollbackDetails,
+       auditErrors: auditErrorMessages(rollbackAuditFailures),
+       auditFailureDetails: rollbackAuditFailures.slice(),
+     }, 'rollback-install-failed-record', rollbackAuditFailures)
+-    if (stateView.rollbackState === 'complete' && rollbackAuditFailures.length > 0) {
++    if (stateView.rollbackState === 'complete' && rollbackAuditFailureCount() > 0) {
+       stateView.rollbackState = 'partial_failure'
+       safeSetAuthorization('rollback-final-after-record-failure', rollbackAuditFailures)
+     }
+ 
+-    throw new R1TestHarnessFailure('R1 authorization install failed; refusing to continue: ' + String(error), {
+-      cause: String(error),
++    throw new R1TestHarnessFailure('R1 authorization install failed; refusing to continue: ' + errorText, {
++      cause: causeText,
+       rollbackErrors,
+       rollbackErrorDetails: rollbackDetails,
+       auditErrors: auditErrorMessages(rollbackAuditFailures),

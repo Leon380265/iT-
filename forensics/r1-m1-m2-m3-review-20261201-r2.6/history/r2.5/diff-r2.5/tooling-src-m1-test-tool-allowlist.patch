@@ -1,0 +1,414 @@
+--- a/tooling/src/m1-test-tool-allowlist.ts
++++ b/tooling/src/m1-test-tool-allowlist.ts
+@@ -54,6 +54,17 @@
+  *   failed; final `disposeState` / `rollbackState` becomes `partial_failure`, not `complete`;
+  * - if a later audit write or result record fails after `complete` was set, the state is
+  *   changed back to `partial_failure` and written again.
++ *
++ * R2.5 isolates the remaining guard/listener audit writes:
++ * - every `audit.record()` in `createR1TestGuard()` is fail-closed; a failing sink cannot
++ *   replace the authorization denial or execute the tool;
++ * - a guard audit failure is sticky (`auditFailureBlocked`), so a retry is denied even if
++ *   the policy branch would otherwise have allowed it;
++ * - `tools/change` sets the irreversible violation before auditing; an audit failure is
++ *   kept separately and can never clear that violation;
++ * - listener check errors and audit errors are preserved in separate channels;
++ * - audit failure reasons stay in `auditErrors` / `auditFailureDetails`, while the policy
++ *   reason stays in the denial `info.reason`.
+  */
+ 
+ import { createHash } from 'node:crypto'
+@@ -169,14 +180,26 @@
+   return true
+ }
+ 
+-function denial(reason: string, detail: string): ToolGuardDenial {
++function denial(
++  reason: string,
++  detail: string,
++  auditFailures: readonly R1TestAuditFailure[] = [],
++): ToolGuardDenial {
++  const info: Record<string, unknown> = {
++    name: DENIAL_CODE,
++    code: DENIAL_CODE,
++    reason: detail,
++  }
++  if (auditFailures.length > 0) {
++    // The authorization reason stays in `info.reason`. Audit failures are a
++    // separate channel so a sink problem is never misread as the policy reason.
++    info.auditFailure = true
++    info.auditErrors = auditFailures.map(formatAuditFailure)
++    info.auditFailureDetails = auditFailures.map(failure => ({ ...failure }))
++  }
+   return {
+     reason: DENIAL_CODE + ': ' + reason,
+-    info: {
+-      name: DENIAL_CODE,
+-      code: DENIAL_CODE,
+-      reason: detail,
+-    },
++    info: info as unknown as ToolGuardDenial['info'],
+   }
+ }
+ 
+@@ -286,6 +309,11 @@
+   globalDefinitionIdentity: R1ToolDefinition | undefined
+   expectedAgent: Agent | undefined
+   sourceVerifier: (() => string | undefined) | undefined
++  // R2.5: guard/listener audit failures are kept outside the authorization
++  // reason. `auditFailureBlocked` is sticky for this guard lifetime so a sink
++  // failure cannot be retried into an allowed call.
++  auditFailures?: R1TestAuditFailure[]
++  auditFailureBlocked?: boolean
+ }
+ 
+ /**
+@@ -297,70 +325,199 @@
+   state: GuardState,
+ ): ToolGuard {
+   return (exec: Readonly<ToolExecution>): string | ToolGuardDenial | undefined => {
++    const guardAuditFailures = state.auditFailures ?? (state.auditFailures = [])
++
++    const markAuditBlocked = (): void => {
++      state.auditFailureBlocked = true
++    }
++
++    const noteGuardAuditFailure = (
++      phase: string,
++      error: unknown,
++    ): void => {
++      const message = String(error)
++      guardAuditFailures.push({ operation: 'record', phase, message })
++      // Best effort: keep the original audit failure even if the failure record
++      // itself fails or returns a rejecting promise.
++      try {
++        const result = audit.record({
++          type: 'authorization/audit_failure',
++          operation: 'record',
++          phase,
++          message,
++        }) as unknown
++        if (isThenable(result)) {
++          guardAuditFailures.push({
++            operation: 'record',
++            phase: phase + '-audit_failure_record_promise',
++            message: 'audit.record returned a promise; synchronous completion was not confirmed',
++          })
++          void Promise.resolve(result).catch(secondary => {
++            guardAuditFailures.push({
++              operation: 'record',
++              phase: phase + '-audit_failure_record_rejection',
++              message: String(secondary),
++            })
++            markAuditBlocked()
++          })
++        }
++      } catch (secondary) {
++        guardAuditFailures.push({
++          operation: 'record',
++          phase: phase + '-audit_failure_record',
++          message: String(secondary),
++        })
++      }
++      markAuditBlocked()
++    }
++
++    const safeGuardRecord = (event: Record<string, unknown>, phase: string): boolean => {
++      try {
++        const result = audit.record(event) as unknown
++        if (isThenable(result)) {
++          // ToolGuard is synchronous. A thenable audit result cannot be
++          // confirmed before the tool would run, so treat it as failure and
++          // attach a rejection handler to avoid an unhandled rejection.
++          markAuditBlocked()
++          guardAuditFailures.push({
++            operation: 'record',
++            phase: phase + '-promise',
++            message: 'audit.record returned a promise; synchronous completion was not confirmed',
++          })
++          void Promise.resolve(result).catch(secondary => {
++            guardAuditFailures.push({
++              operation: 'record',
++              phase: phase + '-promise-rejection',
++              message: String(secondary),
++            })
++            markAuditBlocked()
++          })
++          return false
++        }
++        return true
++      } catch (error) {
++        noteGuardAuditFailure(phase, error)
++        return false
++      }
++    }
++
+     if (state.violation) {
+-      audit.record({ type: 'authorization/table_violation', detail: state.violation })
+-      return denial('tool table changed after the allowlist was installed: ' + state.violation, state.violation)
++      safeGuardRecord(
++        { type: 'authorization/table_violation', detail: state.violation },
++        'guard-table-violation',
++      )
++      return denial(
++        'tool table changed after the allowlist was installed: ' + state.violation,
++        state.violation,
++        guardAuditFailures,
++      )
++    }
++
++    if (state.auditFailureBlocked) {
++      safeGuardRecord({
++        type: 'authorization/deny',
++        code: DENIAL_CODE,
++        tool: String(exec.name),
++        reason: 'audit_failure_blocked',
++        attempt: state.attempts,
++        limit: MAX_CALLS,
++      }, 'guard-audit-failure-blocked')
++      return denial(
++        'a previous audit write failed; refusing all further calls',
++        'audit_failure_blocked',
++        guardAuditFailures,
++      )
+     }
+ 
+     if (state.expectedAgent !== undefined && exec.agent !== state.expectedAgent) {
+-      audit.record({
++      safeGuardRecord({
+         type: 'authorization/deny',
+         code: DENIAL_CODE,
+         tool: String(exec.name),
+         reason: 'agent_mismatch',
+         attempt: state.attempts + 1,
+-      })
+-      return denial('the call is not from the expected test agent', 'agent_mismatch')
++      }, 'guard-agent-mismatch')
++      return denial(
++        'the call is not from the expected test agent',
++        'agent_mismatch',
++        guardAuditFailures,
++      )
+     }
+ 
+     const sourceViolation = state.sourceVerifier?.()
+     if (sourceViolation !== undefined) {
+       state.violation = sourceViolation
+-      audit.record({ type: 'authorization/table_violation', detail: sourceViolation })
+-      return denial('bridge_context registration source is not the pre-install global definition', sourceViolation)
++      safeGuardRecord(
++        { type: 'authorization/table_violation', detail: sourceViolation },
++        'guard-source-violation',
++      )
++      return denial(
++        'bridge_context registration source is not the pre-install global definition',
++        sourceViolation,
++        guardAuditFailures,
++      )
+     }
+ 
+     if (exec.name !== R1_TEST_ALLOWED) {
+-      audit.record({
++      safeGuardRecord({
+         type: 'authorization/deny',
+         code: DENIAL_CODE,
+         tool: String(exec.name),
+         reason: 'tool_not_allowed',
+         attempt: state.attempts + 1,
+-      })
+-      return denial('only ' + R1_TEST_ALLOWED + ' is allowed in this R1 test session', 'tool_not_allowed')
++      }, 'guard-tool-not-allowed')
++      return denial(
++        'only ' + R1_TEST_ALLOWED + ' is allowed in this R1 test session',
++        'tool_not_allowed',
++        guardAuditFailures,
++      )
+     }
+ 
+     state.attempts += 1
+-    audit.record({
++    const attemptAudited = safeGuardRecord({
+       type: 'authorization/attempt',
+       code: DENIAL_CODE,
+       tool: R1_TEST_ALLOWED,
+       attempt: state.attempts,
+       limit: MAX_CALLS,
+-    })
++    }, 'guard-attempt')
++    if (!attemptAudited) {
++      return denial(
++        'authorization audit write failed; refusing the call',
++        'audit_failure',
++        guardAuditFailures,
++      )
++    }
+ 
+     if (state.attempts > MAX_CALLS) {
+-      audit.record({
++      safeGuardRecord({
+         type: 'authorization/deny',
+         code: DENIAL_CODE,
+         tool: R1_TEST_ALLOWED,
+         reason: 'call_limit_exceeded',
+         attempt: state.attempts,
+         limit: MAX_CALLS,
+-      })
+-      return denial('bridge_context call limit ' + MAX_CALLS + ' exceeded', 'call_limit_exceeded')
++      }, 'guard-call-limit')
++      return denial(
++        'bridge_context call limit ' + MAX_CALLS + ' exceeded',
++        'call_limit_exceeded',
++        guardAuditFailures,
++      )
+     }
+ 
+     if (!isBridgeArguments(exec.arguments)) {
+-      audit.record({
++      safeGuardRecord({
+         type: 'authorization/deny',
+         code: DENIAL_CODE,
+         tool: R1_TEST_ALLOWED,
+         reason: 'arguments_not_authorized',
+         attempt: state.attempts,
+-      })
+-      return denial('bridge_context arguments must be action=get, topics=["memory"] with optional string query', 'arguments_not_authorized')
++      }, 'guard-arguments-not-authorized')
++      return denial(
++        'bridge_context arguments must be action=get, topics=["memory"] with optional string query',
++        'arguments_not_authorized',
++        guardAuditFailures,
++      )
+     }
+ 
+     return undefined
+@@ -373,6 +530,10 @@
+   readonly agentIdentity: R1TestAgentIdentityEvidence
+   readonly bridgeSource: BridgeSourceEvidence
+   attempts(): number
++  /** R2.5 guard/listener audit failures, separate from authorization reasons. */
++  auditFailures(): R1TestAuditFailure[]
++  /** R2.5 sticky table/source violation, if any. */
++  violation(): string | undefined
+   dispose(): Promise<void>
+ }
+ 
+@@ -486,6 +647,8 @@
+     globalDefinitionIdentity: backingSource.globalDefinition,
+     expectedAgent: agent,
+     sourceVerifier: undefined,
++    auditFailures: [],
++    auditFailureBlocked: false,
+   }
+ 
+   const sourceVerifier = (): string | undefined => {
+@@ -711,22 +874,97 @@
+     // Any later scoped registration/shadows must fail closed. The guard also rechecks the source per call.
+     // The listener is mandatory: a missing/non-function `on`, a throwing subscribe, or an invalid
+     // disposer is an installation failure, never an optional degradation.
++    const changeAuditFailures = state.auditFailures ?? (state.auditFailures = [])
++
++    const noteChangeAuditFailure = (phase: string, error: unknown): void => {
++      const message = String(error)
++      changeAuditFailures.push({ operation: 'record', phase, message })
++      state.auditFailureBlocked = true
++      try {
++        const result = audit.record({
++          type: 'authorization/audit_failure',
++          operation: 'record',
++          phase,
++          message,
++        }) as unknown
++        if (isThenable(result)) {
++          changeAuditFailures.push({
++            operation: 'record',
++            phase: phase + '-audit_failure_record_promise',
++            message: 'audit.record returned a promise; synchronous completion was not confirmed',
++          })
++          void Promise.resolve(result).catch(secondary => {
++            changeAuditFailures.push({
++              operation: 'record',
++              phase: phase + '-audit_failure_record_rejection',
++              message: String(secondary),
++            })
++            state.auditFailureBlocked = true
++          })
++        }
++      } catch (secondary) {
++        changeAuditFailures.push({
++          operation: 'record',
++          phase: phase + '-audit_failure_record',
++          message: String(secondary),
++        })
++      }
++    }
++
++    const safeChangeRecord = (event: Record<string, unknown>, phase: string): void => {
++      try {
++        const result = audit.record(event) as unknown
++        if (isThenable(result)) {
++          state.auditFailureBlocked = true
++          changeAuditFailures.push({
++            operation: 'record',
++            phase: phase + '-promise',
++            message: 'audit.record returned a promise; synchronous completion was not confirmed',
++          })
++          void Promise.resolve(result).catch(secondary => {
++            changeAuditFailures.push({
++              operation: 'record',
++              phase: phase + '-promise-rejection',
++              message: String(secondary),
++            })
++            state.auditFailureBlocked = true
++          })
++        }
++      } catch (error) {
++        noteChangeAuditFailure(phase, error)
++      }
++    }
++
+     const onChange = (): void => {
+       try {
+         const current = toolNames(agentCtx, agent)
+         if (!sameNames(current, [R1_TEST_ALLOWED])) {
++          // Set the irreversible violation before any audit attempt. An audit
++          // failure below cannot clear it or let a later guard call pass.
+           state.violation = 'tool table changed after allowlist: ' + current.join(',')
+-          audit.record({ type: 'authorization/table_violation', detail: state.violation })
++          safeChangeRecord(
++            { type: 'authorization/table_violation', detail: state.violation },
++            'tools-change-table-violation',
++          )
+           return
+         }
+         const currentSource = sourceVerifier()
+         if (currentSource !== undefined) {
+           state.violation = currentSource
+-          audit.record({ type: 'authorization/table_violation', detail: state.violation })
++          safeChangeRecord(
++            { type: 'authorization/table_violation', detail: state.violation },
++            'tools-change-source-violation',
++          )
+         }
+       } catch (error) {
+-        state.violation = 'tool table verification failed during tools/change: ' + String(error)
+-        audit.record({ type: 'authorization/table_violation', detail: state.violation })
++        // The table check itself failed. Preserve that original failure first;
++        // the audit failure below is a separate channel and cannot overwrite it.
++        const message = 'tool table verification failed during tools/change: ' + String(error)
++        state.violation = message
++        safeChangeRecord(
++          { type: 'authorization/table_violation', detail: message, cause: String(error) },
++          'tools-change-check-failure',
++        )
+       }
+     }
+     markResource('listener', 'installing', 'install')
+@@ -760,6 +998,8 @@
+       agentIdentity: identity,
+       bridgeSource: backingSource,
+       attempts: () => state.attempts,
++      auditFailures: () => state.auditFailures?.slice() ?? [],
++      violation: () => state.violation,
+       dispose: () => {
+         if (disposeTask !== undefined) return disposeTask
+         disposeTask = (async () => {

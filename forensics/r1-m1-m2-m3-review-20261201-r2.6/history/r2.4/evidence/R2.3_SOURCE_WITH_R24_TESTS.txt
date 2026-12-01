@@ -1,0 +1,41 @@
+CASE PASS source_and_identity
+CASE PASS install_and_single_call_plus_second_bridge_plus_organ_plus_bad_args
+CASE PASS scoped_shadow_fails_before_install
+CASE PASS source_cannot_be_confirmed
+CASE PASS same_definition_object_documented_limit
+CASE PASS tools_change_fails_closed
+CASE PASS cleanup_failure_fails_closed
+CASE PASS wrong_agent_identity
+CASE PASS r21_on_missing_fails_before_restriction
+CASE PASS r21_on_non_function_fails_before_restriction
+CASE PASS r21_subscribe_throws_rolls_back
+CASE PASS r21_subscribe_invalid_disposer_rolls_back
+CASE PASS r21_listener_subscription_and_cleanup
+CASE PASS r21_new_tool_added_after_allowlist_fails_closed
+CASE PASS r21_listener_dispose_failure_fails_closed
+CASE PASS r22_listener_install_failure_status
+CASE PASS r22_guard_dispose_failure_rollback_status
+CASE PASS r22_restriction_dispose_failure_rollback_status
+CASE PASS r22_listener_dispose_failure_rollback_status
+CASE PASS r22_multiple_disposer_failures_rollback
+CASE PASS r22_rollback_success_marks_all_inactive
+CASE PASS r22_dispose_status_accuracy
+CASE PASS r22_dispose_not_repeated
+CASE PASS r23_install_restriction_throws_after_effect
+CASE PASS r23_install_restriction_non_function_after_effect
+CASE PASS r23_install_guard_throws_after_effect
+CASE PASS r23_install_guard_non_function_after_effect
+CASE PASS r23_install_listener_throws_after_register
+CASE PASS r23_install_listener_non_function_after_register
+CASE PASS r23_async_dispose_success
+CASE PASS r23_async_reject_continues_cleanup
+CASE PASS r23_async_explicit_failure
+CASE PASS r23_async_pending_keeps_disposing_active
+CASE PASS r23_async_rollback
+CASE PASS r23_async_dispose_not_repeated
+AssertionError [ERR_ASSERTION]: dispose failure must be an R1TestHarnessFailure
+    at captureDisposeFailure (D:\iT\r24-r23-regression-proof\src\m1-test-tool-allowlist.test.ts:947:10)
+    at async testR24DisposeResourceDisposingAuditFailureStillDisposes (D:\iT\r24-r23-regression-proof\src\m1-test-tool-allowlist.test.ts:967:17)
+    at async runCase (D:\iT\r24-r23-regression-proof\src\m1-test-tool-allowlist.test.ts:1155:3)
+    at async main (D:\iT\r24-r23-regression-proof\src\m1-test-tool-allowlist.test.ts:1197:3)
+EXITCODE=1
