@@ -1,0 +1,16 @@
+CASE PASS source_and_identity
+CASE PASS install_and_single_call_plus_second_bridge_plus_organ_plus_bad_args
+CASE PASS scoped_shadow_fails_before_install
+CASE PASS source_cannot_be_confirmed
+CASE PASS same_definition_object_documented_limit
+CASE PASS tools_change_fails_closed
+CASE PASS cleanup_failure_fails_closed
+CASE PASS wrong_agent_identity
+CASE PASS r21_on_missing_fails_before_restriction
+CASE PASS r21_on_non_function_fails_before_restriction
+CASE PASS r21_subscribe_throws_rolls_back
+CASE PASS r21_subscribe_invalid_disposer_rolls_back
+CASE PASS r21_listener_subscription_and_cleanup
+CASE PASS r21_new_tool_added_after_allowlist_fails_closed
+CASE PASS r21_listener_dispose_failure_fails_closed
+{"ok":true,"cases":16,"note":"fake tools only; no real agent, tool, or memory call"}

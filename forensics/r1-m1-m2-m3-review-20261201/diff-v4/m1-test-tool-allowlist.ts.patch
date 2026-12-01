@@ -1,0 +1,90 @@
+diff --git "a/D:\\iT\\r1-m1-m2-m3-review-20261201\\history\\v3\\m1-test-tool-allowlist.ts" "b/D:\\iT\\r1-m1-m2-m3-review-20261201\\candidates\\m1-test-tool-allowlist.ts"
+index ad827d0..0099fb8 100644
+--- "a/D:\\iT\\r1-m1-m2-m3-review-20261201\\history\\v3\\m1-test-tool-allowlist.ts"
++++ "b/D:\\iT\\r1-m1-m2-m3-review-20261201\\candidates\\m1-test-tool-allowlist.ts"
+@@ -374,6 +374,9 @@ export async function installR1TestToolAllowlist(
+   if (!tools || typeof tools.restrict !== 'function' || typeof tools.guard !== 'function' || typeof tools.get !== 'function') {
+     fail('DSH 0.2.2-rc.5 tools.restrict/tools.guard/tools.get are unavailable; refusing to invent an alternative boundary')
+   }
++  if (typeof (agentCtx as unknown as { on?: unknown }).on !== 'function') {
++    fail('agentCtx.on is required for the tools/change fail-closed listener; refusing to install without it')
++  }
+ 
+   const backingSource = verifyBridgeRegistrationSource(tools, agent)
+   audit.record({
+@@ -472,27 +475,31 @@ export async function installR1TestToolAllowlist(
+     audit.setAuthorization(stateView)
+ 
+     // Any later scoped registration/shadows must fail closed. The guard also rechecks the source per call.
+-    if (typeof agentCtx.on === 'function') {
+-      const onChange = (): void => {
+-        try {
+-          const current = toolNames(agentCtx, agent)
+-          if (!sameNames(current, [R1_TEST_ALLOWED])) {
+-            state.violation = 'tool table changed after allowlist: ' + current.join(',')
+-            audit.record({ type: 'authorization/table_violation', detail: state.violation })
+-            return
+-          }
+-          const currentSource = sourceVerifier()
+-          if (currentSource !== undefined) {
+-            state.violation = currentSource
+-            audit.record({ type: 'authorization/table_violation', detail: state.violation })
+-          }
+-        } catch (error) {
+-          state.violation = 'tool table verification failed during tools/change: ' + String(error)
++    // The listener is mandatory: a missing/non-function `on`, a throwing subscribe, or an invalid
++    // disposer is an installation failure, never an optional degradation.
++    const onChange = (): void => {
++      try {
++        const current = toolNames(agentCtx, agent)
++        if (!sameNames(current, [R1_TEST_ALLOWED])) {
++          state.violation = 'tool table changed after allowlist: ' + current.join(',')
+           audit.record({ type: 'authorization/table_violation', detail: state.violation })
++          return
+         }
++        const currentSource = sourceVerifier()
++        if (currentSource !== undefined) {
++          state.violation = currentSource
++          audit.record({ type: 'authorization/table_violation', detail: state.violation })
++        }
++      } catch (error) {
++        state.violation = 'tool table verification failed during tools/change: ' + String(error)
++        audit.record({ type: 'authorization/table_violation', detail: state.violation })
+       }
+-      offToolsChange = agentCtx.on('tools/change', onChange)
+     }
++    const changeDisposer = agentCtx.on('tools/change', onChange)
++    if (typeof changeDisposer !== 'function') {
++      fail('agentCtx.on("tools/change") did not return a valid disposer; refusing to install')
++    }
++    offToolsChange = changeDisposer
+ 
+     audit.record({
+       type: 'authorization/install',
+@@ -520,7 +527,16 @@ export async function installR1TestToolAllowlist(
+         if (disposed) return
+         disposed = true
+         const cleanupErrors: string[] = []
+-        try { offToolsChange?.() } catch (error) { cleanupErrors.push('tools/change listener: ' + String(error)) }
++        if (offToolsChange === undefined) {
++          cleanupErrors.push('tools/change listener: disposer was not installed')
++        } else {
++          try {
++            offToolsChange()
++            offToolsChange = undefined
++          } catch (error) {
++            cleanupErrors.push('tools/change listener: ' + String(error))
++          }
++        }
+         try { guardDispose?.() } catch (error) { cleanupErrors.push('tools.guard disposer: ' + String(error)) }
+         try { restrictionDispose?.() } catch (error) { cleanupErrors.push('tools.restrict disposer: ' + String(error)) }
+ 
+@@ -564,7 +580,7 @@ export async function installR1TestToolAllowlist(
+     stateView.restrictionActive = false
+     audit.setAuthorization(stateView)
+     audit.record({ type: 'authorization/install_failed', error: String(error), rollbackErrors })
+-    throw new R1TestHarnessFailure('R1 authorization install failed; refusing to continue', {
++    throw new R1TestHarnessFailure('R1 authorization install failed; refusing to continue: ' + String(error), {
+       cause: String(error),
+       rollbackErrors,
+     })

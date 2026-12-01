@@ -1,0 +1,69 @@
+--- a/candidates/r1-test-constants.ts
++++ b/candidates/r1-test-constants.ts
+@@ -1,6 +1,10 @@
+ /**
+  * R1 test-session constants. Test-only review material.
+  * No production plugin/entry point may import this file.
++ *
++ * Revision 2026-12-02: adds dedicated test-agent profile/id constraints and a
++ * dedicated audit root for M3. These are test-only guards; they do not modify
++ * production profiles or production paths.
+  */
+ 
+ /** Unique marker used by M2 and M3 to prove the test instruction reached the rendered prompt. */
+@@ -32,14 +36,50 @@
+ /** Environment gate: candidates refuse to touch anything outside an explicitly marked test session. */
+ export const R1_TEST_ENV_FLAG = 'R1_TEST_SESSION'
+ 
++/**
++ * Dedicated unpublished test profile. The agent Session header must carry this
++ * exact `meta.agentPreset` value; an environment variable alone is not accepted
++ * as proof of test identity.
++ */
++export const R1_TEST_AGENT_PRESET = 'r1-test-unpublished'
++
++/**
++ * Test-only Session id namespace. This is a second, independent identity
++ * requirement, not a substitute for the profile check. A real R1 test agent must
++ * be created with an id beginning with this prefix; production ids do not use it.
++ */
++export const R1_TEST_AGENT_ID_PREFIX = 'r1-test-'
++
++/**
++ * The only directory M3 may write test audit JSONL files into. A caller-supplied
++ * path outside this root (including `..`, absolute escapes, symlink escapes, or
++ * any production file) is rejected before the file is opened.
++ */
++export const R1_TEST_AUDIT_ROOT = 'D:\\iT\\r1-m1-m2-m3-review-20261201\\evidence\\runtime-audit'
++
+ export interface R1TestAuthorizationState {
+   active: boolean
+   allowedTool: string
+   maxCalls: number
+   restrictionActive: boolean
+   guardActive: boolean
++  agentIdentityVerified?: boolean
++  bridgeSourceVerified?: boolean
+   installSeq?: number
+   disposeSeq?: number
++}
++
++/** Non-sensitive evidence about the test-agent identity. */
++export interface R1TestAgentIdentityEvidence {
++  verified: boolean
++  agentIdSha256: string
++  agentIdPrefixMatched: boolean
++  agentPreset: string
++  presetMatched: boolean
++  isSeeded: boolean
++  parentSessionPresent: boolean
++  origin: string
++  delegationDepth: number
+ }
+ 
+ /**
+@@ -58,3 +98,4 @@
+     )
+   }
+ }
++

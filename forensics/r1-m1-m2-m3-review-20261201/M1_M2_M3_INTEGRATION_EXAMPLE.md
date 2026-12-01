@@ -144,11 +144,12 @@ export async function installR1TestHarness(
 
 ## 当前状态
 
-- M1 主测试 9 例通过：`evidence/r2/r2-m1-test-output.txt`。
-- M1 isSeeded 专项 6 例通过：`evidence/r2/r2-m1-identity-is-seeded-output.txt`。
-- M2 6 例通过：`evidence/r2/r2-m2-test-output.txt`。
-- M3 18 例通过：`evidence/r2/r2-m3-test-output.txt`；审计 JSONL 在 `evidence/runtime-audit/`。
-- Lifecycle 10 例通过：`evidence/r2/r2-lifecycle-test-output.txt`。
+- R2.1 M1 主测试 16 例通过：`evidence/r2.1/r21-m1-test-output.txt`。
+- M1 isSeeded 专项 6 例通过：`evidence/r2.1/r21-m1-identity-is-seeded-output.txt`。
+- M2 6 例通过：`evidence/r2.1/r21-m2-test-output.txt`。
+- M3 18 例通过：`evidence/r2.1/r21-m3-test-output.txt`；审计 JSONL 在 `evidence/runtime-audit/`。
+- R2.1 Lifecycle 16 例通过：`evidence/r2.1/r21-lifecycle-test-output.txt`。
+- R2.1 lifecycle driver 对 partial cleanup 采用 owner 归属 + `transferred` 标记：成功组件返回完整 disposer 后，其 partial 不再执行；失败组件 pending partial 逆序执行；已成功组件完整 disposer 逆序；每个 cleanup id 记录执行次数，重复 id 拒绝。
 - M1/M2/M3/lifecycle 均已通过 DSH 0.2.2-rc.5 d.ts 的 TypeScript 5.9.2 类型检查；未在真实 DSH 进程加载。
 - 没有现成 R1 harness 源文件路径；本示例只是挂载点，`candidates/r1-test-harness-lifecycle.ts` 是候选控制流，不是“已改既有 harness”。
-- 真实未验证项见 `UNRESOLVED_20261202_R2.md`。
+- 真实未验证项见 `UNRESOLVED_20261202_R2.1.md`。

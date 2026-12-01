@@ -1,0 +1,33 @@
+CLEANUP ORDER normal_success ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS normal_success
+CLEANUP ORDER m1_dispose_failure ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS m1_dispose_failure
+CLEANUP ORDER m2_dispose_failure ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS m2_dispose_failure
+CLEANUP ORDER m1_install_partial_failure ["m1.install","m1.partial.dispose"]
+CASE PASS m1_install_partial_failure
+CLEANUP ORDER m2_install_partial_failure ["m1.install","m2.install","m2.partial.dispose","m1.dispose"]
+CASE PASS m2_install_partial_failure
+CLEANUP ORDER m3_start_failure ["m1.install","m2.install","m3.start","m3.partial.dispose","m2.dispose","m1.dispose"]
+CASE PASS m3_start_failure
+CLEANUP ORDER multiple_cleanup_failures ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS multiple_cleanup_failures
+CLEANUP ORDER summary_before_release ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS summary_before_m3_release
+CLEANUP ORDER m3_release_failure ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS m3_release_failure
+CLEANUP ORDER never_true_before_cleanup ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS never_true_before_cleanup
+CLEANUP ORDER r21_m1_success_m2_fail ["m1.install","m2.install","m2.partial.dispose","m1.dispose"]
+CASE PASS r21_m1_success_m2_fail_no_double_m1_partial
+CLEANUP ORDER r21_m1_m2_success_m3_fail ["m1.install","m2.install","m3.start","m3.partial.dispose","m2.dispose","m1.dispose"]
+CASE PASS r21_m1_m2_success_m3_fail_no_double_old_partials
+CLEANUP ORDER r21_m1_midway_partial_once ["m1.install","m1.partial.dispose"]
+CASE PASS r21_m1_midway_partial_exactly_once
+CLEANUP ORDER r21_m2_midway_partials ["m1.install","m2.install","m2.partial.two","m2.partial.one","m1.dispose"]
+CASE PASS r21_m2_midway_partials_and_m1_full_once
+CLEANUP ORDER r21_one_partial_fails ["m1.install","m2.install","m2.partial.two","m2.partial.one","m1.dispose"]
+CASE PASS r21_one_partial_failure_does_not_stop_others
+CLEANUP ORDER r21_duplicate_partial_registration ["m1.install","m1.partial.dup"]
+CASE PASS r21_duplicate_partial_registration_rejected
+{"ok":true,"cases":16,"orders":{"normal_success":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m1_dispose_failure":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m2_dispose_failure":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m1_install_partial_failure":["m1.install","m1.partial.dispose"],"m2_install_partial_failure":["m1.install","m2.install","m2.partial.dispose","m1.dispose"],"m3_start_failure":["m1.install","m2.install","m3.start","m3.partial.dispose","m2.dispose","m1.dispose"],"multiple_cleanup_failures":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"summary_before_release":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m3_release_failure":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"never_true_before_cleanup":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"r21_m1_success_m2_fail":["m1.install","m2.install","m2.partial.dispose","m1.dispose"],"r21_m1_m2_success_m3_fail":["m1.install","m2.install","m3.start","m3.partial.dispose","m2.dispose","m1.dispose"],"r21_m1_midway_partial_once":["m1.install","m1.partial.dispose"],"r21_m2_midway_partials":["m1.install","m2.install","m2.partial.two","m2.partial.one","m1.dispose"],"r21_one_partial_fails":["m1.install","m2.install","m2.partial.two","m2.partial.one","m1.dispose"],"r21_duplicate_partial_registration":["m1.install","m1.partial.dup"]},"note":"fake M1/M2/M3 lifecycle components only; no real agent, session, tool, or DSH runtime"}

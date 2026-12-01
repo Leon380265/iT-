@@ -1,0 +1,7 @@
+CASE PASS install_and_observed_exact
+CASE PASS marker_missing
+CASE PASS marker_duplicate
+CASE PASS section_not_last
+CASE PASS observed_missing_and_trailing_text
+CASE PASS observed_differs_from_install
+{"ok":true,"cases":6,"note":"fake systemPrompt only; real renderPrompt formatting; no model request"}

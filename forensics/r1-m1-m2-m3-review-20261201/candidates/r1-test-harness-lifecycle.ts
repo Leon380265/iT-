@@ -1,26 +1,20 @@
 /**
- * R1 test-harness lifecycle candidate.
+ * R1 test-harness lifecycle candidate (R2.1).
  *
  * Purpose: provide one explicit place that orders M1/M2/M3 installation and teardown.
- * The real DSH test driver does not exist yet; this module is verified only with fake
- * components. It never starts an agent, never touches a session, and never calls a tool.
+ * Fake-only verification; never starts an agent, never touches a session, never calls a tool.
  *
- * Contract:
- * - install M1, then M2, then M3;
- * - on any setup failure, clean up whatever was already installed in reverse order,
- *   including partial cleanups registered by a factory before it threw;
- * - on normal teardown, dispose M1 first, then M2, then write M3's final summary,
- *   then release M3's listener/runtime (summary before release);
- * - a cleanup exception is recorded and does not stop later cleanup steps;
- * - cleanupSuccess can only become true after every teardown step completed without error;
- * - never catch an error and pass true.
- *
- * The M3 summary's `cleanupSuccess` covers M1/M2 disposal results available before the
- * summary is written. M3's own release result is tracked separately and also gates final
- * verification; it cannot be known before the summary because the summary must precede
- * listener release.
+ * R2.1 ownership rule:
+ * - every partial cleanup is registered under exactly one component (M1/M2/M3);
+ * - when a component installs successfully and returns its full disposer, its pending
+ *   partial registrations are marked `transferred` and are never executed later;
+ * - only the component currently failing during setup has its pending partials executed;
+ * - already-installed components are released through their full disposer only;
+ * - all cleanup actions are recorded with an id and an execution count; a second execution
+ *   of the same id is an error, not a silently tolerated idempotent call.
  */
 
+export type R1LifecycleComponent = 'm1' | 'm2' | 'm3'
 export type R1LifecycleCleanup = () => void | Promise<void>
 export type R1LifecycleCleanupRegistry = (label: string, cleanup: R1LifecycleCleanup) => void
 
@@ -38,6 +32,15 @@ export interface R1TestLifecycleFactories {
   startM3(register: R1LifecycleCleanupRegistry): Promise<R1LifecycleSummarySink>
 }
 
+export interface R1CleanupExecution {
+  id: string
+  owner: R1LifecycleComponent
+  label: string
+  kind: 'partial' | 'full' | 'm3-summary'
+  result: 'ok' | 'error'
+  error?: string
+}
+
 export interface R1TestLifecycleResult {
   installOk: boolean
   cleanupSuccess: boolean
@@ -49,11 +52,17 @@ export interface R1TestLifecycleResult {
   m3ReleaseSuccess: boolean
   verificationPassed: boolean
   failedPhases: string[]
+  cleanupExecutions: R1CleanupExecution[]
+  cleanupCounts: Record<string, number>
+  transferredPartials: string[]
 }
 
 interface RegisteredCleanup {
+  id: string
+  owner: R1LifecycleComponent
   label: string
   cleanup: R1LifecycleCleanup
+  state: 'pending' | 'transferred'
 }
 
 function errorMessage(error: unknown): string {
@@ -69,26 +78,43 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   return value !== null && typeof value === 'object' && typeof (value as { then?: unknown }).then === 'function'
 }
 
-async function runCleanup(
+async function executeCleanup(
+  id: string,
+  owner: R1LifecycleComponent,
   label: string,
+  kind: R1CleanupExecution['kind'],
   cleanup: R1LifecycleCleanup,
   order: string[],
   errors: string[],
+  executions: R1CleanupExecution[],
+  counts: Record<string, number>,
+  executedIds: Set<string>,
 ): Promise<boolean> {
   order.push(label)
+  counts[id] = (counts[id] ?? 0) + 1
+  if (executedIds.has(id)) {
+    const message = 'duplicate cleanup execution refused: ' + id
+    errors.push(message)
+    executions.push({ id, owner, label, kind, result: 'error', error: message })
+    return false
+  }
+  executedIds.add(id)
   try {
     const result = cleanup()
     if (isThenable(result)) await result
+    executions.push({ id, owner, label, kind, result: 'ok' })
     return true
   } catch (error) {
-    errors.push(label + ': ' + errorMessage(error))
+    const message = errorMessage(error)
+    errors.push(id + ': ' + message)
+    executions.push({ id, owner, label, kind, result: 'error', error: message })
     return false
   }
 }
 
 /**
- * Run the fixed lifecycle. All operations are injected so the only real implementation
- * in this round is the ordering/cleanup control flow.
+ * Run the fixed lifecycle. All operations are injected so this module only owns
+ * ordering, ownership transfer, duplicate prevention, and cleanup accounting.
  */
 export async function runR1TestLifecycle(
   factories: R1TestLifecycleFactories,
@@ -96,19 +122,41 @@ export async function runR1TestLifecycle(
   const order: string[] = []
   const errors: string[] = []
   const failedPhases: string[] = []
+  const executions: R1CleanupExecution[] = []
+  const counts: Record<string, number> = {}
+  const executedIds = new Set<string>()
   const partials: RegisteredCleanup[] = []
+  const transferredPartials: string[] = []
   let m1: R1LifecycleDisposable | undefined
   let m2: R1LifecycleDisposable | undefined
   let m3: R1LifecycleSummarySink | undefined
 
-  const register: R1LifecycleCleanupRegistry = (label, cleanup) => {
-    partials.push({ label, cleanup })
+  const registerFor = (owner: R1LifecycleComponent): R1LifecycleCleanupRegistry => {
+    return (label, cleanup) => {
+      const id = owner + ':partial:' + label
+      if (partials.some(entry => entry.id === id)) {
+        throw new Error('duplicate partial cleanup registration refused: ' + id)
+      }
+      partials.push({ id, owner, label, cleanup, state: 'pending' })
+    }
+  }
+
+  const transfer = (owner: R1LifecycleComponent): void => {
+    for (const entry of partials) {
+      if (entry.owner === owner && entry.state === 'pending') {
+        entry.state = 'transferred'
+        transferredPartials.push(entry.id)
+      }
+    }
   }
 
   try {
-    m1 = await factories.installM1(register)
-    m2 = await factories.installM2(register)
-    m3 = await factories.startM3(register)
+    m1 = await factories.installM1(registerFor('m1'))
+    transfer('m1')
+    m2 = await factories.installM2(registerFor('m2'))
+    transfer('m2')
+    m3 = await factories.startM3(registerFor('m3'))
+    transfer('m3')
   } catch (error) {
     const phase = m1 === undefined
       ? 'm1-install'
@@ -116,29 +164,45 @@ export async function runR1TestLifecycle(
         ? 'm2-install'
         : 'm3-start'
     failedPhases.push(phase + ': ' + errorMessage(error))
-    // Reverse order: partials registered by a throwing factory, then full handles.
-    for (const partial of [...partials].reverse()) {
-      await runCleanup(partial.label, partial.cleanup, order, errors)
+
+    // Only pending partials of components that never returned a full disposer run.
+    // Transfer already removed successful components' partials from this list.
+    const pendingPartials = partials.filter(entry => entry.state === 'pending')
+    for (const partial of [...pendingPartials].reverse()) {
+      await executeCleanup(partial.id, partial.owner, partial.label, 'partial', partial.cleanup, order, errors, executions, counts, executedIds)
     }
-    if (m3 !== undefined) await runCleanup('m3.dispose', () => m3!.dispose(), order, errors)
-    if (m2 !== undefined) await runCleanup('m2.dispose', () => m2!.dispose(), order, errors)
-    if (m1 !== undefined) await runCleanup('m1.dispose', () => m1!.dispose(), order, errors)
+
+    // Full disposers of already-installed components run in reverse install order.
+    if (m3 !== undefined) {
+      await executeCleanup('m3:dispose', 'm3', 'm3.dispose', 'full', () => m3!.dispose(), order, errors, executions, counts, executedIds)
+    }
+    if (m2 !== undefined) {
+      await executeCleanup('m2:dispose', 'm2', 'm2.dispose', 'full', () => m2!.dispose(), order, errors, executions, counts, executedIds)
+    }
+    if (m1 !== undefined) {
+      await executeCleanup('m1:dispose', 'm1', 'm1.dispose', 'full', () => m1!.dispose(), order, errors, executions, counts, executedIds)
+    }
+
     return {
       installOk: false,
       cleanupSuccess: false,
       cleanupErrors: errors,
       cleanupOrder: order,
       summaryWritten: false,
-      m1DisposeSuccess: m1 !== undefined ? order.includes('m1.dispose') && !errors.some(e => e.startsWith('m1.dispose:')) : false,
-      m2DisposeSuccess: m2 !== undefined ? order.includes('m2.dispose') && !errors.some(e => e.startsWith('m2.dispose:')) : false,
-      m3ReleaseSuccess: m3 !== undefined ? order.includes('m3.dispose') && !errors.some(e => e.startsWith('m3.dispose:')) : false,
+      m1DisposeSuccess: executions.some(entry => entry.id === 'm1:dispose' && entry.result === 'ok' && (counts['m1:dispose'] ?? 0) === 1),
+      m2DisposeSuccess: executions.some(entry => entry.id === 'm2:dispose' && entry.result === 'ok' && (counts['m2:dispose'] ?? 0) === 1),
+      m3ReleaseSuccess: executions.some(entry => entry.id === 'm3:dispose' && entry.result === 'ok' && (counts['m3:dispose'] ?? 0) === 1),
       verificationPassed: false,
       failedPhases,
+      cleanupExecutions: executions,
+      cleanupCounts: counts,
+      transferredPartials,
     }
   }
 
-  const m1Ok = await runCleanup('m1.dispose', () => m1!.dispose(), order, errors)
-  const m2Ok = await runCleanup('m2.dispose', () => m2!.dispose(), order, errors)
+  // Normal teardown: M1 dispose -> M2 dispose -> M3 summary -> M3 release.
+  const m1Ok = await executeCleanup('m1:dispose', 'm1', 'm1.dispose', 'full', () => m1!.dispose(), order, errors, executions, counts, executedIds)
+  const m2Ok = await executeCleanup('m2:dispose', 'm2', 'm2.dispose', 'full', () => m2!.dispose(), order, errors, executions, counts, executedIds)
   if (!m1Ok) failedPhases.push('m1-dispose')
   if (!m2Ok) failedPhases.push('m2-dispose')
 
@@ -155,7 +219,7 @@ export async function runR1TestLifecycle(
 
   let m3ReleaseSuccess = false
   try {
-    m3ReleaseSuccess = await runCleanup('m3.dispose', () => m3!.dispose(), order, errors)
+    m3ReleaseSuccess = await executeCleanup('m3:dispose', 'm3', 'm3.dispose', 'full', () => m3!.dispose(), order, errors, executions, counts, executedIds)
     if (!m3ReleaseSuccess) failedPhases.push('m3-dispose')
   } catch (error) {
     errors.push('m3.dispose: ' + errorMessage(error))
@@ -174,5 +238,8 @@ export async function runR1TestLifecycle(
     m3ReleaseSuccess,
     verificationPassed: cleanupSuccess,
     failedPhases,
+    cleanupExecutions: executions,
+    cleanupCounts: counts,
+    transferredPartials,
   }
 }

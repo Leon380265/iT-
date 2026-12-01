@@ -1,55 +1,53 @@
-# R1 M1/M2/M3 审查交付包（R2，2026-12-02）
+# R1 M1/M2/M3 审查交付包（R2.1，2026-12-02）
 
 > 可独立审查的候选交付包，不是已批准生产补丁，不是 R1 测试通过证明。  
-> 审查基线：第一轮修订最终 commit `739e4766c707862faa554e0410d29d3107832267`。  
-> R2 只修改独立候选源码、离线测试、审查文档和证据；不修改生产源码/配置/prompt/记忆，不启动测试 agent，不执行真实 `bridge_context`/`organ_memory_v2_*`，不重跑 R1。  
-> 新 commit SHA 由交付回执给出；本文件不预写。
+> R2.1 基线：R2 最终 commit `f04c82cd204108b0c6cc6df886270b84621fda6a`。  
+> R2.1 只修两处：M1 `tools/change` 监听器必须强制安装并 fail closed；Lifecycle 防止 partial cleanup 与完整 disposer 重复执行。  
+> 只修改独立候选源码、离线测试、审查文档和证据；不修改生产源码/配置/prompt/记忆，不启动测试 agent，不执行真实 `bridge_context`/`organ_memory_v2_*`，不重跑 R1，不部署。  
+> R2.1 新 commit SHA 由交付回执给出；本文件不预写。
 
 ## 先看哪里
 
-1. **`REVISION_20261202_R2.md`**：R2 对龙娘第二轮裁定的逐项落地、M1/M3 新语义、lifecycle driver、测试结果、限制。
-2. **`UNRESOLVED_20261202_R2.md`**：仍未解决的问题、真实 DSH 未验证项、不能声称的事。
-3. **`REVIEW_CHECKLIST_R2.md`**：逐项接受/不接受清单。
-4. **`VERIFICATION_STATUS_R2.md`**：哪些已离线验证、哪些没有。
-5. 新版源码：`candidates/` 下 10 个 TS（7 个第一轮模块/测试 + M1 isSeeded 专项 + lifecycle driver/测试）。
-6. R2 diff：`diff-v3/`；第一轮基线源码：`history/v2/`；旧基线源码：`history/v1/`。
-7. 原始输出：`evidence/r2/`；M3 审计 JSONL 在 `evidence/runtime-audit/`。
+1. **`REVISION_20261202_R2.1.md`**：R2.1 两处修正、测试矩阵、限制。
+2. **`UNRESOLVED_20261202_R2.1.md`**：仍未解决/未真实验证项、不能声称的事。
+3. **`REVIEW_CHECKLIST_R2.1.md`**：逐项接受/不接受清单。
+4. **`VERIFICATION_STATUS_R2.1.md`**：哪些已离线验证、哪些没有。
+5. 新版源码：`candidates/` 10 个 TS；R2.1 实际变更 4 个。
+6. R2.1 diff：`diff-v4/`；R2 基线 4 个变更文件：`history/v3/`；第一轮基线：`history/v2/`；旧基线：`history/v1/`。
+7. 原始输出：`evidence/r2.1/`（5 个测试 stdout + 3 个 tsc stdout）；R2 证据仍在 `evidence/r2/`。
 
 ## 本包内容
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| `REVISION_20261202_R2.md` | R2 修订总表、M1/M3 语义、lifecycle、测试结果 | 新版 |
-| `UNRESOLVED_20261202_R2.md` | 未解决问题、真实 DSH 未验证项 | 新版 |
-| `REVIEW_CHECKLIST_R2.md` | R2 审查清单 | 新版 |
-| `VERIFICATION_STATUS_R2.md` | R2 验证状态 | 新版 |
-| `history/v1/*.ts` | 旧基线 `ee175...` 六个源码/测试 + 旧 hashes | 旧版保留 |
-| `history/v2/*.ts` | 第一轮 `739e...` 七个源码/测试 + hashes | R2 基线保留 |
-| `candidates/r1-test-constants.ts` | 常量、环境门、测试 Agent preset/id、审计 root、isSeeded 证据字段 | R2 源码 |
-| `candidates/m1-test-tool-allowlist.ts` | M1 global/agent definition 同对象校验、严格 `isSeeded` 身份、guard、cleanup | R2 源码 |
-| `candidates/m2-test-authorization-prompt.ts` | M2 实际 `system/message` 完整文本/位置/精确 hash 校验（未放宽） | R2 源码 |
-| `candidates/m3-test-session-audit.ts` | M3 工具表状态、OR 错误语义、调用配对、路径约束、overall 判定 | R2 源码 |
-| `candidates/r1-test-harness-lifecycle.ts` | M1/M2/M3 安装/清理顺序 driver | R2 新增 |
-| `candidates/m1-test-tool-allowlist.test.ts` | M1 主测试 9 例 | 已运行，exit 0 |
+| `REVISION_20261202_R2.1.md` | R2.1 两处修正、lifecycle 所有权/转交、测试结果 | 新版 |
+| `UNRESOLVED_20261202_R2.1.md` | 未解决问题、真实 DSH 未验证项 | 新版 |
+| `REVIEW_CHECKLIST_R2.1.md` | R2.1 审查清单 A/B/C/D | 新版 |
+| `VERIFICATION_STATUS_R2.1.md` | R2.1 验证状态 | 新版 |
+| `history/v1/*.ts` | 旧基线 `ee175...` 源码/测试 + 旧 hashes | 旧版保留 |
+| `history/v2/*.ts` | 第一轮 `739e...` 源码/测试 + hashes | 旧版保留 |
+| `history/v3/*.ts` | R2 `f04c...` 的 4 个变更文件基线 | R2.1 基线 |
+| `candidates/m1-test-tool-allowlist.ts` | 强制 `agentCtx.on`、订阅/disposer 校验、cleanup 显式失败 | R2.1 源码 |
+| `candidates/m1-test-tool-allowlist.test.ts` | M1 主测试 16 例（原 9 + 新 7） | 已运行，exit 0 |
+| `candidates/r1-test-harness-lifecycle.ts` | owner 归属、partial transfer、pending-only、完整 disposer 逆序、计数/去重 | R2.1 源码 |
+| `candidates/r1-test-harness-lifecycle.test.ts` | Lifecycle 16 例（原 10 + 新 6） | 已运行，exit 0 |
 | `candidates/m1-test-identity-is-seeded.test.ts` | M1 isSeeded 专项 6 例 | 已运行，exit 0 |
-| `candidates/m2-test-authorization-prompt.test.ts` | M2 测试 6 例 | 已运行，exit 0 |
-| `candidates/m3-test-session-audit.test.ts` | M3 测试 18 例（含 7 类错误矩阵） | 已运行，exit 0 |
-| `candidates/r1-test-harness-lifecycle.test.ts` | Lifecycle fake 测试 10 例 | 已运行，exit 0 |
-| `diff-v3/*.patch` | R2 相对 `history/v2` 的逐文件 unified diff | 新版 |
-| `evidence/r2/r2-*.txt` | 5 个测试 stdout + 3 个 tsc stdout | 原始输出 |
-| `evidence/runtime-audit/*.jsonl` | M3 fake-event 审计 JSONL | 测试产物 |
+| `candidates/m2-test-authorization-prompt.ts/.test.ts` | M2 精确 prompt hash（冻结） | 6 例通过 |
+| `candidates/m3-test-session-audit.ts/.test.ts` | M3 error OR/配对/审计（冻结） | 18 例通过 |
+| `diff-v4/*.patch` | R2.1 相对 `history/v3` 的 4 个 unified diff | 新版 |
+| `evidence/r2.1/r21-*.txt` | 5 个测试 stdout + 3 个 tsc stdout | 原始输出 |
 | `tooling/src/*` | 与 `candidates/` 同步的源码/测试副本 | 本轮同步 |
-| `hashes.txt` | R2 最终交付集字节数/行数/MD5/SHA256 | 已生成 |
+| `hashes.txt` | R2.1 最终交付集字节数/行数/MD5/SHA256 | 已更新 |
 
-旧版报告 `A_DSH_RESTRICT_API_EVIDENCE.md`、`B/C/D` 仍保留，但 B/C/D 顶部已标注“V1 SUPERSEDED”；R2 以本文件与 `REVISION_20261202_R2.md` 为准。
+旧版报告 `A_DSH_RESTRICT_API_EVIDENCE.md`、`B/C/D` 保留；R2.1 以本文件与 `REVISION_20261202_R2.1.md` 为准。
 
 ## 一句话结论
 
-**M1：** 公开 API 下，安装前要求 global/agent view 返回同一个 `bridge_context` definition；不同对象、global 缺失、对象不同均 fail closed。测试 Agent 必须专用 preset + `r1-test-` id + `header.isSeeded === false`；`missing/invalid_type/true` 全部拒绝，不再用 `!isSeeded` 放行。  
-**M2：** 安装后与最终 `system/message` 都校验 marker 次数、完整文本、尾部位置、全文 SHA256；不一致 fail closed；本轮未放宽为 `trimEnd` 后 hash。  
-**M3：** 采用 OR 错误语义：`message.isError===true` 或有效 `data.error` 即错误；只有两者都明确不存在错误才成功；两者都缺失为 malformed/unknown，不计成功。新增 7 类错误矩阵。  
-**Lifecycle：** 新增独立 driver：M1 install → M2 install → M3 start → M1 dispose → M2 dispose → M3 finish → M3 dispose；setup 失败逆序清理；单个清理失败不阻断后续；`cleanupSuccess` 未完成不得 true。  
-**边界：** 离线 fake 测试通过不等于真实 DSH 测试通过；same-object scoped re-register 公开 API 无法区分；M2 精确 hash 仍可能过严。详见 `UNRESOLVED_20261202_R2.md`。
+**M1：** 安装前强制要求 `agentCtx.on` 可调用；订阅抛异常、返回非函数、缺失/非函数均直接拒绝并回滚 guard/restrict；cleanup 必须释放 listener 且 disposer 失败判失败。M1 isSeeded 严格检查、同对象公开 API 边界未改。  
+**M2：** 安装后与最终 `system/message` 仍做完整文本/位置/精确 SHA256 比对，未放宽。  
+**M3：** 继续采用 OR 错误语义；`isError=true` 或有效 `data.error` 即错误；只有两者都明确无错误才成功；freeze 未改。  
+**Lifecycle：** 每个 partial 绑定 owner；成功组件的 partial 在返回完整 disposer 后标记 `transferred`，后续失败不再执行；只执行失败组件的 pending partial；已成功组件完整 disposer 逆序；每个 cleanup id 有执行计数，重复 id 拒绝；正常 teardown 仍 M1→M2→M3 finish→M3 dispose。  
+**边界：** fake/离线通过不等于真实 DSH 通过；真实 `on/off`、真实 restrict 过滤、完整 disposer 资源覆盖仍未验证。详见 `UNRESOLVED_20261202_R2.1.md`。
 
 ## 本包不是什么
 
@@ -58,11 +56,4 @@
 - 不是“QQ 唯一权威记忆源”的决定；
 - 不是生产源码提交；
 - 不是可直接复制到生产 profile 的配置；
-- 不是真实 DSH 已经加载/运行过的证明。
-
-## 审查顺序建议
-
-1. `REVISION_20261202_R2.md` → 2. `UNRESOLVED_20261202_R2.md` → 3. `VERIFICATION_STATUS_R2.md`。
-2. 逐行看 `candidates/m1/m3` 与 `candidates/r1-test-harness-lifecycle.ts`，再用 `diff-v3/` 对照 `history/v2/`。
-3. 看 `evidence/r2/*` 与 `tooling/src/*`；不要把 typecheck/离线测试当成真实运行。
-4. 最后看 `PRODUCTION_UNTOUCHED_EVIDENCE.md`；若接受，再由龙娘明确批准是否在未发布 test agent 上做 dry-run。
+- 不是真实 DSH/真实 agent/真实记忆的验证。

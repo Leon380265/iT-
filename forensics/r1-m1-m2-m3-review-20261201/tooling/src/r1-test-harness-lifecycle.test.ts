@@ -20,6 +20,12 @@ interface FakeOptions {
   m1PartialOnFail?: boolean
   m2PartialOnFail?: boolean
   m3PartialOnFail?: boolean
+  m1PartialOnSuccess?: boolean
+  m2PartialOnSuccess?: boolean
+  m3PartialOnSuccess?: boolean
+  m1DuplicatePartial?: boolean
+  m2MultiPartialFail?: boolean
+  m2PartialFailure?: boolean
   m1DisposeFail?: boolean
   m2DisposeFail?: boolean
   m3FinishFail?: boolean
@@ -39,8 +45,13 @@ function makeFakeHarness(order: string[], options: FakeOptions = {}): FakeHarnes
       order.push('m1.install')
       if (options.m1InstallFail) {
         if (options.m1PartialOnFail) register('m1.partial.dispose', () => { order.push('m1.partial.dispose') })
+        if (options.m1DuplicatePartial) {
+          register('m1.partial.dup', () => { order.push('m1.partial.dup') })
+          register('m1.partial.dup', () => { order.push('m1.partial.dup.second') })
+        }
         throw new Error('m1 install failed')
       }
+      if (options.m1PartialOnSuccess) register('m1.partial.early', () => { order.push('m1.partial.early') })
       return {
         dispose: async () => {
           order.push('m1.dispose')
@@ -52,8 +63,16 @@ function makeFakeHarness(order: string[], options: FakeOptions = {}): FakeHarnes
       order.push('m2.install')
       if (options.m2InstallFail) {
         if (options.m2PartialOnFail) register('m2.partial.dispose', () => { order.push('m2.partial.dispose') })
+        if (options.m2MultiPartialFail) {
+          register('m2.partial.one', () => {
+            order.push('m2.partial.one')
+            if (options.m2PartialFailure) throw new Error('m2 partial one failed')
+          })
+          register('m2.partial.two', () => { order.push('m2.partial.two') })
+        }
         throw new Error('m2 install failed')
       }
+      if (options.m2PartialOnSuccess) register('m2.partial.early', () => { order.push('m2.partial.early') })
       return {
         dispose: async () => {
           order.push('m2.dispose')
@@ -67,6 +86,7 @@ function makeFakeHarness(order: string[], options: FakeOptions = {}): FakeHarnes
         if (options.m3PartialOnFail) register('m3.partial.dispose', () => { order.push('m3.partial.dispose') })
         throw new Error('m3 start failed')
       }
+      if (options.m3PartialOnSuccess) register('m3.partial.early', () => { order.push('m3.partial.early') })
       return {
         finish: async (input) => {
           order.push('m3.finish')
@@ -227,6 +247,104 @@ async function testNeverTrueBeforeCleanup(): Promise<void> {
   assert.equal(order.indexOf('m3.dispose'), order.lastIndexOf('m3.finish') + 1)
 }
 
+async function testM1SuccessM2FailNoDoubleM1Partial(): Promise<void> {
+  const order: string[] = []
+  const harness = makeFakeHarness(order, { m1PartialOnSuccess: true, m2InstallFail: true, m2PartialOnFail: true })
+  const result = await runR1TestLifecycle(harness.factories)
+  recordOrder('r21_m1_success_m2_fail', order)
+  assert.equal(result.installOk, false)
+  assert.equal(result.cleanupSuccess, false)
+  assert.equal(result.m1DisposeSuccess, true)
+  assert.equal(result.m2DisposeSuccess, false)
+  assert.deepEqual(order, ['m1.install', 'm2.install', 'm2.partial.dispose', 'm1.dispose'])
+  assert.equal(order.includes('m1.partial.early'), false)
+  assert.equal(order.filter(item => item === 'm1.dispose').length, 1)
+  assert.equal(order.filter(item => item === 'm2.partial.dispose').length, 1)
+  assert.equal(result.cleanupCounts['m1:dispose'], 1)
+  assert.equal(result.cleanupCounts['m2:partial:m2.partial.dispose'], 1)
+  assert.equal(result.cleanupCounts['m1:partial:m1.partial.early'], undefined)
+  assert.deepEqual(result.transferredPartials, ['m1:partial:m1.partial.early'])
+}
+
+async function testM1M2SuccessM3FailNoDoubleOldPartials(): Promise<void> {
+  const order: string[] = []
+  const harness = makeFakeHarness(order, {
+    m1PartialOnSuccess: true,
+    m2PartialOnSuccess: true,
+    m3StartFail: true,
+    m3PartialOnFail: true,
+  })
+  const result = await runR1TestLifecycle(harness.factories)
+  recordOrder('r21_m1_m2_success_m3_fail', order)
+  assert.equal(result.installOk, false)
+  assert.equal(result.cleanupSuccess, false)
+  assert.equal(result.m1DisposeSuccess, true)
+  assert.equal(result.m2DisposeSuccess, true)
+  assert.deepEqual(order, ['m1.install', 'm2.install', 'm3.start', 'm3.partial.dispose', 'm2.dispose', 'm1.dispose'])
+  assert.equal(order.includes('m1.partial.early'), false)
+  assert.equal(order.includes('m2.partial.early'), false)
+  assert.equal(order.filter(item => item === 'm2.dispose').length, 1)
+  assert.equal(order.filter(item => item === 'm1.dispose').length, 1)
+  assert.equal(result.cleanupCounts['m2:dispose'], 1)
+  assert.equal(result.cleanupCounts['m1:dispose'], 1)
+  assert.equal(result.cleanupCounts['m3:partial:m3.partial.dispose'], 1)
+  assert.deepEqual(result.transferredPartials, ['m1:partial:m1.partial.early', 'm2:partial:m2.partial.early'])
+}
+
+async function testM1MidwayPartialExactlyOnce(): Promise<void> {
+  const order: string[] = []
+  const harness = makeFakeHarness(order, { m1InstallFail: true, m1PartialOnFail: true })
+  const result = await runR1TestLifecycle(harness.factories)
+  recordOrder('r21_m1_midway_partial_once', order)
+  assert.equal(result.installOk, false)
+  assert.deepEqual(order, ['m1.install', 'm1.partial.dispose'])
+  assert.equal(result.cleanupCounts['m1:partial:m1.partial.dispose'], 1)
+  assert.equal(result.cleanupExecutions.filter(item => item.id === 'm1:partial:m1.partial.dispose').length, 1)
+  assert.equal(result.m1DisposeSuccess, false)
+}
+
+async function testM2MidwayPartialsAndM1FullOnce(): Promise<void> {
+  const order: string[] = []
+  const harness = makeFakeHarness(order, { m2InstallFail: true, m2MultiPartialFail: true })
+  const result = await runR1TestLifecycle(harness.factories)
+  recordOrder('r21_m2_midway_partials', order)
+  assert.equal(result.installOk, false)
+  assert.deepEqual(order, ['m1.install', 'm2.install', 'm2.partial.two', 'm2.partial.one', 'm1.dispose'])
+  assert.equal(result.cleanupCounts['m2:partial:m2.partial.one'], 1)
+  assert.equal(result.cleanupCounts['m2:partial:m2.partial.two'], 1)
+  assert.equal(result.cleanupCounts['m1:dispose'], 1)
+  assert.equal(order.filter(item => item === 'm1.dispose').length, 1)
+  assert.equal(result.m1DisposeSuccess, true)
+}
+
+async function testOnePartialFailureDoesNotStopOthers(): Promise<void> {
+  const order: string[] = []
+  const harness = makeFakeHarness(order, { m2InstallFail: true, m2MultiPartialFail: true, m2PartialFailure: true })
+  const result = await runR1TestLifecycle(harness.factories)
+  recordOrder('r21_one_partial_fails', order)
+  assert.equal(result.installOk, false)
+  assert.equal(result.cleanupSuccess, false)
+  assert.deepEqual(order, ['m1.install', 'm2.install', 'm2.partial.two', 'm2.partial.one', 'm1.dispose'])
+  assert.equal(result.cleanupCounts['m2:partial:m2.partial.one'], 1)
+  assert.equal(result.cleanupCounts['m2:partial:m2.partial.two'], 1)
+  assert.equal(result.cleanupCounts['m1:dispose'], 1)
+  assert.match(result.cleanupErrors.join('|'), /m2:partial:m2.partial.one: m2 partial one failed/)
+  assert.equal(result.m1DisposeSuccess, true)
+}
+
+async function testDuplicatePartialRegistrationRejected(): Promise<void> {
+  const order: string[] = []
+  const harness = makeFakeHarness(order, { m1InstallFail: true, m1DuplicatePartial: true })
+  const result = await runR1TestLifecycle(harness.factories)
+  recordOrder('r21_duplicate_partial_registration', order)
+  assert.equal(result.installOk, false)
+  assert.deepEqual(order, ['m1.install', 'm1.partial.dup'])
+  assert.equal(result.cleanupCounts['m1:partial:m1.partial.dup'], 1)
+  assert.equal(result.cleanupExecutions.filter(item => item.id === 'm1:partial:m1.partial.dup').length, 1)
+  assert.match(result.failedPhases.join('|'), /duplicate partial cleanup registration refused/)
+  assert.equal(order.includes('m1.partial.dup.second'), false)
+}
+
 async function main(): Promise<void> {
   await runCase('normal_success', testNormalSuccess)
   await runCase('m1_dispose_failure', testM1DisposeFailure)
@@ -238,9 +356,15 @@ async function main(): Promise<void> {
   await runCase('summary_before_m3_release', testSummaryBeforeM3Release)
   await runCase('m3_release_failure', testM3ReleaseFailure)
   await runCase('never_true_before_cleanup', testNeverTrueBeforeCleanup)
+  await runCase('r21_m1_success_m2_fail_no_double_m1_partial', testM1SuccessM2FailNoDoubleM1Partial)
+  await runCase('r21_m1_m2_success_m3_fail_no_double_old_partials', testM1M2SuccessM3FailNoDoubleOldPartials)
+  await runCase('r21_m1_midway_partial_exactly_once', testM1MidwayPartialExactlyOnce)
+  await runCase('r21_m2_midway_partials_and_m1_full_once', testM2MidwayPartialsAndM1FullOnce)
+  await runCase('r21_one_partial_failure_does_not_stop_others', testOnePartialFailureDoesNotStopOthers)
+  await runCase('r21_duplicate_partial_registration_rejected', testDuplicatePartialRegistrationRejected)
   process.stdout.write(JSON.stringify({
     ok: true,
-    cases: 10,
+    cases: 16,
     orders: observedOrders,
     note: 'fake M1/M2/M3 lifecycle components only; no real agent, session, tool, or DSH runtime',
   }) + '\n')

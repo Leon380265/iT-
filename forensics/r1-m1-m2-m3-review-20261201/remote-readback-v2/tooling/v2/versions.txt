@@ -1,0 +1,7 @@
+TypeScript 5.9.2
+Node v22.23.2
+npm 10.9.8
+@types/node 22.20.7
+@deepseek-ai/dsh-* 0.2.2-rc.5
+@deepseek-ai/cordis 4.1.0
+@deepseek-ai/cosmokit 1.9.0

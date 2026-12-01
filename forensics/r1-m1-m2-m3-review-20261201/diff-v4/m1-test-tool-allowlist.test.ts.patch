@@ -1,0 +1,238 @@
+diff --git "a/D:\\iT\\r1-m1-m2-m3-review-20261201\\history\\v3\\m1-test-tool-allowlist.test.ts" "b/D:\\iT\\r1-m1-m2-m3-review-20261201\\candidates\\m1-test-tool-allowlist.test.ts"
+index baff1e9..54c5be1 100644
+--- "a/D:\\iT\\r1-m1-m2-m3-review-20261201\\history\\v3\\m1-test-tool-allowlist.test.ts"
++++ "b/D:\\iT\\r1-m1-m2-m3-review-20261201\\candidates\\m1-test-tool-allowlist.test.ts"
+@@ -39,8 +39,13 @@ class FakeTools implements R1ToolsLike {
+   restricted = false
+   throwOnRestrictDispose = false
+   throwOnGuardDispose = false
++  throwOnChangeDispose = false
++  restrictCalls = 0
++  guardCalls = 0
++  changeDisposeCalls = 0
+   registeredGuard: ToolGuard | undefined
+   private readonly changeListeners = new Set<() => void>()
++  private readonly extraAgentTools: ToolDef[] = []
+ 
+   constructor(agent: Agent) {
+     this.agent = agent
+@@ -50,7 +55,10 @@ class FakeTools implements R1ToolsLike {
+     const global = [this.globalBridge, this.organ, this.other]
+     if (scope !== this.agent) return this.restricted ? [this.globalBridge] : global
+     const own = this.agentShadow === undefined ? [...global] : [this.agentShadow, this.organ, this.other]
+-    return this.restricted ? own.filter(definition => definition.name === R1_TEST_ALLOWED_TOOL) : own
++    for (const extra of this.extraAgentTools) own.push(extra)
++    // This fake deliberately makes a post-install extra tool visible even while restricted,
++    // so the listener's fail-closed path is testable without a real DSH runtime.
++    return this.restricted ? own.filter(definition => definition.name === R1_TEST_ALLOWED_TOOL || this.extraAgentTools.includes(definition)) : own
+   }
+ 
+   get(name: string, scope?: unknown): ToolDef | undefined {
+@@ -63,6 +71,7 @@ class FakeTools implements R1ToolsLike {
+   restrict(filter: ToolRestriction): () => void {
+     const allow = filter.allow ?? []
+     if (!allow.includes(R1_TEST_ALLOWED_TOOL)) throw new Error('fake restrict did not receive bridge_context')
++    this.restrictCalls += 1
+     this.restricted = true
+     return () => {
+       if (this.throwOnRestrictDispose) throw new Error('simulated restriction disposer failure')
+@@ -71,6 +80,7 @@ class FakeTools implements R1ToolsLike {
+   }
+ 
+   guard(fn: ToolGuard): () => void {
++    this.guardCalls += 1
+     this.registeredGuard = fn
+     return () => {
+       if (this.throwOnGuardDispose) throw new Error('simulated guard disposer failure')
+@@ -88,9 +98,28 @@ class FakeTools implements R1ToolsLike {
+     for (const listener of this.changeListeners) listener()
+   }
+ 
++  addAgentTool(tool: ToolDef): void {
++    this.extraAgentTools.push(tool)
++    for (const listener of this.changeListeners) listener()
++  }
++
++  removeAgentTool(tool: ToolDef): void {
++    const index = this.extraAgentTools.indexOf(tool)
++    if (index >= 0) this.extraAgentTools.splice(index, 1)
++    for (const listener of this.changeListeners) listener()
++  }
++
++  get changeListenerCount(): number {
++    return this.changeListeners.size
++  }
++
+   onChange(listener: () => void): () => void {
+     this.changeListeners.add(listener)
+-    return () => this.changeListeners.delete(listener)
++    return () => {
++      this.changeDisposeCalls += 1
++      if (this.throwOnChangeDispose) throw new Error('simulated tools/change disposer failure')
++      this.changeListeners.delete(listener)
++    }
+   }
+ 
+   emitChange(): void {
+@@ -121,14 +150,17 @@ function makeAgent(options: {
+   } as unknown as Agent
+ }
+ 
+-function makeHarness(agent: Agent): { ctx: Context; tools: FakeTools; audit: R1AuditSink; records: Record<string, unknown>[] } {
++type HarnessOnMode = 'normal' | 'missing' | 'non_function' | 'throw' | 'invalid_return'
++
++function makeHarness(agent: Agent, options: { onMode?: HarnessOnMode } = {}): { ctx: Context; tools: FakeTools; audit: R1AuditSink; records: Record<string, unknown>[] } {
+   const tools = new FakeTools(agent)
+   const records: Record<string, unknown>[] = []
+   const audit: R1AuditSink = {
+     record(event) { records.push(event) },
+     setAuthorization(_state: R1TestAuthorizationState) { /* state records are not needed in this test */ },
+   }
+-  const ctx = {
++  const onMode = options.onMode ?? 'normal'
++  const ctx: Record<string, unknown> = {
+     tools,
+     systemPrompt: {
+       async assemble(context: Record<string, unknown>) {
+@@ -136,12 +168,22 @@ function makeHarness(agent: Agent): { ctx: Context; tools: FakeTools; audit: R1A
+         return { tools: tools.definitions(scope).map(definition => ({ name: definition.name })) }
+       },
+     },
+-    on(name: string, listener: () => void) {
++  }
++  if (onMode === 'normal') {
++    ctx.on = (name: string, listener: () => void) => {
+       if (name !== 'tools/change') throw new Error('unexpected event: ' + name)
+       return tools.onChange(listener)
+-    },
+-  } as unknown as Context
+-  return { ctx, tools, audit, records }
++    }
++  } else if (onMode === 'non_function') {
++    ctx.on = 'not-a-function'
++  } else if (onMode === 'throw') {
++    ctx.on = () => {
++      throw new Error('simulated tools/change subscription failure')
++    }
++  } else if (onMode === 'invalid_return') {
++    ctx.on = () => ({ dispose() { /* deliberately not a function */ } })
++  }
++  return { ctx: ctx as unknown as Context, tools, audit, records }
+ }
+ 
+ function execution(agent: Agent, name: string, args: unknown, callId = 'offline-call-1'): ToolExecution {
+@@ -294,6 +336,95 @@ async function testWrongAgentIdentity(): Promise<void> {
+   assert.equal(verifyR1TestAgentIdentity(subagent).verified, false)
+ }
+ 
++async function testOnMissingFailsBeforeRestriction(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent, { onMode: 'missing' })
++  await assert.rejects(
++    () => installR1TestToolAllowlist(ctx, agent, audit),
++    /agentCtx.on is required for the tools\/change fail-closed listener/,
++  )
++  assert.equal(tools.restrictCalls, 0)
++  assert.equal(tools.guardCalls, 0)
++  assert.equal(tools.restricted, false)
++  assert.equal(tools.registeredGuard, undefined)
++}
++
++async function testOnNonFunctionFailsBeforeRestriction(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent, { onMode: 'non_function' })
++  await assert.rejects(
++    () => installR1TestToolAllowlist(ctx, agent, audit),
++    /agentCtx.on is required for the tools\/change fail-closed listener/,
++  )
++  assert.equal(tools.restrictCalls, 0)
++  assert.equal(tools.guardCalls, 0)
++  assert.equal(tools.restricted, false)
++  assert.equal(tools.registeredGuard, undefined)
++}
++
++async function testSubscribeThrowsRollsBack(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent, { onMode: 'throw' })
++  await assert.rejects(
++    () => installR1TestToolAllowlist(ctx, agent, audit),
++    /simulated tools\/change subscription failure/,
++  )
++  assert.equal(tools.restrictCalls, 1)
++  assert.equal(tools.guardCalls, 1)
++  assert.equal(tools.restricted, false)
++  assert.equal(tools.registeredGuard, undefined)
++  assert.equal(tools.changeListenerCount, 0)
++}
++
++async function testSubscribeReturnsNonFunctionRollsBack(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent, { onMode: 'invalid_return' })
++  await assert.rejects(
++    () => installR1TestToolAllowlist(ctx, agent, audit),
++    /agentCtx\.on\("tools\/change"\) did not return a valid disposer/,
++  )
++  assert.equal(tools.restrictCalls, 1)
++  assert.equal(tools.guardCalls, 1)
++  assert.equal(tools.restricted, false)
++  assert.equal(tools.registeredGuard, undefined)
++  assert.equal(tools.changeListenerCount, 0)
++}
++
++async function testListenerSubscriptionAndCleanup(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent)
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  assert.equal(tools.changeListenerCount, 1)
++  await authorization.dispose()
++  assert.equal(tools.changeDisposeCalls, 1)
++  assert.equal(tools.changeListenerCount, 0)
++  assert.equal(tools.restricted, false)
++  assert.equal(tools.registeredGuard, undefined)
++}
++
++async function testNewToolAddedAfterAllowlistFailsClosed(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent)
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  const extra = { name: 'new_tool_after_allowlist', description: 'fake post-install tool' }
++  tools.addAgentTool(extra)
++  let bodyRuns = 0
++  const result = dispatch(tools.registeredGuard, execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }), () => { bodyRuns += 1 })
++  assert.match(result, /tool table changed after allowlist/)
++  assert.equal(bodyRuns, 0)
++  tools.removeAgentTool(extra)
++  await authorization.dispose()
++}
++
++async function testListenerDisposeFailureFailsClosed(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, tools, audit } = makeHarness(agent)
++  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
++  tools.throwOnChangeDispose = true
++  await assert.rejects(() => authorization.dispose(), /cleanup failed|tools\/change listener/)
++  tools.throwOnChangeDispose = false
++}
++
+ async function runCase(name: string, fn: () => Promise<void>): Promise<void> {
+   await fn()
+   process.stdout.write('CASE PASS ' + name + '\n')
+@@ -310,10 +441,17 @@ async function main(): Promise<void> {
+   await runCase('tools_change_fails_closed', testToolsChangeFailsClosed)
+   await runCase('cleanup_failure_fails_closed', testCleanupFailureIsFailClosed)
+   await runCase('wrong_agent_identity', testWrongAgentIdentity)
++  await runCase('r21_on_missing_fails_before_restriction', testOnMissingFailsBeforeRestriction)
++  await runCase('r21_on_non_function_fails_before_restriction', testOnNonFunctionFailsBeforeRestriction)
++  await runCase('r21_subscribe_throws_rolls_back', testSubscribeThrowsRollsBack)
++  await runCase('r21_subscribe_invalid_disposer_rolls_back', testSubscribeReturnsNonFunctionRollsBack)
++  await runCase('r21_listener_subscription_and_cleanup', testListenerSubscriptionAndCleanup)
++  await runCase('r21_new_tool_added_after_allowlist_fails_closed', testNewToolAddedAfterAllowlistFailsClosed)
++  await runCase('r21_listener_dispose_failure_fails_closed', testListenerDisposeFailureFailsClosed)
+   // Export a compact, reviewable result only after all assertions pass.
+   process.stdout.write(JSON.stringify({
+     ok: true,
+-    cases: 9,
++    cases: 16,
+     note: 'fake tools only; no real agent, tool, or memory call',
+   }) + '\n')
+ }

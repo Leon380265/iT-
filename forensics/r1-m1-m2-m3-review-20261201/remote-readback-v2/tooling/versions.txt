@@ -1,0 +1,40 @@
+R1 M1/M2/M3 类型检查工具版本与命令
+生成：2026-12-01（UTC+9）
+
+工具
+- TypeScript 5.9.2
+- Node v22.23.2
+- npm 10.9.8
+
+实际类型来源（公开 npm 包）
+- @deepseek-ai/dsh-tools 0.2.2-rc.5
+- @deepseek-ai/dsh-agent 0.2.2-rc.5
+- @deepseek-ai/dsh-system-prompt 0.2.2-rc.5
+- @deepseek-ai/dsh-session 0.2.2-rc.5
+- @deepseek-ai/dsh-scope 0.2.2-rc.5
+- @deepseek-ai/dsh-llm 0.2.2-rc.5
+- @deepseek-ai/cordis 4.1.0
+- @types/node 22.20.7
+
+命令与结果
+1) M1 + M2
+   tooling\node_modules\.bin\tsc.cmd --project tsconfig-m1m2.json
+   输出：tooling/tsc-m1m2-output.txt
+   结果：exit=0
+
+2) M3
+   tooling\node_modules\.bin\tsc.cmd --project tsconfig-m3.json
+   输出：tooling/tsc-m3-output.txt
+   结果：exit=0
+
+3) API 探针
+   tooling\node_modules\.bin\tsc.cmd --project tsconfig-api.json
+   输出：tooling/tsc-api-output.txt
+   结果：exit=0
+
+反例
+- tooling\tsc-output.txt 是把 M1/M2/M3 合并到同一 tsconfig 时的失败记录：Node10 解析模式不处理 `node:` URI，报 `node:fs`、`node:crypto`、`node:path` 无法找到。这是编译配置问题；不能作为“合并配置全部通过”的证据。
+
+说明
+- 以上是 `--noEmit` 类型检查，不启动 DSH，不加载真实 Context/Agent，不调用工具。
+- 类型检查通过不等于运行时形状/生命周期已验证；见 VERIFICATION_STATUS.md。

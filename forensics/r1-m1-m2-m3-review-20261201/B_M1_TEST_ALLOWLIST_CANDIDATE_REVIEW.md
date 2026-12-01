@@ -1,6 +1,6 @@
 # B：M1 测试工具白名单候选代码审查（V1，已过时）
 
-> **V1 REVIEW — SUPERSEDED 2026-12-02.** 本文件描述的是旧版 M1（只比较安装后的 agent view 定义、不比较 global view、不校验测试 agent 身份）。R2 以 `REVISION_20261202_R2.md`、`UNRESOLVED_20261202_R2.md`、`A2_DSH_TOOL_SOURCE_PROVENANCE.md` 和 R2 `candidates/m1-test-tool-allowlist.ts` 为准；R2 已改为只有 `header.isSeeded === false` 才通过，`missing/invalid_type/true` 全部拒绝。旧版源码/证据保留在 commit `ee1753f5de3b0d70bdd0e8a69457780d7901cdf1` 与 `history/v1/`。
+> **V1 REVIEW — SUPERSEDED 2026-12-02.** 本文件描述的是旧版 M1（只比较安装后的 agent view 定义、不比较 global view、不校验测试 agent 身份）。R2.1 以 `REVISION_20261202_R2.1.md`、`UNRESOLVED_20261202_R2.1.md`、`A2_DSH_TOOL_SOURCE_PROVENANCE.md` 和 R2.1 `candidates/m1-test-tool-allowlist.ts` 为准；R2 已改为只有 `header.isSeeded === false` 才通过，R2.1 进一步强制 `agentCtx.on('tools/change')` 订阅并 fail closed。旧版源码/证据保留在 commit `ee1753f5de3b0d70bdd0e8a69457780d7901cdf1` 与 `history/v1/`。
 >
 > 文件：`candidates/m1-test-tool-allowlist.ts`、`candidates/r1-test-constants.ts`、`candidates/m1-test-tool-allowlist.test.ts`。  
 > 状态：**候选代码，仅独立审查材料**；未写生产文件，未接真实 harness，未启动/重启 DSH。纯 guard 离线测试已通过；TypeScript 5.9.2 对 `@deepseek-ai/*@0.2.2-rc.5` 的 d.ts 做 `--noEmit` 类型检查已通过。
@@ -79,20 +79,18 @@ return undefined
 
 ## B6 离线测试结果
 
-已运行 `npx tsx m1-test-tool-allowlist.test.ts`，输出：
-
-```json
-{"ok": true, "events": 4}
-```
-
-覆盖：
+R2.1 主测试 `candidates/m1-test-tool-allowlist.test.ts` 共 16 例，原始输出 `evidence/r2.1/r21-m1-test-output.txt`，16/16 CASE PASS。覆盖：
 
 1. 第一次合法 `bridge_context` 允许；
 2. 第二次拒绝，`info.code = AUTHORIZATION_EXCEEDED`；
 3. `organ_memory_v2_recall` 拒绝；
-4. `action=list` 拒绝；
-5. 带 `query` 的第一次调用允许；
-6. `events=4` 是测试审计 sink 记录数；没有执行真实工具。
+4. `action=list` / `topics` 不符拒绝；
+5. 安装前 source 校验、同对象限制、scoped shadow；
+6. `tools/change` 新增/替换工具 fail closed；
+7. `agentCtx.on` 缺失/非函数/抛异常/返回非函数；
+8. 正常订阅与 cleanup listener 解除；
+9. cleanup listener disposer 失败判失败；
+10. 测试审计 sink 只记录，不执行真实工具。
 
 ## B7 已知限制（必须在真实测试 profile 复核）
 
