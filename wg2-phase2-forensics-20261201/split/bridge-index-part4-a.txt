@@ -1,0 +1,1500 @@
+                historyChars: Number(settings.localChat?.historyChars ?? 12000),
+                dialoguePriority:settings.localChat?.dialoguePriority||'quality',
+                voiceEnabled: settings.localChat?.voiceEnabled !== false,
+                workflowLibrary: Array.isArray(settings.localChat?.workflowLibrary) ? settings.localChat.workflowLibrary : [],
+                defaultWorkflows: settings.localChat?.defaultWorkflows || {image:'',video:''},
+              },
+            });
+            return;
+          }
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 2 * 1024 * 1024) req.destroy();
+          });
+          req.on('end', () => {
+            try {
+              const patch = JSON.parse(body === '' ? '{}' : body);
+              if(!isDesktop&&(patch.localChat?.enabled===true||patch.localChat?.apiComplement===true||patch.localChat?.initiativeEnabled===true||patch.comfyui?.enabled===true||patch.voice?.engine==='localai'||patch.agency?.desktop===true||patch.agency?.workspace==='desktop'))throw Error(mobileApiMessage);
+              const personaBefore=snapshotPersonaContexts();
+              if (Array.isArray(patch.whitelist)) {
+                setPrivateWhitelist(patch.whitelist);
+              }
+              if (patch.localChat && typeof patch.localChat === 'object') {
+                if(typeof patch.localChat.initiativeEnabled==='boolean'){settings.localChat.initiativeEnabled=patch.localChat.initiativeEnabled;if(!patch.localChat.initiativeEnabled)localInitiative?.cancel('本地主动聊天已关闭');}
+                if(serviceConnections?.raw().routes?.enabled&&typeof patch.localChat.enabled==='boolean'&&patch.localChat.enabled!==settings.localChat.enabled)throw Error('当前启用了按能力搭配，请到“连接与搭配”更改聊天来源，或先关闭搭配');
+                if(patch.localChat.baseUrl!==undefined&&!isLoopbackUrl(patch.localChat.baseUrl))throw Error('本地网关地址只能使用本机回环地址');
+                settings.localChat = { ...(settings.localChat || {}),...(typeof patch.localChat.apiComplement==='boolean'?{apiComplement:patch.localChat.apiComplement}:{}), ...(typeof patch.localChat.enabled==='boolean'?{enabled:patch.localChat.enabled}:{}), ...(patch.localChat.baseUrl!==undefined?{baseUrl:String(patch.localChat.baseUrl).replace(/\/+$/,'').slice(0, 200)}:{}), voiceCooldownMin: Number(patch.localChat.voiceCooldownMin || settings.localChat?.voiceCooldownMin || 15) };
+              }
+              if (Array.isArray(patch.personae)) {                settings.personae = patch.personae
+                  .filter((item) => item && typeof item.id === 'string' && item.id !== '')
+                  .map((item) => ({
+                    id: String(item.id),
+                    name: String(item.name ?? item.id),
+                    preset: String(item.preset ?? 'whale'),
+                    prompt: String(item.prompt ?? ''),
+                  }));
+              }
+              if (patch.stickers && typeof patch.stickers === 'object') {
+                settings.stickers = { enabled: patch.stickers.enabled !== false };
+              }
+              if(patch.voice&&typeof patch.voice==='object'){
+                const previous=settings.voice,raw=patch.voice,known=['none','minimax','breeze','localai','custom'];
+                if(typeof raw.engine==='string'&&raw.engine!==''&&!known.includes(raw.engine))throw Error('当前运行的桥接还不认识语音引擎“'+raw.engine.slice(0,20)+'”，请到 设置 → 插件 把 QQ / IM 桥接关掉再打开，然后重新保存');
+                const draft=voiceExtras({...previous,...raw,
+                  minimax:{...previous.minimax,...raw.minimax,apiKey:raw.minimax?.apiKey?.trim()||previous.minimax?.apiKey||''},
+                  breeze:{...previous.breeze,...raw.breeze,apiKey:raw.breeze?.apiKey?.trim()||previous.breeze?.apiKey||''}});
+                const next={...previous,...draft,engine:known.includes(raw.engine)?raw.engine:previous.engine,
+                  enabled:typeof raw.enabled==='boolean'?raw.enabled:previous.enabled,
+                  rate:Number.isFinite(Number(raw.rate))?Number(raw.rate):previous.rate,
+                  voiceName:typeof raw.voiceName==='string'&&raw.voiceName?raw.voiceName:previous.voiceName,
+                  customUrl:typeof raw.customUrl==='string'?raw.customUrl.trim():previous.customUrl,
+                  customVoice:typeof raw.customVoice==='string'?raw.customVoice.trim():previous.customVoice,
+                  pythonPath:typeof raw.pythonPath==='string'?raw.pythonPath:previous.pythonPath,
+                  pythonLib:typeof raw.pythonLib==='string'?raw.pythonLib:previous.pythonLib};
+                if(next.engine==='minimax'&&!draft.minimax.apiKey)throw Error('先填写 MiniMax API Key，或选择免费的内置甜妹');
+                if(next.engine==='breeze'&&draft.breeze.mode==='official'&&!draft.breeze.apiKey)throw Error('先填写 Breeze API Key，或把 Breeze 合成模式改成自建 vLLM');
+                settings.voice=next;
+              }
+              if (patch.search && typeof patch.search === 'object') {
+                settings.search = {
+                  engine:
+                    patch.search.engine === 'searx' || patch.search.engine === 'wikipedia' || patch.search.engine === 'ddg' || patch.search.engine === 'custom'
+                      ? patch.search.engine
+                      : patch.search.engine === 'host'
+                        ? 'host'
+                        : settings.search.engine,
+                  searxUrl: typeof patch.search.searxUrl === 'string' ? patch.search.searxUrl.trim() : settings.search.searxUrl,
+                  customUrl: typeof patch.search.customUrl === 'string' ? patch.search.customUrl.trim() : settings.search.customUrl,
+                };
+              }
+              if(patch.companion&&typeof patch.companion==='object')settings.companion=companionConfig({...settings.companion,...patch.companion});
+              if(patch.realism&&typeof patch.realism==='object')settings.realism=realismConfig({...settings.realism,...patch.realism,safety:{...settings.realism?.safety,...patch.realism.safety}});
+              if(patch.mood&&typeof patch.mood==='object')settings.mood=moodConfig({...settings.mood,...patch.mood});
+              if(patch.learning&&typeof patch.learning==='object')settings.learning=learningConfig({...settings.learning,...patch.learning});
+              if(patch.websites&&typeof patch.websites==='object'){if(Array.isArray(patch.websites.sources)&&patch.websites.sources.some(row=>!websiteConfig({sources:[row]}).sources.length))throw Error('来源中有无效或包含凭据的网页地址');settings.websites=websiteConfig({...settings.websites,...patch.websites});}
+              if(patch.personaGrowth&&typeof patch.personaGrowth==='object')settings.personaGrowth=growthConfig({...settings.personaGrowth,...patch.personaGrowth});
+              if(patch.phone&&typeof patch.phone==='object'){settings.phone=phoneConfig({...settings.phone,...patch.phone});phoneController?.cancel();}
+              if(patch.agency&&typeof patch.agency==='object'){const next=agencyConfig({...settings.agency,...patch.agency});if(isDesktop&&next.browserExecutable&&patch.agency.browserExecutable!==undefined){if(!/^(?:[a-z]:[\\/]|\\\\)/i.test(next.browserExecutable)||!next.browserExecutable.toLowerCase().endsWith('.exe')||!existsSync(next.browserExecutable)||!statSync(next.browserExecutable).isFile())throw Error('浏览器路径需要是电脑上实际存在的 .exe 程序完整路径');}settings.agency=next;phoneController?.cancel();}
+              if(patch.life&&typeof patch.life==='object')settings.life=lifeConfig({...settings.life,...patch.life});
+              if(patch.wallet&&typeof patch.wallet==='object')settings.wallet=walletConfig({...settings.wallet,...patch.wallet});
+              if (patch.memory && typeof patch.memory === 'object') {
+                const clampInt = (input, fallback, min, max) => {
+                  const number = Number(input);
+                  return Number.isFinite(number) ? Math.min(max, Math.max(min, Math.round(number))) : fallback;
+                };
+                settings.memory = {
+                  mode:'auto',
+                  schedule:'daily',
+                  enabled:typeof patch.memory.enabled==='boolean'?patch.memory.enabled:settings.memory.enabled,
+                  everyTurns: clampInt(patch.memory.everyTurns, settings.memory.everyTurns, 5, 500),
+                  maxChars: clampInt(patch.memory.maxChars, settings.memory.maxChars, 120, 2000),
+                };
+              }
+              if (typeof patch.autoStart === 'boolean') setAutoStart(patch.autoStart);
+              if (typeof patch.owner === 'string' || Array.isArray(patch.owners)) {
+                const list = Array.isArray(patch.owners)
+                  ? patch.owners
+                  : String(patch.owner)
+                      .split(/[,，\s]+/)
+                      .filter((value) => value !== '');
+                settings.owners = list.map(String).map((value) => value.trim()).filter((value) => value !== '');
+                settings.owner = settings.owners[0] ?? '';
+                for (const key of Object.keys(state.chats)) delete state.chats[key];
+                chats.clear();
+                saveState();
+              }
+              if (patch.ownerPerms && typeof patch.ownerPerms === 'object') {
+                settings.ownerPerms = {
+                  send: patch.ownerPerms.send !== false,
+                  broadcast: patch.ownerPerms.broadcast !== false,
+                  schedule: patch.ownerPerms.schedule !== false,
+                };
+                for (const key of Object.keys(state.chats)) delete state.chats[key];
+                chats.clear();
+                saveState();
+              }
+              if (typeof patch.intelligence === 'string' && ['eco', 'standard', 'high', 'max'].includes(patch.intelligence)) {
+                settings.intelligence = patch.intelligence;
+                configuredModels.clear();
+                // Effort is baked into a Session when it is created, so running
+                // sessions have to be retired for the change to be visible.
+                for (const key of Object.keys(state.chats)) delete state.chats[key];
+                chats.clear();
+                saveState();
+              }
+              if (typeof patch.basePersona === 'string') {
+                settings.basePersona = patch.basePersona;
+              }
+              if (typeof patch.memoryDir === 'string') {
+                const target = patch.memoryDir.trim();
+                const nextFile = target === '' ? memoriesFile : join(target, 'memories.json');
+                if (nextFile !== memoryFile) {
+                  try {
+                    mkdirSync(dirname(nextFile), { recursive: true });
+                    const oldCalendar=join(dirname(memoryFile),'calendar-memory'),nextCalendar=join(dirname(nextFile),'calendar-memory');
+                    if(oldCalendar!==nextCalendar&&existsSync(oldCalendar)){
+                      const names=readdirSync(oldCalendar).filter(name=>/^[a-f0-9]{64}\.json$/.test(name));
+                      for(const name of names)if(existsSync(join(nextCalendar,name))&&!readFileSync(join(oldCalendar,name)).equals(readFileSync(join(nextCalendar,name))))throw Error('目标目录已有不同的日历记忆，请选择空目录，避免覆盖');
+                      mkdirSync(nextCalendar,{recursive:true});for(const name of names)if(!existsSync(join(nextCalendar,name)))cpSync(join(oldCalendar,name),join(nextCalendar,name));
+                    }
+                    const oldHub=join(dirname(memoryFile),'memory-hub'),nextHub=join(dirname(nextFile),'memory-hub');
+                    if(oldHub!==nextHub&&existsSync(oldHub)){mkdirSync(nextHub,{recursive:true});for(const n of readdirSync(oldHub).filter(n=>/^[a-z0-9-]+\.json$/.test(n))){if(existsSync(join(nextHub,n))&&!readFileSync(join(oldHub,n)).equals(readFileSync(join(nextHub,n))))throw Error('目标目录已有不同的共享记忆，请选择空目录');if(!existsSync(join(nextHub,n)))cpSync(join(oldHub,n),join(nextHub,n));}}
+                    const oldLearning=join(dirname(memoryFile),'learning-memory'),nextLearning=join(dirname(nextFile),'learning-memory');
+                    if(oldLearning!==nextLearning&&existsSync(oldLearning)){
+                      const names=readdirSync(oldLearning).filter(n=>/^(?:limit-|growth-|source-[a-f0-9]{64}-)?[a-f0-9]{64}\.json$/.test(n));
+                      for(const n of names)if(existsSync(join(nextLearning,n))&&!readFileSync(join(oldLearning,n)).equals(readFileSync(join(nextLearning,n))))throw Error('目标目录已有不同的学习记忆，请选择空目录');
+                      mkdirSync(nextLearning,{recursive:true});for(const n of names)if(!existsSync(join(nextLearning,n)))cpSync(join(oldLearning,n),join(nextLearning,n));
+                    }
+                    const oldGrowth=join(dirname(memoryFile),'persona-growth'),nextGrowth=join(dirname(nextFile),'persona-growth');
+                    if(oldGrowth!==nextGrowth&&existsSync(oldGrowth)){const names=readdirSync(oldGrowth).filter(n=>/^growth-[a-f0-9]{64}\.json$/.test(n));for(const n of names)if(existsSync(join(nextGrowth,n))&&!readFileSync(join(oldGrowth,n)).equals(readFileSync(join(nextGrowth,n))))throw Error('目标目录已有不同的人设成长记录');mkdirSync(nextGrowth,{recursive:true});for(const n of names)if(!existsSync(join(nextGrowth,n)))cpSync(join(oldGrowth,n),join(nextGrowth,n));}
+                    if (existsSync(memoryFile) && !existsSync(nextFile)) cpSync(memoryFile, nextFile);
+                    if (existsSync(memoryFile) && existsSync(nextFile) && nextFile !== memoriesFile) rmSync(memoryFile, { force: true });
+                    memoryFile = nextFile;
+                    settings.memoryDir = target;
+                    memories = loadMemories();personaGrowth?.reload();memoryHub?.reload();
+                    log(`memories relocated to ${memoryFile}`);
+                  } catch (error) {
+                    log(`memory relocation failed: ${error?.message ?? error}`);
+                    throw error;
+                  }
+                }
+              }
+              if (Array.isArray(patch.stickerDisabled)) settings.stickerDisabled = patch.stickerDisabled.map(String);
+              if (patch.stickerGroup && typeof patch.stickerGroup === 'object' && !Array.isArray(patch.stickerGroup)) {
+                settings.stickerGroup = Object.fromEntries(
+                  Object.entries(patch.stickerGroup).map(([name, group]) => [String(name), String(group)]),
+                );
+              }
+              if (Array.isArray(patch.stickerGroups)) {
+                settings.stickerGroups = patch.stickerGroups.map(String).filter((name) => name.trim() !== '');
+              }
+              if (Array.isArray(patch.disabledUsers)) settings.disabledUsers = patch.disabledUsers.map(String);
+              if (Array.isArray(patch.disabledGroups)) {
+                const before=new Set(settings.disabledGroups);
+                settings.disabledGroups=[...new Set(patch.disabledGroups.map(String).filter(id=>/^\d{5,12}$/.test(id)))];
+                for(const id of settings.disabledGroups)if(!before.has(id))stopGroupWork('group:'+id);
+                for(const id of before)if(!settings.disabledGroups.includes(id)){state.groupResumeAt=state.groupResumeAt||{};state.groupResumeAt[(settings.activeAccountId||'')+'|'+id]=Date.now();saveState();}
+              }
+              if (patch.imagegen?.runninghub && typeof patch.imagegen.runninghub === 'object') {
+                patch.imagegen = {
+                  ...patch.imagegen,
+                  runninghub: { ...(settings.imagegen?.runninghub ?? {}), ...patch.imagegen.runninghub },
+                };
+              }
+              if (patch.media && typeof patch.media === 'object') {
+                settings.media = { ...settings.media, ...patch.media };
+              }
+              if(patch.qzoneAccess&&typeof patch.qzoneAccess==='object'){const wasEnabled=qzoneEnabled(settings);settings.qzoneAccess={enabled:patch.qzoneAccess.enabled===true};if(settings.qzoneAccess.enabled&&!wasEnabled)qzoneRequestController=new AbortController();if(!settings.qzoneAccess.enabled){qzoneRequestController.abort(Error('QQ空间已关闭'));clearTimeout(qzoneWarmTimer);clearTimeout(socialReadbackTimer);socialReadbacks.clear();qzoneSessionManager?.close();qzoneSessionManager=null;qzoneConnectionRevision++;}}
+              if(patch.videogen&&typeof patch.videogen==='object'){const next=videoConfig({...settings.videogen,...patch.videogen});if(next.enabled){const p=serviceConnections.profile(next.profileId);if(p.type!=='openai'||!p.videoModel)throw Error('请先选择已填写视频模型的兼容API连接');}settings.videogen=next;}
+              if (patch.imagegen && typeof patch.imagegen === 'object') {
+                const next = { ...settings.imagegen, ...patch.imagegen };
+                // 空值或打码值一律视为「不改」，避免把已存的 key 覆盖掉。
+                const keepKey = (value) => typeof value === 'string' && value.trim() !== '' && !value.startsWith('***');
+                if (!keepKey(patch.imagegen.apiKey)) next.apiKey = settings.imagegen?.apiKey ?? '';
+                if (patch.imagegen.runninghub && typeof patch.imagegen.runninghub === 'object') {
+                  next.runninghub = { ...(settings.imagegen?.runninghub ?? {}), ...patch.imagegen.runninghub };
+                  if (!keepKey(patch.imagegen.runninghub.apiKey)) {
+                    next.runninghub.apiKey = settings.imagegen?.runninghub?.apiKey ?? '';
+                  }
+                }
+                next.runninghub = normalizeRunningHub(next.runninghub);
+                settings.imagegen = next;
+              }
+              if (patch.monitor && typeof patch.monitor === 'object') {
+                settings.monitor = { ...settings.monitor, ...patch.monitor };
+              }
+              if (patch.diag && typeof patch.diag === 'object') {
+                settings.diag = { ...settings.diag, ...patch.diag };
+              }
+              if (patch.guard && typeof patch.guard === 'object') {
+                settings.guard = { ...settings.guard, ...patch.guard };
+              }
+              if (patch.login && typeof patch.login === 'object') {
+                settings.login = { ...settings.login, ...patch.login };
+              }
+              if (patch.photo && typeof patch.photo === 'object') {
+                settings.photo = { ...settings.photo, ...patch.photo };
+              }
+              if (patch.presetNames && typeof patch.presetNames === 'object') {
+                settings.presetNames = Object.fromEntries(
+                  Object.entries(patch.presetNames).map(([key, value]) => [String(key), String(value ?? '').slice(0, 30)]),
+                );
+              }
+              if (patch.autonomy && typeof patch.autonomy === 'object') {
+                refreshInitiativeTimers();
+                const current = autonomyConfig();
+                settings.autonomy = {
+                  ...current,
+                  ...patch.autonomy,
+                  maxPerDay: { ...current.maxPerDay, ...(patch.autonomy.maxPerDay ?? {}) },
+                  shareMedia:sharingConfig({...current.shareMedia,...patch.autonomy.shareMedia}),
+                };
+              }
+              if (patch.userNotes && typeof patch.userNotes === 'object' && !Array.isArray(patch.userNotes)) {
+                settings.userNotes = Object.fromEntries(
+                  Object.entries(patch.userNotes)
+                    .map(([key, value]) => [String(key), String(value ?? '').trim().slice(0, 24)])
+                    .filter(([, value]) => value !== ''),
+                );
+              }
+              if(patch.mediaRetention)settings.mediaRetention=mediaRetention({...settings.mediaRetention,...patch.mediaRetention});
+              if (typeof patch.cacheDir === 'string') {
+                const nextRoot = patch.cacheDir.trim();
+                try {
+                  if (nextRoot === '') {
+                    moveCache(cfg.dataDir);
+                    repoint('');
+                    settings.cacheDir = '';
+                    log('cache restored to the default directory');
+                  } else if (nextRoot !== cacheRoot) {
+                    moveCache(nextRoot);
+                    repoint(nextRoot);
+                    settings.cacheDir = nextRoot;
+                    log(`cache moved to ${nextRoot}`);
+                  }
+                } catch (error) {
+                  log(`cache move failed: ${error?.message ?? error}`);throw error;
+                }
+              }
+              if (Array.isArray(patch.hiddenPresets)) settings.hiddenPresets = patch.hiddenPresets.map(String);
+              if (patch.model === null) {
+                serviceConnections?.selectChatModel(null);
+                settings.model = null;
+                configuredModels.clear();
+              } else if (patch.model && typeof patch.model === 'object' && typeof patch.model.provider === 'string' && typeof patch.model.model === 'string') {
+                serviceConnections?.selectChatModel(patch.model);
+                settings.model = {
+                  provider: patch.model.provider,
+                  model: patch.model.model,
+                  ...(typeof patch.model.reasoningEffort === 'string' && patch.model.reasoningEffort !== ''
+                    ? { reasoningEffort: patch.model.reasoningEffort }
+                    : {}),
+                };
+                // Re-select on the next message for every live chat.
+                configuredModels.clear();
+              }
+              if (patch.modelByChat && typeof patch.modelByChat === 'object' && !Array.isArray(patch.modelByChat)) {
+                settings.modelByChat = Object.fromEntries(
+                  Object.entries(patch.modelByChat)
+                    .filter(([, route]) => route && typeof route.provider === 'string' && typeof route.model === 'string')
+                    .map(([key, route]) => [
+                      key,
+                      {
+                        provider: route.provider,
+                        model: route.model,
+                        ...(typeof route.reasoningEffort === 'string' && route.reasoningEffort !== '' ? { reasoningEffort: route.reasoningEffort } : {}),
+                      },
+                    ]),
+                );
+                configuredModels.clear();
+              }
+              if (Array.isArray(patch.accounts)) {
+                settings.accounts = patch.accounts
+                  .filter((item) => item && typeof item.wsUrl === 'string' && item.wsUrl.trim() !== '')
+                  .map((item, index) => ({
+                    id: typeof item.id === 'string' && item.id !== '' ? item.id : `acc${Date.now()}${index}`,
+                    name: String(item.name ?? `账号 ${index + 1}`),
+                    wsUrl: String(item.wsUrl).trim(),
+                    token: String(item.token ?? ''),
+                  }));
+              }
+              if (typeof patch.activeAccountId === 'string') {
+                if (settings.activeAccountId !== patch.activeAccountId) { featureState.generation = (featureState.generation || 0) + 1; cancelFeatureWork('已切换账号'); for (const key of Object.keys(state.chats)) invalidateChat(key); }
+                settings.activeAccountId = patch.activeAccountId;
+                const account = settings.accounts.find((item) => item.id === patch.activeAccountId);
+                if (account !== undefined) {
+                  cfg.wsUrl = account.wsUrl;
+                  cfg.accessToken = account.token;
+                  lastSelfId = "";
+                  accountPaused = false;
+                  state.manuallyLoggedOut = false;
+                  saveState();
+                  log(`account switched: ${account.name} @ ${account.wsUrl}`);
+                  socket?.close();
+                  connectSocket();
+                  refreshInitiativeTimers();
+                }
+              }
+              if (Array.isArray(patch.groups)) {
+                settings.groups = patch.groups.map((value) => String(value).trim()).filter((value) => /^\d{5,12}$/.test(value));
+              }
+              if (typeof patch.groupRequireAt === 'boolean') settings.groupRequireAt = patch.groupRequireAt;
+              if (typeof patch.groupCompactMemory === 'boolean') settings.groupCompactMemory = patch.groupCompactMemory;
+              if (patch.dnd && typeof patch.dnd === 'object') {
+                const clamp = (input, fallback, min, max) => {
+                  const number = Number(input);
+                  return Number.isFinite(number) ? Math.min(max, Math.max(min, Math.round(number))) : fallback;
+                };
+                settings.dnd = {
+                  enabled: patch.dnd.enabled === true,
+                  startHour: clamp(patch.dnd.startHour, settings.dnd.startHour, 0, 23),
+                  endHour: clamp(patch.dnd.endHour, settings.dnd.endHour, 0, 24),
+                };
+              }
+              if (patch.proactiveCfg && typeof patch.proactiveCfg === 'object') {
+                const clamp = (input, fallback, min, max) => {
+                  const number = Number(input);
+                  return Number.isFinite(number) ? Math.min(max, Math.max(min, Math.round(number))) : fallback;
+                };
+                settings.proactiveCfg = {
+                  startHour: clamp(patch.proactiveCfg.startHour, settings.proactiveCfg.startHour, 0, 23),
+                  endHour: clamp(patch.proactiveCfg.endHour, settings.proactiveCfg.endHour, 1, 24),
+                  maxPerDay: clamp(patch.proactiveCfg.maxPerDay, settings.proactiveCfg.maxPerDay, 1, 20),
+                };
+                for (const target of [cfg.proactive, defaults.proactive]) {
+                  if (target !== null && target !== undefined) {
+                    target.startHour = settings.proactiveCfg.startHour;
+                    target.endHour = settings.proactiveCfg.endHour;
+                    target.maxPerDay = settings.proactiveCfg.maxPerDay;
+                  }
+                }
+              }
+              if (patch.toggles && typeof patch.toggles === 'object') {
+                settings.toggles = { ...settings.toggles, ...patch.toggles };
+                if (patch.toggles.proactive !== undefined) {
+                  settings.autonomy={...autonomyConfig(),enabled:!!patch.toggles.proactive,initiate:!!patch.toggles.proactive};
+                  refreshInitiativeTimers();
+                }
+                if (patch.toggles.silence !== undefined) cfg.silence = patch.toggles.silence ? defaults.silence : null;
+                if (patch.toggles.afterthought !== undefined) {
+                  cfg.afterthought = patch.toggles.afterthought ? defaults.afterthought : null;
+                }
+              }
+              if (typeof patch.activePersonaId === 'string') {
+                // '' / 'self' is the empty self card (no cosplay). A dangling id
+                // falls back to self instead of silently wearing another character.
+                const requested = patch.activePersonaId;
+                settings.activePersonaId =
+                  requested === '' || requested === 'self'
+                    ? ''
+                    : requested === 'whale' || settings.personae.some((item) => item.id === requested)
+                      ? requested
+                      : '';
+              }
+              saveSettings();
+              reconcilePersonaContexts(personaBefore);
+              if(patch.whitelist||patch.groups)learningMemory?.prune(m=>m.accountId===(settings.activeAccountId||'')&&!recordsAllowed(m.key));
+              if(patch.whitelist||patch.groups)lifeMemory?.prune(meta=>meta.accountId===(settings.activeAccountId||'')&&meta.kind==='chat'&&!recordsAllowed(meta.key));
+              pruneMonitor(); saveFeatures();
+              jsonResponse(res, 200, { ok: true, settings:publicVoiceSettings(), status: statusPayload() });
+            } catch (error) {
+              jsonResponse(res, 400, { error: String(error?.message ?? error) });
+            }
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/stickers',
+        handler: (req, res) => {
+          if (req.method === 'POST') {
+            let body = '';
+            req.on('data', (chunk) => {
+              body += chunk;
+              // 上传是 base64 图片，8MB 原图 = 约 11MB 编码，别再按 8KB 拦。
+              if (body.length > 12 * 1024 * 1024) req.destroy();
+            });
+            req.on('end', () => {
+              try {
+                const action = JSON.parse(body === '' ? '{}' : body);
+                if (action.action === 'delete' && typeof action.name === 'string') {
+                  // 表情可能是 png/gif/jpg/webp，按扩展名逐个找，别只试 png。
+                  const safe = action.name.replace(/[\\/:*?"<>|]/g, '').trim();
+                  const file = resolveSticker(safe);
+                  if (file !== null) {
+                    unlinkSync(file);
+                    log(`sticker deleted: ${file}`);
+                  } else {
+                    log(`sticker delete: "${safe}" not found`);
+                  }
+                }
+                if (action.action === 'upload') {
+                  const safe = String(action.name ?? '')
+                    .replace(/[\\/:*?"<>|]/g, '')
+                    .trim();
+                  const bytes = Buffer.from(String(action.data ?? ''), 'base64');
+                  if (safe === '' || bytes.length === 0) throw new Error('需要名字和图片数据');
+                  if (bytes.length > 8 * 1024 * 1024) throw new Error('图片超过 8MB');
+                  const mediaType = sniffImage(new Uint8Array(bytes.subarray(0, 16)));
+                  const extension =
+                    mediaType === 'image/gif'
+                      ? '.gif'
+                      : mediaType === 'image/webp'
+                        ? '.webp'
+                        : mediaType === 'image/jpeg'
+                          ? '.jpg'
+                          : mediaType === 'image/png'
+                            ? '.png'
+                            : null;
+                  if (extension === null) throw new Error('只支持 PNG / JPEG / GIF / WebP');
+                  mkdirSync(stickerDir, { recursive: true });
+                  writeFileSync(join(stickerDir, `${safe}${extension}`), bytes);
+                  log(`sticker uploaded: ${safe}${extension} (${bytes.length} bytes)`);
+                }
+                jsonResponse(res, 200, { ok: true, files: listStickers() });
+              } catch (error) {
+                jsonResponse(res, 400, { error: String(error?.message ?? error) });
+              }
+            });
+            return;
+          }
+          jsonResponse(res, 200, { files: listStickers(), enabled: settings.stickers.enabled,notes:{...stickerNotes},classification:stickerClassificationStatus() });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/sticker',
+        handler: (req, res) => {
+          try {
+            const query = String(req.url ?? '').split('?')[1] ?? '';
+            const name = decodeURIComponent((query.match(/(?:^|&)name=([^&]*)/)?.[1] ?? '').replace(/[\\/:*?"<>|]/g, ''));
+            if (name === '') {
+              res.statusCode = 400;
+              res.end('name required');
+              return;
+            }
+            let file = null;
+            for (const extension of ['.png', '.gif', '.jpg', '.jpeg', '.webp']) {
+              const candidate = join(stickerDir, `${name}${extension}`);
+              if (existsSync(candidate)) {
+                file = candidate;
+                break;
+              }
+            }
+            if (file === null) {
+              res.statusCode = 404;
+              res.end('not found');
+              return;
+            }
+            const type = file.endsWith('.gif')
+              ? 'image/gif'
+              : file.endsWith('.jpg') || file.endsWith('.jpeg')
+                ? 'image/jpeg'
+                : file.endsWith('.webp')
+                  ? 'image/webp'
+                  : 'image/png';
+            res.statusCode = 200;
+            res.setHeader('Content-Type', type);
+            res.setHeader('Cache-Control', 'max-age=60');
+            res.end(readFileSync(file));
+          } catch (error) {
+            res.statusCode = 500;
+            res.end(String(error?.message ?? error));
+          }
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/messages',
+        handler: (req, res) => {
+          if (req.method === 'POST') {
+            let body = '';
+            req.on('data', (chunk) => {
+              body += chunk;
+              if (body.length > 4096) req.destroy();
+            });
+            req.on('end', () => {
+              try {
+                const action = JSON.parse(body === '' ? '{}' : body);
+                if (action.action === 'clear') {
+                  messages = [];
+                  writeFileSync(messagesFile, '[]');
+                  log('monitor cleared');
+                }
+                jsonResponse(res, 200, { ok: true, messages });
+              } catch (error) {
+                jsonResponse(res, 400, { error: String(error?.message ?? error) });
+              }
+            });
+            return;
+          }
+          pruneMonitor();
+          jsonResponse(res, 200, {
+            messages,
+            disclaimer: '仅供本机自测与调试。仅保存当前白名单联系人和群的聊天记录（含双方图片副本），白名单外的对话不保存，请勿用于公开或商用；删除 messages.json 与 messages/ 目录即可全部清除。',
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/msg-image',
+        handler: (req, res) => {
+          try {
+            const query = String(req.url ?? '').split('?')[1] ?? '';
+            const file = decodeURIComponent(query.match(/(?:^|&)file=([^&]*)/)?.[1] ?? '');
+            if (!/^[A-Za-z0-9_-]+\.(png|jpe?g|gif|webp)$/i.test(file) || !messages.some(entry=>recordsAllowed(entry.chat)&&recordedImages(entry).includes(file))) { res.statusCode=404;res.end('not found');return; }
+            if (file === '') {
+              res.statusCode = 400;
+              res.end('file required');
+              return;
+            }
+            const path = join(messagesDir, file);
+            if (!existsSync(path)) {
+              res.statusCode = 404;
+              res.end('not found');
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader('Content-Type', file.endsWith('.gif') ? 'image/gif' : file.endsWith('.webp') ? 'image/webp' : file.endsWith('.jpg') ? 'image/jpeg' : 'image/png');
+            res.setHeader('Cache-Control', 'max-age=60');
+            res.end(readFileSync(path));
+          } catch (error) {
+            res.statusCode = 500;
+            res.end(String(error?.message ?? error));
+          }
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/usage',
+        handler: (_req, res) => jsonResponse(res, 200, { usage, peak: isPeak(Date.now()) }),
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/bench',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 4096) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const levels = Array.isArray(request.levels) && request.levels.length > 0
+                  ? request.levels.filter((level) => ['eco', 'standard', 'high', 'max'].includes(level))
+                  : ['eco', 'standard', 'high', 'max'];
+                const llm = apiLlm();
+                if (llm === undefined) throw new Error('llm 服务不可用');
+                const {provider,model}=apiChatRoute();
+                const easy = [
+                  { id: 'q1', prompt: '一箱苹果 24 个，吃掉三分之一，又买了 6 个，现在几个？只回答数字。', expect: '22' },
+                  { id: 'q2', prompt: '0.9 和 0.11 哪个大？只回答那个数。', expect: '0.9' },
+                  { id: 'q3', prompt: '所有 A 都是 B，有些 B 是 C。能否推出「有些 A 是 C」？只回答能或不能。', expect: '不能' },
+                  { id: 'q4', prompt: '小明有 3 个苹果，又买了原来数量的 2 倍，吃掉 5 个，还剩几个？只回答数字。', expect: '4' },
+                  { id: 'q5', prompt: '今天是周三，100 天后是周几？只回答周几。', expect: '周五' },
+                ];
+                const hard = [
+                  { id: 'h1', prompt: '鸡兔同笼，共 35 个头、94 只脚，兔子有几只？只回答数字。', expect: '12' },
+                  { id: 'h2', prompt: '抛三次硬币，至少出现一次正面的概率是多少？用最简分数回答。', expect: '7/8' },
+                  { id: 'h3', prompt: '3 个人 3 天做 3 个零件，9 个人 9 天做几个零件？只回答数字。', expect: '27' },
+                  { id: 'h4', prompt: '一件商品先涨价 20%，再降价 20%，最终价格和原价比是变高、变低还是不变？只回答三个词之一。', expect: '变低' },
+                  { id: 'h5', prompt: '所有的猫都怕水。这只动物怕水。能否推出它是猫？只回答能或不能。', expect: '不能' },
+                ];
+                const questions = request.mode === 'hard' ? hard : request.mode === 'both' ? [...easy, ...hard] : easy;
+                const normalizeAnswer = (value) =>
+                  String(value)
+                    .replace(/\s+/g, '')
+                    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+                    .replace(/\\[a-z]+/gi, '')
+                    .replace(/[（）()「」【】"'`]/g, '');
+                const report = [];
+                for (const level of levels) {
+                  const effort = INTELLIGENCE_EFFORT[level];
+                  const rows = [];
+                  for (const question of questions) {
+                    const started = Date.now();
+                    let text = '';
+                    let usage = null;
+                    try {
+                      const stream = llm.stream({
+                        provider,
+                        model,
+                        reasoningEffort: effort,
+                        messages: [{ role: 'user', content: [{ type: 'text', text: question.prompt }] }],
+                        maxTokens: 2000,
+                        signal: AbortSignal.timeout(120000),
+                      });
+                      for await (const chunk of stream) {
+                        if (chunk.type === 'text-delta') text += chunk.text;
+                        if (chunk.type === 'usage') usage = chunk.usage;
+                        if (chunk.type === 'finish' && chunk.reason?.kind === 'error') {
+                          throw new Error(chunk.reason.failure?.message ?? 'call failed');
+                        }
+                      }
+                    } catch (error) {
+                      rows.push({ id: question.id, error: String(error?.message ?? error) });
+                      continue;
+                    }
+                    const elapsed = Date.now() - started;
+                    const cached = usage?.cacheReadTokens ?? 0;
+                    const miss = Math.max(0, (usage?.inputTokens ?? 0) - cached);
+                    const out = usage?.outputTokens ?? 0;
+                    const tier = isPeak(Date.now()) ? 1 : 0;
+                    const cost = (cached / 1e6) * PRICE.hit[tier] + (miss / 1e6) * PRICE.miss[tier] + (out / 1e6) * PRICE.out[tier];
+                    rows.push({
+                      id: question.id,
+                      answer: text.trim().slice(0, 60),
+                      ok: normalizeAnswer(text).includes(normalizeAnswer(question.expect)),
+                      ms: elapsed,
+                      in: usage?.inputTokens ?? 0,
+                      cached,
+                      out,
+                      reasoning: usage?.reasoningTokens ?? 0,
+                      cost,
+                    });
+                  }
+                  const graded = rows.filter((row) => row.ok !== undefined);
+                  report.push({
+                    level,
+                    effort,
+                    score: `${graded.filter((row) => row.ok).length}/${graded.length}`,
+                    avgMs: graded.length === 0 ? 0 : Math.round(graded.reduce((sum, row) => sum + row.ms, 0) / graded.length),
+                    avgIn: graded.length === 0 ? 0 : Math.round(graded.reduce((sum, row) => sum + row.in, 0) / graded.length),
+                    avgOut: graded.length === 0 ? 0 : Math.round(graded.reduce((sum, row) => sum + row.out, 0) / graded.length),
+                    totalCost: rows.reduce((sum, row) => sum + (row.cost ?? 0), 0),
+                    rows,
+                  });
+                }
+                log(`bench done: ${report.map((item) => `${item.level}=${item.score}`).join(' ')}`);
+                jsonResponse(res, 200, { provider, model, peak: isPeak(Date.now()), report });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/debug/session-model',
+        handler: (_req, res) => {
+          void (async () => {
+            try {
+              const key = Object.keys(state.chats)[0];
+              if (key === undefined) throw new Error('还没有会话，先发一条消息');
+              const sessionId = state.chats[key].sessionId;
+              // The request header is what the provider actually received — the
+              // only honest answer to "did the dial apply?".
+              const inspection = await ctx.sessionController.inspect(sessionId);
+              const headers = (inspection?.events ?? []).filter((event) => event.type === 'request/header');
+              const last = headers[headers.length - 1];
+              jsonResponse(res, 200, {
+                key,
+                sessionId,
+                headers: headers.length,
+                config: last?.data?.header?.config ?? null,
+              });
+            } catch (error) {
+              jsonResponse(res, 500, { error: String(error?.message ?? error) });
+            }
+          })();
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/debug/simulate',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 8192) req.destroy();
+          });
+          req.on('end', () => {
+            try {
+              const request = JSON.parse(body === '' ? '{}' : body);
+              const from = String(request.from ?? effectiveUsers()[0] ?? '');
+              const text = String(request.text ?? '').trim();
+              if (from === '' || text === '') throw new Error('需要 from 和 text');
+              handlePayload({
+                post_type: 'message',
+                message_type: 'private',
+                sub_type: 'friend',
+                time: Math.floor(Date.now() / 1000),
+                self_id: Number(lastSelfId) || 0,
+                message_id: Date.now(),
+                user_id: Number(from),
+                raw_message: text,
+                sender: { user_id: Number(from), nickname: 'sim', card: '' },
+                message: [{ type: 'text', data: { text } }],
+              });
+              jsonResponse(res, 200, { ok: true, injected: text });
+            } catch (error) {
+              jsonResponse(res, 500, { error: String(error?.message ?? error) });
+            }
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/imagegen',
+        handler: (req, res) => {
+          if (req.method === 'GET') {
+            const config = settings.imagegen ?? {};
+            // 只回配置，不回 key：面板拿到打码值再保存会把 key 写坏。
+            const safeConfig = {
+              ...config,
+              apiKey: '',
+              runninghub: { ...(config.runninghub ?? {}), apiKey: '' },
+            };
+            jsonResponse(res, 200, {
+              config: safeConfig,
+              hasKey: String(config.apiKey ?? '').trim() !== '',
+              hasRunningHubKey: String(config.runninghub?.apiKey ?? '').trim() !== '',
+              dir: generatedDir(),
+            });
+            return;
+          }
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 65536) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const prompt = String(request.prompt ?? '').trim();
+                if (prompt === '') throw new Error('给个提示词');
+                const started = Date.now();
+                const file = await generatePhoto(prompt,String(request.workflow||''),{chat:{key:panelOperationKey(request.contextKey)},receipt:request.receipt,preparedPrompt:request.preparedPrompt,preparedNegative:request.preparedNegative,preparedFixedPrompts:request.preparedFixedPrompts});
+                let size = null;
+                try { const bytes = readFileSync(file); size = imageSize(bytes, sniffImage(bytes)); } catch {}
+                jsonResponse(res, 200, { ok: true, file, name: file.split(/[\\/]/).pop(), size, ms: Date.now() - started });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/gen/file',
+        handler: (req, res) => {
+          try {
+            const query = String(req.url ?? '').split('?')[1] ?? '';
+            const name = (query.match(/(?:^|&)name=([^&]*)/)?.[1] ?? '').replace(/[^A-Za-z0-9_.-]/g, '');
+            if (name === '') {
+              res.statusCode = 400;
+              res.end('name required');
+              return;
+            }
+            const file = join(generatedDir(), name);
+            if (!existsSync(file)) {
+              res.statusCode = 404;
+              res.end('not found');
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader('Content-Type', name.endsWith('.jpg') ? 'image/jpeg' : name.endsWith('.webp') ? 'image/webp' : 'image/png');
+            res.setHeader('Cache-Control', 'no-store');
+            res.end(readFileSync(file));
+          } catch (error) {
+            res.statusCode = 500;
+            res.end(String(error?.message ?? error));
+          }
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/photo',
+        handler: (req, res) => {
+          if (req.method === 'GET') {
+            jsonResponse(res, 200, { config: settings.photo });
+            return;
+          }
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 8192) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const keyword = String(request.keyword ?? '').trim();
+                if (keyword === '') throw new Error('给个关键词');
+                const started = Date.now();
+                const file = await photoFor(keyword);
+                if (file === null) throw new Error('没找到也没生成出来');
+                jsonResponse(res, 200, { ok: true, file, ms: Date.now() - started });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/preview',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 8192) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const text = String(request.text ?? '').trim();
+                if (text === '') throw new Error('先说一句');
+                const id = String(request.personaId ?? settings.activePersonaId ?? 'self');
+                const custom = settings.personae.find((item) => item.id === id);
+                const selfOnly = id === '' || id === 'self' || id === 'config';
+                const previewPersona = selfOnly
+                  ? { id: 'config', name: '自我（空人设卡）', preset: '', prompt: '' }
+                  : custom || (id === 'whale'
+                    ? { id: 'whale', name: settings.presetNames?.whale || '大米鲸鱼娘', preset: 'whale', prompt: '' }
+                    : { id: 'config', name: '自我（空人设卡）', preset: '', prompt: '' });
+                const system = [personaPromptText(previewPersona),HUMAN_DIALOGUE_STYLE,NATURAL_TASK_RULES,realismHint(settings.realism),expressionHint(companionSettings())]
+                  .filter((part) => part !== '')
+                  .join('\n\n');
+                const started = Date.now();
+                const reply = await askModel(system, text, 500);
+                log(`preview (${id}) ${Date.now() - started}ms, system ${system.length} chars`);
+                jsonResponse(res, 200, {
+                  reply,
+                  ms: Date.now() - started,
+                  systemChars: system.length,
+                  persona: selfOnly ? 'self' : id,
+                  name: previewPersona.name,
+                });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/send',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 16384) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const rawTarget = String(request.target ?? '').trim();
+                if (rawTarget === '') throw new Error('先选一个发送对象');
+                const isGroup = rawTarget.startsWith('group:');
+                const chatId = rawTarget.replace(/^(private|group):/, '');
+                const chat = {
+                  key: `${isGroup ? 'group' : 'private'}:${chatId}`,
+                  kind: isGroup ? 'group' : 'private',
+                  chatId,
+                  userId: request.atUser ? String(request.atUser) : '',
+                  sendChain: Promise.resolve(),
+                };
+                if(!chatKeyValid(chat.key)||!recordsAllowed(chat.key))throw Error('请先将发送对象加入白名单');
+                if(groupStopped(chat.key))throw Error('该群已停用，请先在联系人与权限中启用');
+                const segments = [];
+                const voiceText = String(request.voice ?? '').trim();
+                if (voiceText !== '') {
+                  const file = await synthesizeVoice(voiceText,chat.key);
+                  if (file === null) throw new Error('语音合成失败');
+                  segments.push({ type: 'record', data: { file: file.replace(/\\/g, '/') } });
+                }
+                const text = String(request.text ?? '').trim();
+                if (text !== '') segments.push({ type: 'text', data: { text } });
+                let imagePath = String(request.image ?? '').trim();
+                if (imagePath !== '') {
+                  if(!isDesktop&&!existsSync(imagePath)&&imagePath.startsWith('/'))imagePath=imagePath.replace(/\\/g,'/');
+                  if (!existsSync(imagePath)) throw new Error('图片不存在：' + imagePath);
+                  segments.push({ type: 'image', data: { file: imagePath } });
+                }
+                const stickerName = String(request.sticker ?? '').trim();
+                if (stickerName !== '') {
+                  const file = resolveSticker(stickerName);
+                  if (file === null) throw new Error(`没有叫「${stickerName}」的表情`);
+                  segments.push({ type: 'image', data: { file } });
+                }
+                if (segments.length === 0) throw new Error('没有要发的内容');
+                const deliveryId=sendSegments(chat, segments);if(!deliveryId)throw Error('本条内容没有进入QQ发送队列，请查看发送记录');
+                // Delivery records and image copies are created by sendSegments().
+                log(`manual send to ${chat.key}: ${segments.map((s) => s.type).join('+')}`);
+                jsonResponse(res, 200, { ok: true, queued:true,deliveryId,target: chat.key, segments: segments.map((s) => s.type) });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(()=>webServer.register({kind:'exact',path:'/im-bridge/voice/samples',handler:(_req,res)=>jsonResponse(res,410,{error:'Edge 音色与样本生成已移除，请在语音页选择已配置的服务'})}));
+
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/audio',
+        handler: (req, res) => {
+          try {
+            if (req.method === 'POST') {
+              let body = '';
+              req.on('data', (chunk) => {
+                body += chunk;
+                if (body.length > 4096) req.destroy();
+              });
+              req.on('end', () => {
+                try {
+                  const request = JSON.parse(body === '' ? '{}' : body);
+                  const name = String(request.name ?? '').replace(/[^A-Za-z0-9_.-]/g, '');
+                  const target = String(request.target ?? '').trim();
+                  if (name === '' || target === '') throw new Error('需要 name 和 target');
+                  const path = join(voiceDir, name);
+                  if (!existsSync(path)) throw new Error('文件不存在');
+                  const isGroup = target.startsWith('group:');
+                  const chatId = target.replace(/^(private|group):/, '');
+                  sendSegments(
+                    { kind: isGroup ? 'group' : 'private', chatId, userId: '', key: target, sendChain: Promise.resolve() },
+                    [{ type: 'record', data: { file: path.replace(/\\/g, '/') } }],
+                  );
+                  jsonResponse(res, 200, { ok: true, target, name });
+                } catch (error) {
+                  jsonResponse(res, 500, { error: String(error?.message ?? error) });
+                }
+              });
+              return;
+            }
+            const query = String(req.url ?? '').split('?')[1] ?? '';
+            const name = (query.match(/(?:^|&)name=([^&]*)/)?.[1] ?? '').replace(/[^A-Za-z0-9_.-]/g, '');
+            if (name === '') {
+              res.statusCode = 400;
+              res.end('name required');
+              return;
+            }
+            const path = join(voiceDir, name);
+            if (!existsSync(path)) {
+              res.statusCode = 404;
+              res.end('not found');
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader('Content-Type', name.endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav');
+            res.setHeader('Cache-Control', 'no-store');
+            res.end(readFileSync(path));
+          } catch (error) {
+            res.statusCode = 500;
+            res.end(String(error?.message ?? error));
+          }
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/storage',
+        handler: (req, res) => {
+          if (req.method !== 'POST') {
+            jsonResponse(res, 200, {
+              cacheDir: cacheRoot,
+              managed:managedMediaSnapshot(cacheRoot),retention:mediaRetention(settings.mediaRetention),
+              defaultDir: cfg.dataDir,
+              sizes: {
+                sticker: sizeOf(stickerDir),
+                voice: sizeOf(voiceDir),
+                messages: sizeOf(messagesDir),
+                log: sizeOf(logFile),
+              },
+            });
+            return;
+          }
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 4096) req.destroy();
+          });
+          req.on('end', () => {
+            try {
+              const request = JSON.parse(body === '' ? '{}' : body);
+              if (['clean','preview-clean'].includes(request.action)) {
+                const removed = mediaCleanup(request.action==='preview-clean');
+                jsonResponse(res, 200, { ok: true, removed, cacheDir: cacheRoot });
+                return;
+              }
+              jsonResponse(res, 400, { error: 'unsupported action' });
+            } catch (error) {
+              jsonResponse(res, 400, { error: String(error?.message ?? error) });
+            }
+          });
+        },
+      }),
+    );
+
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/presets',
+        handler: (req, res) => {
+          if (req.method !== 'POST') {
+            jsonResponse(res, 200, {
+              presets: [
+                {
+                  id: 'whale',
+                  name: settings.presetNames?.whale || '大米鲸鱼娘',
+                  prompt: readPresetPrompt('whale'),
+                  override: settings.presetPrompts.whale ?? '',
+                },
+              ],
+            });
+            return;
+          }
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 65536) req.destroy();
+          });
+          req.on('end', () => {
+            try {
+              const request = JSON.parse(body === '' ? '{}' : body);
+              const id = String(request.id ?? '');
+              if (id !== 'whale') throw new Error('未知预设');
+              const personaBefore=snapshotPersonaContexts();
+              if (request.action === 'restore') {
+                const file = join(cfg.presetDir, `${id}-preset`, 'cordis.patch.yml');
+                const backup = `${file}.orig`;
+                if (existsSync(backup)) cpSync(backup, file);
+                delete settings.presetPrompts[id];
+                saveSettings();
+                reconcilePersonaContexts(personaBefore);
+                log(`preset ${id} restored from backup`);
+                jsonResponse(res, 200, { ok: true, prompt: readPresetPrompt(id) });
+                return;
+              }
+              if (request.action !== 'save') throw new Error('unsupported action');
+              const prompt = String(request.prompt ?? '');
+              if (prompt.trim() === '') throw new Error('内容不能为空');
+              writePresetPrompt(id, prompt);
+              // Keep a copy for the running process: DSH only re-reads preset
+              // YAML when the bundle reloads, so this makes the edit effective now.
+              settings.presetPrompts[id] = prompt;
+              saveSettings();
+              reconcilePersonaContexts(personaBefore);
+              log(`preset ${id} text edited (${prompt.length} chars)`);
+              jsonResponse(res, 200, { ok: true });
+            } catch (error) {
+              jsonResponse(res, 500, { error: String(error?.message ?? error) });
+            }
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/models',
+        handler: (_req, res) => {
+          void (async () => {
+            try {
+              let catalog;
+              try{catalog=await ctx.sessionController.modelCatalog();}catch{catalog={groups:[],failures:[{message:'宿主模型目录暂不可用，仍列出已保存的通用 API 连接'}]};}
+              jsonResponse(res, 200, {
+                default: catalog.default,
+                current: effectiveModel(),
+                groups: mergeConnectionModelGroups(catalog.groups??[],serviceConnections?.snapshot().profiles||[]).map((group) => ({
+                  id: group.id,
+                  name: group.name,
+                  models: (group.models ?? []).map((model) => ({
+                    id: model.id,
+                    name: model.name,
+                    efforts: model.efforts??(model.reasoning?.efforts ?? []).map((effort) => effort.id),
+                    defaultEffort: model.defaultEffort??model.reasoning?.defaultEffort ?? null,
+                  })),
+                })),
+                failures: catalog.failures ?? [],
+              });
+            } catch (error) {
+              jsonResponse(res, 500, { error: String(error?.message ?? error) });
+            }
+          })();
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/ai/persona',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 8192) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const description = String(request.description ?? '').trim();
+                if (description === '') throw new Error('先写一句你想要的人设');
+                const answer = await askModel(PERSONA_SYSTEM, description);
+                const cleaned = answer.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+                const match = cleaned.match(/\{[\s\S]*\}/);
+                if (match === null) throw new Error(`模型没有返回 JSON：${cleaned.slice(0, 120)}`);
+                const persona = JSON.parse(match[0]);
+                if (typeof persona.name !== 'string' || typeof persona.prompt !== 'string') throw new Error('返回的人设缺少 name/prompt');
+                const preset = 'whale';
+                log(`ai persona generated: ${persona.name} (${preset})`);
+                jsonResponse(res, 200, { ok: true, persona: { name: persona.name, preset, prompt: persona.prompt } });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/clientlog',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 8192) req.destroy();
+          });
+          req.on('end', () => {
+            try {
+              const payload = JSON.parse(body === '' ? '{}' : body);
+              log('panel: ' + String(payload.text ?? '').slice(0, 400));
+            } catch {
+              /* ignore malformed */
+            }
+            jsonResponse(res, 200, { ok: true });
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/thoughts',
+        handler: (_req, res) => {
+          const auto = autonomyState();
+          const config = autonomyConfig();
+          const decisions = (auto.log ?? []).map((item) => ({
+            at: item.at,
+            kind: 'decision',
+            action: item.action,
+            text: item.text ?? '',
+            target: item.target ?? '',
+            reason: item.reason ?? '',
+          }));
+          // 想法页只看「她怎么想的」，不重复聊天记录。
+          const turns = (state.thoughtLog ?? []).map((item) => ({
+            at: item.at,
+            kind: 'thinking',
+            chat: item.chat,
+            text: item.thinking,
+            reply: item.reply,
+          }));
+          const timeline = [...decisions, ...turns].sort((a, b) => b.at - a.at).slice(0, 30);
+          jsonResponse(res, 200, {
+            mood: auto.mood ?? '平静',
+            enabled: config.enabled === true,
+            counts: auto.counts ?? {},
+            caps: config.maxPerDay,
+            timeline,
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/autonomy',
+        handler: (req, res) => {
+          if (req.method !== 'POST') {
+            jsonResponse(res, 200, { config: autonomyConfig(), state: autonomyState() });
+            return;
+          }
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 4096) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const requestBody = JSON.parse(body === '' ? '{}' : body);
+                if (requestBody.action === 'tick') {
+                  const result = await autonomyTick(true);
+                  jsonResponse(res, 200, { ok: true, result, state: autonomyState() });
+                  return;
+                }
+                if (requestBody.action === 'simulate') {
+                  // 快速验证「一整天她会不会自己动」：按几个时间点各想一次，但都不执行。
+                  const today = new Date().toISOString().slice(0, 10);
+                  const slots = ['09:30', '12:30', '15:30', '18:30', '21:00'];
+                  const results = [];
+                  const budget = { chats: 0, qzone: 0, signature: 0, nickname: 0 };
+                  for (const [index, slot] of slots.entries()) {
+                    try {
+                      const decision = await autonomyTick(false, {
+                        clock: today + ' ' + slot,
+                        dryRun: true,
+                        freshBudget: true,
+                        fakeIdle: 150 + index * 90,
+                        budget,
+                      });
+                      results.push({ slot, ...decision });
+                    } catch (error) {
+                      results.push({ slot, error: String(error?.message ?? error) });
+                    }
+                  }
+                  jsonResponse(res, 200, { ok: true, results });
+                  return;
+                }
+                if (requestBody.action === 'stop') {
+                  settings.autonomy = { ...autonomyConfig(), enabled: false };
+                  saveSettings();
+                  jsonResponse(res, 200, { ok: true, stopped: true });
+                  return;
+                }
+                jsonResponse(res, 400, { error: 'unsupported action' });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/debug/probe',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 4096) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const requestBody = JSON.parse(body === '' ? '{}' : body);
+                const name = String(requestBody.action ?? '');
+                const allowed = [
+                  'get_login_info',
+                  'get_version_info',
+                  'get_cookies',
+                  'get_csrf_token',
+                  'get_friend_list',
+                  'get_group_list',
+                  'get_status',
+                ];
+                if (!allowed.includes(name)) throw new Error(`只允许探测：${allowed.join(', ')}`);
+                const data = await request(name, requestBody.params ?? {}, 12000);
+                jsonResponse(res, 200, { ok: true, action: name, data });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/stickers/classify',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 4096) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const limit = Math.min(30, Math.max(1, Number(request.limit) || 8));
+                const classified = await classifyStickers(limit, request.force === true);
+                const total = listStickers().length;
+                const grouped = listStickers().filter(
+                  (name) => typeof settings.stickerGroup[name] === 'string' && settings.stickerGroup[name] !== '',
+                ).length;
+                jsonResponse(res, 200, { ok: true, classified, total, grouped, groups: settings.stickerGroups,notes:{...stickerNotes},classification:stickerClassificationStatus() });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/stickers/page',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 8192) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const url = String(request.url ?? '').trim();
+                if (!/^https?:\/\//i.test(url)) throw new Error('给一个 http(s) 链接');
+                const added = await harvestFromPage(url, request.name ?? 'page', Number(request.limit) || 12);
+                jsonResponse(res, 200, { ok: true, added, files: listStickers() });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/stickers/harvest',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 8192) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const queries = Array.isArray(request.queries)
+                  ? request.queries.map(String).filter((item) => item.trim() !== '')
+                  : [String(request.query ?? '可爱 表情包')];
+                if (queries.length === 0) throw new Error('给个关键词');
+                const added = await harvestStickers(queries, request.name ?? queries[0], Number(request.limit) || 12);
+                jsonResponse(res, 200, { ok: true, added, files: listStickers() });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/stickers/notes',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 4096) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const limit = Math.min(20, Math.max(1, Number(request.limit) || 6));
+                const added = await fillStickerNotes(limit);
+                const total = listStickers().length;
+                const described = listStickers().filter((name) => typeof stickerNotes[name] === 'string' && stickerNotes[name] !== '').length;
+                jsonResponse(res, 200, { ok: true, added, total, described, notes: stickerNotes });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/stickers/visual',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 12 * 1024 * 1024) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const data = String(request.data ?? '');
+                if (data === '') throw new Error('需要一张图');
+                const bytes = Buffer.from(data.replace(/^data:[^,]+,/, ''), 'base64');
+                if (bytes.length === 0) throw new Error('图片是空的');
+                const mediaType = sniffImage(new Uint8Array(bytes.subarray(0, 16)));
+                if (mediaType === null) throw new Error('只支持 PNG / JPEG / GIF / WebP');
+                const result = await searchStickersByImage(
+                  { type: 'image', data: bytes.toString('base64'), mediaType, name: 'upload' },
+                  Math.min(6, Math.max(1, Number(request.limit) || 4)),
+                );
+                jsonResponse(res, 200, { ok: true, ...result, files: listStickers() });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(() =>
+      webServer.register({
+        kind: 'exact',
+        path: '/im-bridge/ai/stickers',
+        handler: (req, res) => {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk;
+            if (body.length > 4096) req.destroy();
+          });
+          req.on('end', () => {
+            void (async () => {
+              try {
+                const request = JSON.parse(body === '' ? '{}' : body);
+                const query = String(request.query ?? '').trim();
+                if (query === '') throw new Error('先写搜索关键词');
+                const added = await searchStickers(query, 4);
+                if (added.length === 0) throw new Error('没找到能用的图片（可能都被防盗链拦了）');
+                log(`ai sticker search "${query}" added ${added.length}`);
+                jsonResponse(res, 200, { ok: true, added, files: listStickers() });
+              } catch (error) {
+                jsonResponse(res, 500, { error: String(error?.message ?? error) });
+              }
+            })();
+          });
+        },
+      }),
+    );
+    ctx.effect(()=>webServer.register({kind:'exact',path:'/im-bridge/websites/read',handler:(req,res)=>{
+      if(req.method!=='POST'){jsonResponse(res,405,{error:'请使用 POST'});return;}
+      let body='';req.on('data',chunk=>{body+=chunk;if(body.length>8192)req.destroy();});
+      req.on('end',()=>{void(async()=>{try{const input=JSON.parse(body||'{}'),key=panelOperationKey(input.contextKey||''),meta=learningMeta(key);if(!recordsAllowed(key))throw Error('请先选择白名单内的对话');if(settings.media.link===false)throw Error('网页链接读取已关闭');const pages=input.url?[await websiteReader.read(input.url,meta,{signal:AbortSignal.timeout(30000)})]:await websiteReader.collect(meta,{manual:true,query:'',signal:AbortSignal.timeout(45000)});jsonResponse(res,200,{ok:true,read:pages.filter(p=>['read','metadata'].includes(p.status)).length,attempted:pages.length,records:websiteReader.snapshot(meta).records});}catch(error){jsonResponse(res,400,{error:String(error.message||error).slice(0,220)});}})();});
+    }}));
