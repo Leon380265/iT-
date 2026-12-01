@@ -18,6 +18,7 @@ Node：v22.23.2；TypeScript：5.9.2
 | tsc m3 | `tsc.cmd -p tsconfig-m3.json` | exit 0，无输出 | `evidence/r2.4/TSC_M3.txt` |
 | tsc tests | `tsc.cmd -p tsconfig-tests.json` | exit 0，无输出 | `evidence/r2.4/TSC_TESTS.txt` |
 | R2.3 反证 | R2.4 测试 + R2.3 源码，隔离目录 | exit 1，首个 R2.4 用例失败 | `evidence/r2.4/R2.3_SOURCE_WITH_R24_TESTS.txt` |
+| GitHub 上传与 Raw 回读 | 独立目录上传后逐文件回读 | 60/60 OK，0 mismatch，0 error | `REMOTE_READBACK_R2.4.csv`；本地回执 `DELIVERY_RECEIPT_R2.4.md` |
 
 退出码汇总：`evidence/r2.4/EXIT_CODES.txt`。
 

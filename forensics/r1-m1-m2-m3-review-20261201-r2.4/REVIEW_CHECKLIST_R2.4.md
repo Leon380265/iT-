@@ -64,6 +64,8 @@
 - [ ] D6 真实审计磁盘满/权限拒绝/阻塞未复现。
 - [ ] D7 所有 `setAuthorization` 永久失败时，外部持久化文件最后一行不保证为 `partial_failure`。
 - [ ] D8 新增 `authorization/audit_failure` 事件尚未登记到 M3 公开 schema。
+- [x] D9 GitHub 独立目录已上传；最终树无临时 workflow。
+- [x] D10 上传后逐文件 Raw 回读 60/60 OK，0 mismatch，0 error。
 
 ## 结论
 
