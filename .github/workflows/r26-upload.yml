@@ -1,0 +1,29 @@
+name: r26-upload
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download and replace R2.6 package
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/N7BUnFJJix" -o /tmp/r26.zip
+          rm -rf forensics/r1-m1-m2-m3-review-20261201-r2.6
+          mkdir -p forensics/r1-m1-m2-m3-review-20261201-r2.6
+          unzip -o /tmp/r26.zip -d forensics/r1-m1-m2-m3-review-20261201-r2.6
+      - name: Commit package
+        run: |
+          git config user.name "r26-upload-bot"
+          git config user.email "r26-upload-bot@users.noreply.github.com"
+          git add -A -- forensics/r1-m1-m2-m3-review-20261201-r2.6
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "R2.6 minimal fixes: safe error formatting + sourceVerifier/install fail-closed"
+          git push origin HEAD:main
