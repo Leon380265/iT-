@@ -1,0 +1,82 @@
+===== remote-compare.mjs =====
+diff --git a/p0-tls-fix-backup-20261130/remote-compare.mjs "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/remote-compare.mjs"
+index 2ac3679..1cfc55b 100644
+--- a/p0-tls-fix-backup-20261130/remote-compare.mjs
++++ "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/remote-compare.mjs"
+@@ -1,7 +1,10 @@
+ import fs from 'node:fs';
+ import https from 'node:https';
+ 
+-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
++if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
++  console.error('TLS_PREFLIGHT_FAIL: NODE_TLS_REJECT_UNAUTHORIZED=0 is forbidden');
++  process.exit(1);
++}
+ const ROOT = 'D:\\iT\\p0-review-supplement-20261130';
+ const token = process.env.GH_TOKEN || '';
+ if (!token) { console.log('NO_TOKEN'); process.exit(1); }
+
+===== verify.mjs =====
+diff --git a/p0-tls-fix-backup-20261130/verify.mjs "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/verify.mjs"
+index f65b0e9..c5286c8 100644
+--- a/p0-tls-fix-backup-20261130/verify.mjs
++++ "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/verify.mjs"
+@@ -3,8 +3,15 @@ import path from 'node:path';
+ import https from 'node:https';
+ import crypto from 'node:crypto';
+ 
+-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
++if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
++  console.error('TLS_PREFLIGHT_FAIL: NODE_TLS_REJECT_UNAUTHORIZED=0 is forbidden');
++  process.exit(1);
++}
+ const token = process.env.GH_TOKEN || '';
++if (!token) {
++  console.error('NO_TOKEN');
++  process.exit(1);
++}
+ const repo = 'Leon380265/iT-';
+ const branch = 'main';
+ const ROOT = 'D:\\iT\\p0-review-supplement-20261130';
+
+===== upload.mjs =====
+diff --git a/p0-tls-fix-backup-20261130/upload.mjs "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/upload.mjs"
+index f24f811..9327b93 100644
+--- a/p0-tls-fix-backup-20261130/upload.mjs
++++ "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/upload.mjs"
+@@ -3,7 +3,10 @@ import path from 'node:path';
+ import https from 'node:https';
+ import crypto from 'node:crypto';
+ 
+-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
++if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
++  console.error('TLS_PREFLIGHT_FAIL: NODE_TLS_REJECT_UNAUTHORIZED=0 is forbidden');
++  process.exit(1);
++}
+ const token = process.env.GH_TOKEN || '';
+ if (!token) { console.log('NO_TOKEN'); process.exit(1); }
+ const repo = 'Leon380265/iT-';
+
+===== upload-final.mjs =====
+diff --git a/p0-tls-fix-backup-20261130/upload-final.mjs "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/upload-final.mjs"
+index 6bd7721..49dbc76 100644
+--- a/p0-tls-fix-backup-20261130/upload-final.mjs
++++ "b/p0-review-supplement-20261130/99_\345\267\245\345\205\267\344\270\216\346\234\272\350\257\273/upload-final.mjs"
+@@ -1,8 +1,15 @@
+ import fs from 'node:fs';
+ import https from 'node:https';
+ import crypto from 'node:crypto';
+-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
++if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
++  console.error('TLS_PREFLIGHT_FAIL: NODE_TLS_REJECT_UNAUTHORIZED=0 is forbidden');
++  process.exit(1);
++}
+ const token = process.env.GH_TOKEN || '';
++if (!token) {
++  console.error('NO_TOKEN');
++  process.exit(1);
++}
+ const repo = 'Leon380265/iT-', branch = 'main';
+ const ROOT = 'D:\\iT\\p0-review-supplement-20261130';
+ const files = [
+

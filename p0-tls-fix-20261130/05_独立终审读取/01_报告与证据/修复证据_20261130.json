@@ -1,0 +1,117 @@
+{
+  "task": "P0 TLS 第一轮最小安全修复",
+  "generatedAt": "2026-11-30T14:16:03Z",
+  "node_version": "v22.23.2",
+  "files": [
+    {
+      "name": "remote-compare.mjs",
+      "source_path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\remote-compare.mjs",
+      "backup_path": "D:\\iT\\p0-tls-fix-backup-20261130\\remote-compare.mjs",
+      "backup_bytes": 2621,
+      "backup_sha256": "78D4ADE952B43FBCACFA2C41CC7E96331D0CA80B7C4ACF8C2ED60AD51D1FF602",
+      "new_bytes": 2734,
+      "new_lines": 52,
+      "new_md5": "EB64B5E8B789023ABF3A0A02B86EBE05",
+      "new_sha256": "26A4862ACC944FEF0DB4CAA56D2B35FD2772EA3F29A1B60CDF9FD4E786390DD7",
+      "old_bytes": 2621,
+      "old_lines": 49,
+      "old_md5": "72BB8B93C468715FC3B7A65B6BA3C3C7",
+      "utf8_bom": false,
+      "eol": "LF",
+      "scope_restore_equal": true
+    },
+    {
+      "name": "verify.mjs",
+      "source_path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\verify.mjs",
+      "backup_path": "D:\\iT\\p0-tls-fix-backup-20261130\\verify.mjs",
+      "backup_bytes": 5375,
+      "backup_sha256": "C72B7AE89B379B200EB71F811DCBC2D45F66A86DF33AC3949C41E5AC47C93AD7",
+      "new_bytes": 5552,
+      "new_lines": 88,
+      "new_md5": "4C2AF42368D346863786214196549020",
+      "new_sha256": "D43A6B09192983B5FB502DB6E5CA1AC970BA3B5702B038745CFF1CEB0A5DEECC",
+      "old_bytes": 5375,
+      "old_lines": 81,
+      "old_md5": "4D993A4E086D52B976BFAE717962F71B",
+      "utf8_bom": false,
+      "eol": "LF",
+      "scope_restore_equal": true
+    },
+    {
+      "name": "upload.mjs",
+      "source_path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\upload.mjs",
+      "backup_path": "D:\\iT\\p0-tls-fix-backup-20261130\\upload.mjs",
+      "backup_bytes": 6144,
+      "backup_sha256": "B116FEE2BF2093993AE396AD802F063E847089E609C36A615E64D0AFD76C48DB",
+      "new_bytes": 6257,
+      "new_lines": 98,
+      "new_md5": "F16796D06B435DB3F5409123316C7C02",
+      "new_sha256": "B6EC4B5E1313D817D51C0456D76168FC77F2332110FC36F8A357269A1AF4F248",
+      "old_bytes": 6144,
+      "old_lines": 95,
+      "old_md5": "F64AD6E4EF02B24FA26D3678DD334FF2",
+      "utf8_bom": false,
+      "eol": "LF",
+      "scope_restore_equal": true
+    },
+    {
+      "name": "upload-final.mjs",
+      "source_path": "D:\\iT\\p0-review-supplement-20261130\\99_工具与机读\\upload-final.mjs",
+      "backup_path": "D:\\iT\\p0-tls-fix-backup-20261130\\upload-final.mjs",
+      "backup_bytes": 2416,
+      "backup_sha256": "6414530529C479ECCA6DADE99BF322B8948D6B4A271B1FBEF1FD60789E04B177",
+      "new_bytes": 2593,
+      "new_lines": 44,
+      "new_md5": "0F9340B0F44272B55038C0CC20026F38",
+      "new_sha256": "0C1AF25F0C1CBBC87D3C29BE3024C8AC34A49E0FAFF7E636CF2D4C8D519C0EC1",
+      "old_bytes": 2416,
+      "old_lines": 37,
+      "old_md5": "2C4BE9F159D96DF1AD7D05E59E575C85",
+      "utf8_bom": false,
+      "eol": "LF",
+      "scope_restore_equal": true
+    }
+  ],
+  "backup_byte_equal": true,
+  "diff": {
+    "path": "D:\\iT\\p0-tls-fix-20261130\\TLS最小修复_diff_20261130.patch",
+    "bytes": 3580,
+    "md5": "442B8EC63F5016F18D1AB7C8F73EB13C",
+    "sha256": "AA6ED048D12343C53A812DA3364DE7837DA09FD4C4CCAC9C0EEA0D36DD7619B0"
+  },
+  "node_check": {
+    "remote_compare": 0,
+    "verify": 0,
+    "upload": 0,
+    "upload_final": 0
+  },
+  "tls_preflight_test": {
+    "remote_compare": "PASS",
+    "verify": "PASS",
+    "upload": "PASS",
+    "upload_final": "PASS"
+  },
+  "token_empty_test": {
+    "verify": "PASS",
+    "upload_final": "PASS"
+  },
+  "static_scan": {
+    "tls_reject_assignment": 0,
+    "rejectUnauthorized": 0,
+    "NODE_OPTIONS": 0,
+    "globalAgent": 0,
+    "tls_connect": 0,
+    "checkServerIdentity": 0,
+    "secureProtocol": 0,
+    "custom_ca": 0
+  },
+  "forbidden": {
+    "script_executed": false,
+    "github_api_called": false,
+    "github_raw_called": false,
+    "real_upload": false,
+    "github_upload": false,
+    "deployed": false,
+    "production_modified": false
+  }
+}
