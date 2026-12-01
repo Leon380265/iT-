@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "records": 9,
+  "auditPath": "D:\\iT\\r1-stage3-candidates-20261201\\evidence\\m3-offline-audit.jsonl"
+}
+exit=0
