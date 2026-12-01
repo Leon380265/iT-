@@ -1,0 +1,28 @@
+R2.4 regression proof: R2.3 source + R2.4 tests
+
+Purpose
+- Show that the new R2.4 audit-injection tests are not vacuous: they fail against the R2.3 source.
+
+Inputs
+- Source under test: R2.3 actual M1 + R2.3 constants, hash copied from history/r2.3.
+  - m1-test-tool-allowlist.ts SHA256 1368DB0342C92DE1B5224EFD05FACEBCB512A6269C1A1826594DBF06009FEA3D
+  - r1-test-constants.ts SHA256 6DBAEE2D8EF7A0F482AA05B28C83D95AC3151DF2FBF177BAC6DCEDDE8C7CB4F3
+- Test file: R2.4 candidates/m1-test-tool-allowlist.test.ts.
+- Isolated directory: D:\iT\r24-r23-regression-proof (not part of the delivery package).
+
+Command
+- From D:\iT\r24-r23-regression-proof:
+  D:\iT\r1-m1-m2-m3-review-20261201-r2.4\tooling\node_modules\.bin\tsx.cmd src\m1-test-tool-allowlist.test.ts
+
+Result
+- EXITCODE=1.
+- Cases 1..36 (R2.1/R2.2/R2.3) pass.
+- The first R2.4 case fails:
+  r24_dispose_resource_disposing_audit_failure_still_disposes
+- Failure message:
+  AssertionError: dispose failure must be an R1TestHarnessFailure
+- Meaning:
+  In R2.3, `audit.setAuthorization()` throws a raw Error from `disposeResource`
+  before the disposer try/catch. The test observes a raw audit error instead of the
+  harness failure, proving the disposer path is skipped / not normalized.
+- Full stdout/stderr: evidence/r2.4/R2.3_SOURCE_WITH_R24_TESTS.txt.
