@@ -1,0 +1,22 @@
+DSH 安装与关键数据文件 SHA256（2026-12-01 实测）
+说明：本文件是环境/数据侧哈希；交付包的逐文件清单见根目录 hashes.txt。
+
+[DSH 安装]
+app.asar	209083008	C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar	5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69
+runtime.json	598	D:\iT\dsh-home\dsh-runtimes\dsh-primary-runtime\runtime.json	67EB75D68A29871E04E245346351E89224C86D0D0D5298984F9A9DE519C074F6
+
+[产品包版本]
+@deepseek-ai/dsh-desktop-runtime	0.2.2-rc.5
+@deepseek-ai/dsh-tools	0.2.2-rc.5
+@deepseek-ai/dsh-agent	0.2.2-rc.5
+@deepseek-ai/dsh-agent-loop	0.2.2-rc.5
+@deepseek-ai/dsh-system-prompt	0.2.2-rc.5
+@deepseek-ai/dsh-session	0.2.2-rc.5
+@deepseek-ai/dsh-scope	0.2.2-rc.5
+@deepseek-ai/dsh-tool-executor-ptc	0.2.2-rc.5
+@deepseek-ai/dsh-tool-executor-native	0.2.2-rc.5
+
+[关键数据]
+memory-v2.json	95135	D:\iT\digital-life-state\organs\kv\memory-v2.json	6B4DEA6D999A104F14BD9E29879F595CFD777939DFEC6BE174B35DDBCBAEC3E9
+digital-life-core/index.ts	359461	D:\iT\digital-life-core\index.ts	F81AB6346CBDD54FA2B0CBBC174F26FE94BA9EA564F52EA05D45416E916FC64D
+digital-life-core/web-ui/organs/self-made/memory-v2.ts	24726	D:\iT\digital-life-core\web-ui\organs\self-made\memory-v2.ts	F387A66A6BF4711D8880C5E99C6F207FFA0ABC1384996C03032CF2CC4345D470
