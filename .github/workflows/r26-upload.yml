@@ -19,11 +19,15 @@ jobs:
           rm -rf forensics/r1-m1-m2-m3-review-20261201-r2.6
           mkdir -p forensics/r1-m1-m2-m3-review-20261201-r2.6
           unzip -o /tmp/r26.zip -d forensics/r1-m1-m2-m3-review-20261201-r2.6
+      - name: Overlay delivery docs
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/XyjOaUDQ01" -o /tmp/r26docs.zip
+          unzip -o /tmp/r26docs.zip -d forensics/r1-m1-m2-m3-review-20261201-r2.6
       - name: Commit package
         run: |
           git config user.name "r26-upload-bot"
           git config user.email "r26-upload-bot@users.noreply.github.com"
           git add -A -- forensics/r1-m1-m2-m3-review-20261201-r2.6
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -m "R2.6 minimal fixes: safe error formatting + sourceVerifier/install fail-closed"
+          git commit -m "R2.6 delivery receipt and raw readback"
           git push origin HEAD:main
