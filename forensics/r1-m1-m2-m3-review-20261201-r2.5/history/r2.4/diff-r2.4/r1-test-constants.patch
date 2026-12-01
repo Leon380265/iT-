@@ -1,0 +1,34 @@
+warning: in the working copy of 'history/r2.3/r1-test-constants.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'candidates/r1-test-constants.ts', LF will be replaced by CRLF the next time Git touches it
+diff --git a/history/r2.3/r1-test-constants.ts b/candidates/r1-test-constants.ts
+index 34086ab..aedaf2f 100644
+--- a/history/r2.3/r1-test-constants.ts
++++ b/candidates/r1-test-constants.ts
+@@ -5,6 +5,9 @@
+  * Revision 2026-12-02: adds dedicated test-agent profile/id constraints and a
+  * dedicated audit root for M3. These are test-only guards; they do not modify
+  * production profiles or production paths.
++ *
++ * R2.4 adds `R1TestAuditFailure` so M1 can keep audit sink failures separate from
++ * resource disposer failures and from `cleanupErrors` / `rollbackErrors`.
+  */
+ 
+ /** Unique marker used by M2 and M3 to prove the test instruction reached the rendered prompt. */
+@@ -123,6 +126,17 @@ export interface R1TestAgentIdentityEvidence {
+   delegationDepth: number
+ }
+ 
++/**
++ * Non-sensitive evidence about a failed audit write. Audit failures are kept separate
++ * from resource disposer failures so a sink problem can never be misread as a release
++ * result.
++ */
++export interface R1TestAuditFailure {
++  operation: 'setAuthorization' | 'record'
++  phase: string
++  message: string
++}
++
+ /**
+  * The audit sink is supplied by M3. M1/M2 only emit metadata; they never put prompt text,
+  * memory text, QQ ids, chat ids or credentials into these records.
