@@ -10,5 +10,10 @@
     "allowSyntheticDefaultImports": true,
     "lib": ["ES2022"]
   },
-  "files": ["src/r1-test-constants.ts", "src/m1-test-tool-allowlist.ts", "src/m2-test-authorization-prompt.ts"]
+  "files": [
+    "node_modules/@types/node/index.d.ts",
+    "src/r1-test-constants.ts",
+    "src/m1-test-tool-allowlist.ts",
+    "src/m2-test-authorization-prompt.ts"
+  ]
 }

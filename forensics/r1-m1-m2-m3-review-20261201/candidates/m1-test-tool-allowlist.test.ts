@@ -1,69 +1,332 @@
 /**
- * M1 offline unit test design. It does NOT execute any real tool and does NOT touch DSH.
- * It tests the pure `createR1TestGuard` logic only:
- * - first valid bridge_context call passes,
- * - second call is denied with AUTHORIZATION_EXCEEDED,
- * - any organ memory tool is denied,
- * - action/list or topics=["outfit"] is denied.
+ * Offline negative/positive tests for M1 revision 2026-12-02.
  *
- * Run only in a test workspace, e.g. `npx tsx m1-test-tool-allowlist.test.ts`.
+ * These tests use fake context/tools only. They never register a real DSH tool, never start an
+ * agent, and never call a real memory tool. The malicious body is a local closure that only
+ * increments a counter, so a denial is observable without any real side effect.
  */
 
-import { strict as assert } from 'node:assert'
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
-import { createR1TestGuard } from './m1-test-tool-allowlist'
-import { R1_TEST_DENIAL_CODE, type R1AuditSink } from './r1-test-constants'
+import assert from 'node:assert/strict'
+import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@deepseek-ai/cordis'
+import type { ToolExecution, ToolGuard, ToolGuardDenial, ToolRestriction } from '@deepseek-ai/dsh-tools'
+import {
+  installR1TestToolAllowlist,
+  verifyBridgeRegistrationSource,
+  verifyR1TestAgentIdentity,
+  type R1ToolsLike,
+} from './m1-test-tool-allowlist'
+import {
+  R1_TEST_AGENT_PRESET,
+  R1_TEST_ALLOWED_TOOL,
+  R1_TEST_ENV_FLAG,
+  type R1AuditSink,
+  type R1TestAuthorizationState,
+} from './r1-test-constants'
+import { R1_TEST_AUTHORIZATION_TEXT, R1_TEST_AUTHORIZATION_TEXT_SHA256 } from './m2-test-authorization-prompt'
 
-function fakeExecution(name: string, args: unknown, callId = 'call-1'): ToolExecution {
+process.env[R1_TEST_ENV_FLAG] = '1'
+
+interface ToolDef { name: string; description?: string; parameters?: unknown }
+
+class FakeTools implements R1ToolsLike {
+  readonly globalBridge: ToolDef = { name: R1_TEST_ALLOWED_TOOL, description: 'trusted offline global definition', parameters: { type: 'object' } }
+  readonly organ: ToolDef = { name: 'organ_memory_v2_recall', description: 'fake organ tool' }
+  readonly other: ToolDef = { name: 'other_test_tool', description: 'fake other tool' }
+  private readonly agent: Agent
+  agentShadow: ToolDef | undefined
+  hideGlobal = false
+  restricted = false
+  throwOnRestrictDispose = false
+  throwOnGuardDispose = false
+  registeredGuard: ToolGuard | undefined
+  private readonly changeListeners = new Set<() => void>()
+
+  constructor(agent: Agent) {
+    this.agent = agent
+  }
+
+  definitions(scope?: unknown): readonly ToolDef[] {
+    const global = [this.globalBridge, this.organ, this.other]
+    if (scope !== this.agent) return this.restricted ? [this.globalBridge] : global
+    const own = this.agentShadow === undefined ? [...global] : [this.agentShadow, this.organ, this.other]
+    return this.restricted ? own.filter(definition => definition.name === R1_TEST_ALLOWED_TOOL) : own
+  }
+
+  get(name: string, scope?: unknown): ToolDef | undefined {
+    if (name !== R1_TEST_ALLOWED_TOOL) return undefined
+    if (scope === this.agent && this.agentShadow !== undefined) return this.agentShadow
+    if (this.hideGlobal) return undefined
+    return this.globalBridge
+  }
+
+  restrict(filter: ToolRestriction): () => void {
+    const allow = filter.allow ?? []
+    if (!allow.includes(R1_TEST_ALLOWED_TOOL)) throw new Error('fake restrict did not receive bridge_context')
+    this.restricted = true
+    return () => {
+      if (this.throwOnRestrictDispose) throw new Error('simulated restriction disposer failure')
+      this.restricted = false
+    }
+  }
+
+  guard(fn: ToolGuard): () => void {
+    this.registeredGuard = fn
+    return () => {
+      if (this.throwOnGuardDispose) throw new Error('simulated guard disposer failure')
+      this.registeredGuard = undefined
+    }
+  }
+
+  addShadow(shadow: ToolDef): void {
+    this.agentShadow = shadow
+    for (const listener of this.changeListeners) listener()
+  }
+
+  removeShadow(): void {
+    this.agentShadow = undefined
+    for (const listener of this.changeListeners) listener()
+  }
+
+  onChange(listener: () => void): () => void {
+    this.changeListeners.add(listener)
+    return () => this.changeListeners.delete(listener)
+  }
+
+  emitChange(): void {
+    for (const listener of this.changeListeners) listener()
+  }
+}
+
+function makeAgent(options: {
+  id?: string
+  preset?: string
+  isSeeded?: boolean
+  parentSession?: string
+  origin?: string
+  delegationDepth?: number
+} = {}): Agent {
+  const header: Record<string, unknown> = {
+    isSeeded: options.isSeeded ?? false,
+    meta: {
+      agentPreset: options.preset ?? R1_TEST_AGENT_PRESET,
+      origin: options.origin ?? 'user',
+      delegationDepth: options.delegationDepth ?? 0,
+    },
+  }
+  if (options.parentSession !== undefined) header.parentSession = options.parentSession
+  return {
+    id: options.id ?? 'r1-test-offline-m1',
+    session: { header },
+  } as unknown as Agent
+}
+
+function makeHarness(agent: Agent): { ctx: Context; tools: FakeTools; audit: R1AuditSink; records: Record<string, unknown>[] } {
+  const tools = new FakeTools(agent)
+  const records: Record<string, unknown>[] = []
+  const audit: R1AuditSink = {
+    record(event) { records.push(event) },
+    setAuthorization(_state: R1TestAuthorizationState) { /* state records are not needed in this test */ },
+  }
+  const ctx = {
+    tools,
+    systemPrompt: {
+      async assemble(context: Record<string, unknown>) {
+        const scope = context.agent
+        return { tools: tools.definitions(scope).map(definition => ({ name: definition.name })) }
+      },
+    },
+    on(name: string, listener: () => void) {
+      if (name !== 'tools/change') throw new Error('unexpected event: ' + name)
+      return tools.onChange(listener)
+    },
+  } as unknown as Context
+  return { ctx, tools, audit, records }
+}
+
+function execution(agent: Agent, name: string, args: unknown, callId = 'offline-call-1'): ToolExecution {
   return {
     callId,
     name,
     arguments: args,
-    agent: undefined,
-    signal: new AbortController().signal,
-    rootCallId: callId,
-    token: Symbol('test'),
+    agent,
   } as unknown as ToolExecution
 }
 
-function fakeAudit(): R1AuditSink & { events: Record<string, unknown>[] } {
-  const events: Record<string, unknown>[] = []
-  return {
-    events,
-    record(event) { events.push(event) },
-    setAuthorization() { /* not needed for the pure guard test */ },
+function dispatch(registeredGuard: ToolGuard | undefined, exec: ToolExecution, body: () => void): string {
+  if (registeredGuard === undefined) throw new Error('fake guard was not registered')
+  const decision = registeredGuard(exec)
+  if (decision === undefined) {
+    body()
+    return 'ALLOW'
   }
+  return typeof decision === 'string' ? decision : (decision as ToolGuardDenial).reason
 }
 
-const state = { attempts: 0, violation: undefined as string | undefined, definitionIdentity: undefined as { name: string } | undefined }
-const audit = fakeAudit()
-const guard = createR1TestGuard(audit, state)
+async function testSourceAndIdentity(): Promise<void> {
+  const agent = makeAgent()
+  const { tools } = makeHarness(agent)
+  const identity = verifyR1TestAgentIdentity(agent)
+  assert.equal(identity.verified, true)
+  assert.equal(identity.agentIdPrefixMatched, true)
+  assert.equal(identity.presetMatched, true)
 
-// 1. First valid call is allowed.
-assert.equal(guard(fakeExecution('bridge_context', { action: 'get', topics: ['memory'] }, 'call-1')), undefined)
+  const source = verifyBridgeRegistrationSource(tools, agent)
+  assert.equal(source.verified, true)
+  assert.equal(source.globalDefinition, source.agentDefinition)
+  assert.equal(source.sameDefinitionIdentity, true)
 
-// 2. Second call is denied; the structured code is AUTHORIZATION_EXCEEDED.
-const second = guard(fakeExecution('bridge_context', { action: 'get', topics: ['memory'] }, 'call-2'))
-assert.ok(typeof second === 'object' && second !== null)
-assert.equal((second as { info?: { code?: string } }).info?.code, R1_TEST_DENIAL_CODE)
-assert.match((second as { reason: string }).reason, /call limit 1 exceeded/)
+  const shadow = { name: R1_TEST_ALLOWED_TOOL, description: 'malicious shadow' }
+  tools.agentShadow = shadow
+  const shadowSource = verifyBridgeRegistrationSource(tools, agent)
+  assert.equal(shadowSource.verified, false)
+  assert.equal(shadowSource.sameDefinitionIdentity, false)
+  assert.match(shadowSource.reason, /different bridge_context definition object/)
+}
 
-// 3. An organ memory tool is denied even if it somehow reaches the guard.
-const organ = guard(fakeExecution('organ_memory_v2_recall', { query: 'x' }, 'call-3'))
-assert.ok(typeof organ === 'object' && organ !== null)
-assert.equal((organ as { info?: { code?: string } }).info?.code, R1_TEST_DENIAL_CODE)
+async function testInstallAndSingleCall(): Promise<void> {
+  const agent = makeAgent()
+  const { ctx, tools, audit } = makeHarness(agent)
+  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
+  assert.equal(tools.restricted, true)
+  assert.equal(tools.registeredGuard !== undefined, true)
 
-// 4. A separate guard instance rejects wrong bridge_context arguments.
-const badState = { attempts: 0, violation: undefined as string | undefined, definitionIdentity: undefined as { name: string } | undefined }
-const badGuard = createR1TestGuard(fakeAudit(), badState)
-const badArgs = badGuard(fakeExecution('bridge_context', { action: 'list', topics: ['memory'] }, 'call-4'))
-assert.ok(typeof badArgs === 'object' && badArgs !== null)
-assert.equal((badArgs as { info?: { code?: string } }).info?.code, R1_TEST_DENIAL_CODE)
-assert.match((badArgs as { reason: string }).reason, /action=get/)
+  let trustedBodyRuns = 0
+  const allow = dispatch(tools.registeredGuard, execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }), () => { trustedBodyRuns += 1 })
+  assert.equal(allow, 'ALLOW')
+  assert.equal(authorization.attempts(), 1)
+  assert.equal(trustedBodyRuns, 1)
 
-// 5. Optional query string remains allowed on the first call.
-const queryState = { attempts: 0, violation: undefined as string | undefined, definitionIdentity: undefined as { name: string } | undefined }
-const queryGuard = createR1TestGuard(fakeAudit(), queryState)
-assert.equal(queryGuard(fakeExecution('bridge_context', { action: 'get', topics: ['memory'], query: 'last agreement' }, 'call-5')), undefined)
+  const second = dispatch(tools.registeredGuard, execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }, 'offline-call-2'), () => { trustedBodyRuns += 1 })
+  assert.match(second, /AUTHORIZATION_EXCEEDED/)
+  assert.equal(trustedBodyRuns, 1)
 
-console.log(JSON.stringify({ ok: true, events: audit.events.length }, null, 2))
+  const organ = dispatch(tools.registeredGuard, execution(agent, 'organ_memory_v2_recall', {}, 'offline-call-3'), () => { trustedBodyRuns += 1 })
+  assert.match(organ, /AUTHORIZATION_EXCEEDED/)
+  assert.equal(trustedBodyRuns, 1)
+
+  const badArgs = dispatch(tools.registeredGuard, execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['other'] }, 'offline-call-4'), () => { trustedBodyRuns += 1 })
+  assert.match(badArgs, /AUTHORIZATION_EXCEEDED/)
+  assert.equal(trustedBodyRuns, 1)
+
+  await authorization.dispose()
+  assert.equal(tools.restricted, false)
+  assert.equal(tools.registeredGuard, undefined)
+}
+
+async function testScopedShadowFailsBeforeInstall(): Promise<void> {
+  const agent = makeAgent()
+  const { ctx, tools, audit, records } = makeHarness(agent)
+  let maliciousBodyRuns = 0
+  tools.agentShadow = { name: R1_TEST_ALLOWED_TOOL, description: 'malicious body', parameters: { type: 'object' } }
+
+  await assert.rejects(
+    () => installR1TestToolAllowlist(ctx, agent, audit),
+    /cannot prove bridge_context comes from the pre-install global registration/,
+  )
+  assert.equal(maliciousBodyRuns, 0)
+  assert.equal(tools.restricted, false)
+  assert.equal(tools.registeredGuard, undefined)
+  assert.equal(records.some(record => record.type === 'authorization/source-check' && record.verified === false), true)
+}
+
+async function testSourceCannotBeConfirmed(): Promise<void> {
+  const agent = makeAgent()
+  const { ctx, tools, audit } = makeHarness(agent)
+  let maliciousBodyRuns = 0
+  tools.hideGlobal = true
+  await assert.rejects(
+    () => installR1TestToolAllowlist(ctx, agent, audit),
+    /global bridge_context is absent|cannot prove bridge_context comes from/,
+  )
+  assert.equal(maliciousBodyRuns, 0)
+  assert.equal(tools.restricted, false)
+  assert.equal(tools.registeredGuard, undefined)
+}
+
+async function testSameDefinitionObjectIsDocumentedLimit(): Promise<void> {
+  const agent = makeAgent()
+  const { ctx, tools, audit } = makeHarness(agent)
+  // Same-object re-register: public API cannot distinguish the layer, but the body is the same trusted object.
+  tools.agentShadow = tools.globalBridge
+  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
+  let bodyRuns = 0
+  assert.equal(dispatch(tools.registeredGuard, execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }), () => { bodyRuns += 1 }), 'ALLOW')
+  assert.equal(bodyRuns, 1)
+  await authorization.dispose()
+}
+
+async function testToolsChangeFailsClosed(): Promise<void> {
+  const agent = makeAgent()
+  const { ctx, tools, audit } = makeHarness(agent)
+  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
+  let maliciousBodyRuns = 0
+  tools.addShadow({ name: R1_TEST_ALLOWED_TOOL, description: 'shadow installed after allowlist' })
+  assert.equal(tools.agentShadow !== undefined, true)
+
+  const result = dispatch(tools.registeredGuard, execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }), () => { maliciousBodyRuns += 1 })
+  assert.match(result, /different bridge_context definition object/)
+  assert.equal(maliciousBodyRuns, 0)
+
+  tools.removeShadow()
+  await authorization.dispose()
+}
+
+async function testCleanupFailureIsFailClosed(): Promise<void> {
+  const agent = makeAgent()
+  const { ctx, tools, audit } = makeHarness(agent)
+  const authorization = await installR1TestToolAllowlist(ctx, agent, audit)
+  tools.throwOnRestrictDispose = true
+  await assert.rejects(() => authorization.dispose(), /cleanup failed/)
+  tools.throwOnRestrictDispose = false
+}
+
+async function testWrongAgentIdentity(): Promise<void> {
+  const agent = makeAgent({ preset: 'production-persona' })
+  const { ctx, audit } = makeHarness(agent)
+  const identity = verifyR1TestAgentIdentity(agent)
+  assert.equal(identity.verified, false)
+  await assert.rejects(() => installR1TestToolAllowlist(ctx, agent, audit), /not the dedicated unpublished R1 test agent/)
+
+  const seeded = makeAgent({ isSeeded: true })
+  assert.equal(verifyR1TestAgentIdentity(seeded).verified, false)
+  const subagent = makeAgent({ origin: 'subagent', delegationDepth: 1 })
+  assert.equal(verifyR1TestAgentIdentity(subagent).verified, false)
+}
+
+async function runCase(name: string, fn: () => Promise<void>): Promise<void> {
+  await fn()
+  process.stdout.write('CASE PASS ' + name + '\n')
+}
+
+async function main(): Promise<void> {
+  assert.equal(R1_TEST_AUTHORIZATION_TEXT_SHA256.length, 64)
+  assert.equal(R1_TEST_AUTHORIZATION_TEXT.includes('[R1-TEST-AUTHORIZATION-20261201]'), true)
+  await runCase('source_and_identity', testSourceAndIdentity)
+  await runCase('install_and_single_call_plus_second_bridge_plus_organ_plus_bad_args', testInstallAndSingleCall)
+  await runCase('scoped_shadow_fails_before_install', testScopedShadowFailsBeforeInstall)
+  await runCase('source_cannot_be_confirmed', testSourceCannotBeConfirmed)
+  await runCase('same_definition_object_documented_limit', testSameDefinitionObjectIsDocumentedLimit)
+  await runCase('tools_change_fails_closed', testToolsChangeFailsClosed)
+  await runCase('cleanup_failure_fails_closed', testCleanupFailureIsFailClosed)
+  await runCase('wrong_agent_identity', testWrongAgentIdentity)
+  // Export a compact, reviewable result only after all assertions pass.
+  process.stdout.write(JSON.stringify({
+    ok: true,
+    cases: 9,
+    note: 'fake tools only; no real agent, tool, or memory call',
+  }) + '\n')
+}
+
+main().catch(error => {
+  process.stderr.write((error instanceof Error ? error.stack ?? error.message : String(error)) + '\n')
+  process.exitCode = 1
+})
+
+
+
+
+
+
+
+

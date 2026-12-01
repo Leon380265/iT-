@@ -1,44 +1,51 @@
-# R1 M1/M2/M3 审查交付包（2026-12-01）
+# R1 M1/M2/M3 审查交付包（2026-12-01；修订 2026-12-02）
 
-> 这是**可独立审查的候选交付包**，不是已批准生产补丁，不是 R1 测试通过证明。源码是候选，不是生产文件；本轮未启动测试 agent、未执行真实 `bridge_context`/`organ_memory_v2_*` 调用、未重跑 R1、未修改生产源码/配置/prompt/记忆。
+> 可独立审查的候选交付包，不是已批准生产补丁，不是 R1 测试通过证明。  
+> **修订版基线**：旧包 commit `ee1753f5de3b0d70bdd0e8a69457780d7901cdf1`（37 文件）。本轮只改独立候选/测试/文档；未启动测试 agent、未执行真实 `bridge_context`/`organ_memory_v2_*`、未重跑 R1、未修改生产源码/配置/prompt/记忆。新 commit SHA 由交付回执给出；本文件不预写。
+
+## 先看哪里
+
+1. **`REVISION_20261202.md`**：本轮 M1-01 至 M3-07 的逐项修复、测试结果、限制。
+2. **`A2_DSH_TOOL_SOURCE_PROVENANCE.md`**：公开 API 能证明什么、不能证明什么；为什么不使用 private `view()`。
+3. **`UNRESOLVED_20261202.md`**：仍未解决的问题、真实 DSH 未验证项、不能声称的事。
+4. **`REVIEW_CHECKLIST_V2.md`**：逐项接受/不接受清单。
+5. 新版源码：`candidates/` 下七个 TS（含 M2 新测试）。
+6. 新版 diff：`diff-v2/`。
+7. 原始输出：`evidence/v2/`；M3 审计 JSONL 在 `evidence/v2/runtime-audit/`。
+8. 旧版源码对照：`history/v1/`；旧版证据仍在 `evidence/` 与旧 commit。
 
 ## 本包内容
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| `VERIFICATION_STATUS.md` | 编译、API 验证、未验证项、测试结果、风险 | 交付说明 |
-| `PRODUCTION_UNTOUCHED_EVIDENCE.md` | 生产路径、哈希、Git 状态、未执行动作 | 证据 |
-| `SOURCE_MANIFEST.md` | 源码/测试/diff/报告/工具文件分类清单 | 索引 |
-| `A_DSH_RESTRICT_API_EVIDENCE.md` | `tools.restrict` 的真实 API、边界、生效时机、cleanup、绕过入口 | 源码核实 |
-| `B_M1_TEST_ALLOWLIST_CANDIDATE_REVIEW.md` | M1 设计、前置/后置校验、guard、清理、限制 | 候选；typecheck + 纯 guard 测试通过 |
-| `C_M2_TEST_PROMPT_CANDIDATE_REVIEW.md` | M2 section、order、文本、验证 | 候选；typecheck 通过，未跑真实 assembly |
-| `D_M3_TEST_AUDIT_CANDIDATE_REVIEW.md` | M3 事件映射、字段、隐私、fake-event 测试 | 候选；typecheck + fake-event 测试通过 |
-| `E_HIPPOCAMPUS_ISOLATION_EVIDENCE.md` | hippocampus 跨会话隔离调查 | 源码级；未实测 |
-| `M1_M2_M3_INTEGRATION_EXAMPLE.md` | 挂到未发布 test agent setup 的示例与验收顺序 | 示例 |
-| `REVIEW_CHECKLIST.md` | 逐项接受/不接受清单 | 审查用 |
-| `candidates/r1-test-constants.ts` | 测试常量、环境门、审计接口 | 候选源码 |
-| `candidates/m1-test-tool-allowlist.ts` | M1 完整候选 | 候选源码 |
-| `candidates/m2-test-authorization-prompt.ts` | M2 完整候选 | 候选源码 |
-| `candidates/m3-test-session-audit.ts` | M3 完整候选 | 候选源码 |
-| `candidates/m1-test-tool-allowlist.test.ts` | M1 纯 guard 离线测试 | 已运行，exit 0 |
-| `candidates/m3-test-session-audit.test.ts` | M3 fake-event 离线测试（含 orphan result） | 已运行，exit 0 |
-| `diff/*.patch` | 六个候选/测试文件的完整 unified diff | 相对空文件的新增 diff |
-| `evidence/hashes.txt` | 安装包、关键源码、数据文件 SHA256 | 实测 |
-| `evidence/m1-offline-test.txt` | M1 原始测试输出 | exit 0 |
-| `evidence/m3-offline-test.txt` | M3 原始测试输出 | exit 0 |
-| `evidence/m3-offline-audit.jsonl` | M3 fake-event 审计样例（无正文/PII） | 测试产物 |
-| `tooling/tsconfig-m1m2.json`、`tsconfig-m3.json`、`tsconfig-api.json` | 三套类型检查配置 | 工具链 |
-| `tooling/tsc-m1m2-output.txt`、`tsc-m3-output.txt`、`tsc-api-output.txt` | tsc 原始输出 | exit 0 |
-| `tooling/tsc-output.txt` | 合并 tsconfig 的失败记录（`node:` URI 解析） | 反例，不是通过证据 |
-| `verification/api-probe.ts` | 实际 DSH d.ts 的 API 探针 | 编译通过 |
-| `hashes.txt` | 本包全部文件的字节数、行数、MD5、SHA256 | 交付后生成 |
+| `REVISION_20261202.md` | 本轮修订总表、M1/M2/M3 语义、测试结果 | 新版 |
+| `UNRESOLVED_20261202.md` | 未解决问题、真实 DSH 未验证项 | 新版 |
+| `A2_DSH_TOOL_SOURCE_PROVENANCE.md` | 工具注册来源/测试身份的公开 API 证据 | 新版 |
+| `REVIEW_CHECKLIST_V2.md` | 修订版审查清单 | 新版 |
+| `history/v1/*.ts` | 旧版六个源码/测试，逐文件哈希与旧包一致 | 旧版保留 |
+| `candidates/r1-test-constants.ts` | 常量、环境门、测试 Agent preset/id、审计 root | 修订版源码 |
+| `candidates/m1-test-tool-allowlist.ts` | M1 global/agent definition 同对象校验、身份约束、guard、cleanup | 修订版源码 |
+| `candidates/m2-test-authorization-prompt.ts` | M2 实际 `system/message` 完整文本/位置/hash 校验 | 修订版源码 |
+| `candidates/m3-test-session-audit.ts` | M3 工具表状态、错误分类、调用配对、路径约束、overall 判定 | 修订版源码 |
+| `candidates/m1-test-tool-allowlist.test.ts` | M1 离线 9 例 | 已运行，exit 0 |
+| `candidates/m2-test-authorization-prompt.test.ts` | M2 离线 6 例 | 已运行，exit 0 |
+| `candidates/m3-test-session-audit.test.ts` | M3 离线 11 例 | 已运行，exit 0 |
+| `diff-v2/*.patch` | 修订版相对旧版/新文件的 unified diff | 新版 |
+| `evidence/v2/m1-offline-test.txt` | M1 原始 stdout | exit 0 |
+| `evidence/v2/m2-offline-test.txt` | M2 原始 stdout | exit 0 |
+| `evidence/v2/m3-offline-test.txt` | M3 原始 stdout | exit 0 |
+| `evidence/v2/runtime-audit/*.jsonl` | M3 fake-event 审计原始 JSONL | 测试产物 |
+| `tooling/v2/*` | tsc 原始输出、版本、新版 tsconfig | 新版 |
+| `hashes.txt` | 本包全部文件字节数/行数/MD5/SHA256 | 已生成；见根目录 |
+
+旧版报告 `A_DSH_RESTRICT_API_EVIDENCE.md`、`B/C/D` 仍保留，但 B/C/D 顶部已标注“V1 SUPERSEDED”；以修订版为准。
 
 ## 一句话结论
 
-**M1：方向正确，`restrict` + `guard` + 最终工具表校验是 fail closed；源码已通过实际 DSH d.ts 类型检查，纯 guard 测试通过，但未在真实 test profile 加载。**
-**M2：能把授权文本作为最后一个非空 section 注入；源码已通过类型检查，未执行真实 assembly，未验证模型服从。**
-**M3：能记录 prompt 摘要、工具表、调用、结果、拒绝和 `memorySource`，不写正文；fake-event 含 orphan result 测试通过，未接真实 session。**
-**E：hippocampus 是进程级全局共享，不是按会话隔离；结论为源码级，未做真实跨会话实验。**
+**M1：** 公开 API 下，安装前要求 global/agent view 返回同一个 `bridge_context` definition，保存 global sentinel，安装后/`tools/change`/每次 guard/cleanup 复核；不同对象 fail closed。测试 Agent 需专用 preset + `r1-test-` id + 非 fork/非 subagent。  
+**M2：** 安装后与最终 `system/message` 都校验 marker 次数、完整文本、尾部位置、全文 SHA256；不一致 fail closed。  
+**M3：** 区分工具表缺失/空表；纳入 `data.error`；按调用次数统计 organ；拒绝空/重复 callId；显式 pending/orphan/malformed；分离 `authorizationActiveAtBridgeCall` 与 `testAuthorizationVerified`；审计路径限定测试 root。  
+**边界：** 离线 fake 测试通过不等于真实 DSH 测试通过；same-object scoped re-register 公开 API 无法区分；详见 `UNRESOLVED_20261202.md`。
 
 ## 本包不是什么
 
@@ -50,9 +57,7 @@
 
 ## 审查顺序建议
 
-1. 先看 `VERIFICATION_STATUS.md` 的“已验证/未验证”边界，不把 typecheck 当成运行通过。
-2. 再看 `A_DSH_RESTRICT_API_EVIDENCE.md`，确认 `restrict` 只过滤继承 global 工具，agent-scope 自注册工具与 PTC `run_code` 仍是边界。
-3. 逐行看 `candidates/m1-test-tool-allowlist.ts`、`m2-test-authorization-prompt.ts`、`m3-test-session-audit.ts`。
-4. 用 `diff/*.patch` 对源码做独立复核；diff 是相对 `/dev/null` 的新文件，不是对生产文件的修改。
-5. 看 `evidence/m1-offline-test.txt`、`evidence/m3-offline-test.txt`、`evidence/m3-offline-audit.jsonl`。
-6. 最后看 `PRODUCTION_UNTOUCHED_EVIDENCE.md`；若接受，再由审查方明确批准是否在未发布 test agent 上做 dry-run。
+1. `REVISION_20261202.md` → 2. `A2_DSH_TOOL_SOURCE_PROVENANCE.md` → 3. `UNRESOLVED_20261202.md`。
+2. 逐行看 `candidates/m1/m2/m3`，再用 `diff-v2/` 对照 `history/v1/`。
+3. 看 `evidence/v2/*` 与 `tooling/v2/*`；不要把 typecheck/离线测试当成真实运行。
+4. 最后看生产未改动证据；若接受，再由龙娘明确批准是否在未发布 test agent 上做 dry-run。

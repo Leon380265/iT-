@@ -1,17 +1,23 @@
 /**
  * M2 candidate: test-session-only authorization instruction.
  *
- * This section is registered on the unpublished test agent's `agentCtx.systemPrompt`, so it is
- * scoped to that agent/session. It does not touch the deployment profile, the production persona,
- * or any global prompt section.
+ * Revision 2026-12-02 adds complete validation of the *actual* final `system/message`
+ * text, not just the assembly captured during installation:
+ * - marker count, full authorization text presence, and suffix/last-section position;
+ * - a byte-level hash of the installation-time rendered prompt, compared with the
+ *   observed `system/message` text;
+ * - first-mismatch index and observed length/hash for review.
  *
- * Placement is deliberately after DEPLOYMENT_PERSONA_SUFFIX (10200). That makes the marker the
- * final non-empty section in the rendered prompt, which is the position M3 verifies from the actual
- * `system/message` event. The prompt is only a behavioral instruction; M1 remains the boundary.
+ * The section is registered on the unpublished test agent's `agentCtx.systemPrompt`, so it is
+ * scoped to that agent/session. It does not touch the deployment profile, the production persona,
+ * or any global prompt section. Placement is after DEPLOYMENT_PERSONA_SUFFIX (10200), making the
+ * authorization the final non-empty section. The prompt is only a behavioral instruction; M1
+ * remains the boundary.
  */
 
+import { createHash } from 'node:crypto'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Context } from 'cordis'
+import type { Context } from '@deepseek-ai/cordis'
 import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
 import {
   R1_TEST_AUTHORIZATION_MARKER,
@@ -39,9 +45,10 @@ export const R1_TEST_AUTHORIZATION_TEXT = [
   'This prompt is a behavioral instruction, not a security boundary. The actual boundary is enforced by the test-only runtime allowlist and guard (M1).',
 ].join('\n')
 
-export interface R1TestPrompt {
-  dispose(): void
-  verify(): Promise<R1TestPromptVerification>
+export const R1_TEST_AUTHORIZATION_TEXT_SHA256 = sha256(R1_TEST_AUTHORIZATION_TEXT)
+
+function sha256(value: string): string {
+  return createHash('sha256').update(value, 'utf8').digest('hex')
 }
 
 export interface R1TestPromptVerification {
@@ -49,6 +56,34 @@ export interface R1TestPromptVerification {
   sectionCount: number
   lastSection: string
   markerIndex: number
+  markerCount: number
+  fullTextPresent: boolean
+  endsWithAuthorizationText: boolean
+  expectedTextSha256: string
+  renderedSha256: string
+  renderedLength: number
+}
+
+export interface R1TestObservedPromptAnalysis {
+  markerCount: number
+  markerIndex: number
+  fullTextPresent: boolean
+  endsWithAuthorizationText: boolean
+  expectedTextSha256: string
+  observedTextSha256: string
+  observedTextLength: number
+  suffixSha256: string
+  firstMismatchIndex: number
+  matchesInstallationRenderedSha256: boolean
+}
+
+export interface R1TestPrompt {
+  readonly expectedRenderedSha256: string
+  readonly expectedRenderedLength: number
+  readonly expectedAuthorizationTextSha256: string
+  dispose(): void
+  verify(): Promise<R1TestPromptVerification>
+  verifyObservedSystemMessage(observedText: string): R1TestObservedPromptAnalysis
 }
 
 interface R1PromptSection {
@@ -63,6 +98,63 @@ interface R1SystemPromptLike {
   assemble(context: Record<string, unknown>): Promise<{
     sections: readonly { name: string; text: string }[]
   }>
+}
+
+function countOccurrences(haystack: string, needle: string): number {
+  if (needle.length === 0) return 0
+  let count = 0
+  let index = 0
+  while (true) {
+    const found = haystack.indexOf(needle, index)
+    if (found < 0) return count
+    count += 1
+    index = found + needle.length
+  }
+}
+
+function firstMismatch(expected: string, actualTail: string): number {
+  const length = Math.min(expected.length, actualTail.length)
+  for (let index = 0; index < length; index += 1) {
+    if (expected[index] !== actualTail[index]) return index
+  }
+  return expected.length === actualTail.length ? -1 : length
+}
+
+/**
+ * Pure comparison helper, reused by M2 and M3. It never returns prompt text, only hashes,
+ * counts, booleans and a mismatch index.
+ */
+export function analyzeR1TestAuthorizationPrompt(observedText: string): R1TestObservedPromptAnalysis {
+  const trimmed = observedText.trimEnd()
+  const markerCount = countOccurrences(observedText, MARKER)
+  const markerIndex = observedText.indexOf(MARKER)
+  const fullTextPresent = observedText.includes(R1_TEST_AUTHORIZATION_TEXT)
+  const endsWithAuthorizationText = trimmed.endsWith(R1_TEST_AUTHORIZATION_TEXT)
+  const actualTail = trimmed.slice(-R1_TEST_AUTHORIZATION_TEXT.length)
+  return {
+    markerCount,
+    markerIndex,
+    fullTextPresent,
+    endsWithAuthorizationText,
+    expectedTextSha256: R1_TEST_AUTHORIZATION_TEXT_SHA256,
+    observedTextSha256: sha256(observedText),
+    observedTextLength: observedText.length,
+    suffixSha256: sha256(actualTail),
+    firstMismatchIndex: endsWithAuthorizationText ? -1 : firstMismatch(R1_TEST_AUTHORIZATION_TEXT, actualTail),
+    matchesInstallationRenderedSha256: false,
+  }
+}
+
+function assertAnalysis(analysis: R1TestObservedPromptAnalysis, context: string): void {
+  if (analysis.markerCount !== 1) {
+    throw new Error('R1 M2 ' + context + ' failed: authorization marker appears ' + String(analysis.markerCount) + ' times instead of once')
+  }
+  if (!analysis.fullTextPresent) {
+    throw new Error('R1 M2 ' + context + ' failed: the complete authorization text is absent')
+  }
+  if (!analysis.endsWithAuthorizationText) {
+    throw new Error('R1 M2 ' + context + ' failed: the authorization text is not the final suffix; firstMismatchIndex=' + String(analysis.firstMismatchIndex))
+  }
 }
 
 /**
@@ -83,6 +175,8 @@ export async function installR1TestAuthorizationPrompt(
 
   let disposeSection: (() => void) | undefined
   let disposed = false
+  let installationRenderedSha256 = ''
+  let installationRenderedLength = 0
   const dispose = (): void => {
     if (disposed) return
     disposed = true
@@ -95,7 +189,7 @@ export async function installR1TestAuthorizationPrompt(
     const nonEmpty = assembly.sections.filter(section => section.text.length > 0)
     const sectionIndex = nonEmpty.findIndex(section => section.name === SECTION)
     const lastSection = nonEmpty.at(-1)?.name ?? ''
-    const markerIndex = rendered.indexOf(MARKER)
+    const analysis = analyzeR1TestAuthorizationPrompt(rendered)
 
     if (sectionIndex < 0) {
       throw new Error('R1 M2 verification failed: the test authorization section is absent from the assembled prompt')
@@ -103,19 +197,26 @@ export async function installR1TestAuthorizationPrompt(
     if (lastSection !== SECTION) {
       throw new Error('R1 M2 verification failed: the test authorization section is not the last non-empty prompt section; last=' + lastSection)
     }
-    if (markerIndex < 0) {
-      throw new Error('R1 M2 verification failed: the authorization marker is absent from the rendered prompt')
-    }
-    const markerCount = rendered.split(MARKER).length - 1
-    if (markerCount !== 1) {
-      throw new Error('R1 M2 verification failed: the authorization marker appears ' + String(markerCount) + ' times instead of once')
+    assertAnalysis(analysis, 'assembly verification')
+
+    if (installationRenderedSha256 === '') {
+      installationRenderedSha256 = analysis.observedTextSha256
+      installationRenderedLength = analysis.observedTextLength
+    } else if (analysis.observedTextSha256 !== installationRenderedSha256) {
+      throw new Error('R1 M2 verification failed: the assembled prompt changed after installation')
     }
 
     return {
       sectionIndex,
       sectionCount: nonEmpty.length,
       lastSection,
-      markerIndex,
+      markerIndex: analysis.markerIndex,
+      markerCount: analysis.markerCount,
+      fullTextPresent: analysis.fullTextPresent,
+      endsWithAuthorizationText: analysis.endsWithAuthorizationText,
+      expectedTextSha256: analysis.expectedTextSha256,
+      renderedSha256: analysis.observedTextSha256,
+      renderedLength: analysis.observedTextLength,
     }
   }
 
@@ -137,10 +238,19 @@ export async function installR1TestAuthorizationPrompt(
       sectionCount: verification.sectionCount,
       lastSection: verification.lastSection,
       markerIndex: verification.markerIndex,
-      promptTextLength: R1_TEST_AUTHORIZATION_TEXT.length,
+      markerCount: verification.markerCount,
+      fullTextPresent: verification.fullTextPresent,
+      endsWithAuthorizationText: verification.endsWithAuthorizationText,
+      expectedTextSha256: verification.expectedTextSha256,
+      renderedSha256: verification.renderedSha256,
+      renderedLength: verification.renderedLength,
+      authorizationTextLength: R1_TEST_AUTHORIZATION_TEXT.length,
     })
 
     return {
+      expectedRenderedSha256: installationRenderedSha256,
+      expectedRenderedLength: installationRenderedLength,
+      expectedAuthorizationTextSha256: R1_TEST_AUTHORIZATION_TEXT_SHA256,
       dispose,
       verify: async () => {
         const current = await verify()
@@ -153,8 +263,35 @@ export async function installR1TestAuthorizationPrompt(
           sectionCount: current.sectionCount,
           lastSection: current.lastSection,
           markerIndex: current.markerIndex,
+          markerCount: current.markerCount,
+          fullTextPresent: current.fullTextPresent,
+          endsWithAuthorizationText: current.endsWithAuthorizationText,
+          renderedSha256: current.renderedSha256,
+          renderedLength: current.renderedLength,
         })
         return current
+      },
+      verifyObservedSystemMessage: (observedText: string): R1TestObservedPromptAnalysis => {
+        const analysis = analyzeR1TestAuthorizationPrompt(observedText)
+        analysis.matchesInstallationRenderedSha256 = analysis.observedTextSha256 === installationRenderedSha256
+        audit.record({
+          type: 'prompt/observed_system_message',
+          markerCount: analysis.markerCount,
+          markerIndex: analysis.markerIndex,
+          fullTextPresent: analysis.fullTextPresent,
+          endsWithAuthorizationText: analysis.endsWithAuthorizationText,
+          expectedTextSha256: analysis.expectedTextSha256,
+          observedTextSha256: analysis.observedTextSha256,
+          observedTextLength: analysis.observedTextLength,
+          suffixSha256: analysis.suffixSha256,
+          firstMismatchIndex: analysis.firstMismatchIndex,
+          matchesInstallationRenderedSha256: analysis.matchesInstallationRenderedSha256,
+        })
+        assertAnalysis(analysis, 'observed system/message verification')
+        if (!analysis.matchesInstallationRenderedSha256) {
+          throw new Error('R1 M2 observed system/message verification failed: the final prompt differs from the installation assembly; observedSha256=' + analysis.observedTextSha256)
+        }
+        return analysis
       },
     }
   } catch (error) {
@@ -163,3 +300,4 @@ export async function installR1TestAuthorizationPrompt(
     throw error
   }
 }
+

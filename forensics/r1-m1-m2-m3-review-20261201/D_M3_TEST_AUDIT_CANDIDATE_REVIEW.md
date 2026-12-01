@@ -1,5 +1,7 @@
-# D：M3 测试审计候选审查
+# D：M3 测试审计候选审查（V1，已过时）
 
+> **V1 REVIEW — SUPERSEDED 2026-12-02.** 本文件描述的是旧版 M3（缺失/空工具表同形、`event.data.error` 漏判、organ 调用计数错误、空 callId 共用 Map key、`authorizationEffective` 误读、审计路径任意）。请以 `REVISION_20261202.md` 和新版 `candidates/m3-test-session-audit.ts` 为准。旧版源码/证据保留在 commit `ee1753f5de3b0d70bdd0e8a69457780d7901cdf1` 与 `history/v1/`。
+>
 > 文件：`candidates/m3-test-session-audit.ts`、`candidates/r1-test-constants.ts`。  
 > 状态：**候选代码，仅独立审查材料**；未写生产审计，未接入真实 harness；已用 TypeScript 5.9.2 对 npm DSH 0.2.2-rc.5 的 d.ts 做类型检查通过。审计文件路径由测试调用方提供，必须在测试专用目录下。
 
@@ -134,3 +136,4 @@ M3 的字段选择符合 R1 需要的“证据可复核、隐私最小化”：�
 1. 在测试 profile 里对 `SessionEvent` 做一次类型核对；
 2. 用 fake events 做离线单测（不调真实工具）；
 3. 接入 M1/M2 后跑一次未发布测试，检查 summary 能否回答“模型看到了什么表、调了什么、被什么拒绝、是否跨到 organ”。
+

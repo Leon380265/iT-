@@ -44,3 +44,7 @@
 ## 5. 限制
 
 “未改动”的证据是写入范围、路径时间戳、文件哈希和 Git 状态；不是对全盘所有文件的实时监控。若其他进程在本轮期间修改了生产文件，本证据不覆盖那种外部变化。当前列出的关键文件哈希与时间戳可复核。
+
+## 6. 修订阶段（2026-12-02）
+
+本轮修订仍只写 `D:\iT\r1-m1-m2-m3-review-20261201` 下的 `candidates/`、`history/v1/`、`diff-v2/`、`evidence/v2/`、`tooling/v2/`、`tooling/src/` 与文档；另在 `D:\iT\r1-m1-m2-m3-review-20261201\tooling-restore/` 临时安装 npm 依赖，依赖不进入交付包。`digital-life-core`、`dsh-im-bridge`、`dsh-home` 未写入、未启动/重启 DSH、未执行真实 `bridge_context`/`organ_memory_v2_*`、未重跑 R1。第 3 节的关键生产文件哈希仍为旧版实测值；本轮未重新读取生产文件，因此不把旧哈希当成“本轮前后实时对比”，只作为基线引用。

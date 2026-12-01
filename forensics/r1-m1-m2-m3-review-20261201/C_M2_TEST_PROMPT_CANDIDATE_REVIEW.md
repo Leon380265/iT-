@@ -1,5 +1,7 @@
-# C：M2 测试专用 prompt 候选审查
+# C：M2 测试专用 prompt 候选审查（V1，已过时）
 
+> **V1 REVIEW — SUPERSEDED 2026-12-02.** 本文件描述的是旧版 M2（只验证安装时 assembly，不验证最终 `system/message` 的完整文本/位置/差异）。请以 `REVISION_20261202.md` 和新版 `candidates/m2-test-authorization-prompt.ts` 为准。旧版源码/证据保留在 commit `ee1753f5de3b0d70bdd0e8a69457780d7901cdf1` 与 `history/v1/`。
+>
 > 文件：`candidates/m2-test-authorization-prompt.ts`、`candidates/r1-test-constants.ts`。  
 > 状态：**候选代码，仅独立审查材料**；未写生产 prompt/profile，未接入真实 harness；TypeScript 5.9.2 对 `@deepseek-ai/*@0.2.2-rc.5` 的 d.ts 做 `--noEmit` 类型检查已通过，未启动真实 test agent。
 
@@ -78,3 +80,4 @@ M2 的文本、位置、安装时机和验证逻辑符合 R1 终审要求：授�
 - 在测试 profile 里打印一次 `assemble` 的 section 索引、marker 索引、最后一个 section 名，确认 `10250` 确实是最后；
 - 再接入 M1，跑“第一次允许、第二次拒绝、organ 拒绝”的测试；
 - 不能因为 prompt 里有“禁止”就认为边界已成立。
+

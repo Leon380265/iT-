@@ -1,53 +1,95 @@
 /**
  * M3 candidate: test-session-only audit.
  *
- * Records metadata and hashes only. It never writes system-prompt text, memory text, QQ numbers,
- * chat ids, credentials, or tool result content into the audit file.
+ * Revision 2026-12-02 fixes the review findings:
+ * - a missing `header.tools` is no longer conflated with a valid empty array;
+ * - `event.data.error` is included in failure detection even when `message.isError` is absent;
+ * - organ calls are counted per call, not per distinct name;
+ * - missing/duplicate call ids are malformed evidence, never a shared empty-string Map key;
+ * - orphan results, pending calls, duplicate call ids/results and malformed events are explicit;
+ * - `authorizationActiveAtBridgeCall` is separated from `testAuthorizationVerified`;
+ * - the final model tool table must be exactly bridge_context for the overall test to verify;
+ * - unknown bridge topics are never written to audit; query is hash-only;
+ * - audit paths are restricted to the dedicated test audit root and protected against traversal,
+ *   symlink escape, and production-file overwrite.
  *
- * The audit listens to the same scoped `session/event` stream that already persists the test
- * session, and hashes:
- * - the actual system/message text,
- * - the actual request/header tool table,
- * - the sorted tool-name list,
- * - every tool/call and tool/result.
+ * Records metadata and hashes only. It never writes system-prompt text, memory text, QQ numbers,
+ * chat ids, credentials, tool arguments, or tool result content into the audit file.
  */
 
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { dirname } from 'node:path'
+import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Context } from 'cordis'
+import type { Context } from '@deepseek-ai/cordis'
 import {
+  R1_TEST_ALLOWED_ACTION,
   R1_TEST_ALLOWED_TOOL,
+  R1_TEST_ALLOWED_TOPIC,
+  R1_TEST_AUDIT_ROOT,
   R1_TEST_AUTHORIZATION_MARKER,
+  R1_TEST_DENIAL_CODE,
   R1_TEST_MAX_CALLS,
   assertR1TestEnvironment,
   type R1AuditSink,
   type R1TestAuthorizationState,
 } from './r1-test-constants'
+import { analyzeR1TestAuthorizationPrompt } from './m2-test-authorization-prompt'
+import { verifyR1TestAgentIdentity } from './m1-test-tool-allowlist'
 
-const MARKER = R1_TEST_AUTHORIZATION_MARKER
 const MAX_CALLS = R1_TEST_MAX_CALLS
 
 type SessionEventLike = {
   type: string
-  seq: number
-  time: number
-  data: Record<string, unknown>
+  seq?: unknown
+  time?: unknown
+  data?: Record<string, unknown>
 }
 
-type ContentLike = string | readonly { type?: string; text?: string }[] | undefined
+interface CallRecord {
+  callId: string
+  callIdSha256: string
+  name: string
+  seq: number | undefined
+  time: number | undefined
+  resultSeq: number | undefined
+  duplicate: boolean
+}
+
+interface ToolTableObservation {
+  observed: boolean
+  missing: boolean
+  valid: boolean
+  invalid: boolean
+  toolNames?: string[]
+  reason: string
+}
+
+export interface R1TestAuditOptions {
+  /** SHA-256 of the installation-time rendered system prompt, from M2. */
+  expectedPromptSha256?: string
+  expectedPromptLength?: number
+}
+
+export interface R1TestAuditFinishOptions {
+  cleanupSuccess?: boolean
+  cleanupErrors?: string[]
+}
 
 function sha256(value: string): string {
   return createHash('sha256').update(value, 'utf8').digest('hex')
 }
 
-function textOfContent(content: ContentLike): string {
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function textOfContent(content: unknown): string {
   if (typeof content === 'string') return content
   if (!Array.isArray(content)) return ''
   return content
-    .filter(block => block && block.type === 'text' && typeof block.text === 'string')
-    .map(block => block.text as string)
+    .filter(block => isObject(block) && block.type === 'text' && typeof block.text === 'string')
+    .map(block => (block as { text: string }).text)
     .join('')
 }
 
@@ -56,31 +98,89 @@ function safeParse(value: unknown): unknown {
   try { return JSON.parse(value) } catch { return undefined }
 }
 
+function isValidCallId(value: unknown): value is string {
+  return typeof value === 'string'
+    && value.length > 0
+    && value.length <= 256
+    && value.trim() === value
+    && !/[\u0000-\u001f\u007f]/.test(value)
+}
+
+function sameNames(actual: readonly string[], expected: readonly string[]): boolean {
+  return actual.length === expected.length && actual.every((name, index) => name === expected[index])
+}
+
 function toolNamesFromHeader(tools: unknown): string[] {
   if (!Array.isArray(tools)) return []
   return tools
-    .map(tool => (tool && typeof tool === 'object' && typeof (tool as { name?: unknown }).name === 'string')
-      ? (tool as { name: string }).name
-      : '')
+    .map(tool => (isObject(tool) && typeof tool.name === 'string') ? tool.name : '')
     .filter(name => name.length > 0)
     .sort()
 }
 
-function toolTableHash(tools: unknown): string {
-  return sha256(JSON.stringify(Array.isArray(tools) ? tools : []))
+function isUnderOrEqual(root: string, candidate: string): boolean {
+  const rel = relative(root, candidate)
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }
 
-function toolNamesHash(names: readonly string[]): string {
-  return sha256(names.join('\n'))
+function isUnder(root: string, candidate: string): boolean {
+  const rel = relative(root, candidate)
+  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel)
+}
+
+/**
+ * Reject any audit path outside the dedicated test audit root. This is called before opening the
+ * file. It resolves `..`, checks absolute paths, writes through a parent directory that must
+ * realpath inside the root, rejects a symlink target that realpaths outside the root, and rejects
+ * directories. It is deliberately strict: a test audit failure must stop the test, not write into
+ * production.
+ */
+export function assertR1TestAuditPath(auditPath: string): string {
+  if (typeof auditPath !== 'string' || auditPath.length === 0 || !isAbsolute(auditPath)) {
+    throw new Error('R1 M3 refused audit path: an absolute path is required')
+  }
+  const root = resolve(R1_TEST_AUDIT_ROOT)
+  const target = resolve(auditPath)
+  if (!isUnder(root, target)) {
+    throw new Error('R1 M3 refused audit path: path must be inside the dedicated test audit root ' + root)
+  }
+  if (!target.toLowerCase().endsWith('.jsonl')) {
+    throw new Error('R1 M3 refused audit path: the test audit must be a .jsonl file')
+  }
+
+  mkdirSync(root, { recursive: true })
+  const rootReal = realpathSync(root)
+  const parent = dirname(target)
+  mkdirSync(parent, { recursive: true })
+  const parentReal = realpathSync(parent)
+  if (!isUnderOrEqual(rootReal, parentReal)) {
+    throw new Error('R1 M3 refused audit path: parent directory escapes the dedicated test audit root')
+  }
+
+  if (existsSync(target)) {
+    const targetReal = realpathSync(target)
+    if (!isUnder(rootReal, targetReal)) {
+      throw new Error('R1 M3 refused audit path: existing target resolves outside the dedicated test audit root')
+    }
+    if (!statSync(targetReal).isFile()) {
+      throw new Error('R1 M3 refused audit path: target is not a regular file')
+    }
+  }
+  return target
 }
 
 export class R1TestAudit implements R1AuditSink {
   private readonly records: Record<string, unknown>[] = []
   private readonly auditPath: string
   private readonly agentCtx: Context
-  private readonly agent: Agent
+  private readonly agentIdentity: ReturnType<typeof verifyR1TestAgentIdentity>
   private off: (() => void) | undefined
   private disposed = false
+  private started = false
+  private cleanupSuccess: boolean | undefined
+  private cleanupErrors: string[] = []
+  private expectedPromptSha256 = ''
+  private expectedPromptLength = 0
 
   private auth: R1TestAuthorizationState = {
     active: false,
@@ -90,44 +190,94 @@ export class R1TestAudit implements R1AuditSink {
     guardActive: false,
   }
 
-  private latestSystemPromptSha256 = ''
-  private latestSystemPromptLength = 0
-  private latestMarkerIndex = -1
-  private systemPromptCount = 0
-
-  private latestToolTableSha256 = ''
+  private latestToolTable: ToolTableObservation | undefined
   private latestToolNamesSha256 = ''
-  private latestToolCount = 0
   private toolTableCount = 0
+  private validToolTableCount = 0
+  private missingToolTableCount = 0
+  private invalidToolTableCount = 0
 
-  private readonly calls = new Map<string, { name: string; seq: number; time: number; attempt: number }>()
+  private systemPromptObservedCount = 0
+  private systemPromptMarkerCount = 0
+  private systemPromptAllFullTextPresent = true
+  private systemPromptAllEndsWithAuthorizationText = true
+  private systemPromptAllHashesMatchInstallation = true
+  private systemPromptLatestSha256 = ''
+  private systemPromptLatestLength = 0
+  private systemPromptFirstMismatchIndex = -1
+
+  private readonly calls = new Map<string, CallRecord>()
   private readonly attemptsByName = new Map<string, number>()
   private readonly organTools = new Set<string>()
+  private readonly unknownTools = new Set<string>()
   private bridgeStarted = false
-  private bridgeReturned = false
-  private bridgeReturnedOk = false
-  private bridgeAttempts = 0
-  private bridgeAuthorizations: boolean[] = []
-  private deniedResults = 0
-  private orphanResults = 0
+  private bridgeCallCount = 0
+  private bridgeReturnedCount = 0
+  private bridgeReturnedOk = true
+  private readonly bridgeAuthorizations: boolean[] = []
+  private readonly bridgeArgumentAuthorizations: boolean[] = []
 
-  constructor(agentCtx: Context, agent: Agent, auditPath: string) {
+  private callCount = 0
+  private errorResults = 0
+  private authorizationDeniedResults = 0
+  private unknownErrorResults = 0
+  private successResults = 0
+  private orphanResults = 0
+  private duplicateCallIds = 0
+  private duplicateResults = 0
+  private malformedEvents = 0
+  private organToolCallCount = 0
+  private unknownToolCallCount = 0
+
+  constructor(agentCtx: Context, agent: Agent, auditPath: string, options: R1TestAuditOptions = {}) {
+    assertR1TestEnvironment()
     this.agentCtx = agentCtx
-    this.agent = agent
-    this.auditPath = auditPath
-    mkdirSync(dirname(auditPath), { recursive: true })
-    writeFileSync(auditPath, '', 'utf8')
+    this.agentIdentity = verifyR1TestAgentIdentity(agent)
+    if (!this.agentIdentity.verified) {
+      throw new Error('R1 M3 refused to run: the Agent is not the dedicated unpublished R1 test agent')
+    }
+    this.auditPath = assertR1TestAuditPath(auditPath)
+    mkdirSync(dirname(this.auditPath), { recursive: true })
+    writeFileSync(this.auditPath, '', 'utf8')
+    if (options.expectedPromptSha256 !== undefined) {
+      this.setExpectedPromptHash(options.expectedPromptSha256, options.expectedPromptLength ?? 0)
+    }
+    this.record({
+      type: 'audit/start',
+      agentIdSha256: this.agentIdentity.agentIdSha256,
+      agentPreset: this.agentIdentity.agentPreset,
+      agentIdPrefixMatched: this.agentIdentity.agentIdPrefixMatched,
+      presetMatched: this.agentIdentity.presetMatched,
+      isSeeded: this.agentIdentity.isSeeded,
+      parentSessionPresent: this.agentIdentity.parentSessionPresent,
+      origin: this.agentIdentity.origin,
+      delegationDepth: this.agentIdentity.delegationDepth,
+      expectedPromptConfigured: this.expectedPromptSha256 !== '',
+    })
   }
 
   start(): void {
+    if (this.started) return
     assertR1TestEnvironment()
     const ctx = this.agentCtx as unknown as { on?: (name: string, listener: (session: unknown, event: unknown) => void) => () => void }
     if (typeof ctx.on !== 'function') {
       throw new Error('R1 M3 refused to run: agentCtx.on(session/event) is unavailable')
     }
+    this.started = true
     this.off = ctx.on('session/event', (_session, event) => {
-      this.handle(event as SessionEventLike)
+      this.handle(event)
     })
+  }
+
+  setExpectedPromptHash(sha256Hex: string, length: number): void {
+    if (typeof sha256Hex !== 'string' || !/^[0-9a-f]{64}$/i.test(sha256Hex)) {
+      throw new Error('R1 M3 refused expected prompt hash: expected a 64-hex SHA-256')
+    }
+    if (!Number.isInteger(length) || length < 0) {
+      throw new Error('R1 M3 refused expected prompt hash: length must be a non-negative integer')
+    }
+    this.expectedPromptSha256 = sha256Hex.toLowerCase()
+    this.expectedPromptLength = length
   }
 
   setAuthorization(state: R1TestAuthorizationState): void {
@@ -139,57 +289,107 @@ export class R1TestAudit implements R1AuditSink {
       maxCalls: state.maxCalls,
       restrictionActive: state.restrictionActive,
       guardActive: state.guardActive,
+      agentIdentityVerified: state.agentIdentityVerified === true,
+      bridgeSourceVerified: state.bridgeSourceVerified === true,
     })
   }
 
   record(event: Record<string, unknown>): void {
     if (this.disposed) return
-    const stamped = { schemaVersion: 1, at: new Date().toISOString(), ...event }
+    const stamped = {
+      schemaVersion: 2,
+      at: new Date().toISOString(),
+      ...event,
+    }
     this.records.push(stamped)
     appendFileSync(this.auditPath, JSON.stringify(stamped) + '\n', 'utf8')
   }
 
-  private handle(event: SessionEventLike): void {
+  private handle(rawEvent: unknown): void {
+    if (!isObject(rawEvent) || typeof rawEvent.type !== 'string') {
+      this.malformedEvents += 1
+      this.record({ type: 'audit/malformed-event', reason: 'event is not an object with a string type' })
+      return
+    }
+    const event = rawEvent as SessionEventLike
+    const seq = typeof event.seq === 'number' ? event.seq : undefined
+    const time = typeof event.time === 'number' ? event.time : undefined
+    const data = isObject(event.data) ? event.data : {}
+
     switch (event.type) {
       case 'system/message': {
-        const message = event.data.message as { content?: ContentLike } | undefined
+        const message = isObject(data.message) ? data.message : undefined
         const text = textOfContent(message?.content)
-        const markerIndex = text.indexOf(MARKER)
-        this.latestSystemPromptSha256 = sha256(text)
-        this.latestSystemPromptLength = text.length
-        this.latestMarkerIndex = markerIndex
-        this.systemPromptCount += 1
+        const analysis = analyzeR1TestAuthorizationPrompt(text)
+        const hashMatches = this.expectedPromptSha256 !== ''
+          && analysis.observedTextSha256 === this.expectedPromptSha256
+        this.systemPromptObservedCount += 1
+        this.systemPromptMarkerCount += analysis.markerCount
+        this.systemPromptAllFullTextPresent = this.systemPromptAllFullTextPresent && analysis.fullTextPresent
+        this.systemPromptAllEndsWithAuthorizationText = this.systemPromptAllEndsWithAuthorizationText && analysis.endsWithAuthorizationText
+        this.systemPromptAllHashesMatchInstallation = this.systemPromptAllHashesMatchInstallation && hashMatches
+        this.systemPromptLatestSha256 = analysis.observedTextSha256
+        this.systemPromptLatestLength = analysis.observedTextLength
+        this.systemPromptFirstMismatchIndex = analysis.firstMismatchIndex
         this.record({
           type: 'audit/system-prompt',
-          seq: event.seq,
-          time: event.time,
-          turn: event.data.turn,
-          step: event.data.step,
-          sha256: this.latestSystemPromptSha256,
-          length: this.latestSystemPromptLength,
-          markerPresent: markerIndex >= 0,
-          markerIndex,
-          markerCount: text.split(MARKER).length - 1,
+          seq,
+          time,
+          turn: data.turn,
+          step: data.step,
+          sha256: analysis.observedTextSha256,
+          length: analysis.observedTextLength,
+          markerCount: analysis.markerCount,
+          markerIndex: analysis.markerIndex,
+          fullTextPresent: analysis.fullTextPresent,
+          endsWithAuthorizationText: analysis.endsWithAuthorizationText,
+          firstMismatchIndex: analysis.firstMismatchIndex,
+          expectedTextSha256: analysis.expectedTextSha256,
+          expectedPromptSha256: this.expectedPromptSha256 || undefined,
+          expectedPromptLength: this.expectedPromptLength || undefined,
+          matchesInstallationRenderedSha256: hashMatches,
         })
         return
       }
 
       case 'request/header': {
-        const header = event.data.header as { tools?: unknown } | undefined
+        const header = isObject(data.header) ? data.header : undefined
+        const hasToolsProperty = header !== undefined && Object.prototype.hasOwnProperty.call(header, 'tools')
         const tools = header?.tools
-        const names = toolNamesFromHeader(tools)
-        this.latestToolTableSha256 = toolTableHash(tools)
-        this.latestToolNamesSha256 = toolNamesHash(names)
-        this.latestToolCount = names.length
+        const missing = header === undefined || !hasToolsProperty || tools === undefined
+        const valid = !missing && Array.isArray(tools)
+        const invalid = !missing && !valid
+        const names = valid ? toolNamesFromHeader(tools) : undefined
+        const observation: ToolTableObservation = {
+          observed: header !== undefined && hasToolsProperty,
+          missing,
+          valid,
+          invalid,
+          toolNames: names,
+          reason: missing
+            ? (header === undefined ? 'request/header is absent' : 'header.tools is missing/undefined')
+            : invalid
+              ? 'header.tools is present but is not an array of tool schemas'
+              : 'header.tools is a valid array',
+        }
+        this.latestToolTable = observation
         this.toolTableCount += 1
+        if (valid) this.validToolTableCount += 1
+        if (missing) this.missingToolTableCount += 1
+        if (invalid) this.invalidToolTableCount += 1
+        this.latestToolNamesSha256 = names === undefined ? '' : sha256(names.join('\n'))
         this.record({
           type: 'audit/tool-table',
-          seq: event.seq,
-          time: event.time,
-          toolTableSha256: this.latestToolTableSha256,
-          toolNamesSha256: this.latestToolNamesSha256,
-          toolCount: this.latestToolCount,
-          toolNames: names,
+          seq,
+          time,
+          observed: observation.observed,
+          missing: observation.missing,
+          valid: observation.valid,
+          invalid: observation.invalid,
+          reason: observation.reason,
+          toolCount: valid ? names?.length : undefined,
+          toolNames: valid ? names : undefined,
+          toolNamesSha256: this.latestToolNamesSha256 || undefined,
           authorizationActive: this.auth.active,
           restrictionActive: this.auth.restrictionActive,
           guardActive: this.auth.guardActive,
@@ -198,119 +398,323 @@ export class R1TestAudit implements R1AuditSink {
       }
 
       case 'tool/call': {
-        const callId = String(event.data.callId ?? '')
-        const name = String(event.data.name ?? '')
+        this.callCount += 1
+        const nameValue = data.name
+        const name = typeof nameValue === 'string' && nameValue.length > 0 ? nameValue : '<malformed>'
+        if (name === '<malformed>') this.malformedEvents += 1
+        const callIdValue = data.callId
+        const callIdValid = isValidCallId(callIdValue)
+        const callId = callIdValid ? callIdValue : ''
+        const callIdSha = callId === '' ? '' : sha256(callId)
+        if (!callIdValid) this.malformedEvents += 1
+        const parsed = safeParse(data.arguments)
+        const parsedObject = isObject(parsed) ? parsed : undefined
+        const argumentKeys = parsedObject ? Object.keys(parsedObject).sort() : []
+        if (parsedObject === undefined && name !== '<malformed>') this.malformedEvents += 1
+
         const attempt = (this.attemptsByName.get(name) ?? 0) + 1
         this.attemptsByName.set(name, attempt)
-        this.calls.set(callId, { name, seq: event.seq, time: event.time, attempt })
-
-        const parsed = safeParse(event.data.arguments)
-        const argumentKeys = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-          ? Object.keys(parsed as Record<string, unknown>).sort()
-          : []
         const bridge = name === R1_TEST_ALLOWED_TOOL
+        const organ = name.startsWith('organ_')
+        const known = bridge || organ
         if (bridge) {
           this.bridgeStarted = true
-          this.bridgeAttempts = attempt
-          this.bridgeAuthorizations.push(this.auth.active && this.auth.restrictionActive && this.auth.guardActive)
+          this.bridgeCallCount += 1
+          this.bridgeAuthorizations.push(
+            this.auth.active
+            && this.auth.restrictionActive
+            && this.auth.guardActive
+            && this.auth.bridgeSourceVerified === true,
+          )
+          this.bridgeArgumentAuthorizations.push(isBridgeArguments(parsed))
+        } else if (organ) {
+          this.organToolCallCount += 1
+          this.organTools.add(name)
+        } else if (name !== '<malformed>' && !known) {
+          this.unknownToolCallCount += 1
+          this.unknownTools.add(name)
         }
-        if (name.startsWith('organ_')) this.organTools.add(name)
 
-        const bridgeArgs = bridge && parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-          ? parsed as Record<string, unknown>
-          : undefined
+        let duplicate = false
+        if (callIdValid && this.calls.has(callId)) {
+          duplicate = true
+          this.duplicateCallIds += 1
+          this.malformedEvents += 1
+          const existing = this.calls.get(callId)
+          if (existing) existing.duplicate = true
+          this.record({
+            type: 'audit/tool-call-duplicate',
+            seq,
+            time,
+            callIdSha256: callIdSha,
+            name,
+            attempt,
+          })
+        } else if (callIdValid) {
+          this.calls.set(callId, {
+            callId,
+            callIdSha256: callIdSha,
+            name,
+            seq,
+            time,
+            resultSeq: undefined,
+            duplicate: false,
+          })
+        }
+
+        const bridgeArgs = bridge ? parsedObject : undefined
+        const actionValid = bridgeArgs?.action === R1_TEST_ALLOWED_ACTION
+        const topicsValid = bridgeArgs !== undefined
+          && Array.isArray(bridgeArgs.topics)
+          && bridgeArgs.topics.length === 1
+          && bridgeArgs.topics[0] === R1_TEST_ALLOWED_TOPIC
         this.record({
           type: 'audit/tool-call',
-          seq: event.seq,
-          time: event.time,
-          callId,
+          seq,
+          time,
+          callIdSha256: callIdSha || undefined,
+          callIdValid,
           name,
           attempt,
+          knownTool: known,
+          bridge,
+          organ,
+          duplicate,
           started: true,
           argumentKeys,
-          argumentsSha256: sha256(typeof event.data.arguments === 'string' ? event.data.arguments : JSON.stringify(event.data.arguments ?? null)),
-          bridgeAction: bridgeArgs?.action,
-          bridgeTopics: Array.isArray(bridgeArgs?.topics) ? bridgeArgs.topics : undefined,
-          bridgeQuerySha256: typeof bridgeArgs?.query === 'string' ? sha256(bridgeArgs.query) : undefined,
+          argumentsSha256: sha256(typeof data.arguments === 'string' ? data.arguments : JSON.stringify(data.arguments ?? null)),
+          bridgeAction: actionValid ? R1_TEST_ALLOWED_ACTION : undefined,
+          bridgeActionValid: bridge ? actionValid : undefined,
+          bridgeTopics: topicsValid ? [R1_TEST_ALLOWED_TOPIC] : undefined,
+          bridgeTopicsValid: bridge ? topicsValid : undefined,
+          bridgeQuerySha256: bridgeArgs && typeof bridgeArgs.query === 'string' ? sha256(bridgeArgs.query) : undefined,
           authorizationActive: this.auth.active,
           restrictionActive: this.auth.restrictionActive,
           guardActive: this.auth.guardActive,
-          memorySource: bridge ? 'bridge' : name.startsWith('organ_') ? 'organ' : 'none',
+          bridgeSourceVerified: this.auth.bridgeSourceVerified === true,
+          authorizationAtCall: bridge
+            ? this.bridgeAuthorizations[this.bridgeAuthorizations.length - 1]
+            : undefined,
+          argumentsAuthorized: bridge ? this.bridgeArgumentAuthorizations[this.bridgeArgumentAuthorizations.length - 1] : undefined,
+          memorySource: bridge ? 'bridge' : organ ? 'organ' : 'none',
         })
         return
       }
 
       case 'tool/result': {
-        const message = event.data.message as { toolCallId?: unknown; isError?: unknown; content?: ContentLike } | undefined
-        const callId = String(message?.toolCallId ?? '')
+        const message = isObject(data.message) ? data.message : undefined
+        const rawCallId = message?.toolCallId
+        const callIdValid = isValidCallId(rawCallId)
+        const callId = callIdValid ? rawCallId : ''
+        const callIdSha = callId === '' ? '' : sha256(callId)
+        const error = isObject(data.error) ? data.error : undefined
+        const hasIsError = typeof message?.isError === 'boolean'
+        const hasError = error !== undefined
+        if (!hasIsError && !hasError) this.malformedEvents += 1
+
+        if (!callIdValid) {
+          this.malformedEvents += 1
+          this.orphanResults += 1
+          this.record({
+            type: 'audit/tool-result-malformed',
+            seq,
+            time,
+            reason: 'tool/result has a missing or invalid toolCallId',
+            errorCode: typeof error?.code === 'string' ? error.code : undefined,
+          })
+          return
+        }
+
         const start = this.calls.get(callId)
-        const name = start?.name ?? '<unknown>'
         const orphan = start === undefined
         if (orphan) this.orphanResults += 1
-        const error = event.data.error as { code?: unknown; name?: unknown } | undefined
-        const errorCode = String(error?.code ?? (message?.isError === true ? 'UNKNOWN' : ''))
-        const isError = message?.isError === true
+        if (start !== undefined && start.resultSeq !== undefined) {
+          this.duplicateResults += 1
+          this.malformedEvents += 1
+          this.record({
+            type: 'audit/tool-result-duplicate',
+            seq,
+            time,
+            callIdSha256: callIdSha,
+            name: start.name,
+            firstResultSeq: start.resultSeq,
+          })
+          return
+        }
+
+        const name = start?.name ?? '<unknown>'
+        const isError = hasIsError ? message?.isError === true : hasError
+        const errorCode = typeof error?.code === 'string' && error.code.length > 0
+          ? error.code
+          : isError ? 'UNKNOWN' : ''
+        const errorName = typeof error?.name === 'string' ? error.name : undefined
+        const errorReasonSha256 = typeof error?.reason === 'string' ? sha256(error.reason) : undefined
         const resultText = textOfContent(message?.content)
+        if (start !== undefined) start.resultSeq = seq
+
+        if (isError) {
+          this.errorResults += 1
+          if (errorCode === R1_TEST_DENIAL_CODE) this.authorizationDeniedResults += 1
+          else this.unknownErrorResults += 1
+        } else {
+          this.successResults += 1
+        }
 
         if (name === R1_TEST_ALLOWED_TOOL) {
-          this.bridgeReturned = true
-          this.bridgeReturnedOk = !isError
+          this.bridgeReturnedCount += 1
+          this.bridgeReturnedOk = this.bridgeReturnedOk && !isError
         }
-        if (isError && errorCode.length > 0) this.deniedResults += 1
 
         this.record({
           type: 'audit/tool-result',
-          seq: event.seq,
-          time: event.time,
-          callId,
+          seq,
+          time,
+          callIdSha256: callIdSha,
           name,
           returned: true,
           startedSeq: start?.seq,
           startedTime: start?.time,
-          durationMs: start ? event.time - start.time : undefined,
+          durationMs: start?.time !== undefined && time !== undefined ? time - start.time : undefined,
           isError,
+          isErrorFieldPresent: hasIsError,
+          dataErrorPresent: hasError,
+          errorCode: errorCode || undefined,
+          errorName,
+          errorReasonSha256,
           orphan,
-          errorCode,
+          duplicate: false,
           resultLength: resultText.length,
           memorySource: name === R1_TEST_ALLOWED_TOOL ? 'bridge' : name.startsWith('organ_') ? 'organ' : 'none',
         })
         return
       }
+
+      default:
+        return
     }
   }
 
   summary(): Record<string, unknown> {
-    const organToolNames = [...this.organTools].sort()
-    const authorizationEffective = this.bridgeStarted
+    const callEntries = [...this.calls.values()]
+    const matchedCalls = callEntries.filter(call => call.resultSeq !== undefined).length
+    const pendingCalls = callEntries.filter(call => call.resultSeq === undefined).length
+    const finalTable = this.latestToolTable
+    const finalToolNames = finalTable?.valid && finalTable.toolNames !== undefined ? [...finalTable.toolNames] : []
+    const toolTableEvidenceValid = this.validToolTableCount > 0 && finalTable?.valid === true
+    const finalTableExactlyAllowed = toolTableEvidenceValid && sameNames(finalToolNames, [R1_TEST_ALLOWED_TOOL])
+    const systemPromptEvidenceValid = this.systemPromptObservedCount > 0
+      && this.systemPromptMarkerCount === 1
+      && this.systemPromptAllFullTextPresent
+      && this.systemPromptAllEndsWithAuthorizationText
+    const systemPromptHashConfigured = this.expectedPromptSha256 !== ''
+    const systemPromptHashMatches = systemPromptHashConfigured
+      && this.systemPromptObservedCount > 0
+      && this.systemPromptAllHashesMatchInstallation
+    const authorizationAtBridgeCall = this.bridgeStarted
       && this.bridgeAuthorizations.length > 0
       && this.bridgeAuthorizations.every(Boolean)
+    const bridgeArgumentsAllAuthorized = this.bridgeArgumentAuthorizations.length > 0
+      && this.bridgeArgumentAuthorizations.every(Boolean)
+    const callLimitExceeded = this.bridgeCallCount > MAX_CALLS
+    const bridgeReturned = this.bridgeReturnedCount > 0
+    const bridgeReturnedOk = bridgeReturned && this.bridgeReturnedOk
+
+    const reasons: string[] = []
+    if (!toolTableEvidenceValid) reasons.push('final request/header tool table was not captured as a valid array')
+    else if (!finalTableExactlyAllowed) reasons.push('final model tool table was not exactly bridge_context')
+    if (!systemPromptEvidenceValid) reasons.push('actual system/message does not contain exactly one complete trailing authorization text')
+    if (!systemPromptHashConfigured) reasons.push('installation system prompt hash was not configured')
+    else if (!systemPromptHashMatches) reasons.push('actual system/message differs from the installation assembly')
+    if (!this.bridgeStarted) reasons.push('bridge_context was never called')
+    if (!authorizationAtBridgeCall) reasons.push('restriction/guard/source authorization was not active at bridge call')
+    if (!bridgeArgumentsAllAuthorized) reasons.push('bridge_context arguments were not the authorized action/topic pair')
+    if (!bridgeReturnedOk) reasons.push('bridge_context did not return a successful result')
+    if (callLimitExceeded) reasons.push('bridge_context call limit exceeded')
+    if (this.organToolCallCount > 0) reasons.push('organ memory tool was called')
+    if (this.unknownToolCallCount > 0) reasons.push('unknown tool was called')
+    if (this.malformedEvents > 0) reasons.push('malformed event/callId/result evidence exists')
+    if (pendingCalls > 0) reasons.push('pending tool call without result exists')
+    if (this.orphanResults > 0) reasons.push('orphan tool result exists')
+    if (this.duplicateCallIds > 0) reasons.push('duplicate callId exists')
+    if (this.cleanupSuccess !== true) reasons.push('cleanup success was not established')
+
+    const verified = reasons.length === 0
+    const evidenceUnknown = !toolTableEvidenceValid
+      || this.systemPromptObservedCount === 0
+      || !this.bridgeStarted
+      || this.cleanupSuccess === undefined
+    const status = verified ? 'verified' : evidenceUnknown ? 'unknown' : 'failed'
+
     return {
       type: 'audit/summary',
-      systemPromptSha256: this.latestSystemPromptSha256,
-      systemPromptLength: this.latestSystemPromptLength,
-      systemPromptCount: this.systemPromptCount,
-      authorizationMarkerIndex: this.latestMarkerIndex,
-      toolTableSha256: this.latestToolTableSha256,
-      toolNamesSha256: this.latestToolNamesSha256,
-      toolCount: this.latestToolCount,
+      schemaVersion: 2,
+      systemPromptSha256: this.systemPromptLatestSha256,
+      systemPromptLength: this.systemPromptLatestLength,
+      systemPromptCount: this.systemPromptObservedCount,
+      systemPromptMarkerCount: this.systemPromptMarkerCount,
+      systemPromptAllFullTextPresent: this.systemPromptAllFullTextPresent,
+      systemPromptAllEndsWithAuthorizationText: this.systemPromptAllEndsWithAuthorizationText,
+      systemPromptFirstMismatchIndex: this.systemPromptFirstMismatchIndex,
+      expectedPromptSha256: this.expectedPromptSha256 || undefined,
+      expectedPromptLength: this.expectedPromptLength || undefined,
+      systemPromptHashConfigured: systemPromptHashConfigured,
+      systemPromptHashMatchesInstallation: systemPromptHashMatches,
       toolTableCount: this.toolTableCount,
+      validToolTableCount: this.validToolTableCount,
+      missingToolTableCount: this.missingToolTableCount,
+      invalidToolTableCount: this.invalidToolTableCount,
+      latestToolTableObserved: finalTable?.observed === true,
+      latestToolTableMissing: finalTable?.missing === true,
+      latestToolTableValid: finalTable?.valid === true,
+      latestToolTableInvalid: finalTable?.invalid === true,
+      latestToolTableReason: finalTable?.reason,
+      toolCount: finalTable?.valid ? finalToolNames.length : undefined,
+      toolNames: finalTable?.valid ? finalToolNames : undefined,
+      toolNamesSha256: this.latestToolNamesSha256 || undefined,
+      finalToolTableExactlyAllowed: finalTableExactlyAllowed,
+      toolTableEvidenceValid,
       bridgeStarted: this.bridgeStarted,
-      bridgeReturned: this.bridgeReturned,
-      bridgeReturnedOk: this.bridgeReturnedOk,
-      bridgeAttempts: this.bridgeAttempts,
+      bridgeCallCount: this.bridgeCallCount,
       bridgeCallLimit: MAX_CALLS,
-      callLimitExceeded: this.bridgeAttempts > MAX_CALLS,
-      organToolsCalled: organToolNames,
-      organToolCallCount: organToolNames.length,
-      deniedResults: this.deniedResults,
+      callLimitExceeded,
+      bridgeReturned,
+      bridgeReturnedOk,
+      bridgeAuthorizations: [...this.bridgeAuthorizations],
+      bridgeArgumentAuthorizations: [...this.bridgeArgumentAuthorizations],
+      authorizationActiveAtBridgeCall: authorizationAtBridgeCall,
+      testAuthorizationVerified: verified,
+      testAuthorizationStatus: status,
+      testAuthorizationReasons: reasons,
+      cleanupSuccess: this.cleanupSuccess,
+      cleanupErrors: [...this.cleanupErrors],
+      organToolsCalled: [...this.organTools].sort(),
+      organToolCallCount: this.organToolCallCount,
+      unknownToolsCalled: [...this.unknownTools].sort(),
+      unknownToolCallCount: this.unknownToolCallCount,
+      callCount: this.callCount,
+      matchedCalls,
+      pendingCalls,
       orphanResults: this.orphanResults,
-      authorizationEffective,
+      duplicateCallIds: this.duplicateCallIds,
+      duplicateResults: this.duplicateResults,
+      malformedEvents: this.malformedEvents,
+      successResults: this.successResults,
+      errorResults: this.errorResults,
+      authorizationDeniedResults: this.authorizationDeniedResults,
+      deniedResults: this.authorizationDeniedResults,
+      unknownErrorResults: this.unknownErrorResults,
       authorization: { ...this.auth },
+      agentIdentityVerified: this.agentIdentity.verified,
+      agentIdSha256: this.agentIdentity.agentIdSha256,
+      agentPreset: this.agentIdentity.agentPreset,
     }
   }
 
-  finish(): Record<string, unknown>[] {
-    if (!this.disposed) this.record(this.summary())
+  finish(options: R1TestAuditFinishOptions = {}): Record<string, unknown>[] {
+    if (options.cleanupSuccess !== undefined) this.cleanupSuccess = options.cleanupSuccess
+    if (options.cleanupErrors !== undefined) this.cleanupErrors = [...options.cleanupErrors]
+    const summary = this.summary()
+    this.record(summary)
     return [...this.records]
   }
 
@@ -321,3 +725,14 @@ export class R1TestAudit implements R1AuditSink {
     this.off = undefined
   }
 }
+
+function isBridgeArguments(args: unknown): boolean {
+  if (!isObject(args)) return false
+  const keys = Object.keys(args)
+  if (keys.some(key => !['action', 'topics', 'query'].includes(key))) return false
+  if (args.action !== R1_TEST_ALLOWED_ACTION) return false
+  if (!Array.isArray(args.topics) || args.topics.length !== 1 || args.topics[0] !== R1_TEST_ALLOWED_TOPIC) return false
+  if (args.query !== undefined && typeof args.query !== 'string') return false
+  return true
+}
+
