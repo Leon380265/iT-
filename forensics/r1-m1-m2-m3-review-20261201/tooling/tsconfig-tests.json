@@ -17,7 +17,10 @@
     "src/m2-test-authorization-prompt.ts",
     "src/m3-test-session-audit.ts",
     "src/m1-test-tool-allowlist.test.ts",
+    "src/m1-test-identity-is-seeded.test.ts",
     "src/m2-test-authorization-prompt.test.ts",
-    "src/m3-test-session-audit.test.ts"
+    "src/m3-test-session-audit.test.ts",
+    "src/r1-test-harness-lifecycle.ts",
+    "src/r1-test-harness-lifecycle.test.ts"
   ]
 }

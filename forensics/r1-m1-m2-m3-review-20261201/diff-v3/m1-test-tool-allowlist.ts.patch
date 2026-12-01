@@ -1,0 +1,60 @@
+diff --git a/candidates/m1-test-tool-allowlist.ts b/candidates/m1-test-tool-allowlist.ts
+index 1bbf9cd..ad827d0 100644
+--- a/candidates/m1-test-tool-allowlist.ts
++++ b/candidates/m1-test-tool-allowlist.ts
+@@ -87,7 +87,7 @@ interface AgentSessionLike {
+   id?: unknown
+   session?: {
+     header?: {
+-      isSeeded?: boolean
++      isSeeded?: unknown
+       parentSession?: unknown
+       meta?: {
+         agentPreset?: unknown
+@@ -156,10 +156,23 @@ export function verifyR1TestAgentIdentity(agent: Agent): R1TestAgentIdentityEvid
+   const candidate = agent as unknown as AgentSessionLike
+   const id = typeof candidate.id === 'string' ? candidate.id : ''
+   const header = candidate.session?.header
+-  const meta = header?.meta
++  const headerObject = header !== null && typeof header === 'object' ? header : undefined
++  const hasIsSeededField = headerObject !== undefined
++    && Object.prototype.hasOwnProperty.call(headerObject, 'isSeeded')
++  const isSeededRaw = hasIsSeededField
++    ? (headerObject as { isSeeded?: unknown }).isSeeded
++    : undefined
++  const isSeededStatus: R1TestAgentIdentityEvidence['isSeededStatus'] = !headerObject || !hasIsSeededField
++    ? 'missing'
++    : isSeededRaw === false
++      ? 'explicitly_false'
++      : isSeededRaw === true
++        ? 'true'
++        : 'invalid_type'
++  const isSeededExplicitlyFalse = isSeededStatus === 'explicitly_false'
++  const meta = headerObject?.meta
+   const preset = typeof meta?.agentPreset === 'string' ? meta.agentPreset : ''
+-  const isSeeded = header?.isSeeded === true
+-  const parentSessionPresent = header?.parentSession !== undefined
++  const parentSessionPresent = headerObject?.parentSession !== undefined
+   const origin = typeof meta?.origin === 'string' ? meta.origin : ''
+   const delegationDepth = typeof meta?.delegationDepth === 'number' && Number.isFinite(meta.delegationDepth)
+     ? meta.delegationDepth
+@@ -168,7 +181,7 @@ export function verifyR1TestAgentIdentity(agent: Agent): R1TestAgentIdentityEvid
+   const presetMatched = preset === R1_TEST_AGENT_PRESET
+   const verified = agentIdPrefixMatched
+     && presetMatched
+-    && !isSeeded
++    && isSeededExplicitlyFalse
+     && !parentSessionPresent
+     && origin !== 'subagent'
+     && delegationDepth === 0
+@@ -179,7 +192,9 @@ export function verifyR1TestAgentIdentity(agent: Agent): R1TestAgentIdentityEvid
+     agentIdPrefixMatched,
+     agentPreset: preset,
+     presetMatched,
+-    isSeeded,
++    isSeededRaw,
++    isSeededExplicitlyFalse,
++    isSeededStatus,
+     parentSessionPresent,
+     origin,
+     delegationDepth,

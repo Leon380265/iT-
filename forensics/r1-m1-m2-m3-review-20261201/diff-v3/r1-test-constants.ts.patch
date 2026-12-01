@@ -1,0 +1,18 @@
+diff --git a/candidates/r1-test-constants.ts b/candidates/r1-test-constants.ts
+index 24dc4f0..8611a3f 100644
+--- a/candidates/r1-test-constants.ts
++++ b/candidates/r1-test-constants.ts
+@@ -76,7 +76,12 @@ export interface R1TestAgentIdentityEvidence {
+   agentIdPrefixMatched: boolean
+   agentPreset: string
+   presetMatched: boolean
+-  isSeeded: boolean
++  /** Raw `session.header.isSeeded`; undefined means the field was absent. */
++  isSeededRaw: unknown
++  /** True only when the raw field is explicitly the boolean false. */
++  isSeededExplicitlyFalse: boolean
++  /** Audit-friendly classification of the raw field. */
++  isSeededStatus: 'explicitly_false' | 'true' | 'missing' | 'invalid_type'
+   parentSessionPresent: boolean
+   origin: string
+   delegationDepth: number

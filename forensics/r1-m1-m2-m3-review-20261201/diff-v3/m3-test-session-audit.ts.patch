@@ -1,0 +1,149 @@
+diff --git a/candidates/m3-test-session-audit.ts b/candidates/m3-test-session-audit.ts
+index eaf36db..e9a48a8 100644
+--- a/candidates/m3-test-session-audit.ts
++++ b/candidates/m3-test-session-audit.ts
+@@ -84,6 +84,19 @@ function isObject(value: unknown): value is Record<string, unknown> {
+   return value !== null && typeof value === 'object' && !Array.isArray(value)
+ }
+ 
++/**
++ * DSH `tool/result` event error shape (dsh-session types):
++ * `{ name: string; code: string; reason?: string }`.
++ * A plain object with unrelated fields is not a valid error identity.
++ */
++function isValidToolError(value: unknown): value is { name: string; code: string; reason?: string } {
++  if (!isObject(value)) return false
++  if (typeof value.name !== 'string' || value.name.length === 0) return false
++  if (typeof value.code !== 'string' || value.code.length === 0) return false
++  if (value.reason !== undefined && typeof value.reason !== 'string') return false
++  return true
++}
++
+ function textOfContent(content: unknown): string {
+   if (typeof content === 'string') return content
+   if (!Array.isArray(content)) return ''
+@@ -226,6 +239,9 @@ export class R1TestAudit implements R1AuditSink {
+   private duplicateCallIds = 0
+   private duplicateResults = 0
+   private malformedEvents = 0
++  private dataErrorValidResults = 0
++  private dataErrorInvalidResults = 0
++  private errorEvidenceMalformedEvents = 0
+   private organToolCallCount = 0
+   private unknownToolCallCount = 0
+ 
+@@ -248,7 +264,9 @@ export class R1TestAudit implements R1AuditSink {
+       agentPreset: this.agentIdentity.agentPreset,
+       agentIdPrefixMatched: this.agentIdentity.agentIdPrefixMatched,
+       presetMatched: this.agentIdentity.presetMatched,
+-      isSeeded: this.agentIdentity.isSeeded,
++      isSeededRaw: this.agentIdentity.isSeededRaw,
++      isSeededExplicitlyFalse: this.agentIdentity.isSeededExplicitlyFalse,
++      isSeededStatus: this.agentIdentity.isSeededStatus,
+       parentSessionPresent: this.agentIdentity.parentSessionPresent,
+       origin: this.agentIdentity.origin,
+       delegationDepth: this.agentIdentity.delegationDepth,
+@@ -507,10 +525,32 @@ export class R1TestAudit implements R1AuditSink {
+         const callIdValid = isValidCallId(rawCallId)
+         const callId = callIdValid ? rawCallId : ''
+         const callIdSha = callId === '' ? '' : sha256(callId)
+-        const error = isObject(data.error) ? data.error : undefined
+-        const hasIsError = typeof message?.isError === 'boolean'
+-        const hasError = error !== undefined
+-        if (!hasIsError && !hasError) this.malformedEvents += 1
++        const errorRaw = data.error
++        const dataErrorPresent = errorRaw !== undefined
++        const dataErrorValid = isValidToolError(errorRaw)
++        const dataErrorInvalid = dataErrorPresent && !dataErrorValid
++        const isErrorFieldPresent = typeof message?.isError === 'boolean'
++        const isErrorTrue = message?.isError === true
++        const explicitNoError = message?.isError === false && !dataErrorPresent
++        const isError = isErrorTrue || dataErrorValid
++        const errorEvidenceStatus = isErrorTrue
++          ? dataErrorValid ? 'is_error_and_data_error' : 'is_error_only'
++          : dataErrorValid
++            ? 'data_error_only'
++            : explicitNoError
++              ? 'neither_explicit'
++              : dataErrorInvalid
++                ? 'data_error_invalid'
++                : !isErrorFieldPresent
++                  ? 'is_error_missing'
++                  : 'is_error_non_boolean'
++        const errorEvidenceMalformed = !isError && !explicitNoError
++        if (dataErrorValid) this.dataErrorValidResults += 1
++        if (dataErrorInvalid) this.dataErrorInvalidResults += 1
++        if (errorEvidenceMalformed) {
++          this.malformedEvents += 1
++          this.errorEvidenceMalformedEvents += 1
++        }
+ 
+         if (!callIdValid) {
+           this.malformedEvents += 1
+@@ -520,7 +560,7 @@ export class R1TestAudit implements R1AuditSink {
+             seq,
+             time,
+             reason: 'tool/result has a missing or invalid toolCallId',
+-            errorCode: typeof error?.code === 'string' ? error.code : undefined,
++            errorCode: dataErrorValid ? errorRaw.code : undefined,
+           })
+           return
+         }
+@@ -543,12 +583,11 @@ export class R1TestAudit implements R1AuditSink {
+         }
+ 
+         const name = start?.name ?? '<unknown>'
+-        const isError = hasIsError ? message?.isError === true : hasError
+-        const errorCode = typeof error?.code === 'string' && error.code.length > 0
+-          ? error.code
++        const errorCode = dataErrorValid
++          ? errorRaw.code
+           : isError ? 'UNKNOWN' : ''
+-        const errorName = typeof error?.name === 'string' ? error.name : undefined
+-        const errorReasonSha256 = typeof error?.reason === 'string' ? sha256(error.reason) : undefined
++        const errorName = dataErrorValid ? errorRaw.name : undefined
++        const errorReasonSha256 = dataErrorValid && errorRaw.reason !== undefined ? sha256(errorRaw.reason) : undefined
+         const resultText = textOfContent(message?.content)
+         if (start !== undefined) start.resultSeq = seq
+ 
+@@ -556,13 +595,13 @@ export class R1TestAudit implements R1AuditSink {
+           this.errorResults += 1
+           if (errorCode === R1_TEST_DENIAL_CODE) this.authorizationDeniedResults += 1
+           else this.unknownErrorResults += 1
+-        } else {
++        } else if (explicitNoError) {
+           this.successResults += 1
+         }
+ 
+         if (name === R1_TEST_ALLOWED_TOOL) {
+           this.bridgeReturnedCount += 1
+-          this.bridgeReturnedOk = this.bridgeReturnedOk && !isError
++          this.bridgeReturnedOk = this.bridgeReturnedOk && explicitNoError
+         }
+ 
+         this.record({
+@@ -576,8 +615,12 @@ export class R1TestAudit implements R1AuditSink {
+           startedTime: start?.time,
+           durationMs: start?.time !== undefined && time !== undefined ? time - start.time : undefined,
+           isError,
+-          isErrorFieldPresent: hasIsError,
+-          dataErrorPresent: hasError,
++          isErrorFieldPresent,
++          dataErrorPresent,
++          dataErrorValid,
++          dataErrorInvalid,
++          errorEvidenceStatus,
++          errorEvidenceMalformed,
+           errorCode: errorCode || undefined,
+           errorName,
+           errorReasonSha256,
+@@ -700,6 +743,9 @@ export class R1TestAudit implements R1AuditSink {
+       malformedEvents: this.malformedEvents,
+       successResults: this.successResults,
+       errorResults: this.errorResults,
++      dataErrorValidResults: this.dataErrorValidResults,
++      dataErrorInvalidResults: this.dataErrorInvalidResults,
++      errorEvidenceMalformedEvents: this.errorEvidenceMalformedEvents,
+       authorizationDeniedResults: this.authorizationDeniedResults,
+       deniedResults: this.authorizationDeniedResults,
+       unknownErrorResults: this.unknownErrorResults,

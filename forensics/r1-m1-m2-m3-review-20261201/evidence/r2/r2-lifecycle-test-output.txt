@@ -1,0 +1,21 @@
+CLEANUP ORDER normal_success ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS normal_success
+CLEANUP ORDER m1_dispose_failure ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS m1_dispose_failure
+CLEANUP ORDER m2_dispose_failure ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS m2_dispose_failure
+CLEANUP ORDER m1_install_partial_failure ["m1.install","m1.partial.dispose"]
+CASE PASS m1_install_partial_failure
+CLEANUP ORDER m2_install_partial_failure ["m1.install","m2.install","m2.partial.dispose","m1.dispose"]
+CASE PASS m2_install_partial_failure
+CLEANUP ORDER m3_start_failure ["m1.install","m2.install","m3.start","m3.partial.dispose","m2.dispose","m1.dispose"]
+CASE PASS m3_start_failure
+CLEANUP ORDER multiple_cleanup_failures ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS multiple_cleanup_failures
+CLEANUP ORDER summary_before_release ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS summary_before_m3_release
+CLEANUP ORDER m3_release_failure ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS m3_release_failure
+CLEANUP ORDER never_true_before_cleanup ["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]
+CASE PASS never_true_before_cleanup
+{"ok":true,"cases":10,"orders":{"normal_success":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m1_dispose_failure":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m2_dispose_failure":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m1_install_partial_failure":["m1.install","m1.partial.dispose"],"m2_install_partial_failure":["m1.install","m2.install","m2.partial.dispose","m1.dispose"],"m3_start_failure":["m1.install","m2.install","m3.start","m3.partial.dispose","m2.dispose","m1.dispose"],"multiple_cleanup_failures":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"summary_before_release":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"m3_release_failure":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"],"never_true_before_cleanup":["m1.install","m2.install","m3.start","m1.dispose","m2.dispose","m3.finish","m3.dispose"]},"note":"fake M1/M2/M3 lifecycle components only; no real agent, session, tool, or DSH runtime"}

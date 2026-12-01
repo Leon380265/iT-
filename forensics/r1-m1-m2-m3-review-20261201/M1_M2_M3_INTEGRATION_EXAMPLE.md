@@ -57,31 +57,73 @@ export async function installR1TestHarness(
       }
     })
   } catch (error) {
+    const cleanupErrors: string[] = []
     audit.record({ type: 'harness/install_failed', error: String(error) })
-    offSystemMessage?.()
-    await authorization?.dispose().catch(() => undefined)
-    promptSection?.dispose()
-    audit.finish({ cleanupSuccess: false, cleanupErrors: ['install failed'] })
-    audit.dispose()
+    // Reverse install order: M2 first, then M1. Do not stop at the first cleanup error.
+    try {
+      offSystemMessage?.()
+      promptSection?.dispose()
+    } catch (cleanupError) {
+      cleanupErrors.push('m2 cleanup: ' + String(cleanupError))
+    }
+    try {
+      await authorization?.dispose()
+    } catch (cleanupError) {
+      cleanupErrors.push('m1 cleanup: ' + String(cleanupError))
+    }
+    try {
+      audit.finish({ cleanupSuccess: false, cleanupErrors })
+    } catch (summaryError) {
+      cleanupErrors.push('m3 summary: ' + String(summaryError))
+    }
+    try {
+      audit.dispose()
+    } catch (releaseError) {
+      cleanupErrors.push('m3 release: ' + String(releaseError))
+    }
     throw error
   }
 
   return {
     dispose: async () => {
       const cleanupErrors: string[] = []
-      let cleanupSuccess = false
+      // R2 order: M1 dispose -> M2 dispose -> M3 summary -> M3 release.
+      let m1Ok = false
+      try {
+        await authorization!.dispose()
+        m1Ok = true
+      } catch (error) {
+        cleanupErrors.push('m1 dispose: ' + String(error))
+      }
+
+      let m2Ok = false
       try {
         offSystemMessage?.()
-        promptSection?.dispose()
-        await authorization?.dispose()
-        cleanupSuccess = cleanupErrors.length === 0
+        promptSection!.dispose()
+        m2Ok = true
       } catch (error) {
-        cleanupErrors.push(String(error))
-      } finally {
-        // M3 cannot observe M1's disposer; the harness must pass cleanupSuccess explicitly.
-        audit.finish({ cleanupSuccess, cleanupErrors })
-        audit.dispose()
+        cleanupErrors.push('m2 dispose: ' + String(error))
       }
+
+      let summaryOk = false
+      try {
+        // M3 cannot observe M1's disposer; the harness must pass the M1/M2 result explicitly.
+        // M3's own release result is not known yet and is tracked after this call.
+        audit.finish({ cleanupSuccess: m1Ok && m2Ok, cleanupErrors })
+        summaryOk = true
+      } catch (error) {
+        cleanupErrors.push('m3 summary: ' + String(error))
+      }
+
+      let m3ReleaseOk = false
+      try {
+        audit.dispose()
+        m3ReleaseOk = true
+      } catch (error) {
+        cleanupErrors.push('m3 release: ' + String(error))
+      }
+
+      const cleanupSuccess = m1Ok && m2Ok && summaryOk && m3ReleaseOk
       if (!cleanupSuccess) throw new Error('R1 test harness cleanup failed: ' + cleanupErrors.join('; '))
     },
   }
@@ -102,9 +144,11 @@ export async function installR1TestHarness(
 
 ## 当前状态
 
-- M1 离线 9 例通过：`evidence/v2/m1-offline-test.txt`。
-- M2 离线 6 例通过：`evidence/v2/m2-offline-test.txt`。
-- M3 离线 11 例通过：`evidence/v2/m3-offline-test.txt`；审计 JSONL 在 `evidence/v2/runtime-audit/`。
-- M1/M2/M3 均已通过 DSH 0.2.2-rc.5 d.ts 的 TypeScript 5.9.2 类型检查；未在真实 DSH 进程加载。
-- 没有现成 R1 harness 源文件路径；本示例只是挂载点，不是“已改 harness”。
-- 真实未验证项见 `UNRESOLVED_20261202.md`。
+- M1 主测试 9 例通过：`evidence/r2/r2-m1-test-output.txt`。
+- M1 isSeeded 专项 6 例通过：`evidence/r2/r2-m1-identity-is-seeded-output.txt`。
+- M2 6 例通过：`evidence/r2/r2-m2-test-output.txt`。
+- M3 18 例通过：`evidence/r2/r2-m3-test-output.txt`；审计 JSONL 在 `evidence/runtime-audit/`。
+- Lifecycle 10 例通过：`evidence/r2/r2-lifecycle-test-output.txt`。
+- M1/M2/M3/lifecycle 均已通过 DSH 0.2.2-rc.5 d.ts 的 TypeScript 5.9.2 类型检查；未在真实 DSH 进程加载。
+- 没有现成 R1 harness 源文件路径；本示例只是挂载点，`candidates/r1-test-harness-lifecycle.ts` 是候选控制流，不是“已改既有 harness”。
+- 真实未验证项见 `UNRESOLVED_20261202_R2.md`。

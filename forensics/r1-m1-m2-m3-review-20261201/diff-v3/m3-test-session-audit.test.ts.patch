@@ -1,0 +1,141 @@
+diff --git a/candidates/m3-test-session-audit.test.ts b/candidates/m3-test-session-audit.test.ts
+index 7441d2c..4379b0e 100644
+--- a/candidates/m3-test-session-audit.test.ts
++++ b/candidates/m3-test-session-audit.test.ts
+@@ -55,6 +55,23 @@ function toolResult(seq: number, callId: unknown, isError: boolean | undefined,
+   return event('tool/result', { message, error }, seq)
+ }
+ 
++/**
++ * Exact-shape variant for the M3-ERROR matrix. It can omit either field instead of
++ * accidentally supplying `undefined` as a present property.
++ */
++function toolResultObserved(
++  seq: number,
++  callId: unknown,
++  isError: { present: boolean; value: unknown },
++  dataError: { present: boolean; value: unknown },
++): Record<string, unknown> {
++  const message: Record<string, unknown> = { toolCallId: callId, content: [{ type: 'text', text: 'offline result sentinel' }] }
++  if (isError.present) message.isError = isError.value
++  const data: Record<string, unknown> = { message }
++  if (dataError.present) data.error = dataError.value
++  return event('tool/result', data, seq)
++}
++
+ function header(seq: number, tools: unknown): Record<string, unknown> {
+   return event('request/header', { header: tools === undefined ? {} : { tools } }, seq)
+ }
+@@ -177,6 +194,94 @@ async function testDataErrorWithoutIsError(): Promise<void> {
+   assert.equal(summary['testAuthorizationVerified'], false)
+ }
+ 
++async function runErrorMatrixCase(
++  name: string,
++  isError: { present: boolean; value: unknown },
++  dataError: { present: boolean; value: unknown },
++): Promise<Record<string, unknown>> {
++  const { audit, ctx } = makeAudit('error-matrix-' + name)
++  audit.setAuthorization(cleanAuthorization())
++  sendCleanPrefix(ctx)
++  ctx.emit(toolCall(3, name + '-call', R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }))
++  ctx.emit(toolResultObserved(4, name + '-call', isError, dataError))
++  return finish(audit, true)
++}
++
++async function testErrorTrueWithoutDataError(): Promise<void> {
++  const summary = await runErrorMatrixCase('true-no-error', { present: true, value: true }, { present: false, value: undefined })
++  assert.equal(summary['errorResults'], 1)
++  assert.equal(summary['successResults'], 0)
++  assert.equal(summary['dataErrorValidResults'], 0)
++  assert.equal(summary['bridgeReturnedOk'], false)
++}
++
++async function testFalseWithDataError(): Promise<void> {
++  const summary = await runErrorMatrixCase(
++    'false-with-error',
++    { present: true, value: false },
++    { present: true, value: { name: 'OfflineToolError', code: 'OFFLINE_TOOL_ERROR' } },
++  )
++  assert.equal(summary['errorResults'], 1)
++  assert.equal(summary['successResults'], 0)
++  assert.equal(summary['dataErrorValidResults'], 1)
++  assert.equal(summary['bridgeReturnedOk'], false)
++  assert.equal(summary['testAuthorizationVerified'], false)
++}
++
++async function testTrueWithDataError(): Promise<void> {
++  const summary = await runErrorMatrixCase(
++    'true-with-error',
++    { present: true, value: true },
++    { present: true, value: { name: 'OfflineToolError', code: 'OFFLINE_TOOL_ERROR' } },
++  )
++  assert.equal(summary['errorResults'], 1)
++  assert.equal(summary['successResults'], 0)
++  assert.equal(summary['dataErrorValidResults'], 1)
++  assert.equal(summary['bridgeReturnedOk'], false)
++}
++
++async function testFalseWithoutDataError(): Promise<void> {
++  const summary = await runErrorMatrixCase('false-no-error', { present: true, value: false }, { present: false, value: undefined })
++  assert.equal(summary['errorResults'], 0)
++  assert.equal(summary['successResults'], 1)
++  assert.equal(summary['errorEvidenceMalformedEvents'], 0)
++  assert.equal(summary['bridgeReturnedOk'], true)
++  assert.equal(summary['testAuthorizationVerified'], true)
++}
++
++async function testMissingIsErrorWithDataError(): Promise<void> {
++  const summary = await runErrorMatrixCase(
++    'missing-iserror-with-error',
++    { present: false, value: undefined },
++    { present: true, value: { name: 'OfflineToolError', code: 'OFFLINE_TOOL_ERROR' } },
++  )
++  assert.equal(summary['errorResults'], 1)
++  assert.equal(summary['successResults'], 0)
++  assert.equal(summary['dataErrorValidResults'], 1)
++}
++
++async function testBothErrorFieldsMissing(): Promise<void> {
++  const summary = await runErrorMatrixCase('both-missing', { present: false, value: undefined }, { present: false, value: undefined })
++  assert.equal(summary['errorResults'], 0)
++  assert.equal(summary['successResults'], 0)
++  assert.equal((summary['malformedEvents'] as number) > 0, true)
++  assert.equal(summary['errorEvidenceMalformedEvents'], 1)
++  assert.equal(summary['testAuthorizationVerified'], false)
++}
++
++async function testInvalidDataErrorType(): Promise<void> {
++  const summary = await runErrorMatrixCase(
++    'invalid-data-error',
++    { present: true, value: false },
++    { present: true, value: 'not-an-error-object' },
++  )
++  assert.equal(summary['errorResults'], 0)
++  assert.equal(summary['successResults'], 0)
++  assert.equal(summary['dataErrorInvalidResults'], 1)
++  assert.equal((summary['malformedEvents'] as number) > 0, true)
++  assert.equal(summary['testAuthorizationVerified'], false)
++}
++
+ async function testOrganCalledTwice(): Promise<void> {
+   const { audit, ctx } = makeAudit('organ-twice')
+   audit.setAuthorization(cleanAuthorization())
+@@ -279,9 +384,16 @@ async function main(): Promise<void> {
+   await runCase('empty_call_id_does_not_share_map_key', testEmptyCallIdDoesNotShareMapKey)
+   await runCase('pending_and_malformed', testPendingAndMalformed)
+   await runCase('auth_flag_false_at_bridge', testAuthFlagFalseAtBridge)
++  await runCase('error_true_without_data_error', testErrorTrueWithoutDataError)
++  await runCase('error_false_with_data_error', testFalseWithDataError)
++  await runCase('error_true_with_data_error', testTrueWithDataError)
++  await runCase('error_false_without_data_error', testFalseWithoutDataError)
++  await runCase('error_missing_iserror_with_data_error', testMissingIsErrorWithDataError)
++  await runCase('error_both_fields_missing', testBothErrorFieldsMissing)
++  await runCase('error_invalid_data_error_type', testInvalidDataErrorType)
+   process.stdout.write(JSON.stringify({
+     ok: true,
+-    cases: 11,
++    cases: 18,
+     note: 'fake session events only; audit files under dedicated runtime-audit root',
+   }) + '\n')
+ }
