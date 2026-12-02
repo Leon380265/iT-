@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-02T19:33:53.9437857+08:00",
+  "envName": "CHROME_CRASHPAD_PIPE_NAME",
+  "envValue": "\\\\.\\pipe\\crashpad_48152_WBCMIRWODWNTICWY",
+  "ownerProcess": {
+    "pid": 48152,
+    "name": "Doubao.exe",
+    "executablePath": "D:\\wenjian\\Doubao\\app\\Doubao.exe",
+    "parentPid": 46772
+  },
+  "handlerProcess": {
+    "pid": 49056,
+    "name": "Doubao.exe",
+    "executablePath": "D:\\wenjian\\Doubao\\app\\Doubao.exe",
+    "parentPid": 48152,
+    "commandLine": "D:\\wenjian\\Doubao\\app\\Doubao.exe --type=crashpad-handler \"--user-data-dir=C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\" /prefetch:4 --monitor-self-annotation=ptype=crashpad-handler \"--database=C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\Crashpad\" --annotation=plat=Win64 --annotation=prod=Doubao --annotation=ver=147.0.7727.149 --initial-client-data=0x15c,0x160,0x164,0xc8,0x168,0x7ffa79e03648,0x7ffa79e03760,0x7ffa79e03878"
+  }
+}
