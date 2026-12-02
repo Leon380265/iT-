@@ -1,0 +1,2700 @@
+{
+  "generatedAt": "2026-12-02T05:51:23.213Z",
+  "root": "D:/iT/dsh-im-bridge",
+  "batchCutoff": "2026-12-02T05:19:37.332Z",
+  "fileCount": 302,
+  "nulFiles": [],
+  "changedVsBaseline": [
+    "index.js",
+    "soul.js",
+    "importance-index.js",
+    "agent-isolation.js"
+  ],
+  "unchangedVsBaseline": [
+    "handoff-memo.js",
+    "memory-hub.js",
+    "operation-policy.js",
+    "learning-memory.js",
+    "meme-knowledge.js",
+    "package.json",
+    "life-memory.js",
+    "persona-growth.js"
+  ],
+  "compare": [
+    {
+      "file": "index.js",
+      "baseline": "bacfe988631c9ee74b2b4f71efe887e20d8800467f267574a1971c850d6be5e9",
+      "current": "865b23d1dd48bf0acbcedf9decbca242607a113ec569fcd3270e4312d7ab086a",
+      "same": false,
+      "baselineBytes": 976526,
+      "currentBytes": 978578
+    },
+    {
+      "file": "soul.js",
+      "baseline": "54bfa8b5e99476e686faf51b1373f5253b6dd2f298ea73c4fbdfe5b2b9ec9553",
+      "current": "c05cac53b277481832235367256589b3b5bec21abee0071b2901cfc2d35577e1",
+      "same": false,
+      "baselineBytes": 9529,
+      "currentBytes": 9861
+    },
+    {
+      "file": "handoff-memo.js",
+      "baseline": "354b95016c4fb7417bb89a0f13ebfa5cdeec67f7155fa579f7b25e31c8a52484",
+      "current": "354b95016c4fb7417bb89a0f13ebfa5cdeec67f7155fa579f7b25e31c8a52484",
+      "same": true,
+      "baselineBytes": 6862,
+      "currentBytes": 6862
+    },
+    {
+      "file": "importance-index.js",
+      "baseline": "cedd2d0ca300f72cfb0c04358e2e380ca35de7f5452badf2093b18a80caf0653",
+      "current": "1fb9bfcd569ea93bb2963430b182a191a53fb228c505054407c8e2a42f651dbb",
+      "same": false,
+      "baselineBytes": 7797,
+      "currentBytes": 8126
+    },
+    {
+      "file": "memory-hub.js",
+      "baseline": "f194c5d860870958c1429ad038a449f1124dbdc1cf8a7ce7d9bd3ed4cfa06887",
+      "current": "f194c5d860870958c1429ad038a449f1124dbdc1cf8a7ce7d9bd3ed4cfa06887",
+      "same": true,
+      "baselineBytes": 39066,
+      "currentBytes": 39066
+    },
+    {
+      "file": "agent-isolation.js",
+      "baseline": "2bfc636b7994598c067d557946902a62f464afb0d7aa8032b2129c6eb917c46a",
+      "current": "fc7c483597529ab46f9122cd3618813d612579268ae9a4e457d6e8e9f802597e",
+      "same": false,
+      "baselineBytes": 8094,
+      "currentBytes": 8104
+    },
+    {
+      "file": "operation-policy.js",
+      "baseline": "ea1d9a0b93c1ca93783eb58dae9f7f3000aea60671875f0705468b4057d41fe0",
+      "current": "ea1d9a0b93c1ca93783eb58dae9f7f3000aea60671875f0705468b4057d41fe0",
+      "same": true,
+      "baselineBytes": 11868,
+      "currentBytes": 11868
+    },
+    {
+      "file": "learning-memory.js",
+      "baseline": "cdd25492f2df7e44302b035ff7024a79908d9a997b7d4f6a1b902c331bf6940b",
+      "current": "cdd25492f2df7e44302b035ff7024a79908d9a997b7d4f6a1b902c331bf6940b",
+      "same": true,
+      "baselineBytes": 29049,
+      "currentBytes": 29049
+    },
+    {
+      "file": "meme-knowledge.js",
+      "baseline": "8c0f52b2081b05202074c4ff333b9813fc89e454771660657be8df416b834f41",
+      "current": "8c0f52b2081b05202074c4ff333b9813fc89e454771660657be8df416b834f41",
+      "same": true,
+      "baselineBytes": 5327,
+      "currentBytes": 5327
+    },
+    {
+      "file": "package.json",
+      "baseline": "5c119daf70f1c9a07c96f58cbd67c53bcba97e64633d4e8cc8824dc0c8e52eea",
+      "current": "5c119daf70f1c9a07c96f58cbd67c53bcba97e64633d4e8cc8824dc0c8e52eea",
+      "same": true,
+      "baselineBytes": 9666,
+      "currentBytes": 9666
+    },
+    {
+      "file": "life-memory.js",
+      "baseline": "17242e2f5397e49378a9a8947acaf6ce06cf0f1a035925aff82679a200ffdfaa",
+      "current": "17242e2f5397e49378a9a8947acaf6ce06cf0f1a035925aff82679a200ffdfaa",
+      "same": true,
+      "baselineBytes": 55843,
+      "currentBytes": 55843
+    },
+    {
+      "file": "persona-growth.js",
+      "baseline": "8e8623230c1c5a3f3518d0513e97c5c682f7bdb938ca0f121f2fe964ccc7657a",
+      "current": "8e8623230c1c5a3f3518d0513e97c5c682f7bdb938ca0f121f2fe964ccc7657a",
+      "same": true,
+      "baselineBytes": 16338,
+      "currentBytes": 16338
+    }
+  ],
+  "touchedInBatchWindow": [
+    "agent-isolation.js",
+    "expression-learning.js",
+    "importance-index.js",
+    "index.js",
+    "soul.js",
+    "test/soul-distill.test.js"
+  ],
+  "touchedUnexpected": [
+    "test/soul-distill.test.js"
+  ],
+  "indexDiffHunks": [
+    {
+      "from": 962,
+      "to": 991
+    },
+    {
+      "from": 5717,
+      "to": 5746
+    },
+    {
+      "from": 5768,
+      "to": 5807
+    },
+    {
+      "from": 6171,
+      "to": 6200
+    },
+    {
+      "from": 10991,
+      "to": 11021
+    },
+    {
+      "from": 11239,
+      "to": 11272
+    },
+    {
+      "from": 11279,
+      "to": 11309
+    },
+    {
+      "from": 11517,
+      "to": 11546
+    }
+  ],
+  "protectedMarkers": {
+    "watchdogClearing": 6699,
+    "let watchdog": 6699,
+    "mergeMs": 1855
+  },
+  "protectedMarkerOverlaps": [],
+  "protectedModules": [
+    {
+      "file": "bridge-features.js",
+      "sha256": "6daa820bf94513a12ed21a32d61342ded173e312f6a4f21e80519e32d2bafdb7",
+      "bytes": 34739,
+      "inBatchWindow": false
+    },
+    {
+      "file": "delivery-outbox.js",
+      "sha256": "3110376c35162a47a37ebba822e61fe8dc5d364ebaf5f9152dd17f4e461e1150",
+      "bytes": 2486,
+      "inBatchWindow": false
+    },
+    {
+      "file": "delivery-verification.js",
+      "sha256": "d2c377452329ad9cf4f19a34812525a3c39f87bdc7b0c22cb73f8b00e205e44d",
+      "bytes": 12182,
+      "inBatchWindow": false
+    },
+    {
+      "file": "execution-runtime.js",
+      "sha256": "a0a59d9f68420e73d7fa6facbf0a793a9300ff858e18e92d82ef7fcb18197dc2",
+      "bytes": 9971,
+      "inBatchWindow": false
+    },
+    {
+      "file": "group-conversation.js",
+      "sha256": "7322438e75c1ce2c9857c100f1667668327a7b72a2cb1fe39f5104922699dd81",
+      "bytes": 10098,
+      "inBatchWindow": false
+    },
+    {
+      "file": "handoff-memo.js",
+      "sha256": "354b95016c4fb7417bb89a0f13ebfa5cdeec67f7155fa579f7b25e31c8a52484",
+      "bytes": 6862,
+      "inBatchWindow": false
+    },
+    {
+      "file": "learning-memory.js",
+      "sha256": "cdd25492f2df7e44302b035ff7024a79908d9a997b7d4f6a1b902c331bf6940b",
+      "bytes": 29049,
+      "inBatchWindow": false
+    },
+    {
+      "file": "life-permissions.js",
+      "sha256": "b8a3755019a49e6dc4595b911054f88b9f6c96abb9c7f6c357a2709af7964711",
+      "bytes": 8485,
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-model-server.mjs",
+      "sha256": "210e586406df9c8dd58c79fc1bf3693822bc47c2f84aedbb7fbd1a607061ac1f",
+      "bytes": 83837,
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-transport.js",
+      "sha256": "2e7dc4c384706938d19b4ed11d8c735fc7abef125076af23c96db55f2d5fba47",
+      "bytes": 4566,
+      "inBatchWindow": false
+    },
+    {
+      "file": "memory-hub.js",
+      "sha256": "f194c5d860870958c1429ad038a449f1124dbdc1cf8a7ce7d9bd3ed4cfa06887",
+      "bytes": 39066,
+      "inBatchWindow": false
+    },
+    {
+      "file": "mobile-napcat.js",
+      "sha256": "d54525ff4f2a55abea2fed9c42d52d37e24bcc98c3a0eadd6686172b55e78b29",
+      "bytes": 3898,
+      "inBatchWindow": false
+    },
+    {
+      "file": "napcat-login-client.js",
+      "sha256": "19eb9ba9d7e654a02a7a9573cd7b887678bcb5aa3d6528431b4e27268a676929",
+      "bytes": 10072,
+      "inBatchWindow": false
+    },
+    {
+      "file": "nonpayment-policy.js",
+      "sha256": "d2f7a7feb5778afdf70d4c3632234cce8248f4c21e8a2448f1f4c34e9022ad0d",
+      "bytes": 2609,
+      "inBatchWindow": false
+    },
+    {
+      "file": "qq-reliability.js",
+      "sha256": "668cf4cf685076d2b48eeec043e4222034c9b04cdd539987b4a457093aa7ae91",
+      "bytes": 4605,
+      "inBatchWindow": false
+    },
+    {
+      "file": "sync-union.js",
+      "sha256": "0e7aea62a674c8e432d522ffdf25f11422f20e7c268f4717f4b88f9ed1c88256",
+      "bytes": 12027,
+      "inBatchWindow": false
+    },
+    {
+      "file": "website-mcp-http.js",
+      "sha256": "547fb9fcbe3c49f79defbcfcb92e32295f25f5987afec91d3a181f07398e6615",
+      "bytes": 3207,
+      "inBatchWindow": false
+    },
+    {
+      "file": "workflow-inspector.js",
+      "sha256": "d88b688cef35d07545f8fd9dc801497113614775cdf6d7cd5389ab537892e306",
+      "bytes": 16504,
+      "inBatchWindow": false
+    }
+  ],
+  "rows": [
+    {
+      "file": "agent-capabilities.js",
+      "bytes": 35363,
+      "sha256": "de04ac2687e5025ebe0a6fa61a91bd258014a66de5b9b5adcea44a633b841312",
+      "nul": false,
+      "mtime": "2026-11-30T02:02:08.866Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "agent-isolation.js",
+      "bytes": 8104,
+      "sha256": "fc7c483597529ab46f9122cd3618813d612579268ae9a4e457d6e8e9f802597e",
+      "nul": false,
+      "mtime": "2026-12-02T05:34:01.345Z",
+      "inBatchWindow": true
+    },
+    {
+      "file": "agent-workspace.js",
+      "bytes": 2894,
+      "sha256": "18b270d1999b628696a93eed5f9ab5c8485130ffc9c8ec703ebcb4f139cd31a4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "api-initiative.js",
+      "bytes": 4413,
+      "sha256": "8fe5c54066769a2fc1604379f25b5599abdb5521766ba288546f7ba2dc77a9dc",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "audio-analysis.js",
+      "bytes": 2590,
+      "sha256": "6bd539985c613476e2417428b55ce612d6f68ec3f9b4a1e5ea2a0d19813450bf",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "backup_manifest_20261122.md5",
+      "bytes": 1315,
+      "sha256": "70015ce4b4f1cc1015e7bfce9aed92efcb6c293eb4224c6966faab911e63f21f",
+      "nul": false,
+      "mtime": "2026-11-22T00:16:02.262Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "bilibili-login.js",
+      "bytes": 3567,
+      "sha256": "01f9647e3dbab296b16943ff0ac8cb1090f0bf558339cfa9c49a45231a0be484",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "bilibili-service.js",
+      "bytes": 32459,
+      "sha256": "41cc5780bccda505625384333d816b00e2d51de6a54e2088bc6eddf81e31520e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "bilibili-tool.js",
+      "bytes": 1983,
+      "sha256": "a0b5cbbeee3213243b4fe8cfdd059773775e449a4f98c08880005f663221fbb4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "bilibili-video-link.js",
+      "bytes": 1275,
+      "sha256": "86f9edfead820d94d03f2087ec9d6a2063919a460e8231a4ace558847c0a3e61",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "bridge-features.js",
+      "bytes": 34739,
+      "sha256": "6daa820bf94513a12ed21a32d61342ded173e312f6a4f21e80519e32d2bafdb7",
+      "nul": false,
+      "mtime": "2026-12-02T03:07:33.445Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "bridge-issues.js",
+      "bytes": 1727,
+      "sha256": "84de365340c9bd70c5550de4270e8856d63059031af34cd28e605fa751f91096",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "browser-controller.js",
+      "bytes": 20317,
+      "sha256": "7371b8f32f124872da601fd8a0a4cc89bbc44db1f1641f0bf8b11082d794bbd3",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "browser-video.js",
+      "bytes": 3902,
+      "sha256": "9ca75d8c5133ef373fd494aeb52212a335ddd3ed24abcfc942f3d40e884723e4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "calendar-history.js",
+      "bytes": 3781,
+      "sha256": "27275f0ae44acee072e56f667a0d23855ddd1f34d26b61c692bd7b29c725ce21",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "CHANGELOG.md",
+      "bytes": 10577,
+      "sha256": "2a1056082f3fa8320d68afc549ef33fbbd36087f82992504bb0b6462f2b30422",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "chat-bubbles.js",
+      "bytes": 3234,
+      "sha256": "23d8396dca7eea466707b0a9d295d796d36bd951bce604e21bc0d876000f4754",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "client.js",
+      "bytes": 5068,
+      "sha256": "05c13d106b432a28854f276e39d6eebb3e78f422b59a2b41ebd88f4ad2dffa74",
+      "nul": false,
+      "mtime": "2026-11-14T04:24:42.154Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "comfyui-client.js",
+      "bytes": 11823,
+      "sha256": "11be23bab26f9a4819bf80294f526bdc44c16195f1155bfb66e6ee9edae193cc",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "comfyui-runtime.js",
+      "bytes": 32117,
+      "sha256": "62be87d48cf997672f44515289db33f1479452040bffac7968beb6c375033f4b",
+      "nul": false,
+      "mtime": "2026-11-21T10:11:41.750Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "companion-core.js",
+      "bytes": 1507,
+      "sha256": "d5e347bb664f995cbacbc8ec056640cd576655c9c1bb3a129ba97264c6d61273",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "companion-insight.js",
+      "bytes": 1641,
+      "sha256": "71a71a317dd9f0ab6f1d994a7d48471a8871e00d3fc50e1f184d64057b1bf722",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "companion-mood.js",
+      "bytes": 5055,
+      "sha256": "5bc51b7af0f033c748dc5dfff83770a5c017f4e922cb7f660c8db5743a6c7a6d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "console.html",
+      "bytes": 615903,
+      "sha256": "ea10bdf243b4fba75c8c563f95ce625bf5887b993d4ff4dfbf949032887a6126",
+      "nul": false,
+      "mtime": "2026-11-12T15:13:36.191Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "console.html.original",
+      "bytes": 615875,
+      "sha256": "d0916ea46bae17197d8d6b06985860c2b0600463fb18f2e2b150265d775d3c79",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "contact-policy.js",
+      "bytes": 4416,
+      "sha256": "e11921bf16554d91655355b18f026b421f8056f1dc29409ac6da906568edb877",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "context-demand.js",
+      "bytes": 6339,
+      "sha256": "55623d516d76f53fa8a2128711025fe94a4622ab9940e3c41c88596d7bae3a24",
+      "nul": false,
+      "mtime": "2026-12-02T02:43:55.265Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "conversation-care.js",
+      "bytes": 10593,
+      "sha256": "4408281399e57e54dbb0da167317c3fd723292b522245b07ff6f877daea5405f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "cordis.patch.yml",
+      "bytes": 233,
+      "sha256": "56288110401b7272a5c23a1ee503612975232f254027fdc6b3414fb9cfa052ae",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "daily-journal.js",
+      "bytes": 3969,
+      "sha256": "9fbbaa0a527e9516ce652d5499ff5aa14a8c0cbd9ebe5b98cdebb600aad1b189",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "delivery-outbox.js",
+      "bytes": 2486,
+      "sha256": "3110376c35162a47a37ebba822e61fe8dc5d364ebaf5f9152dd17f4e461e1150",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "delivery-verification.js",
+      "bytes": 12182,
+      "sha256": "d2c377452329ad9cf4f19a34812525a3c39f87bdc7b0c22cb73f8b00e205e44d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "desktop-controller.js",
+      "bytes": 3726,
+      "sha256": "bab5c6f8090198eda89865f55c77df05ef4cba57558b28febe802b125d1e70a7",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "desktop-napcat.js",
+      "bytes": 7764,
+      "sha256": "7e21510f3bb9c4755ce2f0e858bee90b2ca520c4b54a51a1d68a85d4fbe2e7a9",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "device-platform.js",
+      "bytes": 2289,
+      "sha256": "c89ab541a8bc6fb1b025967984415fed497c1f7106cce49cd9f8fa661a72a2a8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "device-profiles.js",
+      "bytes": 6432,
+      "sha256": "a171933ad02fdc12e7b3174174e77a0cbf07a729f1dbad2be0cd420dc34bd9e2",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "device-sync.js",
+      "bytes": 24259,
+      "sha256": "5fafb294941877f7b77e897364ea791417936e5921fa98d3209996b7cfa9ba33",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "dialogue-persona.js",
+      "bytes": 9833,
+      "sha256": "3e3010985df6a97b3bd7950e93a1c77bd1d2e0505b22befebe91ebbbcffa865d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "digital-artifacts.js",
+      "bytes": 974,
+      "sha256": "64f1cd8a6d09c58f76fdb7fe5d455fb4d43d7d96d5b51c9ef2da7b189a3c4e18",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "digital-life.js",
+      "bytes": 4120,
+      "sha256": "460ea89a78d3e3b09a377e1ed2229edee0719d23009aa0980e1cddf024d5015e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "drawing-studio.js",
+      "bytes": 7053,
+      "sha256": "85cfdd8dd395cbd6ff7518ba54803169f5662a15d70c0fc5c4990302b465aaaa",
+      "nul": false,
+      "mtime": "2026-11-22T06:35:48.352Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "execution-runtime.js",
+      "bytes": 9971,
+      "sha256": "a0a59d9f68420e73d7fa6facbf0a793a9300ff858e18e92d82ef7fcb18197dc2",
+      "nul": false,
+      "mtime": "2026-11-28T12:15:40.383Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "expression-learning.js",
+      "bytes": 9658,
+      "sha256": "32c0fe29687c18f1c0c77a5b508a0d61a1404db99be648fdda831dad5078142c",
+      "nul": false,
+      "mtime": "2026-12-02T05:34:20.196Z",
+      "inBatchWindow": true
+    },
+    {
+      "file": "game-session.js",
+      "bytes": 3284,
+      "sha256": "d6fb15dde3c9b905babc0c91592f29711d8f9e8143a9b416cfa4fb4aa23e42e8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "group-conversation.js",
+      "bytes": 10098,
+      "sha256": "7322438e75c1ce2c9857c100f1667668327a7b72a2cb1fe39f5104922699dd81",
+      "nul": false,
+      "mtime": "2026-11-30T05:41:41.405Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "handoff-memo.js",
+      "bytes": 6862,
+      "sha256": "354b95016c4fb7417bb89a0f13ebfa5cdeec67f7155fa579f7b25e31c8a52484",
+      "nul": false,
+      "mtime": "2026-12-02T04:47:49.256Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "humanism-adapter.js",
+      "bytes": 6665,
+      "sha256": "e6f492d39cb9c1bb773e74f2ef0d263f0a27d9ab8b8b826d904903fff37c27d8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 931,
+      "sha256": "157901f408d6dbc51720c70d0600851d1ef81ac40298a1cc7a93f5d79cdd6d4a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "image-model-prompts.js",
+      "bytes": 10728,
+      "sha256": "b64bf6d1749fd2266afc4a3f5f288bae82a1209fa31447c91e5d308a95c5090b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "image-persona.js",
+      "bytes": 24630,
+      "sha256": "46d923aa62e984dd0cb0e7b51dc445e6cd00d0b3de743363fac6785911ff2a49",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "image-studio.js",
+      "bytes": 44347,
+      "sha256": "20805ce4637239a7eb1d7cd74a39b4b25af9da92fb2b93c1c1bf0be1e8844f75",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "image-workflows.js",
+      "bytes": 7376,
+      "sha256": "0f53225d0c0aba98be72647f34ffe462281db92f407775776d650dfabb67a80a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "importance-index.js",
+      "bytes": 8126,
+      "sha256": "1fb9bfcd569ea93bb2963430b182a191a53fb228c505054407c8e2a42f651dbb",
+      "nul": false,
+      "mtime": "2026-12-02T05:33:53.548Z",
+      "inBatchWindow": true
+    },
+    {
+      "file": "index.js",
+      "bytes": 978578,
+      "sha256": "865b23d1dd48bf0acbcedf9decbca242607a113ec569fcd3270e4312d7ab086a",
+      "nul": false,
+      "mtime": "2026-12-02T05:36:54.069Z",
+      "inBatchWindow": true
+    },
+    {
+      "file": "initiative-state.js",
+      "bytes": 1648,
+      "sha256": "dba2cbe6fd97b1e357ad9ff73d09614119abd81f5be56b642b2efbcfaa0c6157",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "invocation-journal.js",
+      "bytes": 3096,
+      "sha256": "c7c3285c08d0a5227080b2fd6cd6f56119f9a8fb24f726d4edb2ff34aadf1445",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "invocation-outputs.js",
+      "bytes": 5944,
+      "sha256": "24110b7dfa48976e31dcb428a2b4d18ef9b425f81273d61ff5d662480eda00d8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "learning-effects.js",
+      "bytes": 2301,
+      "sha256": "0eed6da6482683fd82584f655e6fda33e4666fa49a607a0b8505a16020566296",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "learning-memory.js",
+      "bytes": 29049,
+      "sha256": "cdd25492f2df7e44302b035ff7024a79908d9a997b7d4f6a1b902c331bf6940b",
+      "nul": false,
+      "mtime": "2026-12-02T04:30:02.681Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "learning-research.js",
+      "bytes": 1249,
+      "sha256": "d580cab98713137e5bb09fdee47be8fe3fc62a5b002a05b60747ead6e303dba6",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "learning-subjects.js",
+      "bytes": 728,
+      "sha256": "0ee2cf770f92e81e19072cf186d7ab3fcf4303e16da31e2ebd538e4788cb31d2",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "LICENSE",
+      "bytes": 1066,
+      "sha256": "7c72b11fc4a1f813c5bcdbe3e99e6b7640a5d41f3fdf9d91faf5323518610750",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "life-execution.js",
+      "bytes": 24124,
+      "sha256": "7e14075a9dc8a244a07e20f54f470a84b387b8886a9563e09dac076bbac03cfb",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "life-memory.js",
+      "bytes": 55843,
+      "sha256": "17242e2f5397e49378a9a8947acaf6ce06cf0f1a035925aff82679a200ffdfaa",
+      "nul": false,
+      "mtime": "2026-11-28T05:59:29.052Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "life-permissions.js",
+      "bytes": 8485,
+      "sha256": "b8a3755019a49e6dc4595b911054f88b9f6c96abb9c7f6c357a2709af7964711",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "link-sharing.js",
+      "bytes": 9689,
+      "sha256": "3764d8cdbf16a365930b20efef0d0fdfb3523911577bec0e99e45d148e32fb7a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "live2d-gateway.js",
+      "bytes": 24933,
+      "sha256": "31348204d1b12bd4f16ebc6ed3903e8f03dc81b2e2b7df19b279aa9277a1fadf",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-agent.js",
+      "bytes": 40580,
+      "sha256": "be633ec4343984279cf767c23cc90f6125c1b94bced24f6f420021d578e69c0c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-audio-evidence.js",
+      "bytes": 2186,
+      "sha256": "4484806303d6f3167699688c25a98f8e97b87329c843a94a5d11e4ca0ec610d4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-capabilities.js",
+      "bytes": 6073,
+      "sha256": "2cf32eb22d1c9c659397124215a8c48992afab0c958363e4a4eba8a1a6dec79f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-chat-context.js",
+      "bytes": 7365,
+      "sha256": "0b2e7cf2dd470dbdf71fd652cced42a27fb19007545489bc60defcf98ec62e94",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-config.js",
+      "bytes": 21466,
+      "sha256": "02562b1704c9966a8d717bd8f651c16b4a643ca62056dbf0a1814a0c03f05477",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-context.js",
+      "bytes": 11042,
+      "sha256": "b9172ba882783d35511df0d150aa7a33fa649e3e7374c1c72d2746693ab1d22f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-fast-chat.js",
+      "bytes": 6502,
+      "sha256": "69fa2d5c4b46da2acbbcca29c1fab726ea5b0a0a66c18432f05f4d6a07f476de",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-foreground.js",
+      "bytes": 792,
+      "sha256": "d3fed963f6dbb94bacdd64054d80cf4222c3b7f9e9cf38f06b595c23bf46d2f0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-gpu-policy.js",
+      "bytes": 2540,
+      "sha256": "f700c98a4ebc918136f582f4f60d9f274fa9a52fb00aa242dc8691a450a2755f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-group-attention.js",
+      "bytes": 3389,
+      "sha256": "3582d517c8998c04cde03c7bddb87e2432ac64667748cfdec46df9d317938050",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-group-context.js",
+      "bytes": 4643,
+      "sha256": "a05502ebda698278c76394ba24f102d2c5e8219c19797ddbf208c7222f780e5a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-group-quality.js",
+      "bytes": 1582,
+      "sha256": "357c40c3338422e12c038b907e95800623d7afeeb8349849d0beb08cce03cce0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-group-window.js",
+      "bytes": 1194,
+      "sha256": "fb8f6dbb650533828d51a11e593606d6f0777b3b43c2a81bc4cf9e938d41285f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-image-prompt.js",
+      "bytes": 5550,
+      "sha256": "a78feac9b283649e3bd422232d84f96fadb7d7820503baaf31b7f6c6c7f0f343",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-image-response.js",
+      "bytes": 2393,
+      "sha256": "ce2046190a297e37d3bc4d08fb2f6446c02827488cc5aaeff4a32532b902137b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-image-template.js",
+      "bytes": 5838,
+      "sha256": "5e5481c89d61a93e27b7508b946347e2e8b3b1801c45f18389a6f3cc0b97fbf4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-initiative.js",
+      "bytes": 8558,
+      "sha256": "772d22f3511101820625c163392b214e9fb746c6c18b39b052bdb5dd70709124",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-issue-reply.js",
+      "bytes": 1907,
+      "sha256": "59ba83a05b1bd68ed3294e917360d9b063dc2b19d476f5fa1dc5159c33054f42",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-login.js",
+      "bytes": 2459,
+      "sha256": "73aa9953da4ecc1ae09951678e3ca613adc369ad68166fe8e65c1926d4ecbe8b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-media-planner.js",
+      "bytes": 3549,
+      "sha256": "857fc0a090f7f9af97a919cb2b167e4b2a74b086fc472c6579868c454f05a6e0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-media-task.js",
+      "bytes": 5283,
+      "sha256": "b393cf38c57960b43c563525b5e3f76a1378f419fe184fe0d2fb1395505a76ea",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-model-server.mjs",
+      "bytes": 83837,
+      "sha256": "210e586406df9c8dd58c79fc1bf3693822bc47c2f84aedbb7fbd1a607061ac1f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-onebot.js",
+      "bytes": 685,
+      "sha256": "07443a7febe9212bcccb27d8c7d2dcdd5409d7868b24864415109b2c72b7e723",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-openai-stream.js",
+      "bytes": 1655,
+      "sha256": "5500b5654da6f569c127afe9c7c15befbc5b7722b0b3e250cea4aa46eb27cf5b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-persona-state.js",
+      "bytes": 5223,
+      "sha256": "dae3cca8ae6bc414d8f60e97728ee5cef6baf7cf1a5dcc89c6c6cac033a1ea67",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-portrait-plan.js",
+      "bytes": 4686,
+      "sha256": "4cf72db957a2d11ca0f87e9c04a03f070021f1851f8aae70bb78bfcf09f280f2",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-probe-image.js",
+      "bytes": 838,
+      "sha256": "7e742ba558b4549fb796be246b09b63eb8cbdd49d03ac90705c37bb2a8da8178",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-repetition.js",
+      "bytes": 4773,
+      "sha256": "8d8734f4730a47b81579e449a0fcd29b492793323f387bb7460b37f4e7ca89aa",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-reply.js",
+      "bytes": 5209,
+      "sha256": "42bc286f2be4113bb13672b9ee4737c230205eb107c61738ea535b903a59bd4a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-routing.js",
+      "bytes": 5255,
+      "sha256": "52de11990cf70f2762dc071fcff2da18bb06d5ddd6cde2a2defc07503c9aaaa4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-run-status.js",
+      "bytes": 4449,
+      "sha256": "5f55fb4bebc50144f1ead400f255529575ef5d0ce2bfe441cbdc65899adf9ee0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-search-task.js",
+      "bytes": 1675,
+      "sha256": "a58b7453d311e3e11b5c4089d66848b6721acb9820e11e14e29829b98c3a3922",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-tool-broker.js",
+      "bytes": 6481,
+      "sha256": "53ba56711f417c1fe9726d35a8d20c2a4fbb86ff2d6eb270a85daa47655874ab",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-transport.js",
+      "bytes": 4566,
+      "sha256": "2e7dc4c384706938d19b4ed11d8c735fc7abef125076af23c96db55f2d5fba47",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-turn-state.js",
+      "bytes": 1008,
+      "sha256": "ed93b46a099d991f21f4058fabcded2af20e6ab77137ceca6ea7824d614bca4c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-understanding.js",
+      "bytes": 2435,
+      "sha256": "7d84ede285191296a6e82187825e74402f8787a1b502c3623a651b696cbfca4d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-voice.js",
+      "bytes": 8806,
+      "sha256": "2e3972c5c1a3986500f03e3579ce7166d226eb1a03d44077d2a6dacf98d33bee",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-wait-notice.js",
+      "bytes": 3368,
+      "sha256": "1a2bb6c1af9a956355c5c0bdd8348758b7f87c875283949a42c3133c4cd2bb35",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-workflow-diagnostics.js",
+      "bytes": 1922,
+      "sha256": "e4d03e39dc416ea3a90adee32d09df0406d81225ace01648236852b57d28b93b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "local-workflow-mode.js",
+      "bytes": 2035,
+      "sha256": "2dd3417f501d66e11580dc24b640c6e33ce61ab758597fd54ad9d6269d86ab99",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "login-workflow.js",
+      "bytes": 4989,
+      "sha256": "04deca108cf713196e2fccfb088a77f8c690c46c4ddcb6d7356b4bf190ec2ca2",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "managed-media.js",
+      "bytes": 5660,
+      "sha256": "b5da48b48a9fb8fed41fee426fac98417ec1378f5ea8386d2e06755fce5858b7",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "media-intent.js",
+      "bytes": 14711,
+      "sha256": "84d2c8b86ae3b516f496a724d8c5742e9663047fc7fe7011938d646439417a1e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "media-module-loader.js",
+      "bytes": 2220,
+      "sha256": "fe678db066214ea9d2558d80506227a749cccb7b76d4a7817fe17088c5d2dcf1",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "media-sharing.js",
+      "bytes": 3886,
+      "sha256": "8c21ec9d96586d5ad6f58c89c621a6382817884db90c2f2c3a847a2fa8873160",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "meme-knowledge.js",
+      "bytes": 5327,
+      "sha256": "8c0f52b2081b05202074c4ff333b9813fc89e454771660657be8df416b834f41",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "meme-study.js",
+      "bytes": 9530,
+      "sha256": "78e7d4d539651ea7e7043ee43c1cc8b5f50463d71de2008918e3f085cc5fe834",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "memory-continuity.js",
+      "bytes": 7437,
+      "sha256": "b1a70a3dd255a70e9d971abc9ca4479d338ecbe60e62918383c1355e19ed550a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "memory-engine.js",
+      "bytes": 12191,
+      "sha256": "af387d8f9e437d705a01eb096732edbbfd3a21b957b0f2613383b7c24349a493",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "memory-hub.js",
+      "bytes": 39066,
+      "sha256": "f194c5d860870958c1429ad038a449f1124dbdc1cf8a7ce7d9bd3ed4cfa06887",
+      "nul": false,
+      "mtime": "2026-12-02T03:25:34.303Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "mobile-api-policy.js",
+      "bytes": 1562,
+      "sha256": "9d656e0cb8e8628c35b1352c802899fd68e0c05216d739254b95967380200baf",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "mobile-dialogue.js",
+      "bytes": 1930,
+      "sha256": "402a39a6743952d55969b9d03cd9a45a5b9e6403520645b04b0b91ee8eb083ec",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "mobile-endpoint.js",
+      "bytes": 2134,
+      "sha256": "4da455321548e2bd7b6d5d17701566902069ac13e6219c5341e06691cd23e1e0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "mobile-napcat.js",
+      "bytes": 3898,
+      "sha256": "d54525ff4f2a55abea2fed9c42d52d37e24bcc98c3a0eadd6686172b55e78b29",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "mobile-phone-controller.js",
+      "bytes": 15678,
+      "sha256": "00e15fc28b1d16df79e0506536b55a991f9efb88bc696172200f6843911154a4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "mobile-prompt.js",
+      "bytes": 6252,
+      "sha256": "66ec6df78f380fc8e0a22e70f73e325acd0ed8d5225b8a4e6a55cdef8746c29e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "music-input.js",
+      "bytes": 8345,
+      "sha256": "e753dbffe03b7e84e8e96c8ed40a7b3ed19044ffef9de3a9a683eff4c6e909b5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "napcat-login-client.js",
+      "bytes": 10072,
+      "sha256": "19eb9ba9d7e654a02a7a9573cd7b887678bcb5aa3d6528431b4e27268a676929",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "native-desktop.js",
+      "bytes": 2921,
+      "sha256": "198d1998dc36d46f3475e5a682497e6e08ef1b118234e4a1a6b5dd9aef8a44ec",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "nonpayment-policy.js",
+      "bytes": 2609,
+      "sha256": "d2f7a7feb5778afdf70d4c3632234cce8248f4c21e8a2448f1f4c34e9022ad0d",
+      "nul": false,
+      "mtime": "2026-11-14T10:50:54.072Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "operation-context.js",
+      "bytes": 4243,
+      "sha256": "d4dcde7f643741426c4ca94ef8bd43acfa6f2c257d957e4ea8b38674376ada41",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "operation-policy.js",
+      "bytes": 11868,
+      "sha256": "ea1d9a0b93c1ca93783eb58dae9f7f3000aea60671875f0705468b4057d41fe0",
+      "nul": false,
+      "mtime": "2026-12-02T05:15:54.742Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "package.json",
+      "bytes": 9666,
+      "sha256": "5c119daf70f1c9a07c96f58cbd67c53bcba97e64633d4e8cc8824dc0c8e52eea",
+      "nul": false,
+      "mtime": "2026-12-02T04:34:21.273Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "PATCH-20261118.md",
+      "bytes": 2052,
+      "sha256": "18aab1946924f15e4d64d5ca23abedc93bcebe73e548da9a523c5dbae1055679",
+      "nul": false,
+      "mtime": "2026-11-18T09:31:20.679Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "persona-growth.js",
+      "bytes": 16338,
+      "sha256": "8e8623230c1c5a3f3518d0513e97c5c682f7bdb938ca0f121f2fe964ccc7657a",
+      "nul": false,
+      "mtime": "2026-12-01T15:35:32.695Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "phone-controller.js",
+      "bytes": 12933,
+      "sha256": "ec4e4c822da9717bca3a87f394283643d1594b0d411e361e53cebb29cf708c52",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "phone-learning.js",
+      "bytes": 17052,
+      "sha256": "c3a2c6203c8a17fb75631952ec1d4045e71c8eae48585ce1a357252308fe95ad",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "phone-operation.js",
+      "bytes": 2569,
+      "sha256": "5c98e7792f1764b029526196c2e9eee30d3b44332bd0a28a89579d0a0795901b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "phone-policy.js",
+      "bytes": 2218,
+      "sha256": "ef7f76a42e3bb7b9a2d0c98a001afde2a1d7eb6d87e28b5e8a242974b4f08e72",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "photo-search.js",
+      "bytes": 914,
+      "sha256": "307c0b5ddc88ebb0fbeb185acf5dcb8b5069b213abd58542ee3b533913327efd",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "prompt-budget.js",
+      "bytes": 10487,
+      "sha256": "d21a10ebbb030e16fac5882d06f73456b538022a51aafae643bc0e20b1fe2cc8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qq-forward-reader.js",
+      "bytes": 7658,
+      "sha256": "878b2d4850a1f1a05f7a45982c22b18bb078c9b97ce98e5e3d596674f067e85d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qq-image-input.js",
+      "bytes": 3403,
+      "sha256": "76742e71b936b12d81bb2bd8882fc7b4ac8ae2c24209d99fb03223e6e7c8451a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qq-native-capabilities.js",
+      "bytes": 19298,
+      "sha256": "c8a0c16fb775372a84391fb83cde1901151d2c545bf6c612102d7a345449ad16",
+      "nul": false,
+      "mtime": "2026-11-14T11:08:48.215Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qq-poke.js",
+      "bytes": 2070,
+      "sha256": "b5987982905a932390de09a77c172e96ef3b474eeaa862a87d99dc0fcd757775",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qq-reliability.js",
+      "bytes": 4605,
+      "sha256": "668cf4cf685076d2b48eeec043e4222034c9b04cdd539987b4a457093aa7ae91",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qr-renderer.js",
+      "bytes": 1305,
+      "sha256": "d98ce1a0860b8febe224af4d87ac100a6db6a9f5d62aee524bc14733b26367d4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qzone-auth.js",
+      "bytes": 4404,
+      "sha256": "0edcaad96b3dd2e68df00adacf2618522ff70c299f8b19c3ac6434e6528a0953",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qzone-data-literal.js",
+      "bytes": 8352,
+      "sha256": "d5925db31875e2aea6973dcd0a9c2d4bd4c4895f19ca07ab8319a76ccd63c63a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qzone-feeds.js",
+      "bytes": 7874,
+      "sha256": "6b6b5e5349e3f7c0663d9cee1963d36f09c48fbb669a879be09f499ea2e39af5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qzone-policy.js",
+      "bytes": 1568,
+      "sha256": "167d5217fc2de28758a0fed0a9e3938635c2f74b2fdb18487f3af45199cdd7ae",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qzone-protocol.js",
+      "bytes": 1012,
+      "sha256": "1fca733bcc0f1ecb688c16b54a5f8b1ef112963a340055691ffa7dee97d28a72",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qzone-service.js",
+      "bytes": 26725,
+      "sha256": "7f27df5484a9e9a01677890830fdbaa0652ab446a7c44160df8872e8c5ac6193",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "qzone-session.js",
+      "bytes": 15533,
+      "sha256": "d8f4fdf038d0eb4e7aefe7a2f07e916cd72e7306734e4901b343ea5a507d4171",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "README.md",
+      "bytes": 9594,
+      "sha256": "7b925d7a2a4e2b1a5d339a36a45797d877eb6f7650b4489785edd2e7c1dc07ad",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "recharge-request.js",
+      "bytes": 1527,
+      "sha256": "bf5301ca40e08f472520aace49c714023d3df8493586fceb33b711ea7c810dec",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "service-adapters.js",
+      "bytes": 13333,
+      "sha256": "19f946035356a7a2dca3df04ce0057d21be1cd10a4481be8edd25ad30c393a87",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "service-connections-plugin.js",
+      "bytes": 3706,
+      "sha256": "648c7d85cce615315805995f86e38211125539e421a0610a1d09ab7563973d83",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "service-connections.js",
+      "bytes": 12672,
+      "sha256": "b65bf31291700fcdfba1d7f0282b32b9411cd435d3ebfe4c452994d59197df16",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "service-media-tools.js",
+      "bytes": 1597,
+      "sha256": "fd49752869274b0a5fff156447449d88222cbdc4a4a0a3a52504b3caa92d54ef",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "singing-library.js",
+      "bytes": 15937,
+      "sha256": "f1cfabb7c300992eb130cdc20e34b3152a796aa815a464aa057160a014ffc293",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "sleep-wake.js",
+      "bytes": 3088,
+      "sha256": "7b15b9c07deaa07c2c3b480166f6a0c42dd04d86b07a09107b0560d81743bce3",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "social-assets.js",
+      "bytes": 3554,
+      "sha256": "f5afee7b4ac14a94ef9695b0ef1d1ee2d08601e4017dfbc53d08b3f663d5ba5e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "social-expression.js",
+      "bytes": 6936,
+      "sha256": "b016e8cf10426a04124a18ef3ffe4746c1b72aec88666f79b48e6b0b2d64beee",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "social-images.js",
+      "bytes": 1976,
+      "sha256": "974656ef34731dfd54acc3d3eafd745a4d7fe198573b46be5efe4e531c531ecb",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "social-pacing.js",
+      "bytes": 2209,
+      "sha256": "9ef916123e76ed4418f86f16bb80b198c4a8ca917fd6c686bb1e824ab9c9e3e4",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "social-voice.js",
+      "bytes": 3338,
+      "sha256": "396d48b775f21364eddb7c57b8d14585e8c76ecd43a361d75360953d746af424",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "soul.js",
+      "bytes": 9861,
+      "sha256": "c05cac53b277481832235367256589b3b5bec21abee0071b2901cfc2d35577e1",
+      "nul": false,
+      "mtime": "2026-12-02T05:35:44.640Z",
+      "inBatchWindow": true
+    },
+    {
+      "file": "start-local-ai.bat",
+      "bytes": 133,
+      "sha256": "778c41301af5fa836c2ce21f9de0bb5f80366ea46abc20cef7bf6f213614aa69",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "sync-union.js",
+      "bytes": 12027,
+      "sha256": "0e7aea62a674c8e432d522ffdf25f11422f20e7c268f4717f4b88f9ed1c88256",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "THIRD_PARTY_NOTICES.md",
+      "bytes": 14552,
+      "sha256": "9e43952a4a6c9b39c441d3f58d786d37cf5f7429ef88af6e3e7b45b2c21ba66b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "tone-routing.js",
+      "bytes": 20962,
+      "sha256": "38308f7eac8d48efbe7534586990e5ff3312a9cb0e454eb8be7cb54608508cb2",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "video-api.js",
+      "bytes": 5782,
+      "sha256": "b90d4db670caf81db24e5d84806f57dc9558b8f8939f057f8f2a12139742515e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "video-playback.js",
+      "bytes": 15563,
+      "sha256": "6537efb79521cb508c82dc99ac868f538fb995493a48b8e4112294d19814e467",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "video-prompt.js",
+      "bytes": 3013,
+      "sha256": "414c5a39a46b75a35a0796ea50f6fc093a5ec199157c1ee21a3c8e5d22714826",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "video-reader.js",
+      "bytes": 28317,
+      "sha256": "22c7f895bf76b6e7df9eb9ce6dad2d9a0a4884cc2e4a9883f508204d14bffb59",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "video-runtime.js",
+      "bytes": 4986,
+      "sha256": "48e1a7a3ee2ab2300f52aebe32d453d13f4a6c3b1d792f0749ce2601a37fe11a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "video-subtitles.js",
+      "bytes": 4714,
+      "sha256": "2bb2c73999273b025146584793f5c0863bd36897dd147ec31ae457feec49ab54",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "video-tasks.js",
+      "bytes": 3359,
+      "sha256": "a493d84b753b95021367b982efc13db551603fbbbfc3f65c96e59deac7c67196",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "voice-studio.js",
+      "bytes": 18937,
+      "sha256": "4a44af7a7c933540efb864cfb8d3fc4753d67acc86eb495f415b1fa5e389e057",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "wallet-awareness.js",
+      "bytes": 5726,
+      "sha256": "9b8b36547766f4ba0b037b021c2c8d4244a4202064969b4f6399fa995fbc380a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "watch-live.js",
+      "bytes": 2812,
+      "sha256": "9a99645b0146db276912e8116abd2a4c4753fd037159dc5d266ded337a1d9abe",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "website-mcp-discovery.js",
+      "bytes": 11057,
+      "sha256": "73333f4285f7ed104d735bba734c53d6595c4432a36aeb6de5e7aa357a4a328b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "website-mcp-http.js",
+      "bytes": 3207,
+      "sha256": "547fb9fcbe3c49f79defbcfcb92e32295f25f5987afec91d3a181f07398e6615",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "website-mcp-plugin.js",
+      "bytes": 3527,
+      "sha256": "740f69310fb1e4a9412beb9b4a8d485ae486c00b2e7617602e180b3c758b1494",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "website-mcp-protocol.js",
+      "bytes": 2250,
+      "sha256": "4a2690691ada57e302e11db3b9f4e3c9c02bcc58b8d1ab865a7f2018a0bc4512",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "website-mcp.js",
+      "bytes": 9011,
+      "sha256": "24a05c5df4cdf4ddd15fd3b58279ab478b97b6e155357adec5e600846c85be03",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "website-reading.js",
+      "bytes": 10179,
+      "sha256": "29a1ce545db1297136a2f1614eca8d06ed51bb2b5fcef54cec4f4c083f4d4dfe",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "workflow-inspector.js",
+      "bytes": 16504,
+      "sha256": "d88b688cef35d07545f8fd9dc801497113614775cdf6d7cd5389ab537892e306",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "workspace-lease.js",
+      "bytes": 1422,
+      "sha256": "935fd9454e5a9a55c2804165fb4d19987cbcbccd9308a7a3439205bcdd68902b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/api-freedom.test.js",
+      "bytes": 6891,
+      "sha256": "46dc38ae02c63e0e530cb801865fc9e15054fef06cd9e4e7dc7452912b857661",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/audit-regressions.test.js",
+      "bytes": 6072,
+      "sha256": "9641a9b148e8e6bc11773ebb87e7ae5a5cb5e3604e84a7baab34fb6868fc7da5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/background-preference.test.js",
+      "bytes": 3801,
+      "sha256": "81c8c187c014e16d7e2d10fe98aea2402c5e849d03fda9af5074fb94ca0ea97b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/bilibili-images.test.js",
+      "bytes": 4756,
+      "sha256": "2b0fced3a0a4972694589ed9ba4849631890204928a8089efde67ed75d78d31e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/bilibili-login.test.js",
+      "bytes": 3233,
+      "sha256": "320cfc795489d493f7ed28c6dfbc439ddf61fddfc4b7d3ae8faeaef0fc02168a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/bilibili-service.test.js",
+      "bytes": 17927,
+      "sha256": "b5c319e451ebf96fc5d8336b5864db4fc7f62ca40f7c79ee5ce52f6bde9abb0b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/bilibili-tool.test.js",
+      "bytes": 2988,
+      "sha256": "0fa351eb2743063670405987fb52f7aaa723622e9bd7c096a9727f6cca053e6f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/bilibili-video.test.js",
+      "bytes": 10099,
+      "sha256": "635ecdb952a434de3306220d8ba201372ecbd1be6998a3c1ae0bbb75b74cf9d5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/browser-fixed-path.test.js",
+      "bytes": 4725,
+      "sha256": "52a7a4d8be11b53af8a99f608612f3f2e51f7bfd31d6501ad2c9cf79fff15f1a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/browser-video.test.js",
+      "bytes": 6463,
+      "sha256": "b62f6a11ea8178c0a9cc6afa1771d3c72a64807a54c00e1b372dc902a8058424",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/comfy-token-stream.test.js",
+      "bytes": 2533,
+      "sha256": "f19661a29a408593d62ff60389ddcf5a61b3a721b3c08074383cdcddbb780e37",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/comfyui-runtime.test.js",
+      "bytes": 3780,
+      "sha256": "ad0135d5463ac0b4cd08e7a5a6990e3468b545951402440390e43d9936714970",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/context-demand.test.js",
+      "bytes": 11202,
+      "sha256": "87533219bcc9ed448825e4d34e4c2e7918ffe8211820d7620135832095bd0164",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/custom-chat-workflow.test.js",
+      "bytes": 3196,
+      "sha256": "9eecf9db35cf802afd0364fe1dd778aa5c3da7117c8b65bb920d65d7bf395e2b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/daily-journal.test.js",
+      "bytes": 7215,
+      "sha256": "54559443a00b7c8d7341dca709fabf2dc11954bf26de7da50433126e49246e26",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/delivery-outbox.test.js",
+      "bytes": 6128,
+      "sha256": "1e2a314a6411e8a0278745855d784f285ebeaf257eb33f8650135eca2927b380",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/delivery-verification.test.js",
+      "bytes": 9315,
+      "sha256": "b4a9dfaa62567be49dc133c8e32d47b1f00b5d4ed2ab784c7bc53d610389d0a0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/external-local-chat.test.js",
+      "bytes": 7945,
+      "sha256": "fa51b55ad5d1afee214864e597bf023c9ca0c7210e981ff656390d20746fe19d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/host-invocation-outputs.test.js",
+      "bytes": 2796,
+      "sha256": "4ae765c5d99d77355627ac99df3ca8730ed7d1230072a9d86361e4e95b72f89c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/host-invocation.test.js",
+      "bytes": 2996,
+      "sha256": "d9c95697d7124edf24cc6d9eb8f35bc2d3dcadaab004d5e6bd2999923a2a8572",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/invocation-journal.test.js",
+      "bytes": 6201,
+      "sha256": "2550ec9e5d3a69c3ddfca47105f9af1e61759c569992ef3cab94d263152f6ead",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/invocation-outputs.test.js",
+      "bytes": 3949,
+      "sha256": "e127ba1a3341b4f344ab701189a2c1adc75883ad32281c064b7ad47307a0e191",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/link-sharing.test.js",
+      "bytes": 5947,
+      "sha256": "ba7d2352f260c643fce6328240db2c13492e6805aff4340df5963744ce74086c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-agent.test.js",
+      "bytes": 6749,
+      "sha256": "81ecc3a834c4e5ac4b4a1952c9720dea93de8170acf3f32bcfd396043422cda5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-background-learning.test.js",
+      "bytes": 3158,
+      "sha256": "570d30ba29a743d84958b7058abc9170549f0d47c64326445ec92bb062be0b8f",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-bridge.test.js",
+      "bytes": 44403,
+      "sha256": "aab1380da7c5c4e0dc4bbd280d0f63d89468b6fc8108cd84312e4b9c6298bd0b",
+      "nul": false,
+      "mtime": "2026-12-02T03:50:26.461Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-capabilities.test.js",
+      "bytes": 6568,
+      "sha256": "e23e5c5138b735fcdf0ebb26a71d4684bb1470cc49c0de6feff9a1e51e1ba203",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-chat-context.test.js",
+      "bytes": 5758,
+      "sha256": "58abb5343b7e541533f49866cdc1700fd3b12707a18f0621aa833b2f712754df",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-completeness-fixes.test.js",
+      "bytes": 6346,
+      "sha256": "f2d8360e2c713a00e62138a914a0e3b69d29957dbe24d22262b63085dde14ff0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-config.test.js",
+      "bytes": 3875,
+      "sha256": "b197232315151820355fa35c5edb21f47224dd575ea9eaa8faa9b2755c0b9bf7",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-context.test.js",
+      "bytes": 7668,
+      "sha256": "1fc3faed58732bb684156dc3bfcc8f78cfd87c64ff5986deacf920cdb2d8e40d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-data-tools.test.js",
+      "bytes": 7445,
+      "sha256": "a33bedc0d56212588c7638bde467e3b18f453654930ea0fca1fbb4aaf40c6290",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-fast-chat.test.js",
+      "bytes": 5469,
+      "sha256": "64eb0a2221111de6c0dd5d5d9b8c103173a34edfdaa18e3eed882ffc181e43d2",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-gpu-policy.test.js",
+      "bytes": 2887,
+      "sha256": "f458c8c0b05e0361f8dc16e6112e24b9c2f0f106131c893b1d6904b72fd61327",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-group-quality.test.js",
+      "bytes": 7271,
+      "sha256": "be9073596d6ac3f50f0afd52392d4e324bc56de3763c43279e6c64281dccb5a8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-group-window.test.js",
+      "bytes": 1883,
+      "sha256": "ae07a40759d902ebd3fe3c7e5587098ab6f7b8863b5d3bb075db5513c824ae43",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-image-integration.test.js",
+      "bytes": 4419,
+      "sha256": "9b1f24f3ff0246b083dfc6839d2c538d60dbb7c730b0e5b864bade046d7c6302",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-image-prompt.test.js",
+      "bytes": 8096,
+      "sha256": "42b04d0f88428d8d9924f39ea855835019572070ed644c154032cd543d8aefd5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-image-reliability.test.js",
+      "bytes": 7318,
+      "sha256": "061d615087d3401967c97088751b5e980c6c8217e0176e54183d4018d9eebf7a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-image-template.test.js",
+      "bytes": 10516,
+      "sha256": "af573dba946b0a46db5cd6f83ca1910ed16461286833ae697894b1b04324b784",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-initiative.test.js",
+      "bytes": 9706,
+      "sha256": "8b2bd68c92e4b514509011fed2f57464556648c4fe59f78e877f2634464f31d5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-live-stream.test.js",
+      "bytes": 6309,
+      "sha256": "e31ea7ce8714aae5397c0b20cb836f247cb6d9a59f56509302177dd33170b38e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-media-context.test.js",
+      "bytes": 3730,
+      "sha256": "9de977eab98af41f424d64274d06463e5926ec79c4f1b59b67394d4eaebc8605",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-media-dispatch.test.js",
+      "bytes": 6701,
+      "sha256": "9a0eb8a011693d9991203231344e9b3977aad35704b32bf0d07cae9d147c5529",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-media-planner.test.js",
+      "bytes": 4413,
+      "sha256": "49e7a06f550bf4f5b6e66661782ce885940a23d5efbee7111da336dfbdd6f21a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-media-required.test.js",
+      "bytes": 5585,
+      "sha256": "dd07d9fea50932f513ca9f3b95511f22aebfd954dce09af3548eaf38225a49c6",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-memory-recall.test.js",
+      "bytes": 869,
+      "sha256": "b537167e8713e237d5aa22ac585bb7eec3827a88d5acd5cf915197b03aefe7ed",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-model-server.test.js",
+      "bytes": 29894,
+      "sha256": "db4bdef40212267b12ca764c699a8888b7f348590150bfacd7739c3d44170c65",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-multistep-audio.test.js",
+      "bytes": 7995,
+      "sha256": "20edd8c00f57aa9ce221ea5daa135d81a2e69944d121354d55311df96a28b1a9",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-portrait-plan.test.js",
+      "bytes": 4345,
+      "sha256": "3e1a3c02c9dd7ecb77cbceae5a119dfad6f72d43ee41ae2ed8e3d7ea3ee01e61",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-priority-state.test.js",
+      "bytes": 7087,
+      "sha256": "344f3b87a36264f599bd2b415c3e18134b99d63b1863f9782519ab3d891bef4c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-quality-regression.test.js",
+      "bytes": 5279,
+      "sha256": "89ec76d48809dffbbabbc845eca309fbf22ccaee36117de67ce24f5b01f4dbc0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-reference-integrity.test.js",
+      "bytes": 8780,
+      "sha256": "86120cfec48c095a2688db2cb27df8896433446871c18ca598c069e7f528e365",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-repetition.test.js",
+      "bytes": 4494,
+      "sha256": "5c67825a722e8554bdf8ae5f1a4e7fb1688dd4ff9e0041327ba724957729d4bc",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-reply.test.js",
+      "bytes": 3517,
+      "sha256": "b8598a8ecf0cda675a89807885d1d9e242273f3bf97693d53384aaeea0af8031",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-routing.test.js",
+      "bytes": 9841,
+      "sha256": "8ca08e81385dd0079125a10a5c4118721903ce83a58fccc2f0ae9c329aa34408",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-run-status.test.js",
+      "bytes": 1572,
+      "sha256": "b3da64c732f8e3dd25607adb3de4c4b2dbb022857b01eda6a88ccd2e60925b94",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-search-task.test.js",
+      "bytes": 4297,
+      "sha256": "e09150d4e8e3f3f0fbc53361dc7adc0bbee2489051a9391eca313363ffb448a9",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-tool-broker.test.js",
+      "bytes": 5043,
+      "sha256": "cb852992c6cd5320a8242a3ec8a9b55e6ac2df8d422499e77a77d661612964d7",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-tool-label.test.js",
+      "bytes": 6520,
+      "sha256": "0e28b621de56f52a957f36135361445a7990fc15d55669553758b18bced9e69a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-transport.test.js",
+      "bytes": 2772,
+      "sha256": "00799c82348225a9ba947274c8762fe5b99da412d53cb2205c000ff0598cba65",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-turn-state.test.js",
+      "bytes": 1796,
+      "sha256": "9bc7db69dd251c1302ac5b8da8b6cbfe4b47703a6a7a6df97b3730d4bc347c47",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-understanding.test.js",
+      "bytes": 1660,
+      "sha256": "d1a819b252b06429f2a36d43a39d618346631084419eaf0efb0e10ce01700452",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-voice-input.test.js",
+      "bytes": 2390,
+      "sha256": "ebe5fd33b25d753b99c94b0ad345b0af98df3942b7e238f608741bba82547f01",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-voice-notices.test.js",
+      "bytes": 7754,
+      "sha256": "0c97aeba5f46d0ad2f439e7ee84c5d8cfdb14e37a991be8ccf20b4cc29516fd3",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-voice-services.test.js",
+      "bytes": 6381,
+      "sha256": "62b299572637ae782514930e80a56049e863e1b59322409017773c0e0cf2b957",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-workflow-diagnostics.test.js",
+      "bytes": 1402,
+      "sha256": "c7ea65778d7ffb46b565110f25be129298c617a652fe0dc19573ec95778be28b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/local-workflow-mode.test.js",
+      "bytes": 3045,
+      "sha256": "f3db7aab1e73ee81e3b3ca943931a04d98a96ae85c2b8f88b923a659958f9d4c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/media-module-loader.test.js",
+      "bytes": 7917,
+      "sha256": "1b0a6fed45f317858d7cba3fcc9446a1b62435196dd0abbb6fd4b19e9788c494",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/media-sharing.test.js",
+      "bytes": 2010,
+      "sha256": "3eaf68f0715169524819a046a20a601c31af90f777cbad29fd15bc2763c3b8bd",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/memory-sleep-observation.test.js",
+      "bytes": 8890,
+      "sha256": "3f0a787cd9582ae73fc08a423b58eb35f3d2f267f25540c86012c3423542c8b8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/mobile-api-policy.test.js",
+      "bytes": 3978,
+      "sha256": "7b1a87209291c38b1c95bd233420bfa8400af002f57a547e09743fb737857461",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/mobile-conversation-logic.test.js",
+      "bytes": 4247,
+      "sha256": "fb9264fff4fca774cb6c5be05a4c0ba6c7fc1e61d1fbdaa818617d8f68f656f9",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/mobile-device-sync.test.js",
+      "bytes": 5688,
+      "sha256": "3d7432402bf407cd35f102021beac5eea5adf5f7e507cadcb59cf751e5fe0ff2",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/mobile-dialogue.test.js",
+      "bytes": 3541,
+      "sha256": "20606334668cbbb89447a46ee2a5de1dee5d06faa5a7cc5af9322380f12869e5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/mobile-prompt.test.js",
+      "bytes": 5515,
+      "sha256": "13a14c818e6999a51649b39afb3a73921362ae36c7d0a76ea2c388f6e52971a5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/natural-payment-integration.test.js",
+      "bytes": 8684,
+      "sha256": "80c0041650b66bfb54280285d8a7d300f236053e7f8c23e6fb46d2db9c154d95",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/nonpayment-policy.test.js",
+      "bytes": 5732,
+      "sha256": "59272002bc492ca548ea8a0706d80be5a8706d1d929baa3af0b7a117113b8f55",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/open-contacts.test.js",
+      "bytes": 793,
+      "sha256": "08cc985ccf2601243d2b1a6b81f14e0c0d69e65e0f10341e7ddd18c2e4ae755c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/panel-frame.test.js",
+      "bytes": 1988,
+      "sha256": "45aa56924c0bd9a953e9bb49a0d45bf42956490554f212a3cd8b68d1660a8bb8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/payment-only-policy.test.js",
+      "bytes": 11276,
+      "sha256": "9f876fb54d5895c63ec3a46e0951ab13c2e87f48380b20c8494725ce1906a181",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/pc-settings.test.js",
+      "bytes": 3252,
+      "sha256": "c119ac6feffd55ed9cb10a702acb6dc121776c5a56c76667f1ea40b304432bf8",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/photo-search.test.js",
+      "bytes": 2353,
+      "sha256": "9af4702007332dc55eab5cb8356d83c890d892329630084b92cb7b19a13a36f3",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qq-forward-images.test.js",
+      "bytes": 7277,
+      "sha256": "28d8b76f01750e1ee6e13e512051398a90a70187bb2baa0ec148d4c226208ce0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qq-history-delivery-integration.test.js",
+      "bytes": 19122,
+      "sha256": "a16ab049c2a64293f84a36b3c4f514ec6f27b17f3ccea49f0bd865e05211a79a",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qq-login-state.test.js",
+      "bytes": 3439,
+      "sha256": "d2adbd505b61ed7e2b1c8394ff38e2174e33d4875b07587c23ea31b7f98b59be",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qq-native-capabilities.test.js",
+      "bytes": 10996,
+      "sha256": "14ec6017ee0160fe898182dc59f10e29829dedb72bfa0d9c2bf7dadbe997b37d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qq-poke.test.js",
+      "bytes": 5102,
+      "sha256": "47f06ca12ad0ac2a03c9cf2e27301cd33b075c0661d66a706a2bd0100e6d4dfc",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-auth.test.js",
+      "bytes": 7416,
+      "sha256": "c53def66cbb5ef54ab4b2f4ff9e8928bb3e237db56268b49d4d2699051f53f84",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-data-literal.test.js",
+      "bytes": 5252,
+      "sha256": "9860bc13ff4a362ec607e445519967620cc89979ee0e6d93f2640a45f5817ab5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-feeds.test.js",
+      "bytes": 6401,
+      "sha256": "d83a526ab8bc8b277491fdc341033f844e99a6de10302bbf33206f018f7640ed",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-policy.test.js",
+      "bytes": 4946,
+      "sha256": "8f79cf9cca4a29d6875e262b2b1b172c4a0f2e198efb286f3916efa4a51e5241",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-service.test.js",
+      "bytes": 8762,
+      "sha256": "3b6f1b568dbad118a7ab0e1192dff97464bba736940369ede1b680658d3987a5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-session.test.js",
+      "bytes": 13130,
+      "sha256": "ce5509f3d5c1972f4f3a4eecb0f45a100349c38d9bb2497ec1ba0aada7a76f46",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-verification.test.js",
+      "bytes": 14260,
+      "sha256": "2e85d763a7299d7bb697c95c013704ba780e9e5211e2861756bbe2f3ca431002",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/qzone-visits.test.js",
+      "bytes": 5837,
+      "sha256": "3a70efd9c0cfb8e42b4418ca94a45f19180fe7fdbbdbb60780a281aac14896fc",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/reference-contract.test.js",
+      "bytes": 5262,
+      "sha256": "8a58c807f8ac0d2fdcad744bd8feed25237cf743496f78a1a836a5056307c638",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/service-connections.test.js",
+      "bytes": 12056,
+      "sha256": "cda9f4eee81c33d1e2d6bcdcce6df7b6f304cb93df62ed78cfe46b0aa06b7f21",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/service-media-routing.test.js",
+      "bytes": 4933,
+      "sha256": "a30ba74081ca280ff2731c7f4444923441b9862460c72271451ce871fbd7de9d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/share-bubbles.test.js",
+      "bytes": 5462,
+      "sha256": "86b08569ff96be8124685219d5ff34e37030c66e10bb8993755d3f14b28db132",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/social-assets.test.js",
+      "bytes": 2317,
+      "sha256": "8187ba2cc436df87dd7d4e1e52417d4f5eeab5a2e0cb8428cbd6925fbda5107c",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/social-expression.test.js",
+      "bytes": 4392,
+      "sha256": "37a2bbef18ebf96b45c80700fa02727e852d46dd34d2b4864f56b87fd48674eb",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/social-pacing.test.js",
+      "bytes": 6602,
+      "sha256": "1f0b8ad551f1166a90ab00b7bcf57ff1a27181ef2cf6292a706df968501336ea",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/social-sharing.test.js",
+      "bytes": 9445,
+      "sha256": "475daa4c8dfd011ced119dbe00ec50cedf44c23ebd4558c52f3e2435570401b5",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/soul-distill.test.js",
+      "bytes": 11624,
+      "sha256": "624be16c7a94dcea06e92bfd65c5201766f45015032f121b2f6ba6059987e212",
+      "nul": false,
+      "mtime": "2026-12-02T05:49:59.525Z",
+      "inBatchWindow": true
+    },
+    {
+      "file": "test/video-api.test.js",
+      "bytes": 5703,
+      "sha256": "2051f4c1e20dc27d1ec77ef34d4dc63bb0ffdd232d3081c88d3c5742832c7e6b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/video-host.test.js",
+      "bytes": 5303,
+      "sha256": "f9e7f4495be03e262530d5960233563459af5ea2be3eaf9eeaf137658730ca8e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/video-playback.test.js",
+      "bytes": 11005,
+      "sha256": "b6f2ef13ff67e664c38a25c6b10b2a4469bbe1c6ce7476bf15c9f269986b8d15",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/video-reader.test.js",
+      "bytes": 12503,
+      "sha256": "ab14eac3964fc817f51f7a2849ac4d8c57143be5e7c8b0a374dd03e51c0edc23",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/video-runtime.test.js",
+      "bytes": 2995,
+      "sha256": "f1328c80c699133c04b8b31b4ed543667c9a011c91a69029b7968c5116297e0b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/video-tasks.test.js",
+      "bytes": 3276,
+      "sha256": "f7a2301b95372800697831abd92ec20f16555b2e45affcc575789927fd9ca3cb",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/website-mcp-plugin.test.js",
+      "bytes": 3035,
+      "sha256": "43209b50c93bef19918107ad4566f549cc4db0db6c2fa7694120a77618c0862d",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/website-mcp.test.js",
+      "bytes": 14144,
+      "sha256": "31462914eaada9c67cf9ef250abd5a1a0d3b27a30a973ef96d2facd5da65d59e",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/workflow-import.test.js",
+      "bytes": 8509,
+      "sha256": "bb74d833da037ca935b3bb9aa867d07880d675b216d9be4bbdc5a419ea6a779b",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    },
+    {
+      "file": "test/workflow-inspector.test.js",
+      "bytes": 7088,
+      "sha256": "2724aadcb7bd92dc1e4e1f6ffa6c9c86f03d4133eaf1bac1e979b9db711fb6f0",
+      "nul": false,
+      "mtime": "2026-11-06T15:46:42.000Z",
+      "inBatchWindow": false
+    }
+  ]
+}
