@@ -1,0 +1,18 @@
+SENSITIVE SCAN 2026-12-02T21:39:09.9302705+08:00
+Scope: original reports/scripts/config/fixtures. Values not printed; only counts and paths.
+openai_sk: hits=0 files=0
+github_pat: hits=0 files=0
+private_key: hits=0 files=0
+bearer_long: hits=0 files=0
+password_literal: hits=0 files=0
+token_literal: hits=0 files=0
+phone_cn: hits=0 files=0
+fake_test_id: hits=14 files=8
+  - original\fixtures\fake-chat.jsonl
+  - original\reports\sample-handoff-memo.json
+  - original\reports\sandbox-test-report.json
+  - original\scripts\沙盒测试规范.md
+  - original\scripts\extreme-run.mjs
+  - original\scripts\run-sandbox-test.mjs
+  - original\scripts\sandbox-run.mjs
+  - original\scripts\sync-to-sandbox.ps1

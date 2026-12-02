@@ -1,0 +1,10 @@
+SRC INVENTORY 2026-12-02T21:40:54.1699248+08:00
+src_total_files=852
+code_files_manifest=182
+assets_outer=192 assets_inner_duplicate=192
+vendor_outer=123 vendor_inner_duplicate=123
+tools_outer=18 tools_inner_duplicate=18
+locale_outer=2 locale_inner_duplicate=2
+duplicate_note=Copy-Item -Recurse into an existing directory created <name>/<name>; hashes of nested copies are byte-identical. Script is not idempotent.
+production_assets=192
+manifest_note=ASSET lines record only categories, no per-file hash.

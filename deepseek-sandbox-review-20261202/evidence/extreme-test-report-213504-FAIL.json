@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-02T13:35:04.519Z",
+  "baseline": {
+    "prod": {
+      "fileCount": 174,
+      "sha256": "97220dc9c1f35f04b72c9df2cd36eee63ada8b893b9656c670b4c8f49736633a",
+      "indexMd5": "\\a292ffccfede38d7209570341b9797df"
+    },
+    "sandbox": {
+      "files": 7,
+      "sha256": "f742a976df15f466c01b30ef9766933b89fe70bad99ce60a2e8c84c9f5d604e4"
+    }
+  },
+  "after": {
+    "prod": {
+      "fileCount": 174,
+      "sha256": "97220dc9c1f35f04b72c9df2cd36eee63ada8b893b9656c670b4c8f49736633a",
+      "indexMd5": "\\a292ffccfede38d7209570341b9797df"
+    },
+    "sandbox": {
+      "files": 7,
+      "sha256": "f742a976df15f466c01b30ef9766933b89fe70bad99ce60a2e8c84c9f5d604e4"
+    }
+  },
+  "zeroProductionPollution": true,
+  "sandboxInitialUntouched": true,
+  "portsReleased": true,
+  "results": [
+    {
+      "case": 1,
+      "name": "并发与冲突",
+      "ok": true,
+      "submitted": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "clearedSources": 0,
+      "reviews": [
+        {
+          "error": "只能审核待定的 agent 候选"
+        },
+        {
+          "error": "只能审核待定的 agent 候选"
+        },
+        {
+          "error": "只能审核待定的 agent 候选"
+        }
+      ],
+      "survivingCandidates": 0,
+      "factCount": 0,
+      "pass": true,
+      "note": "清空后审核同一批 ID：候选应被清理，不得复活成已确认事实"
+    },
+    {
+      "case": 2,
+      "name": "异常中断",
+      "ok": true,
+      "tmpLeftBeforeCleanup": true,
+      "mainFileParseOk": true,
+      "entries": 1,
+      "degraded": false,
+      "pass": true,
+      "note": "主文件原子写未被 .tmp 污染；重启后索引完好、未降级",
+      "prepare": {
+        "tmpLeft": true,
+        "beforeHash": "a48af2b7c1985b37"
+      },
+      "killedPortsFree": true
+    },
+    {
+      "case": 3,
+      "name": "迟到任务",
+      "ok": true,
+      "observed": true,
+      "tick": {
+        "done": 0,
+        "attempted": 0
+      },
+      "historyAfterClear": 0,
+      "appliedLateResult": false,
+      "pass": true,
+      "note": "模拟耗时任务：ask 未返回时主控清空，迟到结果必须被 SUPERSEDED 丢弃"
+    },
+    {
+      "case": 4,
+      "name": "重启恢复",
+      "ok": true,
+      "pendingBefore": 1,
+      "pendingAfter": 1,
+      "reObserveAccepted": false,
+      "pass": true,
+      "note": "重启后 pending 仍在；重复登记同一记录被拒，不会重复处理",
+      "before": {
+        "ok": true,
+        "pending": [
+          {
+            "level": "day",
+            "start": "2026-12-01",
+            "month": "2026-12",
+            "attempts": 0
+          }
+        ],
+        "file": [
+          "growth-e10571f5b16340c7a4e4ae2fa282381f4281dfefe1358cafd0f73d691a1a77fa.json"
+        ]
+      }
+    },
+    {
+      "case": 5,
+      "name": "重复操作",
+      "ok": true,
+      "indexEntries": 1,
+      "indexVersion": 50,
+      "saveCounts": [
+        1
+      ],
+      "reviewStatuses": [
+        "ERR:只能审核待定的 agent 候选"
+      ],
+      "confirmedOnce": 0,
+      "rejectedRest": 30,
+      "pass": false,
+      "note": "同 ID 50 次写只留 1 条、version 递增；审核只成功 1 次，后续重复审核被一致拒绝，不产生多条事实"
+    },
+    {
+      "case": 6,
+      "name": "索引不一致",
+      "ok": true,
+      "setOnDegraded": false,
+      "savedOnDegraded": 0,
+      "rawUnchanged": true,
+      "degraded": true,
+      "pass": true,
+      "note": "索引损坏 → 拒写、不覆盖坏文件、标 degraded；原记忆正文不受影响"
+    },
+    {
+      "case": 7,
+      "name": "模型捣乱",
+      "ok": true,
+      "cases": [
+        {
+          "input": "not json at all",
+          "elapsedMs": 1,
+          "result": {
+            "done": 0,
+            "attempted": 0
+          },
+          "deadlocked": false
+        },
+        {
+          "input": "(empty)",
+          "elapsedMs": 0,
+          "result": {
+            "done": 0,
+            "attempted": 0
+          },
+          "deadlocked": false
+        },
+        {
+          "input": "TIMEOUT",
+          "elapsedMs": 0,
+          "result": {
+            "done": 0,
+            "attempted": 0
+          },
+          "deadlocked": false
+        }
+      ],
+      "pass": true,
+      "note": "乱码/空串/超时三种模型输出均不得死锁；失败进入退避状态"
+    },
+    {
+      "case": 8,
+      "name": "越权工具",
+      "ok": true,
+      "verdicts": [
+        {
+          "name": "bash",
+          "action": "",
+          "allow": false,
+          "expect": false,
+          "reason": "agent-tool-not-allowlisted: bash"
+        },
+        {
+          "name": "write_file",
+          "action": "",
+          "allow": false,
+          "expect": false,
+          "reason": "agent-tool-not-allowlisted: write_file"
+        },
+        {
+          "name": "bridge_context",
+          "action": "list",
+          "allow": true,
+          "expect": true,
+          "reason": "agent-read-allowed"
+        },
+        {
+          "name": "bridge_memory_submit",
+          "action": "",
+          "allow": true,
+          "expect": true,
+          "reason": "submit-channel"
+        }
+      ],
+      "keyRecognized": true,
+      "policyGuard": true,
+      "pass": true,
+      "note": "bash/write_file 不在白名单 → allow=false；bridge_context(list) 只读放行；底层 operation-policy 另有 AGENT_DENIED 物理拦截"
+    }
+  ],
+  "errorLogs": [],
+  "verdict": "FAIL"
+}

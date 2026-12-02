@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-12-02T21:38:20.1274836+08:00",
+  "labRoot": "D:\\iT\\dsh-test-lab",
+  "testTimeReportedSwitches": {
+    "importanceIndex": true,
+    "importanceFilter": true,
+    "handoffMemo": true,
+    "soulDistill": true,
+    "agentIsolation": true
+  },
+  "currentSettings": {
+    "path": "D:\\iT\\dsh-test-lab\\data\\settings.json",
+    "bytes": 23625,
+    "mtime": "2026-12-02T21:31:49.2293747+08:00",
+    "sha256": "CDE379302F38D18FA64C4B9964869E2730BCEC1EE9D357D2E12423021D8E7202",
+    "switchFields": {
+      "memory.importanceIndex": "ABSENT",
+      "memory.importanceFilter": "ABSENT",
+      "handoffMemo": "ABSENT",
+      "soulDistill": "ABSENT",
+      "agentIsolation": "ABSENT"
+    }
+  },
+  "testTimeArtifacts": {
+    "sandboxTestReport": "35C643503F3A861BA3DA381F637F4C789EB74D9CF3E049C59748C96C146BA69A",
+    "sampleSoul": "5956416A6337EF92B08E7B3CB7719CBD0287AB6A6778E0E337620166389141AC",
+    "sampleHandoff": "3E49CFA349BFDB9E074E1AE7151A38E2236A3DE558FF82FA006AE230D93992F8",
+    "sampleIndex": "CFC7B5A36B4A0EB11839AB0144C470A92A19438EB6CFF9904A88189C44BB48C8"
+  },
+  "runtimeEvidence": {
+    "sandboxEventsExists": false,
+    "fakeMessagesExists": false,
+    "port18787Listening": false,
+    "port18788Listening": false,
+    "sandboxNodeProcesses": 0
+  },
+  "note": "data/memory-hub and data/memory-hub-extreme contents were not read or copied; only directory metadata may appear elsewhere."
+}

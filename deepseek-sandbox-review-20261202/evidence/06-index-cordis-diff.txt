@@ -1,0 +1,56 @@
+=== index.js production -> sandbox ===
+PROD: D:\iT\dsh-im-bridge\index.js
+SAND: D:\iT\dsh-test-lab\src\index.js
+
+diff --git "a/D:\\iT\\dsh-im-bridge\\index.js" "b/D:\\iT\\dsh-test-lab\\src\\index.js"
+index 519837a..360b3fe 100644
+--- "a/D:\\iT\\dsh-im-bridge\\index.js"
++++ "b/D:\\iT\\dsh-test-lab\\src\\index.js"
+@@ -11417,22 +11417,22 @@ if(error?.code==='TOOL_TIMEOUT'){
+   // ===== [write-tool] begin (bridge_write_file) =====
+   var writeApproval = null;
+   var writeTicketSeq = 0;
+   var writeToolRegistered = false;
+   var writeToolAttempt = 0;
+-  var WRITE_TOOL_WHITELIST = ['D:\\iT\\dsh-home\\im-bridge\\settings.json'];
++  var WRITE_TOOL_WHITELIST = ['D:\\iT\\dsh-test-lab\\data\\settings.json'];
+ 
+   function registerWriteFileTool() {
+     if (writeToolRegistered) return true;
+     var tools = ctx.get('tools');
+     if (typeof tools?.register !== 'function') {
+       if (writeToolAttempt < 8) { writeToolAttempt++; setTimeout(function(){ try { registerWriteFileTool(); } catch (e) { } }, 1200); }
+       return false;
+     }
+     var stop = tools.register({
+       name: 'bridge_write_file',
+-      description: '受控写入本机允许清单内的文件（当前仅 D:\\iT\\dsh-home\\im-bridge\\settings.json）。改 settings.json 必须用这个工具，不要用宿主 edit。先读取原文件全文，提交完整新内容 content，不做补丁或正则替换。调用后会给号主QQ发审批：号主回复「允许 A1」才写入，回复「拒绝 A1」或150秒内未回复则不写入。返回 ok/written/code/md5/backup。',
++      description: '受控写入本机允许清单内的文件（当前仅 D:\\iT\\dsh-test-lab\\data\\settings.json）。改 settings.json 必须用这个工具，不要用宿主 edit。先读取原文件全文，提交完整新内容 content，不做补丁或正则替换。调用后会给号主QQ发审批：号主回复「允许 A1」才写入，回复「拒绝 A1」或150秒内未回复则不写入。返回 ok/written/code/md5/backup。',
+       parameters: { type: 'object', additionalProperties: false, properties: { path: { type: 'string', description: '目标文件绝对路径，必须在白名单内' }, content: { type: 'string', description: '文件完整新内容' }, reason: { type: 'string', description: '一句话说明改动原因，会展示给号主' } }, required: ['path', 'content'] },
+       timeoutMs: 180000,
+       output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v) => [{ type: 'text', text: String(v?.text || '') }] },
+       async execute(args, exec) {
+         var chat = chats.get(String(exec?.agent?.id || ''));
+
+=== cordis.patch.yml production -> sandbox ===
+PROD: D:\iT\dsh-im-bridge\cordis.patch.yml
+SAND: D:\iT\dsh-test-lab\src\cordis.patch.yml
+
+warning: in the working copy of 'D:\iT\dsh-im-bridge\cordis.patch.yml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\iT\dsh-test-lab\src\cordis.patch.yml', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/D:\\iT\\dsh-im-bridge\\cordis.patch.yml" "b/D:\\iT\\dsh-test-lab\\src\\cordis.patch.yml"
+index ae3a48b..eef8133 100644
+--- "a/D:\\iT\\dsh-im-bridge\\cordis.patch.yml"
++++ "b/D:\\iT\\dsh-test-lab\\src\\cordis.patch.yml"
+@@ -1,9 +1,10 @@
+ - insert:
+     - id: im-bridge
+       name: 'dsh-im-bridge'
+-      config:
++config:
++        dataDir: 'D:/iT/dsh-test-lab/data'
+         wsUrl: 'ws://127.0.0.1:3001'
+         accessToken: ''
+         allowUsers: []
+         allowGroups: []
+         groupRequireAt: true

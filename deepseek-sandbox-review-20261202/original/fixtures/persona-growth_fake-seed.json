@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "note": "SANDBOX FAKE DATA",
+  "history": [
+    { "id": "day:2000-01-01", "level": "day", "start": "2000-01-01", "changes": [ { "aspect": "expression", "text": "[FAKE] 鍋跺皵鐢ㄥ崱閫氳姘?, "quote": "[FAKE] 鍗￠€氳姘旂湡濂界帺", "sourceIds": ["fake:e:3"] } ], "reverted": false, "expiresAt": 0 }
+  ]
+}

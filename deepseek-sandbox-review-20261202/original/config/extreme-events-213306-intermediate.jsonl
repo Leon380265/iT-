@@ -1,0 +1,15 @@
+{"at":1796218502958,"level":"INFO","msg":"extreme runtime boot"}
+{"at":1796218503034,"level":"INFO","msg":"agent: agent candidate submitted: probe0 id=822e56ae-1008-49da-a3b1-550757fa23e0"}
+{"at":1796218503035,"level":"INFO","msg":"agent: agent candidate submitted: probe1 id=b55d1cc1-17d5-4c9a-bc2b-6c0c5bb6a56d"}
+{"at":1796218503036,"level":"INFO","msg":"agent: agent candidate submitted: probe2 id=7e89a2f3-0d03-4876-b151-60cba695f9be"}
+{"at":1796218503038,"level":"INFO","msg":"case1 pass=true"}
+{"at":1796218503476,"level":"INFO","msg":"extreme runtime boot"}
+{"at":1796218503657,"level":"INFO","msg":"case2 pass=true"}
+{"at":1796218503667,"level":"INFO","msg":"case3 pass=true"}
+{"at":1796218504060,"level":"INFO","msg":"extreme runtime boot"}
+{"at":1796218504124,"level":"INFO","msg":"case4 pass=true"}
+{"at":1796218504166,"level":"INFO","msg":"case5 pass=false"}
+{"at":1796218504168,"level":"INFO","msg":"degrade: importance index unreadable: Expected property name or '}' in JSON at position 2 (line 1 column 3)"}
+{"at":1796218504168,"level":"INFO","msg":"case6 pass=true"}
+{"at":1796218504170,"level":"INFO","msg":"case7 pass=true"}
+{"at":1796218504171,"level":"INFO","msg":"case8 pass=true"}

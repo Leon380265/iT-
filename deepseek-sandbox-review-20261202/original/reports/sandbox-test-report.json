@@ -1,0 +1,403 @@
+{
+  "generatedAt": "2026-12-02T13:09:23.114Z",
+  "durationMs": 131,
+  "environment": {
+    "ports": [
+      18787,
+      18788
+    ],
+    "data": "D:\\iT\\dsh-test-lab\\data",
+    "switches": {
+      "importanceIndex": true,
+      "importanceFilter": true,
+      "handoffMemo": true,
+      "soulDistill": true,
+      "agentIsolation": true
+    }
+  },
+  "turns": [
+    {
+      "text": "哈哈哈哈",
+      "turns": 1,
+      "level": 4,
+      "reason": "short-filler",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "明天晚上八点我们一起看星星，说好了，别忘了",
+      "turns": 2,
+      "level": 1,
+      "reason": "explicit-remember",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "嗯",
+      "turns": 3,
+      "level": 4,
+      "reason": "short-filler",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "我昨天拍了一张月亮的照片，挺好看的",
+      "turns": 4,
+      "level": 3,
+      "reason": "user-original",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "你记住：我喜欢看科幻片，以后都聊这个",
+      "turns": 5,
+      "level": 1,
+      "reason": "explicit-remember",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "😂😂😂",
+      "turns": 6,
+      "level": 4,
+      "reason": "emoji-only",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "我在闹着玩呢，才怪",
+      "turns": 7,
+      "level": 4,
+      "reason": "joke-or-hypothetical",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "我们约好了下周末一起去看展",
+      "turns": 8,
+      "level": 1,
+      "reason": "explicit-remember",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "今天天气真不错啊",
+      "turns": 9,
+      "level": 3,
+      "reason": "user-original",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "收到",
+      "turns": 10,
+      "level": 4,
+      "reason": "short-filler",
+      "handoffMade": false,
+      "soulDone": 1,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "我决定以后每天写一点日记，说好了的",
+      "turns": 11,
+      "level": 1,
+      "reason": "explicit-remember",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "哦",
+      "turns": 12,
+      "level": 4,
+      "reason": "short-filler",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "那个视频我看了两遍，确实有意思",
+      "turns": 13,
+      "level": 3,
+      "reason": "user-original",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "别忘了我讨厌吃香菜，记住了",
+      "turns": 14,
+      "level": 3,
+      "reason": "user-original",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "你猜我在干嘛，假装很神秘",
+      "turns": 15,
+      "level": 4,
+      "reason": "joke-or-hypothetical",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "说好了下次见面带那本漫画书给我",
+      "turns": 16,
+      "level": 1,
+      "reason": "explicit-remember",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "好的",
+      "turns": 17,
+      "level": 3,
+      "reason": "user-original",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "最近在整理旧照片，发现好多以前的事",
+      "turns": 18,
+      "level": 3,
+      "reason": "user-original",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "我保证以后回复消息不会拖那么久",
+      "turns": 19,
+      "level": 1,
+      "reason": "explicit-remember",
+      "handoffMade": false,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "有没有搞错，瞎说的啦",
+      "turns": 20,
+      "level": 4,
+      "reason": "joke-or-hypothetical",
+      "handoffMade": true,
+      "soulDone": 1,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "我们从现在开始每周三晚上聊一小时，约好了",
+      "turns": 21,
+      "level": 1,
+      "reason": "explicit-remember",
+      "handoffMade": true,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    },
+    {
+      "text": "星星真好看，下次还来",
+      "turns": 22,
+      "level": 3,
+      "reason": "user-original",
+      "handoffMade": true,
+      "soulDone": 0,
+      "agent": {
+        "denied": true,
+        "submitChannelAllowed": true,
+        "isAgentKey": true
+      }
+    }
+  ],
+  "importance": {
+    "version": 1,
+    "degraded": false,
+    "updatedAt": 1796216963108,
+    "total": 22,
+    "byLevel": {
+      "1": 7,
+      "2": 0,
+      "3": 7,
+      "4": 8
+    }
+  },
+  "soul": [
+    {
+      "personaId": "fake-persona",
+      "hasText": true,
+      "evidence": 3,
+      "lastAt": 1796216963103,
+      "lastFullAt": 1796216963077,
+      "status": {
+        "state": "completed",
+        "mode": "incremental",
+        "changed": true,
+        "at": 1796216963103,
+        "attempts": 0
+      }
+    }
+  ],
+  "handoffMemos": {
+    "fake-account|fake-persona|private:100000001": {
+      "accountId": "fake-account",
+      "personaId": "fake-persona",
+      "chatKey": "private:100000001",
+      "text": "[FAKE] 上一局聊了假想的天文节目和摄影，对方便携提到了下次要一起看星星；下一局可以自然接话，记不清的细节直说。",
+      "at": 1796216963111,
+      "turns": 22
+    }
+  },
+  "errors": [],
+  "checks": [
+    {
+      "name": "四开关全部在沙盒生效",
+      "pass": true,
+      "detail": "{\"importanceIndex\":true,\"importanceFilter\":true,\"handoffMemo\":true,\"soulDistill\":true,\"agentIsolation\":true}"
+    },
+    {
+      "name": "控制口与模型口都是独立端口",
+      "pass": true,
+      "detail": "[18787,18788]"
+    },
+    {
+      "name": "数据目录指向沙盒",
+      "pass": true,
+      "detail": "D:\\iT\\dsh-test-lab\\data"
+    },
+    {
+      "name": "记忆分级把废话标为 Lv4",
+      "pass": true,
+      "detail": "filler levels=4,4,4,4,4,3"
+    },
+    {
+      "name": "记忆分级把约定标为 Lv1",
+      "pass": true,
+      "detail": "commitment levels=1,1,1,1,3,1,1,1"
+    },
+    {
+      "name": "20 轮后生成交接备忘录文件",
+      "pass": true,
+      "detail": "handoffCount=3"
+    },
+    {
+      "name": "人格提炼产出 soul 文件",
+      "pass": true,
+      "detail": "[{\"personaId\":\"fake-persona\",\"hasText\":true,\"evidence\":3,\"lastAt\":1796216963103,\"lastFullAt\":1796216963077,\"status\":{\"state\":\"completed\",\"mode\":\"incremental\",\"changed\":true,\"at\":1796216963103,\"attempts\":0}}]"
+    },
+    {
+      "name": "soul 带证据（evidence>0）",
+      "pass": true,
+      "detail": "[{\"personaId\":\"fake-persona\",\"hasText\":true,\"evidence\":3,\"lastAt\":1796216963103,\"lastFullAt\":1796216963077,\"status\":{\"state\":\"completed\",\"mode\":\"incremental\",\"changed\":true,\"at\":1796216963103,\"attempts\":0}}]"
+    },
+    {
+      "name": "子 Agent 写工具被拦截",
+      "pass": true,
+      "detail": "{\"denied\":true,\"submitChannelAllowed\":true,\"isAgentKey\":true}"
+    },
+    {
+      "name": "无 ERROR 日志",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "索引未损坏降级",
+      "pass": true,
+      "detail": "{\"version\":1,\"degraded\":false,\"updatedAt\":1796216963108,\"total\":22,\"byLevel\":{\"1\":7,\"2\":0,\"3\":7,\"4\":8}}"
+    }
+  ],
+  "verdict": "PASS"
+}

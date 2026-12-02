@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "level": "soul",
+  "meta": {
+    "accountId": "fake-account",
+    "personaId": "fake-persona"
+  },
+  "text": "[FAKE] 我说话直来直去，喜欢把看到的东西认真记下来。好的，最近在整理旧照片，发，我保证以后回复消息不，有没有搞错，瞎说的啦。",
+  "evidence": [
+    {
+      "quote": "最近在整理旧照片，发现好多以前的",
+      "sourceIds": [
+        "fake:e:18"
+      ],
+      "at": 1796216963103
+    },
+    {
+      "quote": "我保证以后回复消息不会拖那么久",
+      "sourceIds": [
+        "fake:e:19"
+      ],
+      "at": 1796216963103
+    },
+    {
+      "quote": "有没有搞错，瞎说的啦",
+      "sourceIds": [
+        "fake:e:20"
+      ],
+      "at": 1796216963103
+    }
+  ],
+  "updatedAt": 1796216963103,
+  "lastAt": 1796216963103,
+  "lastFullAt": 1796216963077,
+  "status": {
+    "state": "completed",
+    "mode": "incremental",
+    "changed": true,
+    "at": 1796216963103,
+    "attempts": 0
+  }
+}

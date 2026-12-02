@@ -1,0 +1,507 @@
+{
+    "permissionsMode":  "open-nonpayment",
+    "socialPacingRevision":  "20261106-natural-rest-v1",
+    "companion":  {
+                      "enabled":  true,
+                      "continuity":  true,
+                      "respectPauses":  true,
+                      "waitMode":  "natural",
+                      "expressionMode":  "free",
+                      "casualInitiative":  true,
+                      "maxBubbles":  0,
+                      "maxReplyChars":  0,
+                      "allowRepetition":  true
+                  },
+    "realism":  {
+                    "enabled":  true,
+                    "naturalEvidence":  true,
+                    "strictMedia":  false,
+                    "unlimitedProactive":  false,
+                    "adultMode":  false,
+                    "safety":  {
+                                   "payment":  true,
+                                   "privacy":  true,
+                                   "coercion":  true
+                               }
+                },
+    "mood":  {
+                 "enabled":  true,
+                 "confidence":  70,
+                 "halfLifeHours":  6,
+                 "everyTurns":  3,
+                 "maxHintsPerDay":  6
+             },
+    "websites":  {
+                     "enabled":  true,
+                     "learning":  true,
+                     "autoShare":  true,
+                     "intervalMinutes":  120,
+                     "sources":  null
+                 },
+    "learning":  {
+                     "enabled":  true,
+                     "passive":  true,
+                     "active":  true,
+                     "focus":  "social-memes",
+                     "maxActivePerDay":  2,
+                     "intervalMinutes":  120
+                 },
+    "reliability":  {
+                        "mergeMs":  650,
+                        "replyDelayMs":  3000,
+                        "staleSendMs":  300000,
+                        "staleReadMs":  1800000,
+                        "sweepIntervalMs":  30000,
+                        "echoCallMax":  30,
+                        "toolResultMaxChars":  7000,
+                        "valueArrayMax":  200
+                    },
+    "personae":  null,
+    "activePersonaId":  "",
+    "stickers":  {
+                     "enabled":  true
+                 },
+    "voice":  {
+                  "enabled":  false,
+                  "rate":  0,
+                  "voiceName":  "Microsoft Huihui Desktop",
+                  "emotion":  "auto",
+                  "minimax":  {
+                                  "model":  "speech-2.8-hd",
+                                  "voiceId":  "female-tianmei",
+                                  "speed":  1
+                              },
+                  "breeze":  {
+                                 "mode":  "official",
+                                 "baseUrl":  "https://api.breeze.blue",
+                                 "voiceId":  "",
+                                 "model":  "breeze-tts-2",
+                                 "language":  "zh",
+                                 "instructions":  "",
+                                 "guidance":  2
+                             },
+                  "engine":  "none",
+                  "localai":  {
+                                  "baseUrl":  "http://127.0.0.1:8777",
+                                  "preset":  "20261103_211710_2c068d"
+                              },
+                  "customUrl":  "",
+                  "customVoice":  "",
+                  "pythonPath":  "",
+                  "pythonLib":  ""
+              },
+    "search":  {
+                   "engine":  "host",
+                   "searxUrl":  "",
+                   "customUrl":  ""
+               },
+    "memory":  {
+                   "mode":  "auto",
+                   "schedule":  "daily",
+                   "enabled":  true,
+                   "everyTurns":  40,
+                   "maxChars":  1200
+               },
+    "life":  {
+                 "enabled":  true,
+                 "execute":  true,
+                 "sleep":  true,
+                 "maxTasksPerDay":  0
+             },
+    "personaGrowth":  {
+                          "enabled":  true,
+                          "maxChanges":  3,
+                          "daily":  true,
+                          "dailyDays":  14,
+                          "dailyMinUser":  4
+                      },
+    "agency":  {
+                   "enabled":  true,
+                   "autonomous":  true,
+                   "browser":  true,
+                   "desktop":  true,
+                   "workspace":  "desktop",
+                   "preferBackground":  true,
+                   "browserExecutable":  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+               },
+    "wallet":  {
+                   "enabled":  true,
+                   "reactions":  true,
+                   "lowMoney":  5,
+                   "lowCoins":  100
+               },
+    "presetNames":  {
+
+                    },
+    "autoStart":  false,
+    "intelligence":  "standard",
+    "stickerDisabled":  "得意",
+    "stickerGroup":  {
+                         "吃米":  "开心",
+                         "大肥鱼001":  "开心",
+                         "大肥鱼002":  "疑惑",
+                         "大肥鱼003":  "害羞",
+                         "大肥鱼004":  "互动",
+                         "大肥鱼005":  "开心",
+                         "大肥鱼006":  "难过",
+                         "大肥鱼007":  "疑惑",
+                         "大肥鱼008":  "日常",
+                         "大肥鱼009":  "疑惑",
+                         "大肥鱼010":  "开心",
+                         "大肥鱼011":  "生气",
+                         "大肥鱼012":  "开心",
+                         "大肥鱼013":  "害羞",
+                         "大肥鱼014":  "开心",
+                         "大肥鱼015":  "摆烂",
+                         "大肥鱼016":  "开心",
+                         "大肥鱼017":  "害羞",
+                         "大肥鱼018":  "摆烂",
+                         "大肥鱼019":  "疑惑",
+                         "大肥鱼020":  "开心",
+                         "大肥鱼021":  "摆烂",
+                         "大肥鱼022":  "摆烂",
+                         "大肥鱼023":  "疑惑",
+                         "大肥鱼024":  "开心",
+                         "大肥鱼025":  "开心",
+                         "大肥鱼026":  "生气",
+                         "大肥鱼027":  "其他",
+                         "大肥鱼028":  "其他",
+                         "大肥鱼029":  "疑惑",
+                         "大肥鱼030":  "开心",
+                         "大肥鱼031":  "害羞",
+                         "大肥鱼033":  "互动",
+                         "大肥鱼034":  "难过",
+                         "大肥鱼035":  "摆烂",
+                         "大肥鱼036":  "互动",
+                         "大肥鱼037":  "难过",
+                         "大肥鱼038":  "日常",
+                         "大肥鱼039":  "开心",
+                         "大肥鱼040":  "互动",
+                         "大肥鱼041":  "开心",
+                         "大肥鱼042":  "摆烂",
+                         "大肥鱼043":  "互动",
+                         "大肥鱼044":  "互动",
+                         "大肥鱼045":  "开心",
+                         "大肥鱼046":  "开心",
+                         "大肥鱼047":  "疑惑",
+                         "大肥鱼048":  "开心",
+                         "大肥鱼049":  "生气",
+                         "大肥鱼050":  "摆烂",
+                         "大肥鱼051":  "摆烂",
+                         "大肥鱼052":  "互动",
+                         "大肥鱼053":  "开心",
+                         "大肥鱼054":  "摆烂",
+                         "大肥鱼055":  "疑惑",
+                         "大肥鱼056":  "摆烂",
+                         "大肥鱼059":  "其他",
+                         "大肥鱼060":  "摆烂",
+                         "大肥鱼061":  "互动",
+                         "大肥鱼062":  "其他",
+                         "大肥鱼065":  "其他",
+                         "大肥鱼066":  "开心",
+                         "大肥鱼067":  "其他",
+                         "大肥鱼068":  "开心",
+                         "大肥鱼069":  "开心",
+                         "大肥鱼070":  "其他",
+                         "大肥鱼071":  "难过",
+                         "大肥鱼072":  "开心",
+                         "大肥鱼073":  "其他",
+                         "大肥鱼074":  "开心",
+                         "大肥鱼075":  "生气",
+                         "大肥鱼076":  "互动",
+                         "大肥鱼077":  "互动",
+                         "大肥鱼078":  "害羞",
+                         "大肥鱼079":  "害羞",
+                         "大肥鱼080":  "开心",
+                         "大肥鱼081":  "难过",
+                         "大肥鱼082":  "开心",
+                         "大肥鱼083":  "互动",
+                         "大肥鱼084":  "疑惑",
+                         "大肥鱼085":  "其他",
+                         "大肥鱼086":  "其他",
+                         "大肥鱼087":  "疑惑",
+                         "大肥鱼088":  "摆烂",
+                         "大肥鱼089":  "互动",
+                         "大肥鱼090":  "难过",
+                         "大肥鱼091":  "其他",
+                         "大肥鱼092":  "其他",
+                         "大肥鱼093":  "生气",
+                         "大肥鱼094":  "生气",
+                         "大肥鱼095":  "摆烂",
+                         "大肥鱼096":  "开心",
+                         "大肥鱼097":  "开心",
+                         "大肥鱼098":  "其他",
+                         "大肥鱼099":  "其他",
+                         "大肥鱼100":  "开心",
+                         "大肥鱼101":  "其他",
+                         "大肥鱼102":  "开心",
+                         "大肥鱼103":  "其他",
+                         "大肥鱼104":  "其他",
+                         "大肥鱼105":  "摆烂",
+                         "大肥鱼106":  "摆烂",
+                         "大肥鱼107":  "其他",
+                         "大肥鱼110":  "其他",
+                         "大肥鱼111":  "疑惑",
+                         "大肥鱼112":  "其他",
+                         "大肥鱼113":  "其他",
+                         "大肥鱼114":  "其他",
+                         "大肥鱼115":  "其他",
+                         "大肥鱼116":  "其他",
+                         "大肥鱼117":  "其他",
+                         "大肥鱼118":  "疑惑",
+                         "大肥鱼119":  "害羞",
+                         "大肥鱼120":  "其他",
+                         "大肥鱼121":  "其他",
+                         "大肥鱼122":  "疑惑",
+                         "大肥鱼123":  "日常",
+                         "大肥鱼124":  "互动",
+                         "大肥鱼125":  "其他",
+                         "大肥鱼127":  "其他",
+                         "大肥鱼128":  "摆烂",
+                         "大肥鱼129":  "其他",
+                         "大肥鱼130":  "疑惑",
+                         "大肥鱼131":  "日常",
+                         "大肥鱼132":  "互动",
+                         "大肥鱼133":  "疑惑",
+                         "大肥鱼134":  "其他",
+                         "大肥鱼135":  "其他",
+                         "大肥鱼136":  "生气",
+                         "大肥鱼137":  "摆烂",
+                         "大肥鱼138":  "害羞",
+                         "大肥鱼139":  "互动",
+                         "大肥鱼140":  "其他",
+                         "得意":  "开心",
+                         "肥鱼060":  "开心",
+                         "肥鱼061":  "害羞",
+                         "肥鱼062":  "开心",
+                         "肥鱼064":  "其他",
+                         "肥鱼065":  "互动",
+                         "肥鱼066":  "害羞",
+                         "肥鱼067":  "生气",
+                         "肥鱼068":  "日常",
+                         "肥鱼069":  "生气",
+                         "肥鱼071":  "害羞",
+                         "肥鱼072":  "互动",
+                         "肥鱼073":  "生气",
+                         "肥鱼074":  "害羞",
+                         "肥鱼075":  "其他",
+                         "肥鱼077":  "其他",
+                         "肥鱼079":  "其他",
+                         "肥鱼081":  "其他",
+                         "肥鱼082":  "其他",
+                         "肥鱼083":  "开心",
+                         "肥鱼086":  "难过",
+                         "肥鱼087":  "生气",
+                         "开心":  "开心",
+                         "困":  "摆烂",
+                         "生气":  "互动",
+                         "问号":  "疑惑",
+                         "无语":  "疑惑"
+                     },
+    "stickerGroups":  [
+                          "开心",
+                          "疑惑",
+                          "害羞",
+                          "互动",
+                          "难过",
+                          "日常",
+                          "生气",
+                          "摆烂",
+                          "其他"
+                      ],
+    "stickerSeeded":  true,
+    "login":  {
+                  "autoRecover":  true,
+                  "maxPerHour":  3
+              },
+    "guard":  {
+                  "enabled":  true,
+                  "minGapMs":  1200,
+                  "maxPerMinute":  5,
+                  "pausedMinutes":  30,
+                  "recoverCooldownMs":  300000,
+                  "maxRecoverPerHour":  3
+              },
+    "diag":  {
+                 "rawPayload":  true
+             },
+    "monitor":  {
+                    "maxMessages":  300
+                },
+    "qzoneAccess":  {
+                        "enabled":  true
+                    },
+    "videogen":  {
+                     "enabled":  false,
+                     "profileId":  "",
+                     "seconds":  8,
+                     "size":  "720x1280",
+                     "action":  "",
+                     "cameraMotion":  ""
+                 },
+    "imagegen":  {
+                     "enabled":  true,
+                     "realism":  true,
+                     "steps":  25,
+                     "provider":  "siliconflow",
+                     "runninghub":  {
+                                        "baseUrl":  "https://www.runninghub.cn",
+                                        "mode":  "workflow",
+                                        "workflowId":  "",
+                                        "promptNodeId":  "",
+                                        "promptField":  "text",
+                                        "webappId":  "",
+                                        "instanceType":  "lite",
+                                        "workflows":  null,
+                                        "activeWorkflowId":  "",
+                                        "inputSchemaRevision":  "20261026-input-schema-v2",
+                                        "referenceInputRevision":  "20261030-single-compact-v1"
+                                    },
+                     "model":  "Kwai-Kolors/Kolors",
+                     "size":  "1024x1024",
+                     "promptLanguage":  "en",
+                     "cfg":  7.5,
+                     "seed":  0,
+                     "saveDir":  "",
+                     "cropWatermark":  true,
+                     "lastError":  "所选生图服务未填写 API Key，请填写后再试，或明确选择免费服务",
+                     "lastErrorAt":  1794891199300,
+                     "lastErrorPhase":  "generate"
+                 },
+    "media":  {
+                  "voice":  true,
+                  "link":  true,
+                  "video":  true,
+                  "boostEffort":  true,
+                  "asrModel":  "FunAudioLLM/SenseVoiceSmall"
+              },
+    "localChat":  {
+                      "enabled":  false,
+                      "apiComplement":  false,
+                      "baseUrl":  "http://127.0.0.1:8777",
+                      "voiceCooldownMin":  15
+                  },
+    "comfyui":  {
+                    "enabled":  true,
+                    "baseUrl":  "http://127.0.0.1:8188",
+                    "keepWarm":  true,
+                    "idleUnloadMinutes":  10,
+                    "localVoiceDir":  "",
+                    "mediaDir":  "D:/iT/comfyui/output",
+                    "workflows":  {
+                                      "caption":  {
+                                                      "file":  "assets/comfyui/caption.json",
+                                                      "inputs":  {
+                                                                     "text":  {
+                                                                                  "node":  "6",
+                                                                                  "field":  "提示词"
+                                                                              },
+                                                                     "image":  {
+                                                                                   "node":  "9",
+                                                                                   "field":  "image"
+                                                                               }
+                                                                 },
+                                                      "output":  {
+                                                                     "node":  "47",
+                                                                     "field":  "text"
+                                                                 },
+                                                      "timeoutMs":  180000
+                                                  },
+                                      "image":  {
+                                                    "file":  "assets/comfyui/image.json",
+                                                    "inputs":  {
+                                                                   "prompt":  {
+                                                                                  "node":  "6",
+                                                                                  "field":  "text"
+                                                                              },
+                                                                   "negativePrompt":  {
+                                                                                          "node":  "7",
+                                                                                          "field":  "text"
+                                                                                      },
+                                                                   "seed":  {
+                                                                                "node":  "3",
+                                                                                "field":  "seed"
+                                                                            }
+                                                               },
+                                                    "output":  {
+                                                                   "kind":  "image",
+                                                                   "node":  "9"
+                                                               },
+                                                    "timeoutMs":  180000
+                                                }
+                                  }
+                },
+    "photo":  {
+                  "source":  "search",
+                  "gender":  "女",
+                  "appearance":  "蓝黑色长发的年轻女生，鲸鱼发饰",
+                  "minWidth":  800,
+                  "genUrl":  "https://image.pollinations.ai/prompt/{prompt}?width={width}\u0026height={height}\u0026nologo=true",
+                  "genWidth":  768,
+                  "genHeight":  768
+              },
+    "autonomy":  {
+                     "enabled":  true,
+                     "signature":  true,
+                     "qzone":  false,
+                     "initiate":  true,
+                     "maxPerDay":  {
+                                       "chats":  10,
+                                       "qzone":  1,
+                                       "signature":  1,
+                                       "qzoneReplies":  1
+                                   },
+                     "minGapMinutes":  45,
+                     "chatIdleMinutes":  5,
+                     "wakeStart":  8,
+                     "wakeEnd":  23,
+                     "maxChars":  120,
+                     "explore":  true,
+                     "qzoneImages":  true,
+                     "shareMedia":  {
+                                        "enabled":  true,
+                                        "limits":  false,
+                                        "voice":  true,
+                                        "images":  true,
+                                        "duringChat":  false,
+                                        "idle":  true,
+                                        "schedule":  true,
+                                        "minGapMinutes":  60,
+                                        "maxVoicePerDay":  4,
+                                        "maxImagesPerDay":  2
+                                    },
+                     "unrestricted":  false,
+                     "qzoneReplies":  false
+                 },
+    "disabledUsers":  null,
+    "disabledGroups":  null,
+    "hiddenPresets":  null,
+    "groups":  null,
+    "groupRequireAt":  true,
+    "groupCompactMemory":  true,
+    "dnd":  {
+                "enabled":  false,
+                "startHour":  23,
+                "endHour":  9
+            },
+    "model":  null,
+    "modelByChat":  {
+
+                    },
+    "mediaRetention":  {
+                           "enabled":  true,
+                           "days":  7,
+                           "maxMB":  4096
+                       },
+    "toggles":  {
+
+                },
+    "proactiveCfg":  {
+                         "startHour":  8,
+                         "endHour":  23,
+                         "maxPerDay":  10
+                     },
+    "basePersona":  "[SANDBOX_FAKE_PERSONA] fake persona for isolated testing only",
+    "memoryDir":  "",
+    "cacheDir":  ""
+}

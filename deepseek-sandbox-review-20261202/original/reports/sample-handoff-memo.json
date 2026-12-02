@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "memos": {
+    "fake-account|fake-persona|private:100000001": {
+      "accountId": "fake-account",
+      "personaId": "fake-persona",
+      "chatKey": "private:100000001",
+      "text": "[FAKE] 上一局聊了假想的天文节目和摄影，对方便携提到了下次要一起看星星；下一局可以自然接话，记不清的细节直说。",
+      "at": 1796216963111,
+      "turns": 22
+    }
+  }
+}
