@@ -1,0 +1,128 @@
+diff --git a/test/soul-distill.test.js b/test/soul-distill.test.js
+index b636682..b82d958 100644
+--- a/test/soul-distill.test.js
++++ b/test/soul-distill.test.js
+@@ -1,28 +1,29 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {readFileSync} from 'node:fs';
+ import {createSoulStore,soulConfig,SOUL_PROMPT,groundedSoul} from '../soul.js';
+ 
+ function memStorage(){const files=new Map();return {files,read:f=>{if(!files.has(f))throw Error('missing');return JSON.parse(files.get(f));},write:(f,d)=>{files.set(f,JSON.stringify(d));},list:()=>[...files.keys()]};}
+ const now=()=>17_000_000_000_000;
+ function events(){const base=[
+-  {id:'d1:e1',at:now()-5*86400000,speaker:'老大',text:'小鱼你今天说话怎么突然带东北味了，笑死我了'},
+-  {id:'d1:e2',at:now()-5*86400000+60000,speaker:'小鱼',text:'哈哈被你发现了，我最近就爱这么唠，顺口'},
+-  {id:'d2:e1',at:now()-2*86400000,speaker:'老大',text:'你好像特别喜欢在深夜研究星云和黑洞的纪录片'},
+-  {id:'d2:e2',at:now()-2*86400000+60000,speaker:'小鱼',text:'对，天体物理我一开 Homework 就停不下来，越扒越上瘾'},
+-];for(let i=0;i<8;i++)base.push({id:'d0:e'+i,at:now()-8*86400000+i*1000,speaker:'老大',text:'日常填克聊天消息 '+i+' 号，内容随意但真实存在'});return base;}
++  {id:'d1:e1',at:now()-5*86400000,speaker:'老大',role:'owner',text:'小鱼你今天说话怎么突然带东北味了，笑死我了'},
++  {id:'d1:e2',at:now()-5*86400000+60000,speaker:'小鱼',role:'assistant',text:'哈哈被你发现了，我最近就爱这么唠，顺口'},
++  {id:'d2:e1',at:now()-2*86400000,speaker:'老大',role:'owner',text:'你好像特别喜欢在深夜研究星云和黑洞的纪录片'},
++  {id:'d2:e2',at:now()-2*86400000+60000,speaker:'小鱼',role:'assistant',text:'对，天体物理我一开 Homework 就停不下来，越扒越上瘾'},
++  {id:'d9:e1',at:now()-3*86400000,speaker:'群友甲',role:'other',text:'我觉得你就是个会聊天的机器人，说话一点感情都没有'},
++];for(let i=0;i<8;i++)base.push({id:'d0:e'+i,at:now()-8*86400000+i*1000,speaker:'老大',role:'owner',text:'日常填克聊天消息 '+i+' 号，内容随意但真实存在'});return base;}
+ function fixture({ask,meta={accountId:'a',personaId:'p',personaName:'小鱼'},cfg={}}={}){
+   const storage=memStorage();const asks=[];
+   const store=createSoulStore({
+     storage,now,config:()=>soulConfig({enabled:true,minEvents:10,...cfg}),
+     allowed:()=>true,
+     personas:()=>[meta],
+     collectEvents:()=>events(),
+     basePersonaSeed:()=>'基础人设种子',
+     ask:async(system,input)=>{asks.push({system,input});return ask?ask(system,input):JSON.stringify({changed:true,text:'我说话有时带东北腔，也爱在深夜扒天体物理纪录片，越冷门越上瘾。',evidence:[{quote:'哈哈被你发现了，我最近就爱这么唠，顺口',sourceIds:['d1:e2']},{quote:'对，天体物理我一开 Homework 就停不下来，越扒越上瘾',sourceIds:['d2:e2']}]});},
+     log:()=>{},
+   });
+   return {store,storage,asks,meta};
+ }
+ const fileOf=meta=>'soul-'+createSoulName(meta);
+ import {createHash} from 'node:crypto';
+@@ -68,81 +69,84 @@ test('编造证据被整体拒绝，自述不落盘',async()=>{
+   assert.equal(h.store.textFor(h.meta),'');
+ });
+ 
+ test('增量 changed=false 保留旧自述，只刷新时间戳',async()=>{
+   const h2=fixture();
+   await h2.store.tick({});
+   const before=h2.storage.read(fileOf(h2.meta));
+   const textBefore=before.text,fullBefore=before.lastFullAt;
+   assert.ok(textBefore.length>=20);
+   // 已全部消费（无新事件）→ 不触发
+   const noFresh=createSoulStore({storage:h2.storage,now:()=>now()+1000,config:()=>soulConfig({enabled:true,minEvents:10}),allowed:()=>true,personas:()=>[h2.meta],
+     collectEvents:()=>events().map(e=>({...e,at:1})),basePersonaSeed:()=>'x',ask:async()=>{throw Error('不应调用模型');},log:()=>{}});
+   const r=await noFresh.tick({});
+   assert.equal(r.done,0);assert.equal(r.attempted,0);
+   // 增量窗口内新事件够多且模型说 changed:false → 保留文本，只刷新时间戳
+-  const freshEvents=[];for(let i=0;i<10;i++)freshEvents.push({id:'d3:e'+i,at:now()+1500+i,speaker:'老大',text:'增量窗口内新增的聊天记录证据消息 '+i});
++  const freshEvents=[];for(let i=0;i<10;i++)freshEvents.push({id:'d3:e'+i,at:now()+1500+i,speaker:'老大',role:'owner',text:'增量窗口内新增的聊天记录证据消息 '+i});
+   const store2=createSoulStore({storage:h2.storage,now:()=>now()+2000,config:()=>soulConfig({enabled:true,minEvents:10}),allowed:()=>true,personas:()=>[h2.meta],
+     collectEvents:()=>[...events(),...freshEvents],basePersonaSeed:()=>'x',
+     ask:async()=>JSON.stringify({changed:false}),log:()=>{}});
+   const r2=await store2.tick({});
+   assert.equal(r2.done,1);
+   const after=h2.storage.read(fileOf(h2.meta));
+   assert.equal(after.text,textBefore);
+   assert.ok(after.lastAt>before.lastAt);
+   assert.equal(after.lastFullAt,fullBefore);
+   assert.equal(after.status.changed,false);
+   assert.equal(after.status.mode,'incremental');
+ });
+ 
+ test('30 天未全量重校则回到 full 模式',async()=>{
+   const h=fixture();
+   await h.store.tick({});
+   const d=h.storage.read(fileOf(h.meta));
+   d.lastFullAt=now()-31*86400000;
+   h.storage.write(fileOf(h.meta),d);
+   h.store.reload();
+-  const freshEvents=[];for(let i=0;i<10;i++)freshEvents.push({id:'d4:e'+i,at:now()+500+i,speaker:'老大',text:'三十天后重校窗口新增的聊天证据消息 '+i});
++  const freshEvents=[];for(let i=0;i<10;i++)freshEvents.push({id:'d4:e'+i,at:now()+500+i,speaker:'老大',role:'owner',text:'三十天后重校窗口新增的聊天证据消息 '+i});
+   const store2=createSoulStore({storage:h.storage,now:()=>now()+1000,config:()=>soulConfig({enabled:true,minEvents:10}),allowed:()=>true,personas:()=>[h.meta],
+     collectEvents:()=>[...events(),...freshEvents],basePersonaSeed:()=>'x',
+     ask:async(s,input)=>{assert.match(input,/"full"/);return JSON.stringify({changed:true,text:'全量重校后的自述文本，来自聊天记录证据总结。',evidence:[{quote:'小鱼你今天说话怎么突然带东北味了',sourceIds:['d1:e1']}]});},log:()=>{}});
+   const r=await store2.tick({});
+   assert.equal(r.done,1);
+   const after=h.storage.read(fileOf(h.meta));
+   assert.match(after.text,/全量重校/);
+   assert.equal(after.lastFullAt,now()+1000);
+ });
+ 
+ test('事件为空或不足 minEvents 时绝不调用模型',async()=>{
+   let called=0;
+   const h=fixture({ask:async()=>{called++;return '{}';}});
+   // collectEvents 返回空 → 不触发
+   const store2=createSoulStore({storage:h.storage,now,config:()=>soulConfig({enabled:true,minEvents:10}),allowed:()=>true,personas:()=>[h.meta],
+     collectEvents:()=>[],basePersonaSeed:()=>'x',ask:async()=>{called++;return '{}';},log:()=>{}});
+   const r=await store2.tick({force:true});
+   assert.equal(r.done,0);
+   assert.equal(called,0);
+ });
+ 
+ test('groundedSoul：安全词/短文本/缺证据拒绝，逐字证据通过',()=>{
+   const ev=events();
+-  assert.throws(()=>groundedSoul({changed:true,text:'这句话里出现了权限两个字所以必须被整体拒绝。',evidence:[{quote:'带东北味',sourceIds:['d1:e1']}]},ev),/不允许的内容/);
++  assert.throws(()=>groundedSoul({changed:true,text:'这句话里出现了权限两个字所以必须被整体拒绝。',evidence:[{quote:'说话怎么突然带东北味',sourceIds:['d1:e1']}]},ev),/不允许的内容/);
+   assert.throws(()=>groundedSoul({changed:true,text:'太短',evidence:[]},ev),/过短/);
+   assert.throws(()=>groundedSoul({changed:true,text:'结论成立但是没有附任何证据的文本内容需要拒绝。',evidence:[]},ev),/证据/);
+   assert.throws(()=>groundedSoul({changed:true,text:'这条自述引用了根本不存在的原句当作证据来编造。',evidence:[{quote:'不存在的原句',sourceIds:['d1:e1']}]},ev),/无法在聊天记录中核实/);
+   assert.throws(()=>groundedSoul({changed:false},ev),/首次提炼必须/);
+-  const ok=groundedSoul({changed:true,text:'我说话有时带东北腔，也爱在深夜扒天体物理纪录片。',evidence:[{quote:'带东北味',sourceIds:['d1:e1']}]},ev);
++  // 终审口径：引文 <8 字、或来源是群友（role=other），都不得成为人格证据
++  assert.throws(()=>groundedSoul({changed:true,text:'我说话有时带东北腔，这条证据太短不足以核实。',evidence:[{quote:'带东北味',sourceIds:['d1:e1']}]},ev),/无法在聊天记录中核实/);
++  assert.throws(()=>groundedSoul({changed:true,text:'我说话有时带东北腔，但这条证据来自群友的发言。',evidence:[{quote:'我觉得你就是个会聊天的机器人',sourceIds:['d9:e1']}]},ev),/无法在聊天记录中核实/);
++  const ok=groundedSoul({changed:true,text:'我说话有时带东北腔，也爱在深夜扒天体物理纪录片。',evidence:[{quote:'说话怎么突然带东北味',sourceIds:['d1:e1']}]},ev);
+   assert.equal(ok.changed,true);
+   assert.equal(ok.evidence[0].sourceIds[0],'d1:e1');
+   const noop=groundedSoul({changed:false},ev,{hasText:true});
+   assert.equal(noop.changed,false);
+ });
+ 
+ test('basePersona 三级兜底顺序（语义）+ index.js 三处注入点与三处登记（结构）',()=>{
+   // 语义：soul.text → settings.basePersona → 常量
+   const idx=readFileSync(new URL('../index.js',import.meta.url),'utf8');
+   // 三处注入点都走 soulSelfLayer 兜底
+   assert.match(idx,/const selfText = naturalPersonaText\(soulSelfLayer\(persona\.id\) \|\| \(settings\.basePersona !== '' \? settings\.basePersona : DEFAULT_BASE_PERSONA\)\)/);
+   assert.match(idx,/const system=\[soulSelfLayer\(persona\.id\)\|\|settings\.basePersona\|\|''/);
+   assert.match(idx,/const selfText=soulSelfLayer\(meta\.personaId\)\|\|settings\.basePersona\|\|DEFAULT_BASE_PERSONA/);
+   // soulSelfLayer 自身有开关守卫：关 = 空 = 完全回退旧逻辑
+   assert.match(idx,/function soulSelfLayer\(personaId=''\)\{\s*\n\s*if\(settings\.soulDistill\?\.enabled!==true\|\|!soulStore\)return '';/);
