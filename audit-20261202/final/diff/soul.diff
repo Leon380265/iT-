@@ -1,0 +1,42 @@
+diff --git a/soul.js b/soul.js
+index abb5e5d..92c8d29 100644
+--- a/soul.js
++++ b/soul.js
+@@ -30,33 +30,36 @@ export function soulConfig(value={}){
+  * changed=false 且已有旧自述 → 视为"这批没新认识"，合法；首次提炼（无旧自述）必须给出带证据的文本。
+  */
+ export function groundedSoul(parsed,events,{maxText=800,hasText=false}={}){
+   if(!parsed||typeof parsed!=='object')throw Error('人格提炼结果格式无效');
+   if(parsed.changed===false){
+     if(!hasText)throw Error('首次提炼必须给出带证据的自述');
+     return {changed:false,text:'',evidence:[]};
+   }
+   const text=clean(parsed.text,maxText);
+   if(text.length<20)throw Error('提炼自述过短或缺失');
+   if(unsafe.test(text))throw Error('提炼自述包含不允许的内容');
+   const rows=Array.isArray(parsed.evidence)?parsed.evidence:[];
+   const evidence=[];
+   for(const row of rows.slice(0,8)){
+     const quote=clean(row?.quote,200),ids=[...new Set(Array.isArray(row?.sourceIds)?row.sourceIds:[])];
+-    if(quote.length<4||!ids.length)continue;
++    if(quote.length<8||!ids.length)continue;
+     if(unsafe.test(quote))continue;
+     if(!ids.every(id=>events.some(e=>e.id===id)))continue;
++    // 来源限定：证据只能取自小鱼自己的话（assistant）或号主本人的话（owner），
++    // 任何群友/他人的发言一律不得成为人格证据，防止群聊内容污染人格。
++    if(!ids.every(id=>{const e=events.find(v=>v.id===id);return e&&(e.role==='assistant'||e.role==='owner');}))continue;
+     // 逐字核实：quote 必须是任一来源事件的原文子串（与成长链路同一口径）。
+     if(!ids.some(id=>String(events.find(e=>e.id===id)?.text||'').includes(quote)))continue;
+     evidence.push({quote,sourceIds:ids});
+   }
+   if(!evidence.length)throw Error('证据均无法在聊天记录中核实');
+   return {changed:true,text,evidence};
+ }
+ 
+ export function createSoulStore({storage,now=()=>Date.now(),config,allowed,personas=()=>[],collectEvents=()=>[],basePersonaSeed=()=>'',ask,log=()=>{}}){
+   const cache=new Map();let busy=false,closed=false;
+   const fileOf=meta=>'soul-'+hashOf([meta.accountId||'',meta.personaId])+'.json';
+   function get(meta){
+     const file=fileOf(meta);
+     if(cache.has(file))return cache.get(file);
+     let d;try{d=storage.read(file);}catch{}
