@@ -1,0 +1,19 @@
+R2.6 隔离测试方案修订 — SHA256 与敏感扫描记录
+batch=r2.6-real-env-sandbox-rev2
+generated=2026-12-02 (KST/CST)
+scope=D:\iT\r2.6-real-env-sandbox
+execution=NOT_EXECUTED
+scan_patterns=sk-/ghp_/github_pat_/xoxb-xoxp/AKIA/AIza/PRIVATE KEY/password-apiKey-token-assignment/Bearer/contextual QQ-group-chat-id
+
+R2.6_ISOLATED_TEST_PLAN_REV2.md	14875	D810CC20BE3A66F332A5E46C9F9C086F30F558E54B63E11E002FFBDD758C352C	CLEAN	0
+R2.6_TEST_CHECKLIST.json	20005	9AE1646D4889DDA963ECEDBEDC9A3D7B70B45CB3BF5B44E3F26A790109FDE611	CLEAN	0
+R2.6_NETWORK_ISOLATION_DESIGN.md	6809	19CF0A65683A538B69D0B84A65A53C416922D62B5158D01AA7A0096FCD7EE772	CLEAN	0
+R2.6_T6_HARDENING_DESIGN.md	8546	BEA5C2C7FD79305FFEA0797046B9DB0580592C8103320589EE486DDEB22790F0	CLEAN	0
+R2.6_RISKS_AND_STOP_CONDITIONS.md	5552	8018246A8065D84AC6D7E9A8C575927B3B506AB5E6B87DD65D7C1E5AAA2AC6F9	CLEAN	0
+DELIVERY_RECEIPT_REV2.md	4622	54A6E569820EB1A61AA89B6B6B6A0E92B9A703FE6A1DD90820CC89F53DB9535E	CLEAN	0
+
+notes:
+- All six deliverables are CLEAN under the listed patterns; no match content was printed.
+- No production credential, .credentials.yaml, memory text, QQ number, chat id, tool argument/result text is included.
+- This manifest is supporting evidence, not a seventh deliverable; no self-hash is embedded.
+- No DSH/Node/mock/Agent was started; no GitHub upload was performed.

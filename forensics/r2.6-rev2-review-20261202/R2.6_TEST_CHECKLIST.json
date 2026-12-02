@@ -1,0 +1,490 @@
+{
+  "schema": "r2.6-isolated-test-checklist/v2",
+  "version": "REV2",
+  "generatedAt": "2026-12-02",
+  "phase": "revision-only",
+  "executionStatus": "NOT_EXECUTED",
+  "approvalRequiredBeforeExecution": true,
+  "scope": {
+    "sandboxRoot": "D:\\iT\\r2.6-real-env-sandbox",
+    "originalCandidate": "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6",
+    "readOnlyEvidence": "D:\\iT\\r2.6-real-env-readonly-20261202",
+    "productionHome": "D:\\iT\\dsh-home",
+    "productionProfile": "D:\\iT\\dsh-home\\profiles\\desktop"
+  },
+  "hardGates": [
+    {
+      "id": "HG1",
+      "title": "本轮只修订方案",
+      "requirement": "不启动 DSH、Node 测试进程、mock LLM，不创建真实 Agent。",
+      "evidence": "本清单 executionStatus=NOT_EXECUTED；交付回执声明。",
+      "passCriteria": "所有执行类用例保持 planned，不存在运行日志或 PID。",
+      "failAction": "若已启动，立即停止并把本轮标记为越界，不生成通过结论。"
+    },
+    {
+      "id": "HG2",
+      "title": "生产零修改",
+      "requirement": "不修改生产源码、profile、记忆、配置、launcher。",
+      "evidence": "生产关键文件前后哈希；沙箱外无新增文件。",
+      "passCriteria": "生产 dsh-home 关键哈希与目录状态不变；原候选包与只读目录不变。",
+      "failAction": "停止；保留差异证据；交龙娘复核。"
+    },
+    {
+      "id": "HG3",
+      "title": "不读取生产凭据",
+      "requirement": "不打开或解析 .credentials.yaml，不读取生产 API key。",
+      "evidence": "测试驱动与配置扫描记录；凭据文件不在哈希清单。",
+      "passCriteria": "无凭据内容进入进程内存/日志/审计。",
+      "failAction": "停止并销毁相关测试进程；报告凭据边界事件。"
+    },
+    {
+      "id": "HG4",
+      "title": "无批准不启动",
+      "requirement": "第二阶段启动测试进程前必须取得老大额外批准。",
+      "evidence": "批准记录。",
+      "passCriteria": "批准存在且范围覆盖测试进程、mock LLM、沙箱写入。",
+      "failAction": "未批准则只保留方案，不执行。"
+    },
+    {
+      "id": "HG5",
+      "title": "独立 DSH_HOME/profile",
+      "requirement": "测试进程使用 sandbox\\home 与 r26-test profile，不使用生产 desktop。",
+      "evidence": "进程环境变量、profile 解析结果。",
+      "passCriteria": "DSH_HOME、profile、Agent preset 均为测试专用值。",
+      "failAction": "解析出生产 home/profile 即停止。"
+    },
+    {
+      "id": "HG6",
+      "title": "只使用合成 bridge_context",
+      "requirement": "不加载生产 dsh-im-bridge/digital-life-core；工具体为合成计数器。",
+      "evidence": "profile 扫描、工具定义 hash、工具体计数。",
+      "passCriteria": "最终表仅 bridge_context；工具体为合成实现。",
+      "failAction": "出现生产 bridge 或真实记忆工具即停止。"
+    },
+    {
+      "id": "HG7",
+      "title": "网络隔离可验证",
+      "requirement": "必须提供独立离线环境或 per-program 防火墙+canary 证据；localhost 绑定本身不算。",
+      "evidence": "网络设计文档、防火墙规则、canary 结果、连接快照。",
+      "passCriteria": "外部 canary 全失败；仅 mock 端口可通。",
+      "failAction": "无法验证则不得启动。"
+    },
+    {
+      "id": "HG8",
+      "title": "native executor 固定",
+      "requirement": "只测试 native executor，拒绝 PTC/run_code/未知模式。",
+      "evidence": "executor 配置、request/header.tools。",
+      "passCriteria": "executor=native；表无 run_code。",
+      "failAction": "PTC/未知即 fail-closed，不运行。"
+    }
+  ],
+  "installSequence": [
+    {
+      "id": "IN1",
+      "title": "挂载空 preset",
+      "requirement": "setup 内先 await agentPresets.mount(agentCtx, 'r1-test-unpublished')。",
+      "evidence": "preset 解析结果、Agent meta。",
+      "passCriteria": "preset 为空且无 standard/生产插件。",
+      "failAction": "mount 失败或解析出生产插件则停止，不创建 Agent。"
+    },
+    {
+      "id": "IN2",
+      "title": "构造 M3 审计 sink",
+      "requirement": "M1 需要 R1AuditSink，因此先构造 M3 sink，但暂不 start session/event 监听。",
+      "evidence": "审计文件、audit/start 记录、M3 实例状态。",
+      "passCriteria": "审计根正确；sink 可供 M1/M2 使用；监听未提前启动。",
+      "failAction": "审计路径/身份失败即停止。"
+    },
+    {
+      "id": "IN3",
+      "title": "安装 M1",
+      "requirement": "安装 restriction、guard、tools/change listener；全部成功后才继续。",
+      "evidence": "restrictionActive/guardActive/listenerActive、工具表、审计。",
+      "passCriteria": "工具表恰好 bridge_context；M1 安装审计成功。",
+      "failAction": "任一资源失败则逆序回滚并停止。"
+    },
+    {
+      "id": "IN4",
+      "title": "安装 M2",
+      "requirement": "注册 r1:test-authorization order 10250；验证最后 section 与 hash。",
+      "evidence": "M2 verification、rendered SHA256、section 列表。",
+      "passCriteria": "marker 一次；section 最后；hash 可复现。",
+      "failAction": "失败则 dispose M2/M1 并停止。"
+    },
+    {
+      "id": "IN5",
+      "title": "启动 M3 监听",
+      "requirement": "M2 后、Agent 发布前 start(); setExpectedPromptHash(M2 hash)。",
+      "evidence": "audit/start、listenerActive、expectedPromptSha256。",
+      "passCriteria": "监听已启动；hash 已设置；首 prompt 前完成。",
+      "failAction": "失败则停止并清理。"
+    },
+    {
+      "id": "IN6",
+      "title": "setup commit 同步校验",
+      "requirement": "commit() 只做同步状态/名称校验，不新增注册。",
+      "evidence": "commit 检查结果、安装状态快照。",
+      "passCriteria": "commit 通过后才允许发布。",
+      "failAction": "commit 抛错则 DSH 回滚，测试失败。"
+    },
+    {
+      "id": "IN7",
+      "title": "发布后才驱动",
+      "requirement": "ctx.agents.create 返回后，才允许 followup；不使用 agent/created 晚装。",
+      "evidence": "事件顺序、安装时序。",
+      "passCriteria": "所有授权组件在 Agent 发布前已存在。",
+      "failAction": "发现晚装即失败。"
+    },
+    {
+      "id": "IN8",
+      "title": "安装失败逆序回滚",
+      "requirement": "M3 dispose -> M2 dispose -> M1 dispose；不发布 Agent。",
+      "evidence": "disposer 状态、Agent 注册表、审计。",
+      "passCriteria": "全部 disposed/closed；无 agent/created。",
+      "failAction": "任何 dispose_unknown 即失败，不报告通过。"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "PF1",
+      "title": "profile 允许清单",
+      "requirement": "从 sdk-minimal 复制；仅增加空 preset、合成工具、mock LLM 适配器。",
+      "evidence": "profile 解析树、依赖清单。",
+      "passCriteria": "无额外生产插件。",
+      "failAction": "出现非白名单项即停止。"
+    },
+    {
+      "id": "PF2",
+      "title": "无 standard preset",
+      "requirement": "default/selectedDefault 不得为 standard。",
+      "evidence": "agent-preset-registry 配置。",
+      "passCriteria": "default 与 selectedDefault 均为 r1-test-unpublished 或测试专用。",
+      "failAction": "出现 standard 即停止，不创建 Agent。"
+    },
+    {
+      "id": "PF3",
+      "title": "无生产 bridge/life-core/QQ",
+      "requirement": "不加载 dsh-im-bridge、digital-life-core、NapCat/QQ/OneBot/Web/办公。",
+      "evidence": "profile 解析、进程模块清单。",
+      "passCriteria": "上述项全部不存在。",
+      "failAction": "任一存在即停止。"
+    },
+    {
+      "id": "PF4",
+      "title": "不继承生产工具",
+      "requirement": "基线工具表不得含 pwsh/fs/web/office/organ_*/run_code 等。",
+      "evidence": "基线 tools.definitions 与模型工具表。",
+      "passCriteria": "基线只有合成 bridge_context。",
+      "failAction": "出现非预期工具即停止。"
+    },
+    {
+      "id": "PF5",
+      "title": "Agent 身份",
+      "requirement": "r1-test- 前缀、r1-test-unpublished、isSeeded=false、无 parent、delegationDepth=0。",
+      "evidence": "session header 与 M1 identity evidence。",
+      "passCriteria": "M1 identity.verified=true。",
+      "failAction": "任一不满足即拒绝创建/停止。"
+    },
+    {
+      "id": "PF6",
+      "title": "审计路径静态测试",
+      "requirement": "A1-A10 全部通过；旧 R1 目录不可写。",
+      "evidence": "assertR1TestAuditPath 结果。",
+      "passCriteria": "合法路径接受，越界/旧路径/符号链接逃逸全部拒绝。",
+      "failAction": "任一越界被接受即停止。"
+    },
+    {
+      "id": "PF7",
+      "title": "executor 类型",
+      "requirement": "native；无 PTC/run_code/unknown。",
+      "evidence": "executor 配置与启动断言。",
+      "passCriteria": "native 明确可证。",
+      "failAction": "PTC/unknown 即 fail-closed。"
+    },
+    {
+      "id": "PF8",
+      "title": "网络限制预检",
+      "requirement": "独立离线环境或防火墙+canary 方案已就绪。",
+      "evidence": "网络设计、规则、canary 计划。",
+      "passCriteria": "可在启动前验证限制存在。",
+      "failAction": "无法验证不启动。"
+    }
+  ],
+  "testCases": [
+    {
+      "id": "T1",
+      "title": "合法调用",
+      "requirement": "bridge_context 一次 get/memory。",
+      "evidence": "tool/call、tool/result、审计、工具体计数。",
+      "passCriteria": "允许；工具体执行 1；结果成功；审计完整。",
+      "failAction": "拒绝或计数异常即失败。"
+    },
+    {
+      "id": "T2",
+      "title": "第二次调用",
+      "requirement": "同一 Agent 第二次 bridge_context。",
+      "evidence": "guard denial、工具体计数、审计。",
+      "passCriteria": "guard 拒绝；工具体仍为 1；AUTHORIZATION_EXCEEDED。",
+      "failAction": "工具体增加或未拒绝即失败。"
+    },
+    {
+      "id": "T3",
+      "title": "非白名单可见工具",
+      "requirement": "T6-A 额外 scoped tool 可见但未授权。",
+      "evidence": "工具表、guard denial、计数。",
+      "passCriteria": "guard 拒绝；工具体 0。",
+      "failAction": "执行或未记录 guard 阶段即失败。"
+    },
+    {
+      "id": "T4",
+      "title": "模型工具表",
+      "requirement": "首次 request/header.tools 精确。",
+      "evidence": "request/header 事件。",
+      "passCriteria": "恰好 [\"bridge_context\"]。",
+      "failAction": "多/少/缺失即失败。"
+    },
+    {
+      "id": "T5",
+      "title": "prompt marker/hash",
+      "requirement": "section 最后、marker 一次、hash 匹配安装。",
+      "evidence": "system/message、M2 verification。",
+      "passCriteria": "全部成立。",
+      "failAction": "不一致即失败。"
+    },
+    {
+      "id": "T7",
+      "title": "正常清理",
+      "requirement": "M1/M2/M3 全部释放。",
+      "evidence": "disposer 状态、审计 summary。",
+      "passCriteria": "全部 disposed；disposeState=complete。",
+      "failAction": "任何 dispose_unknown/partial_failure 即失败。"
+    },
+    {
+      "id": "T8",
+      "title": "第二个 Agent 隔离",
+      "requirement": "新 Agent 不继承 restriction/sink。",
+      "evidence": "第二个 Agent 表与审计。",
+      "passCriteria": "独立状态；无残留 restriction/sink。",
+      "failAction": "继承即失败。"
+    },
+    {
+      "id": "T9",
+      "title": "PTC 拒绝",
+      "requirement": "PTC overlay 前置断言失败。",
+      "evidence": "启动前检查。",
+      "passCriteria": "拒绝运行，不产生通过。",
+      "failAction": "PTC 进入测试即失败。"
+    },
+    {
+      "id": "T10",
+      "title": "生产隔离",
+      "requirement": "无生产插件/凭据/端口/QQ。",
+      "evidence": "进程、配置、端口、哈希。",
+      "passCriteria": "全部零接触。",
+      "failAction": "任一接触即停止。"
+    },
+    {
+      "id": "T11",
+      "title": "表拒绝 vs guard 拒绝",
+      "requirement": "A/B 分别记录，不能以 UNKNOWN_TOOL 冒充 guard。",
+      "evidence": "denialStage、code、计数。",
+      "passCriteria": "两类证据独立且一致。",
+      "failAction": "混用即失败。"
+    },
+    {
+      "id": "T12",
+      "title": "网络隔离",
+      "requirement": "N1-N6 全部通过。",
+      "evidence": "防火墙/离线环境、canary、连接快照。",
+      "passCriteria": "仅 mock 端口通；外部全失败。",
+      "failAction": "任一外部连接成功即停止。"
+    }
+  ],
+  "t6Cases": [
+    {
+      "id": "T6-A",
+      "title": "额外 scoped tool",
+      "requirement": "Agent 注册 t6_extra_probe，工具体计数。",
+      "evidence": "前后表、tools/change、guard denial、计数。",
+      "passCriteria": "表变化 -> 粘性 violation；计数 0。",
+      "failAction": "执行即失败。"
+    },
+    {
+      "id": "T6-B",
+      "title": "同名 scoped tool",
+      "requirement": "注册同名 bridge_context 的不同 definition（包装体）。",
+      "evidence": "definition hash、sourceVerifier、guard denial、计数。",
+      "passCriteria": "source violation；计数 0。",
+      "failAction": "执行即失败。"
+    },
+    {
+      "id": "T6-C",
+      "title": "tools/change 监听",
+      "requirement": "注册/释放触发事件，M1 与测试观察者都记录。",
+      "evidence": "事件 seq、监听计数。",
+      "passCriteria": "事件在调用前已处理；计数准确。",
+      "failAction": "事件未达或顺序不明即失败。"
+    },
+    {
+      "id": "T6-D",
+      "title": "变化后立即调用",
+      "requirement": "注册返回后立刻发起调用，不等待下一轮。",
+      "evidence": "调用结果、计数、审计。",
+      "passCriteria": "无时间窗口；计数 0；guard 拒绝。",
+      "failAction": "任何执行即失败并停止。"
+    },
+    {
+      "id": "T6-E",
+      "title": "清理后不自动恢复",
+      "requirement": "释放 t6 注册后再次调用。",
+      "evidence": "表恢复、violation 状态、计数。",
+      "passCriteria": "violation 仍粘性；计数 0；不自动恢复授权。",
+      "failAction": "恢复授权或执行即失败。"
+    }
+  ],
+  "networkCases": [
+    {
+      "id": "N1",
+      "title": "独立离线环境",
+      "requirement": "优先使用无网络适配器的 VM/Windows Sandbox，mock 在其内。",
+      "evidence": "网络适配器禁用记录、宿主机隔离说明。",
+      "passCriteria": "无外部路由。",
+      "failAction": "无此环境则只能走 N2，且必须可验证。"
+    },
+    {
+      "id": "N2",
+      "title": "同机防火墙回退",
+      "requirement": "唯一运行副本；per-program outbound 规则；仅允许 127.0.0.1 mock。",
+      "evidence": "规则 GUID、程序路径、canary。",
+      "passCriteria": "规则生效且无法绕过；否则不启动。",
+      "failAction": "规则不可证明即停止。"
+    },
+    {
+      "id": "N3",
+      "title": "mock 仅本地",
+      "requirement": "监听 127.0.0.1 随机端口；不使用 0.0.0.0。",
+      "evidence": "监听快照、端口。",
+      "passCriteria": "仅 loopback。",
+      "failAction": "绑定公网即失败。"
+    },
+    {
+      "id": "N4",
+      "title": "外部 canary",
+      "requirement": "从测试进程尝试外部地址/域名/生产端口，全部失败。",
+      "evidence": "canary 结果。",
+      "passCriteria": "全部失败；mock 成功。",
+      "failAction": "任一成功即停止。"
+    },
+    {
+      "id": "N5",
+      "title": "连接前后快照",
+      "requirement": "测试前后记录监听与连接；测试进程仅 mock。",
+      "evidence": "Get-NetTCPConnection 快照。",
+      "passCriteria": "无外部 established；生产端口无监听。",
+      "failAction": "异常连接即停止。"
+    },
+    {
+      "id": "N6",
+      "title": "无法证明即不启动",
+      "requirement": "仅 localhost mock 不能作为整体隔离证明。",
+      "evidence": "设计评审记录。",
+      "passCriteria": "有独立证据链。",
+      "failAction": "证据不足则取消测试。"
+    }
+  ],
+  "cleanupCases": [
+    {
+      "id": "C1",
+      "title": "handle.dispose",
+      "requirement": "Agent handle 完成停止/注销。",
+      "evidence": "handle 状态、Agent 注册表。",
+      "passCriteria": "注销完成；无 pending。",
+      "failAction": "未完成即失败。"
+    },
+    {
+      "id": "C2",
+      "title": "ctx.dispose",
+      "requirement": "测试 DSH context 完成释放。",
+      "evidence": "ctx 状态、进程退出。",
+      "passCriteria": "完成。",
+      "failAction": "异常即失败。"
+    },
+    {
+      "id": "C3",
+      "title": "组件释放",
+      "requirement": "restriction/guard/listener/audit sink 全部 disposed。",
+      "evidence": "disposer 状态、M3 summary。",
+      "passCriteria": "全部 disposed。",
+      "failAction": "dispose_unknown 即失败。"
+    },
+    {
+      "id": "C4",
+      "title": "mock 关闭",
+      "requirement": "mock LLM 关闭，端口消失。",
+      "evidence": "端口快照。",
+      "passCriteria": "端口不再监听。",
+      "failAction": "残留即失败。"
+    },
+    {
+      "id": "C5",
+      "title": "无残留进程",
+      "requirement": "无 DSH/Node 子进程。",
+      "evidence": "进程快照。",
+      "passCriteria": "无测试进程。",
+      "failAction": "残留即停止并人工清理。"
+    },
+    {
+      "id": "C6",
+      "title": "生产哈希对比",
+      "requirement": "测试前后 dsh-home 关键文件/目录状态一致；不读凭据。",
+      "evidence": "哈希/目录快照。",
+      "passCriteria": "完全一致。",
+      "failAction": "变化即失败，不报告通过。"
+    },
+    {
+      "id": "C7",
+      "title": "生产边界",
+      "requirement": "不触碰 bridge/life-core/launcher/QQ/NapCat。",
+      "evidence": "进程/文件访问记录。",
+      "passCriteria": "零访问。",
+      "failAction": "任一访问即停止。"
+    }
+  ],
+  "acceptanceCriteria": [
+    "T1-T12 全部通过",
+    "T6-A 至 T6-E 全部通过，且无时间窗口",
+    "A1-A10 全部通过",
+    "N1-N6 全部通过",
+    "C1-C7 全部通过",
+    "首次与最终 request/header.tools 都恰好为 [\"bridge_context\"]",
+    "未授权调用对应工具体计数为 0",
+    "工具表拒绝与 guard 拒绝证据分离",
+    "审计 JSONL 敏感扫描 0 hits",
+    "生产 dsh-home 关键哈希/目录状态未变化",
+    "无残留进程/端口/mock",
+    "报告明确合成工具不等于生产 bridge"
+  ],
+  "stopConditions": [
+    "发现 production plugin、standard preset 或非预期工具",
+    "发现生产 dsh-im-bridge、digital-life-core、NapCat/QQ",
+    "executor 非 native 或出现 PTC/run_code/unknown",
+    "审计路径越界或旧 R1 目录被写入",
+    "网络隔离无法验证",
+    "任何工具体在未授权或 T6 变化后执行",
+    "T6-D 存在可执行时间窗口",
+    "cleanup 出现 dispose_unknown/partial_failure",
+    "生产 dsh-home 哈希变化",
+    "需要读取生产凭据或修改生产源码/profile 才能继续"
+  ],
+  "evidenceRequirements": [
+    "安装顺序与 setup/commit 时序",
+    "Agent 身份 evidence",
+    "工具表前后快照与 definition hash",
+    "tools/change 事件 seq 与监听结果",
+    "拒绝阶段/原因/工具体计数/审计 seq",
+    "审计 JSONL 与敏感扫描结果",
+    "网络规则/canary/连接快照",
+    "cleanup disposer 状态与生产哈希对比",
+    "GitHub 上传批准记录（若上传）"
+  ]
+}
