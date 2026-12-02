@@ -1,0 +1,95 @@
+# 05 — 8777 的必要性：基础聊天在 localChat=false 时走 API
+
+## index.js:2672-2694（askModel 的 API / local 分叉）
+
+ 2672:   function apiInvocationAllowed(){return !settings.localChat?.enabled||settings.localChat.apiComplement===true&&apiModelScope.getStore()?.complement===true;}
+ 2673:   function apiLlm(){
+ 2674:     if(!apiInvocationAllowed())throw Error('本地模式未开启本轮 API 补全');
+ 2675:     const llm=ctx.get('llm');if(!llm)return llm;const scopeController=apiModeController;
+ 2676:     return {stream(options){if(scopeController.signal.aborted)throw Object.assign(Error('模型模式已改变'),{name:'AbortError'});if(!apiInvocationAllowed())throw Error('本地模式不会调用云端模型');return llm.stream({...options,signal:AbortSignal.any([scopeController.signal,...(options.signal?[options.signal]:[])])});}};
+ 2677:   }
+ 2678:   let completionRouter=null;
+ 2679:   async function askModel(system,userText,maxTokens=800,routeOverride=null,timeoutMs=90000,structured=false,callerSignal,onUsage){
+ 2680:     if(!settings.localChat?.enabled)return askApiModel(system,userText,maxTokens,routeOverride,timeoutMs,structured,callerSignal,onUsage);
+ 2681:     const normalized=localCompletionInput(userText),epoch=JSON.stringify([settings.activeAccountId,featureState.generation||0]);
+ 2682:     completionRouter||=createModelRouter({
+ 2683:       getSnapshot:async request=>{const value=request.normalized.supported?await getLocalCapabilities({vision:request.normalized.images}):null;return value&&typeof serviceMediaScope!=='undefined'&&serviceMediaScope.getStore()?.foreground?{...value,busy:false}:value;},
+ 2684:       onRoute:decision=>recordModelRoute(decision,'analysis'),
+ 2685:       local:async request=>{
+ 2686:         if(!settings.localChat?.enabled||request.signal?.aborted||request.epoch!==JSON.stringify([settings.activeAccountId,featureState.generation||0]))throw Object.assign(Error('分析范围已改变'),{name:'AbortError'});
+ 2687:         const response=await requestLocalJson(String(settings.localChat.baseUrl||'http://127.0.0.1:8777').replace(/\/+$/,'')+'/v1/chat/completions',{method:'POST',body:{analysis:!(typeof serviceMediaScope!=='undefined'&&serviceMediaScope.getStore()?.foreground),fullBudget:true,max_tokens:request.maxTokens,messages:[{role:'system',content:request.system},{role:'user',content:request.normalized.content}]},signal:request.signal,timeoutMs:Math.max(120000,request.timeoutMs)});
+ 2688:         if(!response.ok){const error=Error(response.body?.error?.message||'本地分析未完成');if(response.status===503)error.code='LOCAL_ANALYSIS_DEFERRED';throw error;}
+ 2689:         if(request.epoch!==JSON.stringify([settings.activeAccountId,featureState.generation||0]))throw Object.assign(Error('分析范围已改变'),{name:'AbortError'});
+ 2690:         const text=String(response.body?.choices?.[0]?.message?.content||'').trim();if(!text)throw Error('本地模型没有返回分析内容');if(request.structured)JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g,''));return text;
+ 2691:       },
+ 2692:       api:request=>apiModelScope.run({complement:request.apiComplement===true},()=>{if(request.epoch!==JSON.stringify([settings.activeAccountId,featureState.generation||0]))throw Object.assign(Error('分析范围已改变'),{name:'AbortError'});return askApiModel(request.system,request.userText,request.maxTokens,request.routeOverride,request.timeoutMs,request.structured,request.signal,request.onUsage);}),
+ 2693:     });
+ 2694:     return completionRouter.complete({system,userText,normalized,maxTokens,routeOverride,timeoutMs,structured,signal:callerSignal,onUsage,epoch,apiComplement:settings.localChat.apiComplement===true,requirements:{text:true,json:structured,vision:normalized.images,outputTokens:maxTokens,inputTokens:estimateTokens(system)+estimateTokens(typeof userText==='string'?userText:JSON.stringify(userText))}});
+
+## index.js:6550-6553（只有 localChat=true 才走 routeLocalTurn）
+
+ 6550:     if(settings.localChat?.enabled===true&&await routeLocalTurn(chat,text,carriesImage,payload))return;
+ 6551: 
+ 6552:     await apiModelScope.run({complement:payload._bridgeApiComplement===true},()=>admit(chat, text, payload));
+ 6553:     if(!payload._bridgeLocalInboundLogged)logMessage({ time:Number(payload._bridgeReceivedAt)||Date.now(),dir: 'in', chat: key, text: text.slice(0, 20000), speakerId: userId, speakerName: nickname, userText: payload._bridgeMemoryUserText ?? segmentsOf(payload.message).filter(s=>s.type==='text').map(s=>String(s.data?.text||'')).join('\n'), messageId: payload._bridgeReceivedIds?.[0] || (payload.message_id !== undefined ? String(payload.message_id) : ''), image: carriesImage === true });
+
+## local-routing.js:12-27（本地路由开关）
+
+   12: export function chooseLocalRoute(snapshot,requirements={}, {enabled=true,hostTools=true,apiComplement=false}={}){
+   13:  const api=reason=>({target:apiComplement?'api':'unavailable',reason});
+   14:  if(!enabled)return {target:'api',reason:'已选择 API 模式'};
+   15:  if(!snapshot)return api('本地服务暂不可用');
+   16:  if(snapshot.serviceReachable===false)return api('本地服务暂不可用');
+   17:  if(snapshot.busy)return {target:'wait',reason:'本地任务排队中，空闲后继续本轮'};
+   18:  if(snapshot.status==='unavailable')return api(snapshot.reason||'本地服务暂不可用');
+   19:  const features=snapshot.features||{};
+   20:  for(const key of ['text','json','tools','vision','asr','image','speech','video','native','special']){
+   21:   if(!requirements[key])continue;
+   22:   const entry=features[key];if(entry?.supported!==true)return api(entry?.reason||'本地能力尚未验证：'+key);
+   23:  }
+   24:  if(requirements.externalTools&&!hostTools)return api('当前对象未开放本地设备工具，沿用宿主权限流程');
+   25:  if(requirements.inputTokens>Math.max(512,(snapshot.contextWindow||4096)-(snapshot.maxOutputTokens||512)-256))return api('本轮必要输入超出本地容量');
+   26:  if(requirements.outputTokens>(snapshot.maxOutputTokens||512))return api('本轮所需输出长度超出本地配置');
+   27:  return {target:'local',reason:'本轮所需能力已通过本地检查'};
+
+## local-config.js:76-97（默认配置：chatWorkflow 为空）
+
+   76: export function defaultLocalConfig(env = process.env) {
+   77:   return {
+   78:     backend: 'comfyui',
+   79:     modelBaseUrl: 'http://127.0.0.1:8000/v1',
+   80:     modelId: '',
+   81:     comfyUrl: String(env.COMFYUI_URL || 'http://127.0.0.1:8188'),
+   82:     chatWorkflow: env.LOCAL_CHAT_WORKFLOW || '',
+   83:     temperature: 0.7,
+   84:     maxTokens: 512,
+   85:     historyChars: 12000,
+   86:     idleUnloadMinutes: 30,
+   87:     keepWarm: true,
+   88:     voiceEnabled: true,
+   89:     voicePreset: '',
+   90:     voiceService: normalizeVoiceService({baseUrl:env.VOICE_URL||'http://127.0.0.1:7870'}),
+   91:     fastDialogue: true,
+   92:     dialoguePriority: 'quality',
+   93:     streamDialogue: true,
+   94:     visionMode: 'auto',
+   95:     memoryProfile: '8gb',
+   96:     mediaDir: String(env.LOCAL_MEDIA_DIR || LOCAL_MEDIA_DEFAULT).replace(/\\/g, '/'),
+   97:     workflowLibrary: [],
+
+## 当前 settings.json 的只读字段（已脱敏，不含任何 key/token）
+
+- autoStart = false
+- localChat.enabled = false
+- localChat.apiComplement = false
+- localChat.baseUrl = http://127.0.0.1:8777
+- voice.enabled = false
+- voice.engine = none
+- voice.localai.baseUrl = http://127.0.0.1:8777
+- comfyui.enabled = true
+- comfyui.baseUrl = http://127.0.0.1:8188
+
+源码哈希：
+- index.js: 865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+- local-config.js: 02562B1704C9966A8D717BD8F651C16B4A643CA62056DBF0A1814A0C03F05477
+- local-routing.js: 52DE11990CF70F2762DC071FCFF2DA18BB06D5DDD6CDE2A2DEFC07503C9AAAA4

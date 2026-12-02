@@ -1,0 +1,3 @@
+"Path","Bytes","Mtime","SHA256","FirstLine","LastLine","CrashWindowLines0713to0748"
+"C:\Users\Administrator\AppData\Local\local-ai.log","43921","2026-12-02T13:50:09.0325407+08:00","C2167D15E5A2A5614A00DA531772A911BD609A56965AE1A01077E51EDD6E9BC1","2026-12-02T03:41:15.804Z local turn done elapsedMs=28 attachments=1","2026-12-02T05:50:09.032Z chat done model=chat-4b elapsedMs=1","0"
+"C:\Users\Administrator\AppData\Local\Temp\local-ai.log","28967","2026-12-02T13:50:10.1794449+08:00","F4CE050E95F43A8C6D932F73795A37F8522BF468D90E4DDF40AFBEEE6680C6A8","2026-12-02T03:41:15.320Z chat start model=my-vl round=0 systemChars=194 historyChars=2","2026-12-02T05:50:10.178Z local turn done elapsedMs=6 attachments=1","0"
