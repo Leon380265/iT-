@@ -1,0 +1,328 @@
+{
+  "generatedAt": "2026-12-02T06:58:41.279Z",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "case": "A1 合法签名审批 → 装配成功",
+      "pass": true,
+      "exitCode": 0,
+      "checks": [
+        {
+          "desc": "退出码 0",
+          "ok": true
+        },
+        {
+          "desc": "目标内容=源",
+          "ok": true
+        },
+        {
+          "desc": "journal 有 completed 且 verified",
+          "ok": true
+        },
+        {
+          "desc": "台账记录了 approvalId",
+          "ok": true
+        }
+      ],
+      "stdout": "✓ 已备份 → D:\\iT\\audit-archive-20261202\\.v3-tests\\a1-valid\\backup\\target.txt.bak-a1\n✓ 已原子替换 → D:\\iT\\audit-archive-20261202\\.v3-tests\\a1-valid\\target.txt\n{\n  \"result\": \"ok\",\n  \"changeId\": \"A1\",\n  \"approvalId\": \"AP-20261202065838-50406f0b\",\n  \"dst\": \"D:\\\\iT\\\\audit-archive-20261202\\\\.v3-tests\\\\a1-valid\\\\target.txt\",\n  \"dstSha256After\": \"71f25c4bb13a5b9a3fd0235485a1df90dd36f0c8fd9c30dd4f0e15d7f1364544\",\n  \"backup\": \"D:\\\\iT\\\\audit-archive-20261202\\\\.v3-tests\\\\a1-valid\\\\backup\\\\target.txt.bak-a1\",\n  \"journalDir\": \"D:\\\\iT\\\\audit-archive-20261202\\\\.v3-tests\\\\a1-valid\\\\journal\"\n}",
+      "stderr": ""
+    },
+    {
+      "case": "A2 伪造签名（冒充已知 keyId）→ 拒绝",
+      "pass": true,
+      "exitCode": 2,
+      "checks": [
+        {
+          "desc": "退出码 2",
+          "ok": true
+        },
+        {
+          "desc": "报错含「签名与信任库公钥不匹配」",
+          "ok": true
+        },
+        {
+          "desc": "生产文件未变",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 审批不通过（签名与信任库公钥不匹配（伪造或被篡改））"
+    },
+    {
+      "case": "A3 密钥不在信任库 → 拒绝",
+      "pass": true,
+      "exitCode": 2,
+      "checks": [
+        {
+          "desc": "退出码 2",
+          "ok": true
+        },
+        {
+          "desc": "报错含「不在信任库」",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 审批不通过（签名密钥不在信任库：rogue-2026）"
+    },
+    {
+      "case": "A4 审批字段被篡改（dst 换绑）→ 拒绝",
+      "pass": true,
+      "exitCode": 2,
+      "checks": [
+        {
+          "desc": "退出码 2",
+          "ok": true
+        },
+        {
+          "desc": "报错含签名不匹配 或 dst 不一致（签名先失败即可）",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 审批不通过（签名与信任库公钥不匹配（伪造或被篡改））"
+    },
+    {
+      "case": "A5 过期审批 → 拒绝",
+      "pass": true,
+      "exitCode": 2,
+      "checks": [
+        {
+          "desc": "退出码 2",
+          "ok": true
+        },
+        {
+          "desc": "报错含「已过期」",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 审批不通过（审批已过期：2026-12-02T06:53:39.353Z）"
+    },
+    {
+      "case": "A6 reason 未绑定 → 拒绝",
+      "pass": true,
+      "exitCode": 2,
+      "checks": [
+        {
+          "desc": "退出码 2",
+          "ok": true
+        },
+        {
+          "desc": "报错含「reason 不一致」",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 审批不通过（审批 reason 与实际 reason 不一致（内容未绑定））"
+    },
+    {
+      "case": "A7 同一审批重复使用（completed 丢失、台账仍在）→ 5",
+      "pass": true,
+      "exitCode": 5,
+      "checks": [
+        {
+          "desc": "首次成功 0",
+          "ok": true
+        },
+        {
+          "desc": "二次退出 5",
+          "ok": true
+        },
+        {
+          "desc": "报错含「已使用过」或「拒绝重放」",
+          "ok": true
+        },
+        {
+          "desc": "目标仍是 drift 状态（未被二次覆盖）",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 该审批已使用过，拒绝重放：AP-20261202065839-97d7eeda"
+    },
+    {
+      "case": "A8 恢复用途审批被当普通审批用 → 拒绝",
+      "pass": true,
+      "exitCode": 2,
+      "checks": [
+        {
+          "desc": "退出码 2",
+          "ok": true
+        },
+        {
+          "desc": "报错含「--recover」",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 审批不通过（该审批是「恢复」用途，必须配合 --recover 使用）"
+    },
+    {
+      "case": "L1 pending 写不进 → 拒绝装配（4）",
+      "pass": true,
+      "exitCode": 4,
+      "checks": [
+        {
+          "desc": "退出码 4",
+          "ok": true
+        },
+        {
+          "desc": "生产未变",
+          "ok": true
+        },
+        {
+          "desc": "无 staging/备份残留",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ journal 路径被一个非目录文件占用，拒绝执行：D:\\iT\\audit-archive-20261202\\.v3-tests\\l1-pending-fail\\journal-is-file"
+    },
+    {
+      "case": "L2 completed 写失败 → 6 + 审计未完成；重跑 → 7",
+      "pass": true,
+      "exitCode": 6,
+      "checks": [
+        {
+          "desc": "首次退出 6（非 0）",
+          "ok": true
+        },
+        {
+          "desc": "生成 .audit-incomplete-*.json",
+          "ok": true
+        },
+        {
+          "desc": "stderr 明确「审计未完成」",
+          "ok": true
+        },
+        {
+          "desc": "生产已被替换（诚实暴露，不谎报未改）",
+          "ok": true
+        },
+        {
+          "desc": "重跑同 changeId → 7（pending 不确定）",
+          "ok": true
+        }
+      ],
+      "rerunCode": 7,
+      "stdout": "✓ 已备份 → D:\\iT\\audit-archive-20261202\\.v3-tests\\l2-completed-fail-then-uncertain\\backup\\target.txt.bak-l2\n✓ 已原子替换 → D:\\iT\\audit-archive-20261202\\.v3-tests\\l2-completed-fail-then-uncertain\\target.txt",
+      "stderr": "✗ 审计未完成：completed 日志写入失败（测试钩子：completed 写失败）。生产已被替换，现场：D:\\iT\\audit-archive-20261202\\.v3-tests\\l2-completed-fail-then-uncertain\\target.txt.audit-incomplete-l2.json；备份：D:\\iT\\audit-archive-20261202\\.v3-tests\\l2-completed-fail-then-uncertain\\backup\\target.txt.bak-l2"
+    },
+    {
+      "case": "L3 不确定状态 → --recover 合法收尾",
+      "pass": true,
+      "exitCode": 0,
+      "checks": [
+        {
+          "desc": "前置失败退出 6",
+          "ok": true
+        },
+        {
+          "desc": "恢复退出 0",
+          "ok": true
+        },
+        {
+          "desc": "journal 出现 recovered",
+          "ok": true
+        },
+        {
+          "desc": "恢复不写生产：目标仍是已装配内容",
+          "ok": true
+        },
+        {
+          "desc": "恢复审批进台账",
+          "ok": true
+        }
+      ],
+      "stdout": "{\n  \"result\": \"recovered\",\n  \"changeId\": \"L3\",\n  \"approvalId\": \"AP-20261202065840-a7f785a8\"\n}",
+      "stderr": ""
+    },
+    {
+      "case": "L4 JSONL 损坏（半行）→ 7 拒绝执行",
+      "pass": true,
+      "exitCode": 7,
+      "checks": [
+        {
+          "desc": "退出码 7",
+          "ok": true
+        },
+        {
+          "desc": "报错含「损坏」「fail-closed」",
+          "ok": true
+        },
+        {
+          "desc": "即使 dry-run 也拒绝",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 装配日志/台账损坏，拒绝执行（fail-closed）：D:\\iT\\audit-archive-20261202\\.v3-tests\\l4-corrupt-journal\\journal\\install-2026-12-02.jsonl:3 JSONL 损坏（Unexpected end of JSON input）"
+    },
+    {
+      "case": "L5 台账损坏 → 7 拒绝执行",
+      "pass": true,
+      "exitCode": 7,
+      "checks": [
+        {
+          "desc": "退出码 7",
+          "ok": true
+        },
+        {
+          "desc": "报错含台账文件与行号",
+          "ok": true
+        },
+        {
+          "desc": "生产未变",
+          "ok": true
+        }
+      ],
+      "stdout": "",
+      "stderr": "✗ 装配日志/台账损坏，拒绝执行（fail-closed）：D:\\iT\\audit-archive-20261202\\.v3-tests\\l5-corrupt-ledger\\journal\\approval-ledger.jsonl:1 JSONL 损坏（Unexpected token 'o', \"not-json\" is not valid JSON）"
+    },
+    {
+      "case": "L6 装配后哈希不符 → 3 + failed-hash",
+      "pass": true,
+      "exitCode": 3,
+      "checks": [
+        {
+          "desc": "退出码 3",
+          "ok": true
+        },
+        {
+          "desc": "journal 记 failed-hash",
+          "ok": true
+        },
+        {
+          "desc": "存在 .failed 现场",
+          "ok": true
+        }
+      ],
+      "stdout": "✓ 已备份 → D:\\iT\\audit-archive-20261202\\.v3-tests\\l6-hash-mismatch\\backup\\target.txt.bak-l6\n✓ 已原子替换 → D:\\iT\\audit-archive-20261202\\.v3-tests\\l6-hash-mismatch\\target.txt",
+      "stderr": "✗ 装配后哈希不一致：expected bad8bfa547040052554ba4ea8340eed3073a9809741f5e2a3d450740ac07ba97 / actual 0ef0ee40ea26d397becbab13ec9b2966685ff0c3685629ef1b15bea29fdf69d0。现场：D:\\iT\\audit-archive-20261202\\.v3-tests\\l6-hash-mismatch\\target.txt.failed-l6.json；备份 D:\\iT\\audit-archive-20261202\\.v3-tests\\l6-hash-mismatch\\backup\\target.txt.bak-l6"
+    },
+    {
+      "case": "L7 台账写失败 → 6（审计链断不可假成功）",
+      "pass": true,
+      "exitCode": 6,
+      "checks": [
+        {
+          "desc": "退出码 6",
+          "ok": true
+        },
+        {
+          "desc": "报错含「台账」",
+          "ok": true
+        },
+        {
+          "desc": "生成 audit-incomplete 现场",
+          "ok": true
+        }
+      ],
+      "stdout": "✓ 已备份 → D:\\iT\\audit-archive-20261202\\.v3-tests\\l7-ledger-fail\\backup\\target.txt.bak-l7\n✓ 已原子替换 → D:\\iT\\audit-archive-20261202\\.v3-tests\\l7-ledger-fail\\target.txt",
+      "stderr": "✗ 审计未完成：审批台账写入失败（测试钩子：台账写失败），该审批可能被重复使用。生产已被替换，现场：D:\\iT\\audit-archive-20261202\\.v3-tests\\l7-ledger-fail\\target.txt.audit-incomplete-l7.json；备份：D:\\iT\\audit-archive-20261202\\.v3-tests\\l7-ledger-fail\\backup\\target.txt.bak-l7"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+﻿=== 计划任务（名字含 DSH/NapCat/QQ/Bridge）===
+
+TaskName           State User          RunLevel
+--------           ----- ----          --------
+DSH-Baseline-Probe Ready Administrator  Limited
+
+
+=== 相关服务（Name/Path 含 napcat/qq/node）===
+
+=== 当前用户与管理员组 ===
+
+BUILTIN\Administrators               Alias            S-1-5-32-544 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                        Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users     Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group             
+
+
+=== launcher.ps1 关键写路径 ===
+  42: $env:DSH_HOME        = 'D:\iT\dsh-home'
+  43: $env:DSH_AGENTS_HOME = 'D:\iT\dsh-home\agents'
+  46: $env:DL_IM_DIR       = 'D:\iT\dsh-home\im-bridge'
+  47: $env:DL_FRIENDS      = 'D:\iT\dsh-home\im-bridge\friends.json'
+  48: $env:DL_SETTINGS     = 'D:\iT\dsh-home\im-bridge\settings.json'
+  64: Set-Content -Path $tmp -Value $vbs -Encoding Default
+  65: Start-Process -FilePath 'wscript.exe' -ArgumentList $tmp -WindowStyle Hidden
+ 165: $tk = Start-Process -FilePath "$env:SystemRoot\System32\taskkill.exe" -ArgumentList ('/PID {0} /T /F' -f $ep) -NoNewWindow -Wait -PassThru
+ 331: $p = Start-Process @sp
+ 368: $panel = Start-Process @sp

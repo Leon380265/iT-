@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-02T07:00:53.111Z",
+  "project": "dsh-im-bridge review2",
+  "files": [
+    {
+      "path": "tools/install-artifact-v3.mjs",
+      "bytes": 15471,
+      "sha256": "752a4c80c812a532708dead76150a9cd32362e350a45656de703a57f4bdd72af"
+    },
+    {
+      "path": "tools/install-artifact.mjs",
+      "bytes": 10717,
+      "sha256": "8213ac24b7d00b07a7d58fb69818e0febce55f984a01bec53d6fe7e8995e0572"
+    },
+    {
+      "path": "tools/install-artifact-v1.mjs",
+      "bytes": 6493,
+      "sha256": "1b86544e1016405608641082e58efbf996f3b66074c919056a34106ecf37622a"
+    },
+    {
+      "path": "lib/approval.mjs",
+      "bytes": 5388,
+      "sha256": "04386bd38d4f5d04d5058a3e58a929364f64556aeaabfb8c4ae8caadb5f0e8ad"
+    },
+    {
+      "path": "tools/issue-approval.mjs",
+      "bytes": 2299,
+      "sha256": "e2f548017c0bcc2ef591158efc61d238ac9ebb46641fda2a8ebfcf4146602ea4"
+    },
+    {
+      "path": "tools/probe-approval-check.mjs",
+      "bytes": 4236,
+      "sha256": "ab8d7ebceaf184728309dad27354673fa0dda2b5830588560f5b82030ded9629"
+    },
+    {
+      "path": "obs-probe-v2.ps1",
+      "bytes": 9257,
+      "sha256": "55657bd255b82b1b2132a1c8708e90357ae45e8a3a7411a9932451cd9f623b4f"
+    },
+    {
+      "path": "tools/confirm-baseline.ps1",
+      "bytes": 2888,
+      "sha256": "936c8f3039154f41f2e84504236c650a003144da2ef7e31d96b08d4c7d631e30"
+    },
+    {
+      "path": "tools/run-v3-tests.mjs",
+      "bytes": 16262,
+      "sha256": "cfb182349c732dbe01ff42d5e615d6b46442f0b5966d86127c09b1802ad12013"
+    },
+    {
+      "path": "tools/run-probe-v2-tests.mjs",
+      "bytes": 10163,
+      "sha256": "ca2570bdeabc79b5175a93454ce52371a1a82aef2863235be252398442a67709"
+    },
+    {
+      "path": "tools/scan-writers.mjs",
+      "bytes": 3700,
+      "sha256": "6cbdd6efa1b8f92853d049a0870424e531e78cebb02f91b8bd5859c5d69a6453"
+    },
+    {
+      "path": "reports/v3-defensive-tests.json",
+      "bytes": 10538,
+      "sha256": "4df69b3e868247c87a48503136a7ec80462e42d8321e154c9b4a3e80b15ee35b"
+    },
+    {
+      "path": "reports/probe-v2-tests.json",
+      "bytes": 3878,
+      "sha256": "9ceb301e2059242dfb658582ce92644cc68e5d1c461110c0d5a8e7759cf46e96"
+    },
+    {
+      "path": "reports/prod-writers.json",
+      "bytes": 99936,
+      "sha256": "ba5aae5598d3bca2453689b8c99735d10c801c1c39c9f9dfa80e9ee830acd28c"
+    },
+    {
+      "path": "reports/acl-audit-raw.txt",
+      "bytes": 1400,
+      "sha256": "d2122b96f97fec22192fa44eb106ec0348ed9d206e675034e6c4c9e0fe92cde2"
+    },
+    {
+      "path": "绕过路径整改方案.md",
+      "bytes": 4618,
+      "sha256": "56865356f3bb80bba302f25ae9184c1398dd089fc69904fc2c238e9c519d47df"
+    },
+    {
+      "path": "ACL最小权限方案.md",
+      "bytes": 5498,
+      "sha256": "db3177de5b78f3f2b1b0c4ab09e199ebb5701984c86f88ca068c3d0eaccbb78e"
+    },
+    {
+      "path": "keys/trusted-approvers.json",
+      "bytes": 499,
+      "sha256": "a24e7169b7d0a29141062a1d7840f1f3d8dcf7ea02e713803828b176a28d29d3"
+    },
+    {
+      "path": "keys/longniang-ed25519.pub.pem",
+      "bytes": 113,
+      "sha256": "f3ae2280161770d5769d1d359d4309234e8e9d7b937519d5796bd9942b5cd73f"
+    },
+    {
+      "path": "install-artifact-v2-to-v3.diff",
+      "bytes": 21320,
+      "sha256": "715b88ddc3e1374afdcfa85ccf126ca86a276d2f74db577d3f22b62ed7728009"
+    },
+    {
+      "path": "工程规范整改-第二轮-20261202.md",
+      "bytes": 124500,
+      "sha256": "006aeaf8e707211b1b465aad145a91655369feb8eaccd8d86bc3c9db0a9800ef"
+    }
+  ]
+}
