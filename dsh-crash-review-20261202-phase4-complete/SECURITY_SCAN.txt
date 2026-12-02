@@ -19,7 +19,7 @@
 | `Authorization:` / `Cookie:` 头 | 17 | 全部是代码读取/转发 `Authorization`/`Cookie` 变量，或 Electron UI 的 cookie 字段；没有字面凭据 |
 | `api_key/secret/password/token = "..."` 赋值 | 0 | 当前规则下无字面赋值；旧版提到的 UI 键名/标签不构成凭据 |
 | 邮箱 | 0 | 无 |
-| 9–11 位连续数字 | 87 | 全部为 SHA256/SHA1 哈希片段、时间戳、PID、退出码、HTTP 状态码；未发现 `private:<QQ>`（0 条）或独立个人 QQ/手机号 |
+| 9–11 位连续数字 | 111 | 全部为 SHA256/SHA1 哈希片段（含 `REMOTE_INDEX` 中的 commit/hash）、时间戳、PID、退出码、HTTP 状态码；未发现 `private:<QQ>`（0 条）或独立个人 QQ/手机号 |
 | `private:<QQ>` | 0 | 无 |
 | 中国大陆 18 位身份证 | 0 | 无 |
 
