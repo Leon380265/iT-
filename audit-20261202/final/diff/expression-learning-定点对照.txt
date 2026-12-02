@@ -1,0 +1,20 @@
+expression-learning.js 为「定点片段对照」，非 git diff（本轮未对该文件拍基线备份，改前原文摘自改动前的读取快照）。
+
+=== 改前（原文逐字） ===
+ function hintDetailed(meta,words,{allowProfanity=true,auditId='',adult=false,ownerPrivate=false}={}){
+  ...
+  for(const item of local){item.uses=(Number(item.uses)||0)+1;item.lastUsedAt=now();}
+  if(auditId&&local.length){state.applications||=[];const id=key([expressionScope(meta),auditId]);if(!state.applications.some(a=>a.id===id))state.applications.push({id,auditId,scope:expressionScope(meta),ids:local.map(i=>i.id),at:now(),status:'retrieved'});state.applications=state.applications.slice(-300);}
+  if(local.length)save();
+
+=== 改后（本轮落码） ===
+ function hintDetailed(meta,words,{allowProfanity=true,auditId='',adult=false,ownerPrivate=false,readOnly=false}={}){
+  ...
+  if(!readOnly){
+   for(const item of local){item.uses=(Number(item.uses)||0)+1;item.lastUsedAt=now();}
+   if(auditId&&local.length){state.applications||=[];const id=key([expressionScope(meta),auditId]);if(!state.applications.some(a=>a.id===id))state.applications.push({id,auditId,scope:expressionScope(meta),ids:local.map(i=>i.id),at:now(),status:'retrieved'});state.applications=state.applications.slice(-300);}
+   if(local.length)save();
+  }
+
+调用点（index.js，唯一一处）：
+ const result=expressionLearning?.hintDetailed(learningMeta(chat.key),query,{allowProfanity:companionSettings().expressionMode==='free',ownerPrivate:privateOwner,readOnly:recallReadOnly,adult:privateOwner&&settings.realism?.enabled===true&&settings.realism?.adultMode===true});
