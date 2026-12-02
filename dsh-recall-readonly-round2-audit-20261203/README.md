@@ -36,7 +36,7 @@
 - [contact-policy.js](./source/contact-policy.js)
 - [全部相关函数摘录（含 life-memory / memory-engine / memory-hub 关键实现）](./evidence/source-snippets.md)
 
-完整 `source/index.js`、`life-memory.js`、`memory-engine.js`、`memory-hub.js` 等只读副本保留在本地沙箱目录；GitHub 目录提供关键段原文、完整 SHA 和对应 diff。受 GitHub 连接器单文件上传体量限制，未把 978KB 全文逐字节复制到仓库。
+完整 `source/index.js`（978,507 B）、`life-memory.js`、`memory-engine.js`、`memory-hub.js` 等只读副本均已逐字节上传；`MANIFEST.csv` / `SHA256SUMS.txt` 覆盖上传内容。`RAW_READBACK.csv` 是上传后的逐文件 Raw 回读记录（它自身不纳入自身回读表）。
 
 ## 文件完整性
 
