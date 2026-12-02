@@ -7,6 +7,7 @@
 | 文件 | 内容 |
 |---|---|
 | `bridge-five-files-review.md` | 五个 bridge 文件变更、直接前基线、diff 结论、风险分级 |
+| `baseline-provenance.md` | 五个文件修改前后版本、备份可信度、历史副本与不可精确 diff 声明 |
 | `crashpad-init-packaging-report.md` | Crashpad 初始化、打包、0xEA/0xFFFF7003 因果链、假设与未知 |
 | `observation-plan-next-crash.md` | 下一次故障观测方案、采样字段、阈值、脚本用法 |
 | `organ-watcher-patch-design.md` | 两个旧 organ 最小修复、ABI 校验、降级链路、watcher 过滤设计 |
@@ -37,6 +38,7 @@
 | `evidence/*.txt` | 四份直接前 diff + expression 历史参照 diff | 是 |
 | `evidence/*.json` | 开关证据、Crashpad 环境证据 | 是 |
 | `evidence/organ-hash-compare.csv` | 15 个共有器官哈希对比 | 是 |
+| `evidence/baseline-inventory.csv` | 76 行：5 个当前版本、67 个 `.bak*`、4 个 expression 历史副本 | 是 |
 | `tools/observe-dsh.ps1` | 低频采样脚本 | 是 |
 | `tools/collect-crash-snapshot.ps1` | 事后快照脚本 | 是 |
 | `tools/scan-asar-crashpad.js` | 只读 asar 扫描脚本 | 是 |
