@@ -1,0 +1,4795 @@
+TAP version 13
+# Subtest: switching a single API source preserves the other API or local sources
+ok 1 - switching a single API source preserves the other API or local sources
+  ---
+  duration_ms: 4.9953
+  type: 'test'
+  ...
+# Subtest: connections without a required voice or protocol cannot be activated for speech
+ok 2 - connections without a required voice or protocol cannot be activated for speech
+  ---
+  duration_ms: 0.9919
+  type: 'test'
+  ...
+# Subtest: model-page selection changes the active chat model and restoring default preserves media routes
+ok 3 - model-page selection changes the active chat model and restoring default preserves media routes
+  ---
+  duration_ms: 0.6277
+  type: 'test'
+  ...
+# Subtest: manual paths and arbitrary models survive save/edit without exposing keys
+ok 4 - manual paths and arbitrary models survive save/edit without exposing keys
+  ---
+  duration_ms: 1.4207
+  type: 'test'
+  ...
+# Subtest: a connection selected outside the mixed routes cannot be deleted while in use
+ok 5 - a connection selected outside the mixed routes cannot be deleted while in use
+  ---
+  duration_ms: 0.7219
+  type: 'test'
+  ...
+# Subtest: custom endpoints never forward authorization to a different origin or embed secrets
+ok 6 - custom endpoints never forward authorization to a different origin or embed secrets
+  ---
+  duration_ms: 0.3312
+  type: 'test'
+  ...
+# Subtest: custom chat endpoint transmits the chosen model and returns actual tool calls
+ok 7 - custom chat endpoint transmits the chosen model and returns actual tool calls
+  ---
+  duration_ms: 6.0927
+  type: 'test'
+  ...
+# Subtest: custom image and speech URLs use their own models and requested audio format
+ok 8 - custom image and speech URLs use their own models and requested audio format
+  ---
+  duration_ms: 1.9398
+  type: 'test'
+  ...
+# Subtest: custom models appear alongside the default DeepSeek catalog without duplicates or credentials
+ok 9 - custom models appear alongside the default DeepSeek catalog without duplicates or credentials
+  ---
+  duration_ms: 1.0588
+  type: 'test'
+  ...
+# Subtest: auxiliary model calls honor the selected non-DeepSeek API and explicit per-turn overrides
+ok 10 - auxiliary model calls honor the selected non-DeepSeek API and explicit per-turn overrides
+  ---
+  duration_ms: 7.6816
+  type: 'test'
+  ...
+# Subtest: editing only the chat model preserves all image, speech, video and path settings
+ok 11 - editing only the chat model preserves all image, speech, video and path settings
+  ---
+  duration_ms: 3.9063
+  type: 'test'
+  ...
+# Subtest: partial connection edits retain credential origin checks and mobile source restrictions
+ok 12 - partial connection edits retain credential origin checks and mobile source restrictions
+  ---
+  duration_ms: 1.0175
+  type: 'test'
+  ...
+# Subtest: invalid local configuration fails visibly without resetting or writing over the saved file
+ok 13 - invalid local configuration fails visibly without resetting or writing over the saved file
+  ---
+  duration_ms: 11.0132
+  type: 'test'
+  ...
+# Subtest: missing and BOM-prefixed configuration retain supported startup behavior
+ok 14 - missing and BOM-prefixed configuration retain supported startup behavior
+  ---
+  duration_ms: 10.0475
+  type: 'test'
+  ...
+# Subtest: background and visible browser handoff retains cookies and isolates another persona
+ok 15 - background and visible browser handoff retains cookies and isolates another persona
+  ---
+  duration_ms: 37.7251
+  type: 'test'
+  ...
+# Subtest: a redirected video keeps its paused state when observing the same short link again
+ok 16 - a redirected video keeps its paused state when observing the same short link again
+  ---
+  duration_ms: 1.4369
+  type: 'test'
+  ...
+# Subtest: background preference defaults on even with an old desktop default, but visible requests remain available
+ok 17 - background preference defaults on even with an old desktop default, but visible requests remain available
+  ---
+  duration_ms: 1.699
+  type: 'test'
+  ...
+# Subtest: a computer-only lease does not expose the browser, an explicit visible handoff does, and returning to background revokes it
+ok 18 - a computer-only lease does not expose the browser, an explicit visible handoff does, and returning to background revokes it
+  ---
+  duration_ms: 0.5562
+  type: 'test'
+  ...
+# Subtest: the configured browser is launched headless for ordinary tools and visibly only for an explicit desktop request
+ok 19 - the configured browser is launched headless for ordinary tools and visibly only for an explicit desktop request
+  ---
+  duration_ms: 30.1105
+  type: 'test'
+  ...
+# Subtest: Bili saves actual images as a draft, uploads only on publish and addresses nested replies correctly
+ok 20 - Bili saves actual images as a draft, uploads only on publish and addresses nested replies correctly
+  ---
+  duration_ms: 51.8997
+  type: 'test'
+  ...
+# Subtest: Bili rejects guessed comment targets and isolates image previews by account/persona
+ok 21 - Bili rejects guessed comment targets and isolates image previews by account/persona
+  ---
+  duration_ms: 9.0658
+  type: 'test'
+  ...
+# Subtest: Bili failed uploads and changed publication permissions never degrade to a text-only reply
+ok 22 - Bili failed uploads and changed publication permissions never degrade to a text-only reply
+  ---
+  duration_ms: 53.725
+  type: 'test'
+  ...
+# Subtest: real Biligame callback is accepted when the poll response already contains valid cookies
+ok 23 - real Biligame callback is accepted when the poll response already contains valid cookies
+  ---
+  duration_ms: 31.807
+  type: 'test'
+  ...
+# Subtest: crossDomain ticket exchange captures cookies on the first redirect without following gourl
+ok 24 - crossDomain ticket exchange captures cookies on the first redirect without following gourl
+  ---
+  duration_ms: 1.4339
+  type: 'test'
+  ...
+# Subtest: legacy Biligame query credentials remain compatible, including escaped session commas
+ok 25 - legacy Biligame query credentials remain compatible, including escaped session commas
+  ---
+  duration_ms: 0.3533
+  type: 'test'
+  ...
+# Subtest: cookie parsing handles Expires commas and both Header APIs
+ok 26 - cookie parsing handles Expires commas and both Header APIs
+  ---
+  duration_ms: 0.3778
+  type: 'test'
+  ...
+# Subtest: untrusted hosts and non-login redirect paths are never requested
+ok 27 - untrusted hosts and non-login redirect paths are never requested
+  ---
+  duration_ms: 1.327
+  type: 'test'
+  ...
+# Subtest: transport errors cannot echo a login ticket or cookie back into the model
+ok 28 - transport errors cannot echo a login ticket or cookie back into the model
+  ---
+  duration_ms: 0.4829
+  type: 'test'
+  ...
+# Subtest: QR login validates fresh credentials, scopes accounts and never returns secrets
+ok 29 - QR login validates fresh credentials, scopes accounts and never returns secrets
+  ---
+  duration_ms: 92.0523
+  type: 'test'
+  ...
+# Subtest: default QQ connection with an empty account id logs in and remains isolated from named accounts
+ok 30 - default QQ connection with an empty account id logs in and remains isolated from named accounts
+  ---
+  duration_ms: 35.7322
+  type: 'test'
+  ...
+# Subtest: QR generation failures report the failed stage instead of silently returning an empty image
+ok 31 - QR generation failures report the failed stage instead of silently returning an empty image
+  ---
+  duration_ms: 5.2151
+  type: 'test'
+  ...
+# Subtest: incomplete replacement login preserves the existing verified login
+ok 32 - incomplete replacement login preserves the existing verified login
+  ---
+  duration_ms: 47.1802
+  type: 'test'
+  ...
+# Subtest: read stores real subtitles and comments, signs requests and keeps cookies off subtitle CDN
+ok 33 - read stores real subtitles and comments, signs requests and keeps cookies off subtitle CDN
+  ---
+  duration_ms: 25.6674
+  type: 'test'
+  ...
+# Subtest: drafts do not post; explicit publish is single use and concurrent duplicates cannot double post
+ok 34 - drafts do not post; explicit publish is single use and concurrent duplicates cannot double post
+  ---
+  duration_ms: 33.5353
+  type: 'test'
+  ...
+# Subtest: uncertain publish is persisted and never automatically retried after restart
+ok 35 - uncertain publish is persisted and never automatically retried after restart
+  ---
+  duration_ms: 34.2984
+  type: 'test'
+  ...
+# Subtest: logout prevents publishing or presenting old-account drafts as current
+ok 36 - logout prevents publishing or presenting old-account drafts as current
+  ---
+  duration_ms: 33.5703
+  type: 'test'
+  ...
+# Subtest: video targets accept only exact Bilibili URLs or IDs
+ok 37 - video targets accept only exact Bilibili URLs or IDs
+  ---
+  duration_ms: 0.7556
+  type: 'test'
+  ...
+# Subtest: comment publishing is independently off by default, persistent and scoped
+ok 38 - comment publishing is independently off by default, persistent and scoped
+  ---
+  duration_ms: 38.4794
+  type: 'test'
+  ...
+# Subtest: closing the switch during preflight prevents the pending draft from posting
+ok 39 - closing the switch during preflight prevents the pending draft from posting
+  ---
+  duration_ms: 31.2115
+  type: 'test'
+  ...
+# Subtest: real Biligame legacy and modern ticket callbacks finish login and persist a validated session
+ok 40 - real Biligame legacy and modern ticket callbacks finish login and persist a validated session
+  ---
+  duration_ms: 46.3277
+  type: 'test'
+  ...
+# Subtest: waiting QR survives a status refresh without exposing poll keys or credentials
+ok 41 - waiting QR survives a status refresh without exposing poll keys or credentials
+  ---
+  duration_ms: 32.4799
+  type: 'test'
+  ...
+# Subtest: transient verification failure retries the captured credential without polling a consumed key
+ok 42 - transient verification failure retries the captured credential without polling a consumed key
+  ---
+  duration_ms: 18.6581
+  type: 'test'
+  ...
+# Subtest: concurrent poll requests use a single successful QR exchange
+ok 43 - concurrent poll requests use a single successful QR exchange
+  ---
+  duration_ms: 23.354
+  type: 'test'
+  ...
+# Subtest: logout during verification cannot be undone by a late successful QR response
+ok 44 - logout during verification cannot be undone by a late successful QR response
+  ---
+  duration_ms: 32.1009
+  type: 'test'
+  ...
+# Subtest: API and local tool calls use the same account service with backend-appropriate QR delivery
+ok 45 - API and local tool calls use the same account service with backend-appropriate QR delivery
+  ---
+  duration_ms: 3.3847
+  type: 'test'
+  ...
+# Subtest: Bilibili is registered for native API tools and discoverable through the local router
+ok 46 - Bilibili is registered for native API tools and discoverable through the local router
+  ---
+  duration_ms: 2.9622
+  type: 'test'
+  ...
+# Subtest: tool status omits QR pixels and pending credentials
+ok 47 - tool status omits QR pixels and pending credentials
+  ---
+  duration_ms: 0.1935
+  type: 'test'
+  ...
+# Subtest: Bili read without subtitles obtains real selected-part frames without exposing signed media URLs
+ok 48 - Bili read without subtitles obtains real selected-part frames without exposing signed media URLs
+  ---
+  duration_ms: 1573.9138
+  type: 'test'
+  ...
+# Subtest: Bili decoder failures retain metadata but do not claim successful video viewing
+ok 49 - Bili decoder failures retain metadata but do not claim successful video viewing
+  ---
+  duration_ms: 1568.7096
+  type: 'test'
+  ...
+# Subtest: Bili resource validation rejects third-party URL before decoder; stale account cannot return frames
+ok 50 - Bili resource validation rejects third-party URL before decoder; stale account cannot return frames
+  ---
+  duration_ms: 613.4403
+  type: 'test'
+  ...
+# Subtest: Bili media failover tries a distinct backup and returns actual frames once with sanitized attempts
+ok 51 - Bili media failover tries a distinct backup and returns actual frames once with sanitized attempts
+  ---
+  duration_ms: 312.94
+  type: 'test'
+  ...
+# Subtest: Bili media failover stops on cancellation and never retries duplicate or invalid resources
+ok 52 - Bili media failover stops on cancellation and never retries duplicate or invalid resources
+  ---
+  duration_ms: 945.5727
+  type: 'test'
+  ...
+# Subtest: Bili total media failures give actionable 403, 404, and network summaries without exposing URLs
+ok 53 - Bili total media failures give actionable 403, 404, and network summaries without exposing URLs
+  ---
+  duration_ms: 930.0081
+  type: 'test'
+  ...
+# Subtest: Bili links preserve selected part and bounded shortlink resolution never follows an unrelated website
+ok 54 - Bili links preserve selected part and bounded shortlink resolution never follows an unrelated website
+  ---
+  duration_ms: 1.3798
+  type: 'test'
+  ...
+# Subtest: real Bili tool gives API real image attachments and local visual observations instead of base64 text
+ok 55 - real Bili tool gives API real image attachments and local visual observations instead of base64 text
+  ---
+  duration_ms: 2.2936
+  type: 'test'
+  ...
+# Subtest: configured browser is used exclusively and a broken executable never falls back to a different browser
+ok 56 - configured browser is used exclusively and a broken executable never falls back to a different browser
+  ---
+  duration_ms: 35.5208
+  type: 'test'
+  ...
+# Subtest: changing browser executable reopens only this managed session while keeping its persistent profile
+ok 57 - changing browser executable reopens only this managed session while keeping its persistent profile
+  ---
+  duration_ms: 23.4684
+  type: 'test'
+  ...
+# Subtest: repeated redirected video navigation observes the existing page and does not reload playback
+ok 58 - repeated redirected video navigation observes the existing page and does not reload playback
+  ---
+  duration_ms: 23.2812
+  type: 'test'
+  ...
+# Subtest: Bilibili tracking parameters do not reload the same video, while a new video, part or explicit time still navigates
+ok 59 - Bilibili tracking parameters do not reload the same video, while a new video, part or explicit time still navigates
+  ---
+  duration_ms: 0.6257
+  type: 'test'
+  ...
+# Subtest: automatic refresh shortcuts preserve recent video playback, explicit user refresh and later recovery remain available
+ok 60 - automatic refresh shortcuts preserve recent video playback, explicit user refresh and later recovery remain available
+  ---
+  duration_ms: 24.7862
+  type: 'test'
+  ...
+# Subtest: watching without a prior browser player opens the configured browser and returns real browser frames
+ok 61 - watching without a prior browser player opens the configured browser and returns real browser frames
+  ---
+  duration_ms: 3.8147
+  type: 'test'
+  ...
+# Subtest: next reuses playback without reload, respects pause, and supports an explicit browser seek
+ok 62 - next reuses playback without reload, respects pause, and supports an explicit browser seek
+  ---
+  duration_ms: 1.0562
+  type: 'test'
+  ...
+# Subtest: browser launch failures and unavailable players are errors, never another viewing backend
+ok 63 - browser launch failures and unavailable players are errors, never another viewing backend
+  ---
+  duration_ms: 1.072
+  type: 'test'
+  ...
+# Subtest: watching rejects stale sessions and screenshots from another page
+ok 64 - watching rejects stale sessions and screenshots from another page
+  ---
+  duration_ms: 0.8006
+  type: 'test'
+  ...
+# Subtest: Bilibili desktop frames open the selected part through the browser callback, without playurl or decoding
+ok 65 - Bilibili desktop frames open the selected part through the browser callback, without playurl or decoding
+  ---
+  duration_ms: 5.2321
+  type: 'test'
+  ...
+# Subtest: Bilibili browser failure is not silently retried through the decoder
+ok 66 - Bilibili browser failure is not silently retried through the decoder
+  ---
+  duration_ms: 2.5716
+  type: 'test'
+  ...
+# Subtest: host uses the shared desktop watcher and persists the actual browser result
+ok 67 - host uses the shared desktop watcher and persists the actual browser result
+  ---
+  duration_ms: 6.1852
+  type: 'test'
+  ...
+# Subtest: Comfy adapter is detected before submission and scoped token polling precedes final history
+ok 68 - Comfy adapter is detected before submission and scoped token polling precedes final history
+  ---
+  duration_ms: 342.301
+  type: 'test'
+  ...
+# Subtest: missing streaming adapter preserves ordinary workflow execution without token polling
+ok 69 - missing streaming adapter preserves ordinary workflow execution without token polling
+  ---
+  duration_ms: 2.0508
+  type: 'test'
+  ...
+# Subtest: Comfy output is downloaded and written only after MIME verification
+ok 70 - Comfy output is downloaded and written only after MIME verification
+  ---
+  duration_ms: 41.483
+  type: 'test'
+  ...
+# Subtest: native Comfy images are uploaded and bound to the chat node on a private workflow copy
+ok 71 - native Comfy images are uploaded and bound to the chat node on a private workflow copy
+  ---
+  duration_ms: 6.0822
+  type: 'test'
+  ...
+# Subtest: ordinary dialogue does not fetch wardrobe, schedule, memory or periodically inject optional context
+ok 72 - ordinary dialogue does not fetch wardrobe, schedule, memory or periodically inject optional context
+  ---
+  duration_ms: 19.1074
+  type: 'test'
+  ...
+# Subtest: prefetch detects requested topics and clothing followups without treating all old history as current demand
+ok 73 - prefetch detects requested topics and clothing followups without treating all old history as current demand
+  ---
+  duration_ms: 1.0863
+  type: 'test'
+  ...
+# Subtest: known topics can be fetched directly and list is data-free; model queries cannot mutate outfit state
+ok 74 - known topics can be fetched directly and list is data-free; model queries cannot mutate outfit state
+  ---
+  duration_ms: 12.0238
+  type: 'test'
+  ...
+# Subtest: assistant can spontaneously read outfit and manuals through native and local tools
+not ok 75 - assistant can spontaneously read outfit and manuals through native and local tools
+  ---
+  duration_ms: 21.0435
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\context-demand.test.js:57:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'outfit')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/context-demand.test.js:64:145)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: group and nonowner reads cannot reveal private schedule, device or sensation details
+ok 76 - group and nonowner reads cannot reveal private schedule, device or sensation details
+  ---
+  duration_ms: 33.8766
+  type: 'test'
+  ...
+# Subtest: memory read uses current conversation/speaker, actual source ids and no auxiliary model rewrite
+ok 77 - memory read uses current conversation/speaker, actual source ids and no auxiliary model rewrite
+  ---
+  duration_ms: 10.5566
+  type: 'test'
+  ...
+# Subtest: async reads discard results after account, persona generation, incoming version or cancellation changes
+ok 78 - async reads discard results after account, persona generation, incoming version or cancellation changes
+  ---
+  duration_ms: 44.4407
+  type: 'test'
+  ...
+# Subtest: requested local context retains complete values instead of the old per-category tiny excerpts
+ok 79 - requested local context retains complete values instead of the old per-category tiny excerpts
+  ---
+  duration_ms: 0.5746
+  type: 'test'
+  ...
+# Subtest: image backend continues reading scene/reference regardless of model context calls
+ok 80 - image backend continues reading scene/reference regardless of model context calls
+  ---
+  duration_ms: 0.5466
+  type: 'test'
+  ...
+# Subtest: actual photo plan uses the retrieved shared outfit, retains scenery and respects explicit image-only outfit changes
+ok 81 - actual photo plan uses the retrieved shared outfit, retains scenery and respects explicit image-only outfit changes
+  ---
+  duration_ms: 26.1623
+  type: 'test'
+  ...
+# Subtest: generic chat preserves context either through separate mappings or in the single user prompt
+ok 82 - generic chat preserves context either through separate mappings or in the single user prompt
+  ---
+  duration_ms: 1.9257
+  type: 'test'
+  ...
+# Subtest: actual Comfy chat submission uses the custom model, maps context, prunes unrelated generation and reads only the chosen output
+ok 83 - actual Comfy chat submission uses the custom model, maps context, prunes unrelated generation and reads only the chosen output
+  ---
+  duration_ms: 42.8998
+  type: 'test'
+  ...
+# Subtest: diary dates use Shanghai midnight regardless of the process time zone
+ok 84 - diary dates use Shanghai midnight regardless of the process time zone
+  ---
+  duration_ms: 15.8159
+  type: 'test'
+  ...
+# Subtest: today is collected without writing, including manual force and the retired rewrite action
+ok 85 - today is collected without writing, including manual force and the retired rewrite action
+  ---
+  duration_ms: 8.6621
+  type: 'test'
+  ...
+# Subtest: one completed-day entry is durable across reload, other conversations, late sources and persona version changes
+ok 86 - one completed-day entry is durable across reload, other conversations, late sources and persona version changes
+  ---
+  duration_ms: 16.0893
+  type: 'test'
+  ...
+# Subtest: concurrent requests cannot write the same day twice
+ok 87 - concurrent requests cannot write the same day twice
+  ---
+  duration_ms: 3.1459
+  type: 'test'
+  ...
+# Subtest: daily writing keeps accounts and separate personas isolated
+ok 88 - daily writing keeps accounts and separate personas isolated
+  ---
+  duration_ms: 9.9831
+  type: 'test'
+  ...
+# Subtest: background diary runs after memory batches are already processed
+ok 89 - background diary runs after memory batches are already processed
+  ---
+  duration_ms: 10.9
+  type: 'test'
+  ...
+# Subtest: invalid citations do not publish a fake diary and automatic failures have a cooldown
+ok 90 - invalid citations do not publish a fake diary and automatic failures have a cooldown
+  ---
+  duration_ms: 9.9098
+  type: 'test'
+  ...
+# Subtest: mode or persona changes while writing cannot save an obsolete diary
+ok 91 - mode or persona changes while writing cannot save an obsolete diary
+  ---
+  duration_ms: 3.2821
+  type: 'test'
+  ...
+# Subtest: forgotten sources hide the associated diary without regenerating it or exposing it remotely
+ok 92 - forgotten sources hide the associated diary without regenerating it or exposing it remotely
+  ---
+  duration_ms: 6.5194
+  type: 'test'
+  ...
+# Subtest: bounded evidence covers early and late events with real action status and no changed originals
+ok 93 - bounded evidence covers early and late events with real action status and no changed originals
+  ---
+  duration_ms: 5.8079
+  type: 'test'
+  ...
+# Subtest: selection respects per-chat FIFO and returns the first due head in input order
+ok 94 - selection respects per-chat FIFO and returns the first due head in input order
+  ---
+  duration_ms: 1.558
+  type: 'test'
+  ...
+# Subtest: a scheduled chat does not prevent another chat from progressing
+ok 95 - a scheduled chat does not prevent another chat from progressing
+  ---
+  duration_ms: 1.3494
+  type: 'test'
+  ...
+# Subtest: future scheduling uses the latest finite boundary and reports the earliest future head
+ok 96 - future scheduling uses the latest finite boundary and reports the earliest future head
+  ---
+  duration_ms: 0.2347
+  type: 'test'
+  ...
+# Subtest: non-finite scheduling fields are treated as zero
+ok 97 - non-finite scheduling fields are treated as zero
+  ---
+  duration_ms: 0.1897
+  type: 'test'
+  ...
+# Subtest: unknown, failed, cancelled, and sent deliveries are never selected
+ok 98 - unknown, failed, cancelled, and sent deliveries are never selected
+  ---
+  duration_ms: 0.2224
+  type: 'test'
+  ...
+# Subtest: definite-unsent retries back off exponentially and leave attempt fields untouched
+ok 99 - definite-unsent retries back off exponentially and leave attempt fields untouched
+  ---
+  duration_ms: 0.5302
+  type: 'test'
+  ...
+# Subtest: retry requires a definite, retryable, non-unknown failure
+ok 100 - retry requires a definite, retryable, non-unknown failure
+  ---
+  duration_ms: 0.343
+  type: 'test'
+  ...
+# Subtest: retry rejects exhausted counts, stale jobs, and invalid timestamps
+ok 101 - retry rejects exhausted counts, stale jobs, and invalid timestamps
+  ---
+  duration_ms: 0.2315
+  type: 'test'
+  ...
+# Subtest: cancelling a queued delivery makes it terminal and prevents resend
+ok 102 - cancelling a queued delivery makes it terminal and prevents resend
+  ---
+  duration_ms: 0.7207
+  type: 'test'
+  ...
+# Subtest: cancelling a sending delivery records ambiguous delivery as unknown
+ok 103 - cancelling a sending delivery records ambiguous delivery as unknown
+  ---
+  duration_ms: 0.5535
+  type: 'test'
+  ...
+# Subtest: cancellation leaves other delivery states unchanged
+ok 104 - cancellation leaves other delivery states unchanged
+  ---
+  duration_ms: 0.3718
+  type: 'test'
+  ...
+# Subtest: private get_msg has no recipient target; scoped history supplies scope
+ok 105 - private get_msg has no recipient target; scoped history supplies scope
+  ---
+  duration_ms: 3.353
+  type: 'test'
+  ...
+# Subtest: wrong sender, ID, type, target, and text never match
+ok 106 - wrong sender, ID, type, target, and text never match
+  ---
+  duration_ms: 0.5481
+  type: 'test'
+  ...
+# Subtest: media must retain every required type and count without comparing paths
+ok 107 - media must retain every required type and count without comparing paths
+  ---
+  duration_ms: 0.6183
+  type: 'test'
+  ...
+# Subtest: mixed text and media bubbles preserve order and only normalize CRLF/trim
+ok 108 - mixed text and media bubbles preserve order and only normalize CRLF/trim
+  ---
+  duration_ms: 0.2384
+  type: 'test'
+  ...
+# Subtest: group messages require exact group scope
+ok 109 - group messages require exact group scope
+  ---
+  duration_ms: 0.3182
+  type: 'test'
+  ...
+# Subtest: CQ text and media parse without evaluating content
+ok 110 - CQ text and media parse without evaluating content
+  ---
+  duration_ms: 0.4756
+  type: 'test'
+  ...
+# Subtest: negative nonzero IDs are exact and zero IDs are rejected
+ok 111 - negative nonzero IDs are exact and zero IDs are rejected
+  ---
+  duration_ms: 0.3044
+  type: 'test'
+  ...
+# Subtest: scoped history observes an exact sender-side readback
+ok 112 - scoped history observes an exact sender-side readback
+  ---
+  duration_ms: 1.5638
+  type: 'test'
+  ...
+# Subtest: history miss falls back to get_msg but private target remains mandatory
+ok 113 - history miss falls back to get_msg but private target remains mandatory
+  ---
+  duration_ms: 0.9397
+  type: 'test'
+  ...
+# Subtest: unsupported actions and ordinary request errors remain distinguishable
+ok 114 - unsupported actions and ordinary request errors remain distinguishable
+  ---
+  duration_ms: 0.8622
+  type: 'test'
+  ...
+# Subtest: cancellation is checked before and after each read
+ok 115 - cancellation is checked before and after each read
+  ---
+  duration_ms: 0.4306
+  type: 'test'
+  ...
+# Subtest: verification only uses read-only actions and never returns raw messages
+ok 116 - verification only uses read-only actions and never returns raw messages
+  ---
+  duration_ms: 0.3782
+  type: 'test'
+  ...
+# Subtest: external local workflow switches text/image/text without sample image dependencies or stale photos
+ok 117 - external local workflow switches text/image/text without sample image dependencies or stale photos
+  ---
+  duration_ms: 21.9019
+  type: 'test'
+  ...
+# Subtest: external local vision fails before submission when its image mapping points at another branch
+ok 118 - external local vision fails before submission when its image mapping points at another branch
+  ---
+  duration_ms: 0.3624
+  type: 'test'
+  ...
+# Subtest: fresh configuration has no selected model and a workflow remains untouched without an image switch mapping
+ok 119 - fresh configuration has no selected model and a workflow remains untouched without an image switch mapping
+  ---
+  duration_ms: 6.7189
+  type: 'test'
+  ...
+# Subtest: gateway without a selected workflow stays available and never silently selects a model
+ok 120 - gateway without a selected workflow stays available and never silently selects a model
+  ---
+  duration_ms: 97.1178
+  type: 'test'
+  ...
+# Subtest: 8GB automatic vision uses the imported external local workflow and passes the current QQ photo
+ok 121 - 8GB automatic vision uses the imported external local workflow and passes the current QQ photo
+  ---
+  duration_ms: 58.1949
+  type: 'test'
+  ...
+# Subtest: actual host record and output routes expose existing results only for the active account without running a model
+ok 122 - actual host record and output routes expose existing results only for the active account without running a model
+  ---
+  duration_ms: 92.8062
+  type: 'test'
+  ...
+# Subtest: actual host tool middleware records API-complement calls and results in the shared schema
+not ok 123 - actual host tool middleware records API-complement calls and results in the shared schema
+  ---
+  duration_ms: 3.0054
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\host-invocation.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: 'handler is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/host-invocation.test.js:13:21)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: actual API media tracer keeps submitted prompt and redacted payload through provider failure
+ok 124 - actual API media tracer keeps submitted prompt and redacted payload through provider failure
+  ---
+  duration_ms: 5.2125
+  type: 'test'
+  ...
+# Subtest: one journal tracks local and API media without replacing actual submitted prompts on completion
+ok 125 - one journal tracks local and API media without replacing actual submitted prompts on completion
+  ---
+  duration_ms: 3.7493
+  type: 'test'
+  ...
+# Subtest: journal removes credentials and binary media while preserving editable prompt parameters
+ok 126 - journal removes credentials and binary media while preserving editable prompt parameters
+  ---
+  duration_ms: 0.4497
+  type: 'test'
+  ...
+# Subtest: finished records never regress on delayed events and polling does not rewrite unchanged rows
+ok 127 - finished records never regress on delayed events and polling does not rewrite unchanged rows
+  ---
+  duration_ms: 0.5411
+  type: 'test'
+  ...
+# Subtest: gateway streams and persists exact media arguments, failures and tool results without a QQ send
+ok 128 - gateway streams and persists exact media arguments, failures and tool results without a QQ send
+  ---
+  duration_ms: 110.6383
+  type: 'test'
+  ...
+# Subtest: ComfyUI runtime reports final mapped input values immediately before the actual submission
+ok 129 - ComfyUI runtime reports final mapped input values immediately before the actual submission
+  ---
+  duration_ms: 10.6822
+  type: 'test'
+  ...
+# Subtest: local and API result files share previews, deduplicate files, and correlate actual QQ delivery independently
+ok 130 - local and API result files share previews, deduplicate files, and correlate actual QQ delivery independently
+  ---
+  duration_ms: 9.5638
+  type: 'test'
+  ...
+# Subtest: missing files, external paths and disguised media are reported unavailable without exposing arbitrary files
+ok 131 - missing files, external paths and disguised media are reported unavailable without exposing arbitrary files
+  ---
+  duration_ms: 6.5271
+  type: 'test'
+  ...
+# Subtest: result endpoint serves registered media only and supports video/audio byte ranges without fetching remote URLs
+ok 132 - result endpoint serves registered media only and supports video/audio byte ranges without fetching remote URLs
+  ---
+  duration_ms: 101.4516
+  type: 'test'
+  ...
+# Subtest: detects a short metadata report and rewrites it instead of exceeding a length threshold
+ok 133 - detects a short metadata report and rewrites it instead of exceeding a length threshold
+  ---
+  duration_ms: 7.149
+  type: 'test'
+  ...
+# Subtest: passes actual persona, tone, and only the last three recent dialogue turns to the prompt
+ok 134 - passes actual persona, tone, and only the last three recent dialogue turns to the prompt
+  ---
+  duration_ms: 1.4098
+  type: 'test'
+  ...
+# Subtest: partial coverage is explicitly untrusted and a rewritten false viewing claim is rejected
+ok 135 - partial coverage is explicitly untrusted and a rewritten false viewing claim is rejected
+  ---
+  duration_ms: 0.6246
+  type: 'test'
+  ...
+# Subtest: preserves a detailed-analysis reply to an explicit request
+ok 136 - preserves a detailed-analysis reply to an explicit request
+  ---
+  duration_ms: 0.526
+  type: 'test'
+  ...
+# Subtest: does not rewrite an already natural short share merely because it mentions title or author
+ok 137 - does not rewrite an already natural short share merely because it mentions title or author
+  ---
+  duration_ms: 0.2368
+  type: 'test'
+  ...
+# Subtest: propagates an allowed skip without sending the URL
+ok 138 - propagates an allowed skip without sending the URL
+  ---
+  duration_ms: 0.5983
+  type: 'test'
+  ...
+# Subtest: ask failure for proactive sharing keeps only a safe natural clause
+ok 139 - ask failure for proactive sharing keeps only a safe natural clause
+  ---
+  duration_ms: 0.6711
+  type: 'test'
+  ...
+# Subtest: ask failure for an explicit link request returns only the actual URL
+ok 140 - ask failure for an explicit link request returns only the actual URL
+  ---
+  duration_ms: 0.3334
+  type: 'test'
+  ...
+# Subtest: keeps each exact original URL once and discards URLs produced by the rewrite
+ok 141 - keeps each exact original URL once and discards URLs produced by the rewrite
+  ---
+  duration_ms: 1.1935
+  type: 'test'
+  ...
+# Subtest: rejects generated metadata after a rewrite
+ok 142 - rejects generated metadata after a rewrite
+  ---
+  duration_ms: 0.8501
+  type: 'test'
+  ...
+# Subtest: tool schema lists workflow ids and optional source image
+ok 143 - tool schema lists workflow ids and optional source image
+  ---
+  duration_ms: 4.1233
+  type: 'test'
+  ...
+# Subtest: speech image and video dispatch with real files and duplicate tools run once
+ok 144 - speech image and video dispatch with real files and duplicate tools run once
+  ---
+  duration_ms: 9.2125
+  type: 'test'
+  ...
+# Subtest: failed tools yield failure receipts without pretending files exist
+ok 145 - failed tools yield failure receipts without pretending files exist
+  ---
+  duration_ms: 1.7993
+  type: 'test'
+  ...
+# Subtest: generated attachments survive a later model failure
+ok 146 - generated attachments survive a later model failure
+  ---
+  duration_ms: 0.9025
+  type: 'test'
+  ...
+# Subtest: configured tool whitelist hides unavailable media tools
+ok 147 - configured tool whitelist hides unavailable media tools
+  ---
+  duration_ms: 0.284
+  type: 'test'
+  ...
+# Subtest: speech is returned immediately without a second model call or duplicate text
+ok 148 - speech is returned immediately without a second model call or duplicate text
+  ---
+  duration_ms: 0.9744
+  type: 'test'
+  ...
+# Subtest: explicit terminal speech can finish a multimedia turn after real receipt
+ok 149 - explicit terminal speech can finish a multimedia turn after real receipt
+  ---
+  duration_ms: 0.6879
+  type: 'test'
+  ...
+# Subtest: failed speech is reported to the model instead of terminal success
+ok 150 - failed speech is reported to the model instead of terminal success
+  ---
+  duration_ms: 0.9986
+  type: 'test'
+  ...
+# Subtest: nonterminal speech can continue and changing final flag cannot repeat the audio
+ok 151 - nonterminal speech can continue and changing final flag cannot repeat the audio
+  ---
+  duration_ms: 6.421
+  type: 'test'
+  ...
+# Subtest: local meme batches are single and deferred service work does not mark sources failed
+ok 152 - local meme batches are single and deferred service work does not mark sources failed
+  ---
+  duration_ms: 4.0174
+  type: 'test'
+  ...
+# Subtest: local analysis excerpts preserve source identifiers and only bound background input
+ok 153 - local analysis excerpts preserve source identifiers and only bound background input
+  ---
+  duration_ms: 0.5792
+  type: 'test'
+  ...
+# Subtest: intentional local deferral retains passive jobs and refunds passive and active quotas
+ok 154 - intentional local deferral retains passive jobs and refunds passive and active quotas
+  ---
+  duration_ms: 12.9933
+  type: 'test'
+  ...
+# Subtest: actual bridge function preserves account/persona/chat scope and current input appears once
+ok 155 - actual bridge function preserves account/persona/chat scope and current input appears once
+  ---
+  duration_ms: 29.3166
+  type: 'test'
+  ...
+# Subtest: actual private and group bridge turns share only current outfit and preserve the same color
+ok 156 - actual private and group bridge turns share only current outfit and preserve the same color
+  ---
+  duration_ms: 13.9733
+  type: 'test'
+  ...
+# Subtest: actual local initiative adapter uses background inference and the same reliable QQ outbox without a host API session
+ok 157 - actual local initiative adapter uses background inference and the same reliable QQ outbox without a host API session
+  ---
+  duration_ms: 9.198
+  type: 'test'
+  ...
+# Subtest: an incoming QQ priority reservation cancels a queued local initiative but preserves a normal reply
+ok 158 - an incoming QQ priority reservation cancels a queued local initiative but preserves a normal reply
+  ---
+  duration_ms: 1.216
+  type: 'test'
+  ...
+# Subtest: actual QQ turns apply a later wardrobe schedule to both prompt state and corrected output
+ok 159 - actual QQ turns apply a later wardrobe schedule to both prompt state and corrected output
+  ---
+  duration_ms: 5.1223
+  type: 'test'
+  ...
+# Subtest: actual QQ routing resolves a media followup before capability admission and keeps its image plan
+ok 160 - actual QQ routing resolves a media followup before capability admission and keeps its image plan
+  ---
+  duration_ms: 7.2767
+  type: 'test'
+  ...
+# Subtest: allowed group messages use the local gateway, retain speaker identity and never bind owner tools
+ok 161 - allowed group messages use the local gateway, retain speaker identity and never bind owner tools
+  ---
+  duration_ms: 2.9904
+  type: 'test'
+  ...
+# Subtest: actual local group routing pauses the activation clock across capability checks and generation, then resumes once
+ok 162 - actual local group routing pauses the activation clock across capability checks and generation, then resumes once
+  ---
+  duration_ms: 3.5096
+  type: 'test'
+  ...
+# Subtest: unavailable local tools and media return an explanation without submitting an API turn
+ok 163 - unavailable local tools and media return an explanation without submitting an API turn
+  ---
+  duration_ms: 2.1253
+  type: 'test'
+  ...
+# Subtest: stop during capability detection suppresses the pending conversation
+ok 164 - stop during capability detection suppresses the pending conversation
+  ---
+  duration_ms: 1.5511
+  type: 'test'
+  ...
+# Subtest: foreground complement hands unsupported requests to the existing API route only when enabled
+ok 165 - foreground complement hands unsupported requests to the existing API route only when enabled
+  ---
+  duration_ms: 1.2353
+  type: 'test'
+  ...
+# Subtest: foreground busy admission waits with one scoped notice and then dispatches once locally
+ok 166 - foreground busy admission waits with one scoped notice and then dispatches once locally
+  ---
+  duration_ms: 4.7027
+  type: 'test'
+  ...
+# Subtest: in-flight cancellation suppresses final output even when backend resolves late
+ok 167 - in-flight cancellation suppresses final output even when backend resolves late
+  ---
+  duration_ms: 14.4435
+  type: 'test'
+  ...
+# Subtest: switching account before completion suppresses old output
+ok 168 - switching account before completion suppresses old output
+  ---
+  duration_ms: 2.8128
+  type: 'test'
+  ...
+# Subtest: /new clears the local context floor and replaying the same command does nothing
+ok 169 - /new clears the local context floor and replaying the same command does nothing
+  ---
+  duration_ms: 2.0997
+  type: 'test'
+  ...
+# Subtest: /stop cancels queued messages that arrived before the command
+ok 170 - /stop cancels queued messages that arrived before the command
+  ---
+  duration_ms: 1.4081
+  type: 'test'
+  ...
+# Subtest: voice/video and text use separate reliable delivery parts with proper file URIs
+ok 171 - voice/video and text use separate reliable delivery parts with proper file URIs
+  ---
+  duration_ms: 10.8155
+  type: 'test'
+  ...
+# Subtest: terminal voice queues audio once and keeps its transcript out of the QQ payload
+ok 172 - terminal voice queues audio once and keeps its transcript out of the QQ payload
+  ---
+  duration_ms: 6.187
+  type: 'test'
+  ...
+# Subtest: local runtime and media errors stay in the bridge panel with no technical QQ reply
+ok 173 - local runtime and media errors stay in the bridge panel with no technical QQ reply
+  ---
+  duration_ms: 4.0773
+  type: 'test'
+  ...
+# Subtest: a partial media failure preserves the successful attachment and reports only to the panel
+ok 174 - a partial media failure preserves the successful attachment and reports only to the panel
+  ---
+  duration_ms: 5.992
+  type: 'test'
+  ...
+# Subtest: owner local turn binds existing host tools to its exact account and persona turn
+ok 175 - owner local turn binds existing host tools to its exact account and persona turn
+  ---
+  duration_ms: 1.9888
+  type: 'test'
+  ...
+# Subtest: local dialogue cleans wrappers and sends each intentional line in order with distinct delivery keys
+ok 176 - local dialogue cleans wrappers and sends each intentional line in order with distinct delivery keys
+  ---
+  duration_ms: 2.1951
+  type: 'test'
+  ...
+# Subtest: local code and lists retain their layout inside a single QQ message
+ok 177 - local code and lists retain their layout inside a single QQ message
+  ---
+  duration_ms: 1.9691
+  type: 'test'
+  ...
+# Subtest: local image input resolves full OneBot image data and keeps the question with actual image bytes
+ok 178 - local image input resolves full OneBot image data and keeps the question with actual image bytes
+  ---
+  duration_ms: 1.9372
+  type: 'test'
+  ...
+# Subtest: failed QQ image resolution is disclosed to the local model instead of silently dropping the image
+ok 179 - failed QQ image resolution is disclosed to the local model instead of silently dropping the image
+  ---
+  duration_ms: 2.4289
+  type: 'test'
+  ...
+# Subtest: automatic local context resets preserve records and resume from the current turn on the next request
+ok 180 - automatic local context resets preserve records and resume from the current turn on the next request
+  ---
+  duration_ms: 3.4049
+  type: 'test'
+  ...
+# Subtest: real shared API enrichment, recall and mood feedback run through the local bridge with one gateway request
+ok 181 - real shared API enrichment, recall and mood feedback run through the local bridge with one gateway request
+  ---
+  duration_ms: 42.6208
+  type: 'test'
+  ...
+# Subtest: account switches during shared recall cannot submit context or queue old feedback
+ok 182 - account switches during shared recall cannot submit context or queue old feedback
+  ---
+  duration_ms: 1.326
+  type: 'test'
+  ...
+# Subtest: background learning routes to the selected local model, defers when chatting and never falls back to cloud
+ok 183 - background learning routes to the selected local model, defers when chatting and never falls back to cloud
+  ---
+  duration_ms: 2.5354
+  type: 'test'
+  ...
+# Subtest: QQ voice transcription enters the same local memory and mood input once, while unread audio is disclosed
+ok 184 - QQ voice transcription enters the same local memory and mood input once, while unread audio is disclosed
+  ---
+  duration_ms: 5.4972
+  type: 'test'
+  ...
+# Subtest: actual QQ handler queues streamed text before the gateway finishes and never queues that prefix twice
+ok 185 - actual QQ handler queues streamed text before the gateway finishes and never queues that prefix twice
+  ---
+  duration_ms: 3.0518
+  type: 'test'
+  ...
+# Subtest: wait notice is independent of answer auditing and is sent once, while cancelled stream events stay silent
+ok 186 - wait notice is independent of answer auditing and is sent once, while cancelled stream events stay silent
+  ---
+  duration_ms: 3.2184
+  type: 'test'
+  ...
+# Subtest: current persona reference is included only for an own portrait and remains separate from chat image input
+ok 187 - current persona reference is included only for an own portrait and remains separate from chat image input
+  ---
+  duration_ms: 7.4387
+  type: 'test'
+  ...
+# Subtest: actual QQ photo followups retain the last human subject and current persona bytes, while unclear subjects are marked for clarification
+ok 188 - actual QQ photo followups retain the last human subject and current persona bytes, while unclear subjects are marked for clarification
+  ---
+  duration_ms: 10.5723
+  type: 'test'
+  ...
+# Subtest: actual QQ route attaches saved identity bytes for ordinary portrait synonyms using the same scene and camera plan
+ok 189 - actual QQ route attaches saved identity bytes for ordinary portrait synonyms using the same scene and camera plan
+  ---
+  duration_ms: 12.6681
+  type: 'test'
+  ...
+# Subtest: local merged-forward input includes actual image URLs and directory before the model turn
+ok 190 - local merged-forward input includes actual image URLs and directory before the model turn
+  ---
+  duration_ms: 2.8713
+  type: 'test'
+  ...
+# Subtest: capabilities require a real protocol response and persist against the model fingerprint
+ok 191 - capabilities require a real protocol response and persist against the model fingerprint
+  ---
+  duration_ms: 24.1781
+  type: 'test'
+  ...
+# Subtest: incorrect random nonce and prose are not accepted as working tool support
+ok 192 - incorrect random nonce and prose are not accepted as working tool support
+  ---
+  duration_ms: 15.3154
+  type: 'test'
+  ...
+# Subtest: arbitrary local compatible-server models do not require one of the ComfyUI presets
+ok 193 - arbitrary local compatible-server models do not require one of the ComfyUI presets
+  ---
+  duration_ms: 9.6665
+  type: 'test'
+  ...
+# Subtest: busy or offline services never submit a capability inference or unload a manual job
+ok 194 - busy or offline services never submit a capability inference or unload a manual job
+  ---
+  duration_ms: 6.3843
+  type: 'test'
+  ...
+# Subtest: concurrent checks coalesce; vision uses a controlled image rather than a model name
+ok 195 - concurrent checks coalesce; vision uses a controlled image rather than a model name
+  ---
+  duration_ms: 17.3293
+  type: 'test'
+  ...
+# Subtest: capability failures can be retried and tools never execute during native-call probing
+ok 196 - capability failures can be retried and tools never execute during native-call probing
+  ---
+  duration_ms: 13.2234
+  type: 'test'
+  ...
+# Subtest: registered media graphs and service readiness are separate from language-model abilities
+ok 197 - registered media graphs and service readiness are separate from language-model abilities
+  ---
+  duration_ms: 7.3994
+  type: 'test'
+  ...
+# Subtest: gateway capability endpoint falls back to JSON protocol when native schemas are unsupported
+ok 198 - gateway capability endpoint falls back to JSON protocol when native schemas are unsupported
+  ---
+  duration_ms: 124.2891
+  type: 'test'
+  ...
+# Subtest: shared local context selects actual meme sources, memory and emotion within one budget
+ok 199 - shared local context selects actual meme sources, memory and emotion within one budget
+  ---
+  duration_ms: 22.8108
+  type: 'test'
+  ...
+# Subtest: inline mood requires this round evidence and exposes only bounded numeric dimensions
+ok 200 - inline mood requires this round evidence and exposes only bounded numeric dimensions
+  ---
+  duration_ms: 0.4988
+  type: 'test'
+  ...
+# Subtest: mood beside final or speech JSON never becomes QQ prose or tool arguments and adds no inference
+ok 201 - mood beside final or speech JSON never becomes QQ prose or tool arguments and adds no inference
+  ---
+  duration_ms: 4.4471
+  type: 'test'
+  ...
+# Subtest: local prose followed by one trailing tool JSON executes once and preserves strict formatting opt-out
+ok 202 - local prose followed by one trailing tool JSON executes once and preserves strict formatting opt-out
+  ---
+  duration_ms: 0.9797
+  type: 'test'
+  ...
+# Subtest: literal emotion fallback only uses explicit directed positive words, not quoted text or corrections
+ok 203 - literal emotion fallback only uses explicit directed positive words, not quoted text or corrections
+  ---
+  duration_ms: 0.7039
+  type: 'test'
+  ...
+# Subtest: large group decisions fit measured local capacity, prioritize direct messages and keep recent context
+ok 204 - large group decisions fit measured local capacity, prioritize direct messages and keep recent context
+  ---
+  duration_ms: 7.998
+  type: 'test'
+  ...
+# Subtest: actual group attention handler bounds only local decision input; API material is preserved
+ok 205 - actual group attention handler bounds only local decision input; API material is preserved
+  ---
+  duration_ms: 10.6862
+  type: 'test'
+  ...
+# Subtest: clothing corrections preserve other objects, other people and differently colored garments
+ok 206 - clothing corrections preserve other objects, other people and differently colored garments
+  ---
+  duration_ms: 2.0545
+  type: 'test'
+  ...
+# Subtest: schedule transitions update shared clothing without random replies or clocks changing it
+ok 207 - schedule transitions update shared clothing without random replies or clocks changing it
+  ---
+  duration_ms: 1.57
+  type: 'test'
+  ...
+# Subtest: only prompt mapping is required for media workflows
+ok 208 - only prompt mapping is required for media workflows
+  ---
+  duration_ms: 2.4598
+  type: 'test'
+  ...
+# Subtest: explicit workflow library is authoritative; legacy slots migrate only when the library is absent
+ok 209 - explicit workflow library is authoritative; legacy slots migrate only when the library is absent
+  ---
+  duration_ms: 3.5511
+  type: 'test'
+  ...
+# Subtest: workflow and address validation rejects unsafe values
+ok 210 - workflow and address validation rejects unsafe values
+  ---
+  duration_ms: 1.6393
+  type: 'test'
+  ...
+# Subtest: prompt context keeps every system message and the latest user exactly once
+ok 211 - prompt context keeps every system message and the latest user exactly once
+  ---
+  duration_ms: 1.8423
+  type: 'test'
+  ...
+# Subtest: local vision and memory profiles validate supported modes
+ok 212 - local vision and memory profiles validate supported modes
+  ---
+  duration_ms: 1.4397
+  type: 'test'
+  ...
+# Subtest: context pressure drops complete old turns while preserving persona and current request
+ok 213 - context pressure drops complete old turns while preserving persona and current request
+  ---
+  duration_ms: 2.2074
+  type: 'test'
+  ...
+# Subtest: quality mode reserves actual recent choices and keeps them through a bounded context recovery
+ok 214 - quality mode reserves actual recent choices and keeps them through a bounded context recovery
+  ---
+  duration_ms: 4.0257
+  type: 'test'
+  ...
+# Subtest: fixed prompt pressure reduces recalled memory and protocol before the actual persona
+ok 215 - fixed prompt pressure reduces recalled memory and protocol before the actual persona
+  ---
+  duration_ms: 2.318
+  type: 'test'
+  ...
+# Subtest: oversized fixed persona uses marked existing key sentences without rewriting the saved source
+ok 216 - oversized fixed persona uses marked existing key sentences without rewriting the saved source
+  ---
+  duration_ms: 1.1694
+  type: 'test'
+  ...
+# Subtest: deduplication and tool receipts never truncate the current user request
+ok 217 - deduplication and tool receipts never truncate the current user request
+  ---
+  duration_ms: 0.6734
+  type: 'test'
+  ...
+# Subtest: compact protocols retain custom schemas and selectable workflows and leave repair instructions intact
+ok 218 - compact protocols retain custom schemas and selectable workflows and leave repair instructions intact
+  ---
+  duration_ms: 0.75
+  type: 'test'
+  ...
+# Subtest: oversized mandatory input is reported without silently cutting it
+ok 219 - oversized mandatory input is reported without silently cutting it
+  ---
+  duration_ms: 0.299
+  type: 'test'
+  ...
+# Subtest: only context errors qualify for recovery and node metadata never exposes history
+ok 220 - only context errors qualify for recovery and node metadata never exposes history
+  ---
+  duration_ms: 0.863
+  type: 'test'
+  ...
+# Subtest: data tools return actual structured information without requiring media
+ok 221 - data tools return actual structured information without requiring media
+  ---
+  duration_ms: 6.5984
+  type: 'test'
+  ...
+# Subtest: data schema rejects extra fields and required argument errors before execution
+ok 222 - data schema rejects extra fields and required argument errors before execution
+  ---
+  duration_ms: 0.9952
+  type: 'test'
+  ...
+# Subtest: repeatable observations see fresh state and remain bounded by the tool call budget
+ok 223 - repeatable observations see fresh state and remain bounded by the tool call budget
+  ---
+  duration_ms: 1.6807
+  type: 'test'
+  ...
+# Subtest: failed final generation preserves completed data receipts
+ok 224 - failed final generation preserves completed data receipts
+  ---
+  duration_ms: 0.8399
+  type: 'test'
+  ...
+# Subtest: flattened router JSON is normalized without adding any host permission
+ok 225 - flattened router JSON is normalized without adding any host permission
+  ---
+  duration_ms: 1.8629
+  type: 'test'
+  ...
+# Subtest: failed tools cannot be followed by a fabricated successful answer
+ok 226 - failed tools cannot be followed by a fabricated successful answer
+  ---
+  duration_ms: 1.384
+  type: 'test'
+  ...
+# Subtest: local tool router executes the registered browser wrapper and preserves permission checks
+ok 227 - local tool router executes the registered browser wrapper and preserves permission checks
+  ---
+  duration_ms: 3.5792
+  type: 'test'
+  ...
+# Subtest: verified local models discover registered drawing/game tools without native or cloud-account escalation
+ok 228 - verified local models discover registered drawing/game tools without native or cloud-account escalation
+  ---
+  duration_ms: 0.8607
+  type: 'test'
+  ...
+# Subtest: only ordinary conversation is accelerated; tool followups, creative and detailed requests retain full path
+ok 229 - only ordinary conversation is accelerated; tool followups, creative and detailed requests retain full path
+  ---
+  duration_ms: 10.8917
+  type: 'test'
+  ...
+# Subtest: quality mode allows a complete reply and streams intentional paragraphs instead of every sentence
+ok 230 - quality mode allows a complete reply and streams intentional paragraphs instead of every sentence
+  ---
+  duration_ms: 8.879
+  type: 'test'
+  ...
+# Subtest: text stream emits complete new sentences before final output and removes their prefix exactly once
+ok 231 - text stream emits complete new sentences before final output and removes their prefix exactly once
+  ---
+  duration_ms: 3.2912
+  type: 'test'
+  ...
+# Subtest: a model repeating its current sentence cannot publish the same sentence twice
+ok 232 - a model repeating its current sentence cannot publish the same sentence twice
+  ---
+  duration_ms: 4.5007
+  type: 'test'
+  ...
+# Subtest: stream hides thought, tool JSON and optional mood metadata, and suppresses repeated openings
+ok 233 - stream hides thought, tool JSON and optional mood metadata, and suppresses repeated openings
+  ---
+  duration_ms: 2.6604
+  type: 'test'
+  ...
+# Subtest: slow-media notice is delayed, uses model persona wording once and is cancelled on completion
+ok 234 - slow-media notice is delayed, uses model persona wording once and is cancelled on completion
+  ---
+  duration_ms: 1.4947
+  type: 'test'
+  ...
+# Subtest: friendly error copy retains the cause category without exposing raw stack, paths or retry promises
+ok 235 - friendly error copy retains the cause category without exposing raw stack, paths or retry promises
+  ---
+  duration_ms: 1.2394
+  type: 'test'
+  ...
+# Subtest: 8GB profile bounds known Qwen contexts and makes large MoE experts use CPU
+ok 236 - 8GB profile bounds known Qwen contexts and makes large MoE experts use CPU
+  ---
+  duration_ms: 4.7083
+  type: 'test'
+  ...
+# Subtest: release never unloads or interrupts when ComfyUI has another job
+ok 237 - release never unloads or interrupts when ComfyUI has another job
+  ---
+  duration_ms: 33.3632
+  type: 'test'
+  ...
+# Subtest: failed unload cannot fall through to an unguarded global free
+ok 238 - failed unload cannot fall through to an unguarded global free
+  ---
+  duration_ms: 5.0944
+  type: 'test'
+  ...
+# Subtest: a manual job appearing during unload prevents global free and another GPU model
+ok 239 - a manual job appearing during unload prevents global free and another GPU model
+  ---
+  duration_ms: 5.1655
+  type: 'test'
+  ...
+# Subtest: group focus is separated from background; duplicate transcript data leaves instructions and retained dialogue intact
+ok 240 - group focus is separated from background; duplicate transcript data leaves instructions and retained dialogue intact
+  ---
+  duration_ms: 5.5044
+  type: 'test'
+  ...
+# Subtest: empty focused text cannot turn background questions into the current request, and actual image attachments remain attached
+ok 241 - empty focused text cannot turn background questions into the current request, and actual image attachments remain attached
+  ---
+  duration_ms: 0.4893
+  type: 'test'
+  ...
+# Subtest: background uses complete bounded messages, while full current input and names remain intact
+ok 242 - background uses complete bounded messages, while full current input and names remain intact
+  ---
+  duration_ms: 0.529
+  type: 'test'
+  ...
+# Subtest: private conversations are untouched, and only objectively bad assistant history is removed locally
+ok 243 - private conversations are untouched, and only objectively bad assistant history is removed locally
+  ---
+  duration_ms: 1.1992
+  type: 'test'
+  ...
+# Subtest: quality guard catches broken Unicode and generation loops without rejecting emoji, foreign languages, quoted code or requested repetition
+ok 244 - quality guard catches broken Unicode and generation loops without rejecting emoji, foreign languages, quoted code or requested repetition
+  ---
+  duration_ms: 0.9824
+  type: 'test'
+  ...
+# Subtest: corrupt reply gets one tool-free correction before any delivery; persistent corruption fails boundedly
+ok 245 - corrupt reply gets one tool-free correction before any delivery; persistent corruption fails boundedly
+  ---
+  duration_ms: 3.7736
+  type: 'test'
+  ...
+# Subtest: actual local gateway keeps focused question authoritative, holds group streaming and records cleaned context without executing background media
+ok 246 - actual local gateway keeps focused question authoritative, holds group streaming and records cleaned context without executing background media
+  ---
+  duration_ms: 93.0751
+  type: 'test'
+  ...
+# Subtest: one mention activates two minutes and generation time does not consume them
+ok 247 - one mention activates two minutes and generation time does not consume them
+  ---
+  duration_ms: 4.5983
+  type: 'test'
+  ...
+# Subtest: overlapping attention and generation pauses count their union, and repeat mention resets two minutes
+ok 248 - overlapping attention and generation pauses count their union, and repeat mention resets two minutes
+  ---
+  duration_ms: 0.6707
+  type: 'test'
+  ...
+# Subtest: groups and scopes remain independent and cancellation cannot resurrect an expired window
+ok 249 - groups and scopes remain independent and cancellation cannot resurrect an expired window
+  ---
+  duration_ms: 0.3909
+  type: 'test'
+  ...
+# Subtest: gateway image execution submits the shared reviewed scene and persona reference once, with correlated invocation records
+ok 250 - gateway image execution submits the shared reviewed scene and persona reference once, with correlated invocation records
+  ---
+  duration_ms: 132.3392
+  type: 'test'
+  ...
+# Subtest: local and API directors share scene, schedule, style, camera and identity preparation
+ok 251 - local and API directors share scene, schedule, style, camera and identity preparation
+  ---
+  duration_ms: 22.9538
+  type: 'test'
+  ...
+# Subtest: scene omissions cannot reach image submission and missing reference bindings are explicit
+ok 252 - scene omissions cannot reach image submission and missing reference bindings are explicit
+  ---
+  duration_ms: 3.931
+  type: 'test'
+  ...
+# Subtest: explicit user source image does not inherit a persona identity declaration
+ok 253 - explicit user source image does not inherit a persona identity declaration
+  ---
+  duration_ms: 1.364
+  type: 'test'
+  ...
+# Subtest: identity prefixes leave removable headwear to the current outfit and preserve anatomical features
+ok 254 - identity prefixes leave removable headwear to the current outfit and preserve anatomical features
+  ---
+  duration_ms: 0.44
+  type: 'test'
+  ...
+# Subtest: API and local outfit preparation both pass the matching headwear policy and explicit keep request to drafting and review
+ok 255 - API and local outfit preparation both pass the matching headwear policy and explicit keep request to drafting and review
+  ---
+  duration_ms: 2.6388
+  type: 'test'
+  ...
+# Subtest: headwear mismatch rejected by scene review is corrected before the prompt is accepted
+ok 256 - headwear mismatch rejected by scene review is corrected before the prompt is accepted
+  ---
+  duration_ms: 1.399
+  type: 'test'
+  ...
+# Subtest: valid file-backed identity does not require an optional handwritten reference description
+ok 257 - valid file-backed identity does not require an optional handwritten reference description
+  ---
+  duration_ms: 14.2552
+  type: 'test'
+  ...
+# Subtest: quoted narrative, double-encoded JSON, text content arrays and blank optional negative fields decode without another inference
+ok 258 - quoted narrative, double-encoded JSON, text content arrays and blank optional negative fields decode without another inference
+  ---
+  duration_ms: 1.4999
+  type: 'test'
+  ...
+# Subtest: mixed-language scene is corrected once, reviewed against the original brief and recorded before submission
+ok 259 - mixed-language scene is corrected once, reviewed against the original brief and recorded before submission
+  ---
+  duration_ms: 4.6267
+  type: 'test'
+  ...
+# Subtest: provider refusal stops new preparation calls and never becomes a fallback picture description
+ok 260 - provider refusal stops new preparation calls and never becomes a fallback picture description
+  ---
+  duration_ms: 1.7797
+  type: 'test'
+  ...
+# Subtest: persistent malformed output stays bounded and cannot bypass scene review
+ok 261 - persistent malformed output stays bounded and cannot bypass scene review
+  ---
+  duration_ms: 3.1923
+  type: 'test'
+  ...
+# Subtest: local gateway missing-description reaches exactly one simulated image execution with reference and complete scene, and journals preparation
+ok 262 - local gateway missing-description reaches exactly one simulated image execution with reference and complete scene, and journals preparation
+  ---
+  duration_ms: 126.6971
+  type: 'test'
+  ...
+# Subtest: local gateway mixed-language reaches exactly one simulated image execution with reference and complete scene, and journals preparation
+ok 263 - local gateway mixed-language reaches exactly one simulated image execution with reference and complete scene, and journals preparation
+  ---
+  duration_ms: 47.9129
+  type: 'test'
+  ...
+# Subtest: local gateway quoted-prose reaches exactly one simulated image execution with reference and complete scene, and journals preparation
+ok 264 - local gateway quoted-prose reaches exactly one simulated image execution with reference and complete scene, and journals preparation
+  ---
+  duration_ms: 44.4783
+  type: 'test'
+  ...
+# Subtest: local library retains the API director metadata instead of dropping it during normalization
+ok 265 - local library retains the API director metadata instead of dropping it during normalization
+  ---
+  duration_ms: 3.4638
+  type: 'test'
+  ...
+# Subtest: only the connected separate prefix is detected; variable scene and unused branches remain independent
+ok 266 - only the connected separate prefix is detected; variable scene and unused branches remain independent
+  ---
+  duration_ms: 1.9621
+  type: 'test'
+  ...
+# Subtest: same API and local director receive identical system and brief: model, prefix, current request, schedule and eight recent messages
+ok 267 - same API and local director receive identical system and brief: model, prefix, current request, schedule and eight recent messages
+  ---
+  duration_ms: 18.194
+  type: 'test'
+  ...
+# Subtest: style remains last even when local camera protection adds a constraint and the model omits the optional style field
+ok 268 - style remains last even when local camera protection adds a constraint and the model omits the optional style field
+  ---
+  duration_ms: 7.4675
+  type: 'test'
+  ...
+# Subtest: fixed prefixes preserve original spacing and artist tokens, and cannot overwrite a non-prefix node
+ok 269 - fixed prefixes preserve original spacing and artist tokens, and cannot overwrite a non-prefix node
+  ---
+  duration_ms: 1.1013
+  type: 'test'
+  ...
+# Subtest: actual Comfy runtime submits the prepared scene and registered fixed prefix to separate graph nodes on a private copy
+ok 270 - actual Comfy runtime submits the prepared scene and registered fixed prefix to separate graph nodes on a private copy
+  ---
+  duration_ms: 45.8145
+  type: 'test'
+  ...
+# Subtest: 8 GB prompt fitting preserves the complete shared template and all current visual facts, only excerpting optional old dialogue
+ok 271 - 8 GB prompt fitting preserves the complete shared template and all current visual facts, only excerpting optional old dialogue
+  ---
+  duration_ms: 8.8048
+  type: 'test'
+  ...
+# Subtest: configured fixed-prefix overrides are the reference the director sees and the runtime preserves
+ok 272 - configured fixed-prefix overrides are the reference the director sees and the runtime preserves
+  ---
+  duration_ms: 0.471
+  type: 'test'
+  ...
+# Subtest: spontaneous clothing mention requests real context before producing a final initiative
+ok 273 - spontaneous clothing mention requests real context before producing a final initiative
+  ---
+  duration_ms: 20.7971
+  type: 'test'
+  ...
+# Subtest: incoming QQ activity during requested context prevents a second inference or stale initiative
+ok 274 - incoming QQ activity during requested context prevents a second inference or stale initiative
+  ---
+  duration_ms: 0.8861
+  type: 'test'
+  ...
+# Subtest: idle initiative uses one local decision with persona, history and memory, and records the queued result
+ok 275 - idle initiative uses one local decision with persona, history and memory, and records the queued result
+  ---
+  duration_ms: 1.656
+  type: 'test'
+  ...
+# Subtest: silence is a valid decision and is not repeatedly evaluated on each maintenance tick
+ok 276 - silence is a valid decision and is not repeatedly evaluated on each maintenance tick
+  ---
+  duration_ms: 1.489
+  type: 'test'
+  ...
+# Subtest: permissions, busy service, lack of history, hourly gap and daily cap do not run inference
+ok 277 - permissions, busy service, lack of history, hourly gap and daily cap do not run inference
+  ---
+  duration_ms: 0.7648
+  type: 'test'
+  ...
+# Subtest: unrestricted permissions still wait for a real reply, but do not impose the old daily count cap
+ok 278 - unrestricted permissions still wait for a real reply, but do not impose the old daily count cap
+  ---
+  duration_ms: 0.7649
+  type: 'test'
+  ...
+# Subtest: unrestricted context still requires a first contact, honors GPU busy and suppresses repeats
+ok 279 - unrestricted context still requires a first contact, honors GPU busy and suppresses repeats
+  ---
+  duration_ms: 1.3213
+  type: 'test'
+  ...
+# Subtest: singleflight and state binding still prevent duplicate or stale unrestricted deliveries
+ok 280 - singleflight and state binding still prevent duplicate or stale unrestricted deliveries
+  ---
+  duration_ms: 0.6246
+  type: 'test'
+  ...
+# Subtest: a new schedule is an event after 20 idle minutes; clock changes alone are not events
+ok 281 - a new schedule is an event after 20 idle minutes; clock changes alone are not events
+  ---
+  duration_ms: 2.0448
+  type: 'test'
+  ...
+# Subtest: incoming QQ cancellation interrupts a pending initiative and suppresses even a late model result
+ok 282 - incoming QQ cancellation interrupts a pending initiative and suppresses even a late model result
+  ---
+  duration_ms: 7.9964
+  type: 'test'
+  ...
+# Subtest: switching account, persona or permission during a probe or inference prevents stale delivery
+ok 283 - switching account, persona or permission during a probe or inference prevents stale delivery
+  ---
+  duration_ms: 1.9398
+  type: 'test'
+  ...
+# Subtest: malformed output, repeated catchphrases and unavailable local features do not send or fall back
+ok 284 - malformed output, repeated catchphrases and unavailable local features do not send or fall back
+  ---
+  duration_ms: 0.9895
+  type: 'test'
+  ...
+# Subtest: restart and day rollover retain no-repeat and gap state while resetting the daily count
+ok 285 - restart and day rollover retain no-repeat and gap state while resetting the daily count
+  ---
+  duration_ms: 1.1603
+  type: 'test'
+  ...
+# Subtest: actual gateway transport exposes a sentence before generation finishes, with no tool JSON
+ok 286 - actual gateway transport exposes a sentence before generation finishes, with no tool JSON
+  ---
+  duration_ms: 73.3443
+  type: 'test'
+  ...
+# Subtest: fast dialogue explicitly escalates to real tools without executing a guessed action first
+ok 287 - fast dialogue explicitly escalates to real tools without executing a guessed action first
+  ---
+  duration_ms: 22.9898
+  type: 'test'
+  ...
+# Subtest: saved persona reference reaches the mapped local image workflow without a chat vision pass
+ok 288 - saved persona reference reaches the mapped local image workflow without a chat vision pass
+  ---
+  duration_ms: 27.0105
+  type: 'test'
+  ...
+# Subtest: provider SSE preserves split UTF-8, suppresses reasoning and verifies completion
+ok 289 - provider SSE preserves split UTF-8, suppresses reasoning and verifies completion
+  ---
+  duration_ms: 20.8962
+  type: 'test'
+  ...
+# Subtest: local NDJSON keeps emitted text on interruption without pretending a final result or retrying
+ok 290 - local NDJSON keeps emitted text on interruption without pretending a final result or retrying
+  ---
+  duration_ms: 28.4333
+  type: 'test'
+  ...
+# Subtest: repeat media follows the nearest real human request and preserves the original wording
+ok 291 - repeat media follows the nearest real human request and preserves the original wording
+  ---
+  duration_ms: 10.7125
+  type: 'test'
+  ...
+# Subtest: assistant promises, old topics, examples and cancelled user requests cannot authorize repeated generation
+ok 292 - assistant promises, old topics, examples and cancelled user requests cannot authorize repeated generation
+  ---
+  duration_ms: 1.8487
+  type: 'test'
+  ...
+# Subtest: media progress requires an actual tool call and unverified claims cannot stream into QQ first
+ok 293 - media progress requires an actual tool call and unverified claims cannot stream into QQ first
+  ---
+  duration_ms: 8.6678
+  type: 'test'
+  ...
+# Subtest: agent repairs an invented render status once, can then execute, and rejects persistent false progress
+ok 294 - agent repairs an invented render status once, can then execute, and rejects persistent false progress
+  ---
+  duration_ms: 5.4445
+  type: 'test'
+  ...
+# Subtest: ordinary photo phrasing reaches the tool path and capability check without requiring the word photo
+ok 295 - ordinary photo phrasing reaches the tool path and capability check without requiring the word photo
+  ---
+  duration_ms: 10.85
+  type: 'test'
+  ...
+# Subtest: speech and video have the same dispatch and capability contract; negation and quoted requests stay quiet
+ok 296 - speech and video have the same dispatch and capability contract; negation and quoted requests stay quiet
+  ---
+  duration_ms: 1.1514
+  type: 'test'
+  ...
+# Subtest: gateway executes requested photo or video once even when the model only claims it sent the media
+ok 297 - gateway executes requested photo or video once even when the model only claims it sent the media
+  ---
+  duration_ms: 136.4019
+  type: 'test'
+  ...
+# Subtest: a natural photo request with background and exclusions requires one actual execution even if the model only answers in prose
+ok 298 - a natural photo request with background and exclusions requires one actual execution even if the model only answers in prose
+  ---
+  duration_ms: 28.803
+  type: 'test'
+  ...
+# Subtest: local photo demands cover ordinary wants without changing the API interpreter
+ok 299 - local photo demands cover ordinary wants without changing the API interpreter
+  ---
+  duration_ms: 14.9899
+  type: 'test'
+  ...
+# Subtest: local photo requirements preserve scene constraints without mistaking them for cancellation
+ok 300 - local photo requirements preserve scene constraints without mistaking them for cancellation
+  ---
+  duration_ms: 0.9454
+  type: 'test'
+  ...
+# Subtest: local semantic checks still understand a scene request with negative content constraints
+ok 301 - local semantic checks still understand a scene request with negative content constraints
+  ---
+  duration_ms: 1.3216
+  type: 'test'
+  ...
+# Subtest: local semantic fallback understands a media request and checks evidence against current human words
+ok 302 - local semantic fallback understands a media request and checks evidence against current human words
+  ---
+  duration_ms: 1.2632
+  type: 'test'
+  ...
+# Subtest: explicit tasks need no extra classifier, and cancellation, examples and screenshots cannot become generation requests
+ok 303 - explicit tasks need no extra classifier, and cancellation, examples and screenshots cannot become generation requests
+  ---
+  duration_ms: 0.5505
+  type: 'test'
+  ...
+# Subtest: current explicit image requests require execution; examples, negation and troubleshooting do not
+ok 304 - current explicit image requests require execution; examples, negation and troubleshooting do not
+  ---
+  duration_ms: 5.1004
+  type: 'test'
+  ...
+# Subtest: a promise triggers one real image execution and no second model inference
+ok 305 - a promise triggers one real image execution and no second model inference
+  ---
+  duration_ms: 5.8315
+  type: 'test'
+  ...
+# Subtest: model prompt wins, failed image execution is never retried automatically or described as successful
+ok 306 - model prompt wins, failed image execution is never retried automatically or described as successful
+  ---
+  duration_ms: 2.8398
+  type: 'test'
+  ...
+# Subtest: required image completes before terminal voice; missing workflow returns an honest error
+ok 307 - required image completes before terminal voice; missing workflow returns an honest error
+  ---
+  duration_ms: 1.6029
+  type: 'test'
+  ...
+# Subtest: rejected invented parameters can fall back to a valid request, while actual failed jobs remain single attempts
+ok 308 - rejected invented parameters can fall back to a valid request, while actual failed jobs remain single attempts
+  ---
+  duration_ms: 0.6464
+  type: 'test'
+  ...
+# Subtest: simple image receipt returns immediately without reloading the chat model
+ok 309 - simple image receipt returns immediately without reloading the chat model
+  ---
+  duration_ms: 0.9284
+  type: 'test'
+  ...
+# Subtest: native speech-first batch uses the declared image prompt exactly once before speaking
+ok 310 - native speech-first batch uses the declared image prompt exactly once before speaking
+  ---
+  duration_ms: 1.8777
+  type: 'test'
+  ...
+# Subtest: foreground local recall uses the same memory store without a second model query expansion
+ok 311 - foreground local recall uses the same memory store without a second model query expansion
+  ---
+  duration_ms: 14.0017
+  type: 'test'
+  ...
+# Subtest: health and config expose the real chat workflow and workflow library
+ok 312 - health and config expose the real chat workflow and workflow library
+  ---
+  duration_ms: 92.6605
+  type: 'test'
+  ...
+# Subtest: ordinary OpenAI-compatible chat never receives or executes media tools
+ok 313 - ordinary OpenAI-compatible chat never receives or executes media tools
+  ---
+  duration_ms: 28.8074
+  type: 'test'
+  ...
+# Subtest: local turn dispatches tool once and returns text plus attachment in one response
+ok 314 - local turn dispatches tool once and returns text plus attachment in one response
+  ---
+  duration_ms: 52.2334
+  type: 'test'
+  ...
+# Subtest: Comfy chat merges protocol into system and uses fresh millisecond request ids
+ok 315 - Comfy chat merges protocol into system and uses fresh millisecond request ids
+  ---
+  duration_ms: 45.0855
+  type: 'test'
+  ...
+# Subtest: CORS rejects non-loopback origins and invalid config is not acknowledged
+ok 316 - CORS rejects non-loopback origins and invalid config is not acknowledged
+  ---
+  duration_ms: 33.0352
+  type: 'test'
+  ...
+# Subtest: small Comfy VL chat receives the actual image once with the latest question and no extra caption pass
+ok 317 - small Comfy VL chat receives the actual image once with the latest question and no extra caption pass
+  ---
+  duration_ms: 20.0553
+  type: 'test'
+  ...
+# Subtest: large chat uses question-aware lightweight vision and serial model switching
+ok 318 - large chat uses question-aware lightweight vision and serial model switching
+  ---
+  duration_ms: 19.9288
+  type: 'test'
+  ...
+# Subtest: local OpenAI multimodal payload keeps images through the agent and does not leak internal metadata
+ok 319 - local OpenAI multimodal payload keeps images through the agent and does not leak internal metadata
+  ---
+  duration_ms: 14.9478
+  type: 'test'
+  ...
+# Subtest: old image attachments are not re-read on a later text-only turn
+ok 320 - old image attachments are not re-read on a later text-only turn
+  ---
+  duration_ms: 17.325
+  type: 'test'
+  ...
+# Subtest: execution status is readable during generation and records result metadata without chat contents
+ok 321 - execution status is readable during generation and records result metadata without chat contents
+  ---
+  duration_ms: 29.1395
+  type: 'test'
+  ...
+# Subtest: Comfy context overflow resets old history once and preserves current question and persona
+ok 322 - Comfy context overflow resets old history once and preserves current question and persona
+  ---
+  duration_ms: 18.3661
+  type: 'test'
+  ...
+# Subtest: persistent context overflow stops after one recovery and network errors never restart generation
+ok 323 - persistent context overflow stops after one recovery and network errors never restart generation
+  ---
+  duration_ms: 55.1557
+  type: 'test'
+  ...
+# Subtest: OpenAI-compatible local services also recover from context errors without retrying executed tools
+ok 324 - OpenAI-compatible local services also recover from context errors without retrying executed tools
+  ---
+  duration_ms: 11.8953
+  type: 'test'
+  ...
+# Subtest: fixed prompt overflow actually shrinks the retry and never executes a successful tool twice
+ok 325 - fixed prompt overflow actually shrinks the retry and never executes a successful tool twice
+  ---
+  duration_ms: 32.4834
+  type: 'test'
+  ...
+# Subtest: OpenAI overflow compacts fixed recalled text and strips context metadata before calling an arbitrary model
+ok 326 - OpenAI overflow compacts fixed recalled text and strips context metadata before calling an arbitrary model
+  ---
+  duration_ms: 13.7789
+  type: 'test'
+  ...
+# Subtest: planning estimates never reject a full current question that the actual tokenizer can accept
+ok 327 - planning estimates never reject a full current question that the actual tokenizer can accept
+  ---
+  duration_ms: 17.4487
+  type: 'test'
+  ...
+# Subtest: one local inference supplies validated mood and voice direction while private metadata stays out of speech and status
+ok 328 - one local inference supplies validated mood and voice direction while private metadata stays out of speech and status
+  ---
+  duration_ms: 32.7049
+  type: 'test'
+  ...
+# Subtest: background analysis defers to foreground chats and manual ComfyUI tasks without an inference or a misleading failed result
+ok 329 - background analysis defers to foreground chats and manual ComfyUI tasks without an inference or a misleading failed result
+  ---
+  duration_ms: 29.1491
+  type: 'test'
+  ...
+# Subtest: idle background analysis uses the chosen backend with a bounded token budget and no tools
+ok 330 - idle background analysis uses the chosen backend with a bounded token budget and no tools
+  ---
+  duration_ms: 17.167
+  type: 'test'
+  ...
+# Subtest: concurrent background analysis claims once before asynchronous checks and yields after a foreground turn
+ok 331 - concurrent background analysis claims once before asynchronous checks and yields after a foreground turn
+  ---
+  duration_ms: 59.4532
+  type: 'test'
+  ...
+# Subtest: read requirement follows explicit current instructions, not quoted, canceled, links-only or unrelated requests
+ok 332 - read requirement follows explicit current instructions, not quoted, canceled, links-only or unrelated requests
+  ---
+  duration_ms: 3.2019
+  type: 'test'
+  ...
+# Subtest: search result advances protocol to reading; early final is repaired without redoing search
+ok 333 - search result advances protocol to reading; early final is repaired without redoing search
+  ---
+  duration_ms: 7.1558
+  type: 'test'
+  ...
+# Subtest: failed prerequisite stops dependent requirement without inventing or opening a URL
+ok 334 - failed prerequisite stops dependent requirement without inventing or opening a URL
+  ---
+  duration_ms: 1.6546
+  type: 'test'
+  ...
+# Subtest: schema-only activity cannot satisfy the required page read
+ok 335 - schema-only activity cannot satisfy the required page read
+  ---
+  duration_ms: 1.6858
+  type: 'test'
+  ...
+# Subtest: real speech-shaped fixture reconciles ASR conflict while retaining raw acoustic evidence
+ok 336 - real speech-shaped fixture reconciles ASR conflict while retaining raw acoustic evidence
+  ---
+  duration_ms: 2.2114
+  type: 'test'
+  ...
+# Subtest: silence, invalid segments, hallucination-like phrases and high no-speech probability are not promoted to speech
+ok 337 - silence, invalid segments, hallucination-like phrases and high no-speech probability are not promoted to speech
+  ---
+  duration_ms: 0.8554
+  type: 'test'
+  ...
+# Subtest: music evidence never becomes a claim of spoken conversation or lack of music
+ok 338 - music evidence never becomes a claim of spoken conversation or lack of music
+  ---
+  duration_ms: 0.3063
+  type: 'test'
+  ...
+# Subtest: local routing reconciles audio executions only, preserving schemas, failed results and unrelated tools
+ok 339 - local routing reconciles audio executions only, preserving schemas, failed results and unrelated tools
+  ---
+  duration_ms: 0.3411
+  type: 'test'
+  ...
+# Subtest: actual local gateway reconciles audio before the model, receipts and invocation journal see the result
+ok 340 - actual local gateway reconciles audio before the model, receipts and invocation journal see the result
+  ---
+  duration_ms: 139.0068
+  type: 'test'
+  ...
+# Subtest: omitted photo subjects inherit only a recent human photo request and do not follow an assistant promise
+ok 341 - omitted photo subjects inherit only a recent human photo request and do not follow an assistant promise
+  ---
+  duration_ms: 13.9058
+  type: 'test'
+  ...
+# Subtest: ordinary local portrait synonyms select the current character and preserve requested composition independently of API routing
+ok 342 - ordinary local portrait synonyms select the current character and preserve requested composition independently of API routing
+  ---
+  duration_ms: 1.428
+  type: 'test'
+  ...
+# Subtest: scenes, other people, quotes, explanations and opt-outs cannot select the character reference
+ok 343 - scenes, other people, quotes, explanations and opt-outs cannot select the character reference
+  ---
+  duration_ms: 0.5452
+  type: 'test'
+  ...
+# Subtest: local final prompt retains front or mirror selfie constraints without forcing external or scene requests into selfies
+ok 344 - local final prompt retains front or mirror selfie constraints without forcing external or scene requests into selfies
+  ---
+  duration_ms: 0.6796
+  type: 'test'
+  ...
+# Subtest: QQ reservation preempts only background controllers and holds them until foreground is fully idle
+ok 345 - QQ reservation preempts only background controllers and holds them until foreground is fully idle
+  ---
+  duration_ms: 1.9509
+  type: 'test'
+  ...
+# Subtest: white clothing stays consistent across private and group answers, while hair and history are preserved
+ok 346 - white clothing stays consistent across private and group answers, while hair and history are preserved
+  ---
+  duration_ms: 2.7652
+  type: 'test'
+  ...
+# Subtest: only explicit owner changes update shared outfit, not random group members or hypothetical requests
+ok 347 - only explicit owner changes update shared outfit, not random group members or hypothetical requests
+  ---
+  duration_ms: 0.538
+  type: 'test'
+  ...
+# Subtest: group focus preserves each speaker and cannot turn background image requests into the current request
+ok 348 - group focus preserves each speaker and cannot turn background image requests into the current request
+  ---
+  duration_ms: 1.1156
+  type: 'test'
+  ...
+# Subtest: an actual priority request cancels in-flight background inference and the next QQ tool turn succeeds
+ok 349 - an actual priority request cancels in-flight background inference and the next QQ tool turn succeeds
+  ---
+  duration_ms: 113.8711
+  type: 'test'
+  ...
+# Subtest: cancelling an owned background Comfy prompt deletes and interrupts that exact id only when support is verified
+ok 350 - cancelling an owned background Comfy prompt deletes and interrupts that exact id only when support is verified
+  ---
+  duration_ms: 7.0886
+  type: 'test'
+  ...
+# Subtest: foreground resource contention waits, then selects local once without an API dispatch
+ok 351 - foreground resource contention waits, then selects local once without an API dispatch
+  ---
+  duration_ms: 3.6841
+  type: 'test'
+  ...
+# Subtest: stop, account changes and bounded queue time cannot dispatch a waiting turn
+ok 352 - stop, account changes and bounded queue time cannot dispatch a waiting turn
+  ---
+  duration_ms: 1.1167
+  type: 'test'
+  ...
+# Subtest: short persona catchphrases and recycled persona openings are checked before final or streamed delivery
+ok 353 - short persona catchphrases and recycled persona openings are checked before final or streamed delivery
+  ---
+  duration_ms: 10.124
+  type: 'test'
+  ...
+# Subtest: notice model wording is reused only for its own turn; repeated fallbacks rotate then stay quiet
+ok 354 - notice model wording is reused only for its own turn; repeated fallbacks rotate then stay quiet
+  ---
+  duration_ms: 4.0035
+  type: 'test'
+  ...
+# Subtest: native media wait metadata cannot reject the valid prompt or become an executor argument
+ok 355 - native media wait metadata cannot reject the valid prompt or become an executor argument
+  ---
+  duration_ms: 4.9446
+  type: 'test'
+  ...
+# Subtest: a cleared resource queue cannot mislabel model generation as waiting for someone else
+ok 356 - a cleared resource queue cannot mislabel model generation as waiting for someone else
+  ---
+  duration_ms: 0.3876
+  type: 'test'
+  ...
+# Subtest: the records panel distinguishes selected references, verified workflow bindings and subject clarification
+ok 357 - the records panel distinguishes selected references, verified workflow bindings and subject clarification
+  ---
+  duration_ms: 8.9767
+  type: 'test'
+  ...
+# Subtest: the actual gateway blocks a missing required persona image and records binding verification only after runtime submission
+ok 358 - the actual gateway blocks a missing required persona image and records binding verification only after runtime submission
+  ---
+  duration_ms: 148.9931
+  type: 'test'
+  ...
+# Subtest: required persona reference is uploaded, bound and kept on the actual submitted output path
+ok 359 - required persona reference is uploaded, bound and kept on the actual submitted output path
+  ---
+  duration_ms: 13.5528
+  type: 'test'
+  ...
+# Subtest: missing references, absent mappings and disconnected image nodes cannot fall back to text-only submission
+ok 360 - missing references, absent mappings and disconnected image nodes cannot fall back to text-only submission
+  ---
+  duration_ms: 3.0297
+  type: 'test'
+  ...
+# Subtest: ambiguous photo subjects ask naturally without submitting any media workflow and record why
+ok 361 - ambiguous photo subjects ask naturally without submitting any media workflow and record why
+  ---
+  duration_ms: 36.0018
+  type: 'test'
+  ...
+# Subtest: short duplicated sentences are removed while deliberate repetition and facts survive
+ok 362 - short duplicated sentences are removed while deliberate repetition and facts survive
+  ---
+  duration_ms: 10.2057
+  type: 'test'
+  ...
+# Subtest: consecutive QQ bubbles are compared as one historical reply
+ok 363 - consecutive QQ bubbles are compared as one historical reply
+  ---
+  duration_ms: 3.2879
+  type: 'test'
+  ...
+# Subtest: different numerical facts and normal same-question confirmations are not treated as repeated replies
+ok 364 - different numerical facts and normal same-question confirmations are not treated as repeated replies
+  ---
+  duration_ms: 0.7286
+  type: 'test'
+  ...
+# Subtest: a repeated final reply is rewritten once by the same model without executing tools
+ok 365 - a repeated final reply is rewritten once by the same model without executing tools
+  ---
+  duration_ms: 4.9032
+  type: 'test'
+  ...
+# Subtest: a stubborn repeated answer is blocked after one rewrite instead of looping
+ok 366 - a stubborn repeated answer is blocked after one rewrite instead of looping
+  ---
+  duration_ms: 1.2622
+  type: 'test'
+  ...
+# Subtest: speech is corrected before synthesizing and final text does not echo an already-spoken utterance
+ok 367 - speech is corrected before synthesizing and final text does not echo an already-spoken utterance
+  ---
+  duration_ms: 4.2563
+  type: 'test'
+  ...
+# Subtest: chat removes whole-utterance quotes, narration wrappers and escaped line markers
+ok 368 - chat removes whole-utterance quotes, narration wrappers and escaped line markers
+  ---
+  duration_ms: 3.5103
+  type: 'test'
+  ...
+# Subtest: meaningful punctuation, quoted terms and explanatory parentheses survive
+ok 369 - meaningful punctuation, quoted terms and explanatory parentheses survive
+  ---
+  duration_ms: 0.9518
+  type: 'test'
+  ...
+# Subtest: explicit writing, translation, quotations and code override dialogue presentation
+ok 370 - explicit writing, translation, quotations and code override dialogue presentation
+  ---
+  duration_ms: 0.8281
+  type: 'test'
+  ...
+# Subtest: obvious story-only output is repaired once without repeating tools
+ok 371 - obvious story-only output is repaired once without repeating tools
+  ---
+  duration_ms: 5.5476
+  type: 'test'
+  ...
+# Subtest: speech synthesis receives cleaned speech and its saved transcript matches
+ok 372 - speech synthesis receives cleaned speech and its saved transcript matches
+  ---
+  duration_ms: 2.6562
+  type: 'test'
+  ...
+# Subtest: local mode rejects unsupported capabilities and capacity without choosing an API
+ok 373 - local mode rejects unsupported capabilities and capacity without choosing an API
+  ---
+  duration_ms: 2.302
+  type: 'test'
+  ...
+# Subtest: requirements use actual task types rather than a fixed model allowlist
+ok 374 - requirements use actual task types rather than a fixed model allowlist
+  ---
+  duration_ms: 9.8288
+  type: 'test'
+  ...
+# Subtest: opaque host attachments never become silent text-only local inputs
+ok 375 - opaque host attachments never become silent text-only local inputs
+  ---
+  duration_ms: 0.4782
+  type: 'test'
+  ...
+# Subtest: local failures, pending checks, busy service and unsupported vision never call API
+ok 376 - local failures, pending checks, busy service and unsupported vision never call API
+  ---
+  duration_ms: 1.2524
+  type: 'test'
+  ...
+# Subtest: actual host helpers isolate local structured analysis from API model selection
+ok 377 - actual host helpers isolate local structured analysis from API model selection
+  ---
+  duration_ms: 3.3292
+  type: 'test'
+  ...
+# Subtest: actual host helper retains malformed local JSON and network errors locally
+ok 378 - actual host helper retains malformed local JSON and network errors locally
+  ---
+  duration_ms: 1.5715
+  type: 'test'
+  ...
+# Subtest: switching account or mode during capability checking prevents old local dispatch
+ok 379 - switching account or mode during capability checking prevents old local dispatch
+  ---
+  duration_ms: 2.2444
+  type: 'test'
+  ...
+# Subtest: bridge cloud paths have an explicit local-mode boundary
+not ok 380 - bridge cloud paths have an explicit local-mode boundary
+  ---
+  duration_ms: 2.4461
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\local-routing.test.js:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /settings\.localChat\?\.enabled|apiInvocationAllowed|traceApiMedia/. Input:
+    
+    '  async function nudge(chat, cue, kind, options = {}) {\r\n' +
+      '    function pendingAny(){ const c=chatByKey.get(chat.key); return c?.pendingTurns?.length?c:null; }\r\n' +
+      "    if (pendingAny()) { log('single-flight: 已有待投递回合，本轮排队/跳过'); return false; }\r\n" +
+      '    if (!chatByKey.has(chat.key)) {\r\n' +
+      '      chat.turns ??= new Map(); chat.pendingTurns ??= []; chat.sendChain ??= Promise.resolve();\r\n' +
+      '      chatByKey.set(chat.key, chat);\r\n' +
+      '    }\r\n' +
+      '    const __ownerOk = chat.isOwner === true ||\r\n' +
+      '      (settings.owners || []).map('
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+      async function nudge(chat, cue, kind, options = {}) {
+        function pendingAny(){ const c=chatByKey.get(chat.key); return c?.pendingTurns?.length?c:null; }
+        if (pendingAny()) { log('single-flight: 已有待投递回合，本轮排队/跳过'); return false; }
+        if (!chatByKey.has(chat.key)) {
+          chat.turns ??= new Map(); chat.pendingTurns ??= []; chat.sendChain ??= Promise.resolve();
+          chatByKey.set(chat.key, chat);
+        }
+        const __ownerOk = chat.isOwner === true ||
+          (settings.owners || []).map(
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/local-routing.test.js:54:258)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: held API access cannot start a request after switching to local mode
+ok 381 - held API access cannot start a request after switching to local mode
+  ---
+  duration_ms: 1.2621
+  type: 'test'
+  ...
+# Subtest: an API handle captured before a mode transition cannot use a newly created controller
+ok 382 - an API handle captured before a mode transition cannot use a newly created controller
+  ---
+  duration_ms: 2.689
+  type: 'test'
+  ...
+# Subtest: API complement is opt-in and only unsupported tasks enter an explicitly scoped API call
+ok 383 - API complement is opt-in and only unsupported tasks enter an explicitly scoped API call
+  ---
+  duration_ms: 2.7166
+  type: 'test'
+  ...
+# Subtest: complement never replays a local inference that already started
+ok 384 - complement never replays a local inference that already started
+  ---
+  duration_ms: 0.3424
+  type: 'test'
+  ...
+# Subtest: mode changes abort old API calls and cancel old bridge jobs exactly once
+ok 385 - mode changes abort old API calls and cancel old bridge jobs exactly once
+  ---
+  duration_ms: 2.0121
+  type: 'test'
+  ...
+# Subtest: local capability failures preserve their reason and never enable an unselected API fallback
+ok 386 - local capability failures preserve their reason and never enable an unselected API fallback
+  ---
+  duration_ms: 0.1487
+  type: 'test'
+  ...
+# Subtest: simultaneous requests keep independent phases and expose only execution metadata
+ok 387 - simultaneous requests keep independent phases and expose only execution metadata
+  ---
+  duration_ms: 3.7719
+  type: 'test'
+  ...
+# Subtest: only explicit current search requests require a search receipt
+ok 388 - only explicit current search requests require a search receipt
+  ---
+  duration_ms: 2.3477
+  type: 'test'
+  ...
+# Subtest: router examples are discovered from this turn instead of always pointing to Bilibili
+ok 389 - router examples are discovered from this turn instead of always pointing to Bilibili
+  ---
+  duration_ms: 1.0061
+  type: 'test'
+  ...
+# Subtest: an answer from model knowledge is not a search; one reminder leads to one actual tool call
+ok 390 - an answer from model knowledge is not a search; one reminder leads to one actual tool call
+  ---
+  duration_ms: 5.4382
+  type: 'test'
+  ...
+# Subtest: persistent promises, discovery calls and unrelated tools cannot replace a required search
+ok 391 - persistent promises, discovery calls and unrelated tools cannot replace a required search
+  ---
+  duration_ms: 2.0256
+  type: 'test'
+  ...
+# Subtest: an actual failed search is recorded once and never retried by the missing-receipt guard
+ok 392 - an actual failed search is recorded once and never retried by the missing-receipt guard
+  ---
+  duration_ms: 1.4979
+  type: 'test'
+  ...
+# Subtest: repeating an actually failed read-only router call stops without another execution or a long model loop
+ok 393 - repeating an actually failed read-only router call stops without another execution or a long model loop
+  ---
+  duration_ms: 0.7435
+  type: 'test'
+  ...
+# Subtest: broker isolates sessions, correlates one result, and rejects replay
+ok 394 - broker isolates sessions, correlates one result, and rejects replay
+  ---
+  duration_ms: 19.3433
+  type: 'test'
+  ...
+# Subtest: broker cancellation rejects pending host work instead of executing a replacement
+ok 395 - broker cancellation rejects pending host work instead of executing a replacement
+  ---
+  duration_ms: 0.7859
+  type: 'test'
+  ...
+# Subtest: host and real gateway complete a structured tool turn and completion poll race is harmless
+ok 396 - host and real gateway complete a structured tool turn and completion poll race is harmless
+  ---
+  duration_ms: 205.5784
+  type: 'test'
+  ...
+# Subtest: actual local screenshot bytes are analyzed by the local vision runtime and raw bytes stay out of receipts
+ok 397 - actual local screenshot bytes are analyzed by the local vision runtime and raw bytes stay out of receipts
+  ---
+  duration_ms: 30.5005
+  type: 'test'
+  ...
+# Subtest: a bare router label is repaired into a validated ordinary search and never becomes QQ prose
+ok 398 - a bare router label is repaired into a validated ordinary search and never becomes QQ prose
+  ---
+  duration_ms: 7.2709
+  type: 'test'
+  ...
+# Subtest: persistent labels or a promise after a malformed call cannot claim that a search actually ran
+ok 399 - persistent labels or a promise after a malformed call cannot claim that a search actually ran
+  ---
+  duration_ms: 1.4285
+  type: 'test'
+  ...
+# Subtest: a label next to a complete strict action needs no extra repair inference
+ok 400 - a label next to a complete strict action needs no extra repair inference
+  ---
+  duration_ms: 0.9766
+  type: 'test'
+  ...
+# Subtest: native calls do not leak their redundant label as a waiting line; explicit literal output remains literal
+ok 401 - native calls do not leak their redundant label as a waiting line; explicit literal output remains literal
+  ---
+  duration_ms: 0.7992
+  type: 'test'
+  ...
+# Subtest: owner tool broker and actual gateway require a real search instead of accepting a knowledge-only answer
+ok 402 - owner tool broker and actual gateway require a real search instead of accepting a knowledge-only answer
+  ---
+  duration_ms: 115.6115
+  type: 'test'
+  ...
+# Subtest: local transport waits for delayed headers and preserves JSON and status
+ok 403 - local transport waits for delayed headers and preserves JSON and status
+  ---
+  duration_ms: 135.8335
+  type: 'test'
+  ...
+# Subtest: local transport never retries an interrupted generation
+ok 404 - local transport never retries an interrupted generation
+  ---
+  duration_ms: 7.2515
+  type: 'test'
+  ...
+# Subtest: local transport abort and total deadline close the pending connection
+ok 405 - local transport abort and total deadline close the pending connection
+  ---
+  duration_ms: 35.9982
+  type: 'test'
+  ...
+# Subtest: local transport rejects truncated and oversized responses
+ok 406 - local transport rejects truncated and oversized responses
+  ---
+  duration_ms: 18.447
+  type: 'test'
+  ...
+# Subtest: local owner batches typing briefly; other chat keeps its configured delay
+ok 407 - local owner batches typing briefly; other chat keeps its configured delay
+  ---
+  duration_ms: 0.3731
+  type: 'test'
+  ...
+# Subtest: scope comparison includes account persona version and chat
+ok 408 - scope comparison includes account persona version and chat
+  ---
+  duration_ms: 1.3106
+  type: 'test'
+  ...
+# Subtest: old scoped turn cannot cancel a new account or persona turn
+ok 409 - old scoped turn cannot cancel a new account or persona turn
+  ---
+  duration_ms: 0.2652
+  type: 'test'
+  ...
+# Subtest: delivery expected scope prevents stale account or persona output
+ok 410 - delivery expected scope prevents stale account or persona output
+  ---
+  duration_ms: 0.1961
+  type: 'test'
+  ...
+# Subtest: quality default adds local semantic context without changing the original message or executing a tool
+ok 411 - quality default adds local semantic context without changing the original message or executing a tool
+  ---
+  duration_ms: 3.0033
+  type: 'test'
+  ...
+# Subtest: uncertain, invented actions, tool calls and identifiers never become a normalized instruction
+ok 412 - uncertain, invented actions, tool calls and identifiers never become a normalized instruction
+  ---
+  duration_ms: 0.4256
+  type: 'test'
+  ...
+# Subtest: local QQ voice input uses CPU audio analysis even when an API key is configured, and never uploads audio
+ok 413 - local QQ voice input uses CPU audio analysis even when an API key is configured, and never uploads audio
+  ---
+  duration_ms: 36.8818
+  type: 'test'
+  ...
+# Subtest: local voices use actual presets, reject foreign voice names and reject interrupted audio
+ok 414 - local voices use actual presets, reject foreign voice names and reject interrupted audio
+  ---
+  duration_ms: 7.6748
+  type: 'test'
+  ...
+# Subtest: bridge issues deduplicate, redact, isolate accounts and retain successful tool receipts
+ok 415 - bridge issues deduplicate, redact, isolate accounts and retain successful tool receipts
+  ---
+  duration_ms: 2.7728
+  type: 'test'
+  ...
+# Subtest: explicit speech repairs a model promise into one real tool call and does not retry a failed synthesis
+ok 416 - explicit speech repairs a model promise into one real tool call and does not retry a failed synthesis
+  ---
+  duration_ms: 7.7778
+  type: 'test'
+  ...
+# Subtest: image wait line is emitted before prompt preparation and image execution; missing metadata uses the same model
+ok 417 - image wait line is emitted before prompt preparation and image execution; missing metadata uses the same model
+  ---
+  duration_ms: 119.7169
+  type: 'test'
+  ...
+# Subtest: speech HTTP route preserves manual VoiceLab work and records failure without sending partial WAV
+ok 418 - speech HTTP route preserves manual VoiceLab work and records failure without sending partial WAV
+  ---
+  duration_ms: 95.2428
+  type: 'test'
+  ...
+# Subtest: local speech configuration preserves old installation, edits arbitrary service paths, and protects saved keys
+ok 419 - local speech configuration preserves old installation, edits arbitrary service paths, and protects saved keys
+  ---
+  duration_ms: 6.781
+  type: 'test'
+  ...
+# Subtest: OpenAI compatible local speech sends the chosen model and voice to the chosen endpoint with no VoiceLab dependency
+ok 420 - OpenAI compatible local speech sends the chosen model and voice to the chosen endpoint with no VoiceLab dependency
+  ---
+  duration_ms: 5.401
+  type: 'test'
+  ...
+# Subtest: custom local JSON speech maps nested fields safely and validates base64/audio URL results
+ok 421 - custom local JSON speech maps nested fields safely and validates base64/audio URL results
+  ---
+  duration_ms: 4.3017
+  type: 'test'
+  ...
+# Subtest: custom GPU speech release preserves busy work, CPU skips unload, unmanaged GPU cannot claim released
+ok 422 - custom GPU speech release preserves busy work, CPU skips unload, unmanaged GPU cannot claim released
+  ---
+  duration_ms: 0.992
+  type: 'test'
+  ...
+# Subtest: actual speech HTTP route picks changed local providers without restarting, returns audio once and never calls a chat API
+ok 423 - actual speech HTTP route picks changed local providers without restarting, returns audio once and never calls a chat API
+  ---
+  duration_ms: 92.3003
+  type: 'test'
+  ...
+# Subtest: submitted graph diagnostics describe actual image binding, model, sampler and output wiring without mutating the graph
+ok 424 - submitted graph diagnostics describe actual image binding, model, sampler and output wiring without mutating the graph
+  ---
+  duration_ms: 3.2059
+  type: 'test'
+  ...
+# Subtest: known dual-mode Qwen workflow uses text branch without stale reference; attached images and unknown graphs retain semantics
+ok 425 - known dual-mode Qwen workflow uses text branch without stale reference; attached images and unknown graphs retain semantics
+  ---
+  duration_ms: 3.0168
+  type: 'test'
+  ...
+# Subtest: new persona scenes keep identity conditioning but bypass reference canvas and post color matching
+ok 426 - new persona scenes keep identity conditioning but bypass reference canvas and post color matching
+  ---
+  duration_ms: 1.3951
+  type: 'test'
+  ...
+# Subtest: versionedMediaUrl keeps the sibling path and uses an exact reusable revision
+ok 427 - versionedMediaUrl keeps the sibling path and uses an exact reusable revision
+  ---
+  duration_ms: 2.2847
+  type: 'test'
+  ...
+# Subtest: all five media helpers are versioned together and invalid requests never import
+ok 428 - all five media helpers are versioned together and invalid requests never import
+  ---
+  duration_ms: 3.391
+  type: 'test'
+  ...
+# Subtest: real ESM cache: canonical static children stay stale while revisioned modules replace
+ok 429 - real ESM cache: canonical static children stay stale while revisioned modules replace
+  ---
+  duration_ms: 51.2484
+  type: 'test'
+  ...
+# Subtest: limited sharing keeps repeated-topic rejection
+ok 430 - limited sharing keeps repeated-topic rejection
+  ---
+  duration_ms: 10.0837
+  type: 'test'
+  ...
+# Subtest: limits false allows the same topic again but retains each reservation identity
+ok 431 - limits false allows the same topic again but retains each reservation identity
+  ---
+  duration_ms: 1.525
+  type: 'test'
+  ...
+# Subtest: limits false still honors media kind and mode switches
+ok 432 - limits false still honors media kind and mode switches
+  ---
+  duration_ms: 0.3632
+  type: 'test'
+  ...
+# Subtest: actual shared hub recalls a persons public group self-report in their private conversation without nickname matching
+ok 433 - actual shared hub recalls a persons public group self-report in their private conversation without nickname matching
+  ---
+  duration_ms: 25.2937
+  type: 'test'
+  ...
+# Subtest: private non-sensitive preferences follow only their real QQ speaker into a group; secrets and other people stay private
+ok 434 - private non-sensitive preferences follow only their real QQ speaker into a group; secrets and other people stay private
+  ---
+  duration_ms: 4.035
+  type: 'test'
+  ...
+# Subtest: same person public statements connect across allowed groups and clearing the source suppresses cross-recall
+ok 435 - same person public statements connect across allowed groups and clearing the source suppresses cross-recall
+  ---
+  duration_ms: 4.8656
+  type: 'test'
+  ...
+# Subtest: scheduled sleep suppresses autonomous execution even when a previous activity remains running
+ok 436 - scheduled sleep suppresses autonomous execution even when a previous activity remains running
+  ---
+  duration_ms: 2.9064
+  type: 'test'
+  ...
+# Subtest: explicit wake is temporary and resuming rest takes effect without a model call
+ok 437 - explicit wake is temporary and resuming rest takes effect without a model call
+  ---
+  duration_ms: 0.948
+  type: 'test'
+  ...
+# Subtest: API and local use the same 120-second observation clock and generation pauses it independently for each group
+ok 438 - API and local use the same 120-second observation clock and generation pauses it independently for each group
+  ---
+  duration_ms: 2.6233
+  type: 'test'
+  ...
+# Subtest: the host admission accepts a non-mentioned followup inside the observation window and filters it after expiry
+ok 439 - the host admission accepts a non-mentioned followup inside the observation window and filters it after expiry
+  ---
+  duration_ms: 1.0548
+  type: 'test'
+  ...
+# Subtest: adjacent same-activity schedule slots merge in display without mutating schedule or losing original job references
+ok 440 - adjacent same-activity schedule slots merge in display without mutating schedule or losing original job references
+  ---
+  duration_ms: 13.5448
+  type: 'test'
+  ...
+# Subtest: mobile migration keeps conversation, schedule, mood and memory configuration while blocking inference
+ok 441 - mobile migration keeps conversation, schedule, mood and memory configuration while blocking inference
+  ---
+  duration_ms: 2.1593
+  type: 'test'
+  ...
+# Subtest: mobile connection loading cannot activate old synced local routes or unsupported profiles
+ok 442 - mobile connection loading cannot activate old synced local routes or unsupported profiles
+  ---
+  duration_ms: 0.3447
+  type: 'test'
+  ...
+# Subtest: mobile API routing accepts arbitrary chat/image/speech API models and rejects local writes
+ok 443 - mobile API routing accepts arbitrary chat/image/speech API models and rejects local writes
+  ---
+  duration_ms: 3.1134
+  type: 'test'
+  ...
+# Subtest: mobile detection reads only API metadata, never starts a model or probes local generation services
+ok 444 - mobile detection reads only API metadata, never starts a model or probes local generation services
+  ---
+  duration_ms: 30.0125
+  type: 'test'
+  ...
+# Subtest: phone API context carries the previous topic and accepts a correction before the next answer
+ok 445 - phone API context carries the previous topic and accepts a correction before the next answer
+  ---
+  duration_ms: 2.3516
+  type: 'test'
+  ...
+# Subtest: phone memory recalls actual previous turns, retains speaker identity and keeps private user words out of a group
+ok 446 - phone memory recalls actual previous turns, retains speaker identity and keeps private user words out of a group
+  ---
+  duration_ms: 29.2985
+  type: 'test'
+  ...
+# Subtest: phone schedule keeps the same current outfit and scene for conversation and photo planning across reload
+ok 447 - phone schedule keeps the same current outfit and scene for conversation and photo planning across reload
+  ---
+  duration_ms: 4.5619
+  type: 'test'
+  ...
+# Subtest: phone group context attributes multiple people and pictures to their own message rather than merging identities
+ok 448 - phone group context attributes multiple people and pictures to their own message rather than merging identities
+  ---
+  duration_ms: 1.7256
+  type: 'test'
+  ...
+# Subtest: new sync shares API profiles, diary/memory settings but preserves each device runtime choices
+ok 449 - new sync shares API profiles, diary/memory settings but preserves each device runtime choices
+  ---
+  duration_ms: 43.3666
+  type: 'test'
+  ...
+# Subtest: legacy sync peers receive compatible settings, never unresolved new runtime markers
+ok 450 - legacy sync peers receive compatible settings, never unresolved new runtime markers
+  ---
+  duration_ms: 18.2561
+  type: 'test'
+  ...
+# Subtest: mobile tool discovery excludes local generation and Windows workspace services
+ok 451 - mobile tool discovery excludes local generation and Windows workspace services
+  ---
+  duration_ms: 0.4882
+  type: 'test'
+  ...
+# Subtest: device shells have independent navigation and phone-only capabilities stay off the phone menu
+ok 452 - device shells have independent navigation and phone-only capabilities stay off the phone menu
+  ---
+  duration_ms: 2.1494
+  type: 'test'
+  ...
+# Subtest: mobile dialogue rules are concise and preserve full conversational ability
+ok 453 - mobile dialogue rules are concise and preserve full conversational ability
+  ---
+  duration_ms: 1.2562
+  type: 'test'
+  ...
+# Subtest: mobile dialogue rules require contextual understanding, continuity and correction precedence
+ok 454 - mobile dialogue rules require contextual understanding, continuity and correction precedence
+  ---
+  duration_ms: 0.1816
+  type: 'test'
+  ...
+# Subtest: mobile dialogue rules distinguish expression, execution, memory and generated media
+ok 455 - mobile dialogue rules distinguish expression, execution, memory and generated media
+  ---
+  duration_ms: 0.2762
+  type: 'test'
+  ...
+# Subtest: mobile dialogue rules do not prescribe fixed phrases, turns or lengths
+ok 456 - mobile dialogue rules do not prescribe fixed phrases, turns or lengths
+  ---
+  duration_ms: 1.05
+  type: 'test'
+  ...
+# Subtest: mobile session rules are selected only for API mode and keep group boundaries
+ok 457 - mobile session rules are selected only for API mode and keep group boundaries
+  ---
+  duration_ms: 1.1275
+  type: 'test'
+  ...
+# Subtest: mobile rule compaction leaves desktop rules byte-identical and does not touch arbitrary persona text
+ok 458 - mobile rule compaction leaves desktop rules byte-identical and does not touch arbitrary persona text
+  ---
+  duration_ms: 2.8389
+  type: 'test'
+  ...
+# Subtest: PC and mobile builders preserve full persona/history and offer on-demand features without permanent manuals
+not ok 459 - PC and mobile builders preserve full persona/history and offer on-demand features without permanent manuals
+  ---
+  duration_ms: 6.8904
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\mobile-prompt.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(after.text.includes(after.persona))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/mobile-prompt.test.js:10:199)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: mobile descriptions keep tool names, actions, schemas and execution results identical
+ok 460 - mobile descriptions keep tool names, actions, schemas and execution results identical
+  ---
+  duration_ms: 3.7909
+  type: 'test'
+  ...
+# Subtest: unknown tools and Windows descriptions are preserved verbatim
+ok 461 - unknown tools and Windows descriptions are preserved verbatim
+  ---
+  duration_ms: 0.1791
+  type: 'test'
+  ...
+# Subtest: reading checkout and payment-login pages is ordinary; submitting money is still gated
+ok 462 - reading checkout and payment-login pages is ordinary; submitting money is still gated
+  ---
+  duration_ms: 5.1571
+  type: 'test'
+  ...
+# Subtest: ordinary login consent cannot approve a payment; natural payment answers work
+ok 463 - ordinary login consent cannot approve a payment; natural payment answers work
+  ---
+  duration_ms: 1.0402
+  type: 'test'
+  ...
+# Subtest: payment speech keeps exact facts and excludes operation cards even if the model rewrite fails
+ok 464 - payment speech keeps exact facts and excludes operation cards even if the model rewrite fails
+  ---
+  duration_ms: 1.0974
+  type: 'test'
+  ...
+# Subtest: legacy nonpayment waiting jobs resume safely without approving unresolved effects or payments
+ok 465 - legacy nonpayment waiting jobs resume safely without approving unresolved effects or payments
+  ---
+  duration_ms: 1.918
+  type: 'test'
+  ...
+# Subtest: ordinary life requests neither notify nor stop the task; payment requests still wait
+ok 466 - ordinary life requests neither notify nor stop the task; payment requests still wait
+  ---
+  duration_ms: 2.2316
+  type: 'test'
+  ...
+# Subtest: runtime distinguishes unrestricted login from unverified public posts and still stops unapproved payments
+ok 467 - runtime distinguishes unrestricted login from unverified public posts and still stops unapproved payments
+  ---
+  duration_ms: 4.7146
+  type: 'test'
+  ...
+# Subtest: game flow does not ask redundant permission and does not open during a compatibility request
+ok 468 - game flow does not ask redundant permission and does not open during a compatibility request
+  ---
+  duration_ms: 2.452
+  type: 'test'
+  ...
+# Subtest: phone login controls run normally while real payment controls and payment PIN input stay gated
+ok 469 - phone login controls run normally while real payment controls and payment PIN input stay gated
+  ---
+  duration_ms: 2.4145
+  type: 'test'
+  ...
+# Subtest: nonpayment mode is open by default and only configured mode opts out
+ok 470 - nonpayment mode is open by default and only configured mode opts out
+  ---
+  duration_ms: 1.4175
+  type: 'test'
+  ...
+# Subtest: default policy normalizes nonpayment capabilities without mutating preserved authority
+not ok 471 - default policy normalizes nonpayment capabilities without mutating preserved authority
+  ---
+  duration_ms: 4.2165
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\nonpayment-policy.test.js:45:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      {
+        chatIdleMinutes: 0,
+        enabled: true,
+        explore: true,
+        initiate: true,
+    ...
+        shareMedia: {
+    -     duringChat: true,
+          enabled: true,
+          idle: true,
+          images: true,
+          limits: false,
+          minGapMinutes: 60,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    enabled: true
+    initiate: true
+    explore: true
+    qzone: false
+    qzoneImages: true
+    qzoneReplies: false
+    chatIdleMinutes: 0
+    maxPerDay:
+      chats: 1
+    minGapMinutes: 45
+    shareMedia:
+      enabled: true
+      limits: false
+      voice: true
+      images: true
+      minGapMinutes: 60
+      duringChat: true
+      idle: true
+  actual:
+    enabled: true
+    initiate: true
+    explore: true
+    qzone: false
+    qzoneImages: true
+    qzoneReplies: false
+    chatIdleMinutes: 0
+    maxPerDay:
+      chats: 1
+    minGapMinutes: 45
+    shareMedia:
+      enabled: true
+      limits: false
+      voice: true
+      images: true
+      minGapMinutes: 60
+      idle: true
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/nonpayment-policy.test.js:60:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: mobile policy keeps phone access but disables desktop and selects the internal workspace
+ok 472 - mobile policy keeps phone access but disables desktop and selects the internal workspace
+  ---
+  duration_ms: 0.2717
+  type: 'test'
+  ...
+# Subtest: configured permissions are preserved while still returning a structural copy
+ok 473 - configured permissions are preserved while still returning a structural copy
+  ---
+  duration_ms: 0.6108
+  type: 'test'
+  ...
+# Subtest: social availability migrates separately from unrestricted tool permission and preserves later user choices
+ok 474 - social availability migrates separately from unrestricted tool permission and preserves later user choices
+  ---
+  duration_ms: 0.299
+  type: 'test'
+  ...
+# Subtest: open permission removes proactive opt-out only within enabled allowlist
+ok 475 - open permission removes proactive opt-out only within enabled allowlist
+  ---
+  duration_ms: 2.3781
+  type: 'test'
+  ...
+# Subtest: embedded panel uses remaining viewport height and responds to its parent and visual viewport
+not ok 476 - embedded panel uses remaining viewport height and responds to its parent and visual viewport
+  ---
+  duration_ms: 3.2779
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\panel-frame.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'Panel is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/panel-frame.test.js:14:13)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: effect is the full classification while kind gates only payment
+ok 477 - effect is the full classification while kind gates only payment
+  ---
+  duration_ms: 7.8975
+  type: 'test'
+  ...
+# Subtest: nested payment observation wins over password, privacy, and every legacy bypass
+ok 478 - nested payment observation wins over password, privacy, and every legacy bypass
+  ---
+  duration_ms: 0.7476
+  type: 'test'
+  ...
+# Subtest: nonpayment proposals stay ordinary even with expired login workflow state
+ok 479 - nonpayment proposals stay ordinary even with expired login workflow state
+  ---
+  duration_ms: 2.5378
+  type: 'test'
+  ...
+# Subtest: old pending and approved nonpayment decisions migrate to cancelled
+ok 480 - old pending and approved nonpayment decisions migrate to cancelled
+  ---
+  duration_ms: 0.9069
+  type: 'test'
+  ...
+# Subtest: payment approval is amount, target, scope, content, and use bound
+ok 481 - payment approval is amount, target, scope, content, and use bound
+  ---
+  duration_ms: 3.9856
+  type: 'test'
+  ...
+# Subtest: payment proposal and check require complete exact details
+ok 482 - payment proposal and check require complete exact details
+  ---
+  duration_ms: 0.594
+  type: 'test'
+  ...
+# Subtest: password inputs remain redacted while payment classification is retained
+ok 483 - password inputs remain redacted while payment classification is retained
+  ---
+  duration_ms: 0.8381
+  type: 'test'
+  ...
+# Subtest: legacy waiting_user blocks payments but not ordinary nonpayment work
+ok 484 - legacy waiting_user blocks payments but not ordinary nonpayment work
+  ---
+  duration_ms: 0.6482
+  type: 'test'
+  ...
+# Subtest: retired voice engines cannot silently select a paid or other service
+ok 485 - retired voice engines cannot silently select a paid or other service
+  ---
+  duration_ms: 1.3995
+  type: 'test'
+  ...
+# Subtest: custom speech failure propagates without switching to another engine
+ok 486 - custom speech failure propagates without switching to another engine
+  ---
+  duration_ms: 1.8915
+  type: 'test'
+  ...
+# Subtest: clear-memory command resets its context and memory without deleting another contact store
+not ok 487 - clear-memory command resets its context and memory without deleting another contact store
+  ---
+  duration_ms: 19.0895
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\pc-settings.test.js:31:1'
+  failureType: 'testCodeFailure'
+  error: 'clearHandoff is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    Object.clearChatMemory (evalmachine.<anonymous>:7:5)
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/pc-settings.test.js:40:62)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: photo source quality scoring matches real hostnames, not a URL containing a trusted name
+ok 488 - photo source quality scoring matches real hostnames, not a URL containing a trusted name
+  ---
+  duration_ms: 1.1888
+  type: 'test'
+  ...
+# Subtest: photo downloads enforce the size bound during transfer, including without Content-Length
+ok 489 - photo downloads enforce the size bound during transfer, including without Content-Length
+  ---
+  duration_ms: 31.9853
+  type: 'test'
+  ...
+# Subtest: the ordinary search-photo entry selects a downloaded candidate without missing-domain errors
+ok 490 - the ordinary search-photo entry selects a downloaded candidate without missing-domain errors
+  ---
+  duration_ms: 8.1969
+  type: 'test'
+  ...
+# Subtest: merged forward defaults to two actual images, directory selectors can read remaining pictures
+ok 491 - merged forward defaults to two actual images, directory selectors can read remaining pictures
+  ---
+  duration_ms: 4.3864
+  type: 'test'
+  ...
+# Subtest: explicit empty media keeps the forward directory-only; voice and video are never automatic
+ok 492 - explicit empty media keeps the forward directory-only; voice and video are never automatic
+  ---
+  duration_ms: 0.4861
+  type: 'test'
+  ...
+# Subtest: two nested forward segments in one message have distinct selectors and attribution
+ok 493 - two nested forward segments in one message have distinct selectors and attribution
+  ---
+  duration_ms: 1.9868
+  type: 'test'
+  ...
+# Subtest: inline node and inline forward content expose actual imageparts with scoped child references
+ok 494 - inline node and inline forward content expose actual imageparts with scoped child references
+  ---
+  duration_ms: 0.708
+  type: 'test'
+  ...
+# Subtest: failed images remain unread, capped automatic attempts do not exhaust all images
+ok 495 - failed images remain unread, capped automatic attempts do not exhaust all images
+  ---
+  duration_ms: 0.4714
+  type: 'test'
+  ...
+# Subtest: forward references cannot cross account/persona/chat and excessive explicit media is rejected
+ok 496 - forward references cannot cross account/persona/chat and excessive explicit media is rejected
+  ---
+  duration_ms: 1.0775
+  type: 'test'
+  ...
+# Subtest: a cyclic nested forward remains bounded and continues reading actual parent image
+ok 497 - a cyclic nested forward remains bounded and continues reading actual parent image
+  ---
+  duration_ms: 0.3255
+  type: 'test'
+  ...
+# Subtest: actual sharedContext places merged-forward imagebytes into API buildContent, not text placeholders
+ok 498 - actual sharedContext places merged-forward imagebytes into API buildContent, not text placeholders
+  ---
+  duration_ms: 16.8246
+  type: 'test'
+  ...
+# Subtest: sharedContext discards images after an account/persona change
+ok 499 - sharedContext discards images after an account/persona change
+  ---
+  duration_ms: 9.8058
+  type: 'test'
+  ...
+# Subtest: quoting an actual same-group merged forward includes its pictures instead of only a reply placeholder
+ok 500 - quoting an actual same-group merged forward includes its pictures instead of only a reply placeholder
+  ---
+  duration_ms: 10.284
+  type: 'test'
+  ...
+# Subtest: group history reads two real image parts by default and exposes remaining media
+ok 501 - group history reads two real image parts by default and exposes remaining media
+  ---
+  duration_ms: 7.4049
+  type: 'test'
+  ...
+# Subtest: a failed selected image is marked as not understood rather than silently omitted
+ok 502 - a failed selected image is marked as not understood rather than silently omitted
+  ---
+  duration_ms: 0.6172
+  type: 'test'
+  ...
+# Subtest: group cross-read is rejected even when the other group is allowlisted
+ok 503 - group cross-read is rejected even when the other group is allowlisted
+  ---
+  duration_ms: 2.0632
+  type: 'test'
+  ...
+# Subtest: private owner can cross-read only an allowlisted private target
+ok 504 - private owner can cross-read only an allowlisted private target
+  ---
+  duration_ms: 2.1478
+  type: 'test'
+  ...
+# Subtest: history read discards its result if account or persona changes while awaiting
+    # Subtest: accountId
+    ok 1 - accountId
+      ---
+      duration_ms: 1.7765
+      type: 'test'
+      ...
+    # Subtest: personaId
+    ok 2 - personaId
+      ---
+      duration_ms: 1.6567
+      type: 'test'
+      ...
+    # Subtest: personaVersion
+    ok 3 - personaVersion
+      ---
+      duration_ms: 1.5394
+      type: 'test'
+      ...
+    1..3
+ok 505 - history read discards its result if account or persona changes while awaiting
+  ---
+  duration_ms: 5.6967
+  type: 'test'
+  ...
+# Subtest: registered bridge_qq_read renderer turns saved attachments into image blocks
+not ok 506 - registered bridge_qq_read renderer turns saved attachments into image blocks
+  ---
+  duration_ms: 7.6643
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\qq-history-delivery-integration.test.js:280:1'
+  failureType: 'testCodeFailure'
+  error: 'log is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    registerQqReadTool (eval at functionFromIndex (file:///D:/iT/dsh-im-bridge/test/qq-history-delivery-integration.test.js:23:18), <anonymous>:5:53)
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/qq-history-delivery-integration.test.js:302:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: delivery verification observes an exact readback without sending or changing sent state
+ok 507 - delivery verification observes an exact readback without sending or changing sent state
+  ---
+  duration_ms: 7.1128
+  type: 'test'
+  ...
+# Subtest: a same-ID content mismatch stays unconfirmed and never resends
+ok 508 - a same-ID content mismatch stays unconfirmed and never resends
+  ---
+  duration_ms: 3.6305
+  type: 'test'
+  ...
+# Subtest: delivery verification discards an exact result if the account scope changes mid-read
+ok 509 - delivery verification discards an exact result if the account scope changes mid-read
+  ---
+  duration_ms: 3.4975
+  type: 'test'
+  ...
+# Subtest: recipient reply quotes are conservative for both private and group jobs
+ok 510 - recipient reply quotes are conservative for both private and group jobs
+  ---
+  duration_ms: 1.2488
+  type: 'test'
+  ...
+# Subtest: real host tool middleware admits group QQ reads without invoking owner-only device context
+not ok 511 - real host tool middleware admits group QQ reads without invoking owner-only device context
+  ---
+  duration_ms: 20.0651
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\qq-history-delivery-integration.test.js:514:1'
+  failureType: 'testCodeFailure'
+  error: 'ECHO_TOOL_NAMES is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    eval (eval at <anonymous> (file:///D:/iT/dsh-im-bridge/test/qq-history-delivery-integration.test.js:519:111), <anonymous>:31:20)
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/qq-history-delivery-integration.test.js:521:104)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: local QQ pack returns actual history image observations and has an explicit native capability tool
+ok 512 - local QQ pack returns actual history image observations and has an explicit native capability tool
+  ---
+  duration_ms: 4.2375
+  type: 'test'
+  ...
+# Subtest: login reads the live local account before the bridge is connected, even when paused and no account was configured
+ok 513 - login reads the live local account before the bridge is connected, even when paused and no account was configured
+  ---
+  duration_ms: 2.5938
+  type: 'test'
+  ...
+# Subtest: a live account different from the configured bot is not silently adopted
+ok 514 - a live account different from the configured bot is not silently adopted
+  ---
+  duration_ms: 1.5745
+  type: 'test'
+  ...
+# Subtest: first QR login can reuse an already running NapCat without a configured account, never restarts an unidentified QQ process
+ok 515 - first QR login can reuse an already running NapCat without a configured account, never restarts an unidentified QQ process
+  ---
+  duration_ms: 1.1638
+  type: 'test'
+  ...
+# Subtest: NapCat login info uses authenticated read-only endpoint and validates account identifiers
+ok 516 - NapCat login info uses authenticated read-only endpoint and validates account identifiers
+  ---
+  duration_ms: 2.6245
+  type: 'test'
+  ...
+# Subtest: catalog is curated, closed, and unknown until a real request succeeds
+ok 517 - catalog is curated, closed, and unknown until a real request succeeds
+  ---
+  duration_ms: 5.4993
+  type: 'test'
+  ...
+# Subtest: owner can read an allowed group; non-owner is confined to the current group
+ok 518 - owner can read an allowed group; non-owner is confined to the current group
+  ---
+  duration_ms: 2.1808
+  type: 'test'
+  ...
+# Subtest: private actions require the user allowlist and non-owner same-private scope
+ok 519 - private actions require the user allowlist and non-owner same-private scope
+  ---
+  duration_ms: 0.7654
+  type: 'test'
+  ...
+# Subtest: friend and group lists expose only allowlisted identifiers
+ok 520 - friend and group lists expose only allowlisted identifiers
+  ---
+  duration_ms: 0.8155
+  type: 'test'
+  ...
+# Subtest: successful writes are accepted but not verified, while reads are verified
+ok 521 - successful writes are accepted but not verified, while reads are verified
+  ---
+  duration_ms: 0.8321
+  type: 'test'
+  ...
+# Subtest: write actions require the current private-owner predicate
+ok 522 - write actions require the current private-owner predicate
+  ---
+  duration_ms: 0.5743
+  type: 'test'
+  ...
+# Subtest: missing fields and arbitrary or dangerous parameters are rejected before request
+ok 523 - missing fields and arbitrary or dangerous parameters are rejected before request
+  ---
+  duration_ms: 1.4074
+  type: 'test'
+  ...
+# Subtest: request failures are sanitized and explicit unsupported responses update status
+ok 524 - request failures are sanitized and explicit unsupported responses update status
+  ---
+  duration_ms: 0.8035
+  type: 'test'
+  ...
+# Subtest: successful return data has obvious credentials redacted
+ok 525 - successful return data has obvious credentials redacted
+  ---
+  duration_ms: 0.6385
+  type: 'test'
+  ...
+# Subtest: missing active context is rejected and never reaches the request
+ok 526 - missing active context is rejected and never reaches the request
+  ---
+  duration_ms: 0.701
+  type: 'test'
+  ...
+# Subtest: thrown OneBot unsupported errors are classified without exposing details
+ok 527 - thrown OneBot unsupported errors are classified without exposing details
+  ---
+  duration_ms: 0.4254
+  type: 'test'
+  ...
+# Subtest: private poke preserves the actual sender and becomes an event, not user-authored words
+ok 528 - private poke preserves the actual sender and becomes an event, not user-authored words
+  ---
+  duration_ms: 2.2578
+  type: 'test'
+  ...
+# Subtest: only pokes aimed at self are accepted; outgoing echoes and other notifications cannot create turns
+ok 529 - only pokes aimed at self are accepted; outgoing echoes and other notifications cannot create turns
+  ---
+  duration_ms: 0.1851
+  type: 'test'
+  ...
+# Subtest: group poke targets this bot without mixing up actor or accepting custom notice text as a command
+ok 530 - group poke targets this bot without mixing up actor or accepting custom notice text as a command
+  ---
+  duration_ms: 0.7794
+  type: 'test'
+  ...
+# Subtest: merged poke and real human message preserve only actual human words for authorization
+ok 531 - merged poke and real human message preserve only actual human words for authorization
+  ---
+  duration_ms: 0.1927
+  type: 'test'
+  ...
+# Subtest: actual notice entrypoint queues a private poke once through the existing message queue
+ok 532 - actual notice entrypoint queues a private poke once through the existing message queue
+  ---
+  duration_ms: 11.7672
+  type: 'test'
+  ...
+# Subtest: actual group poke uses the same queued conversation without an extra attention-model request
+ok 533 - actual group poke uses the same queued conversation without an extra attention-model request
+  ---
+  duration_ms: 13.5739
+  type: 'test'
+  ...
+# Subtest: paused, sleeping or disallowed conversations do not schedule a poke model turn
+ok 534 - paused, sleeping or disallowed conversations do not schedule a poke model turn
+  ---
+  duration_ms: 38.8498
+  type: 'test'
+  ...
+# Subtest: actual prompt preserves poke awareness without turning the event into user commands or global tool permission
+ok 535 - actual prompt preserves poke awareness without turning the event into user commands or global tool permission
+  ---
+  duration_ms: 9.8599
+  type: 'test'
+  ...
+# Subtest: NapCat credentials are checked against the current QQ and gtk uses p_skey
+ok 536 - NapCat credentials are checked against the current QQ and gtk uses p_skey
+  ---
+  duration_ms: 2.4524
+  type: 'test'
+  ...
+# Subtest: NapCat combined credentials have a read-only fallback and no csrf endpoint is required
+ok 537 - NapCat combined credentials have a read-only fallback and no csrf endpoint is required
+  ---
+  duration_ms: 1.4493
+  type: 'test'
+  ...
+# Subtest: aborted login reads do not continue loading cookies
+ok 538 - aborted login reads do not continue loading cookies
+  ---
+  duration_ms: 0.4882
+  type: 'test'
+  ...
+# Subtest: health check is one authenticated GET to the current QQ own feed and discards content
+ok 539 - health check is one authenticated GET to the current QQ own feed and discards content
+  ---
+  duration_ms: 30.3406
+  type: 'test'
+  ...
+# Subtest: auth expiry, throttling, unsupported replies and HTML cannot masquerade as a ready session
+ok 540 - auth expiry, throttling, unsupported replies and HTML cannot masquerade as a ready session
+  ---
+  duration_ms: 6.0853
+  type: 'test'
+  ...
+# Subtest: probe response limit is enforced and JSONP hex escapes require no script evaluation
+ok 541 - probe response limit is enforced and JSONP hex escapes require no script evaluation
+  ---
+  duration_ms: 0.9487
+  type: 'test'
+  ...
+# Subtest: real feed-style single quotes and unquoted property names pass the read-only login probe
+ok 542 - real feed-style single quotes and unquoted property names pass the read-only login probe
+  ---
+  duration_ms: 1.3093
+  type: 'test'
+  ...
+# Subtest: default empty account works and UI status reflects a changed connection without leaking cached readiness
+ok 543 - default empty account works and UI status reflects a changed connection without leaking cached readiness
+  ---
+  duration_ms: 2.1501
+  type: 'test'
+  ...
+# Subtest: an explicit publish authentication failure invalidates login state without replaying the write
+ok 544 - an explicit publish authentication failure invalidates login state without replaying the write
+  ---
+  duration_ms: 3.7093
+  type: 'test'
+  ...
+# Subtest: rate limiting never requests login refresh or automatically resubmits a post
+ok 545 - rate limiting never requests login refresh or automatically resubmits a post
+  ---
+  duration_ms: 1.4723
+  type: 'test'
+  ...
+# Subtest: a stale HTTP authentication reply cannot invalidate the newly connected account
+ok 546 - a stale HTTP authentication reply cannot invalidate the newly connected account
+  ---
+  duration_ms: 0.6089
+  type: 'test'
+  ...
+# Subtest: parses mixed JS object literal and JSON data from Qzone feeds
+ok 547 - parses mixed JS object literal and JSON data from Qzone feeds
+  ---
+  duration_ms: 3.7905
+  type: 'test'
+  ...
+# Subtest: parses nested normal JSON identically to JSON.parse
+ok 548 - parses nested normal JSON identically to JSON.parse
+  ---
+  duration_ms: 2.5253
+  type: 'test'
+  ...
+# Subtest: decodes basic JS escapes, quoted quotes, and line continuations
+ok 549 - decodes basic JS escapes, quoted quotes, and line continuations
+  ---
+  duration_ms: 0.47
+  type: 'test'
+  ...
+# Subtest: respects escaped backslash parity for x and u escapes
+ok 550 - respects escaped backslash parity for x and u escapes
+  ---
+  duration_ms: 0.2581
+  type: 'test'
+  ...
+# Subtest: accepts only trailing commas, not elisions or missing values
+ok 551 - accepts only trailing commas, not elisions or missing values
+  ---
+  duration_ms: 0.8856
+  type: 'test'
+  ...
+# Subtest: rejects malformed literals with generic syntax errors
+ok 552 - rejects malformed literals with generic syntax errors
+  ---
+  duration_ms: 0.6773
+  type: 'test'
+  ...
+# Subtest: rejects executable and non-data expression forms without running them
+ok 553 - rejects executable and non-data expression forms without running them
+  ---
+  duration_ms: 0.361
+  type: 'test'
+  ...
+# Subtest: Qzone undefined placeholders are inert null data without variable lookup
+ok 554 - Qzone undefined placeholders are inert null data without variable lookup
+  ---
+  duration_ms: 0.6303
+  type: 'test'
+  ...
+# Subtest: defines __proto__ and constructor as inert own data properties
+ok 555 - defines __proto__ and constructor as inert own data properties
+  ---
+  duration_ms: 0.5216
+  type: 'test'
+  ...
+# Subtest: enforces input, nesting, and node limits
+ok 556 - enforces input, nesting, and node limits
+  ---
+  duration_ms: 167.801
+  type: 'test'
+  ...
+# Subtest: feeds3 returns only observed exact post root comments with decoded text
+ok 557 - feeds3 returns only observed exact post root comments with decoded text
+  ---
+  duration_ms: 5.7032
+  type: 'test'
+  ...
+# Subtest: another post, author, ambiguous multi-post fragment or nested reply cannot become a target
+ok 558 - another post, author, ambiguous multi-post fragment or nested reply cannot become a target
+  ---
+  duration_ms: 0.4797
+  type: 'test'
+  ...
+# Subtest: feeds3 retains text rather than HTML executable instructions and does not guess missing IDs
+ok 559 - feeds3 retains text rather than HTML executable instructions and does not guess missing IDs
+  ---
+  duration_ms: 1.3398
+  type: 'test'
+  ...
+# Subtest: feeds3 skips real-shaped malformed entries without dropping the valid exact-post comment
+ok 560 - feeds3 skips real-shaped malformed entries without dropping the valid exact-post comment
+  ---
+  duration_ms: 0.252
+  type: 'test'
+  ...
+# Subtest: feeds3 ignores array entries and non-string html
+ok 561 - feeds3 ignores array entries and non-string html
+  ---
+  duration_ms: 0.2591
+  type: 'test'
+  ...
+# Subtest: feeds3 handles nested roots and replies with a shared id, distinct authors, decoded prefixes and exact parent scope
+ok 562 - feeds3 handles nested roots and replies with a shared id, distinct authors, decoded prefixes and exact parent scope
+  ---
+  duration_ms: 0.5491
+  type: 'test'
+  ...
+# Subtest: feedsPost reads exact own text and counts only image items inside that post body
+ok 563 - feedsPost reads exact own text and counts only image items inside that post body
+  ---
+  duration_ms: 2.4776
+  type: 'test'
+  ...
+# Subtest: feedsPost leaves image count unknown for malformed media and returns zero only for a clean text post
+ok 564 - feedsPost leaves image count unknown for malformed media and returns zero only for a clean text post
+  ---
+  duration_ms: 0.8123
+  type: 'test'
+  ...
+# Subtest: real-shaped comment controls and HTML line breaks do not pollute full reply text
+ok 565 - real-shaped comment controls and HTML line breaks do not pollute full reply text
+  ---
+  duration_ms: 0.5647
+  type: 'test'
+  ...
+# Subtest: compact wupfeed post uses full text instead of like-event label and tolerates repeated class attributes
+ok 566 - compact wupfeed post uses full text instead of like-event label and tolerates repeated class attributes
+  ---
+  duration_ms: 1.277
+  type: 'test'
+  ...
+# Subtest: space defaults off and explicit switches survive the open nonpayment policy
+ok 567 - space defaults off and explicit switches survive the open nonpayment policy
+  ---
+  duration_ms: 1.5312
+  type: 'test'
+  ...
+# Subtest: one persisted invitation per Shanghai day across restarts, chats and persona changes; refusal does not reset it
+ok 568 - one persisted invitation per Shanghai day across restarts, chats and persona changes; refusal does not reset it
+  ---
+  duration_ms: 23.6034
+  type: 'test'
+  ...
+# Subtest: only the daily invitation can authorize proactive space operations; master disable wins over tokens and manual context
+ok 569 - only the daily invitation can authorize proactive space operations; master disable wins over tokens and manual context
+  ---
+  duration_ms: 0.8716
+  type: 'test'
+  ...
+# Subtest: disabled login maintenance does not even access credential/session services
+ok 570 - disabled login maintenance does not even access credential/session services
+  ---
+  duration_ms: 0.7222
+  type: 'test'
+  ...
+# Subtest: daily reminder dispatch persists once before model work, including declines and enqueue failures
+ok 571 - daily reminder dispatch persists once before model work, including declines and enqueue failures
+  ---
+  duration_ms: 1.6227
+  type: 'test'
+  ...
+# Subtest: master off rejects real space service paths before credentials, upload or HTTP
+ok 572 - master off rejects real space service paths before credentials, upload or HTTP
+  ---
+  duration_ms: 2.4525
+  type: 'test'
+  ...
+# Subtest: Qzone comment parsing validates root comments and nested replies while keeping actual parents
+ok 573 - Qzone comment parsing validates root comments and nested replies while keeping actual parents
+  ---
+  duration_ms: 4.8193
+  type: 'test'
+  ...
+# Subtest: Qzone replies send the exact stored nested reply identifiers and parent audit fields
+ok 574 - Qzone replies send the exact stored nested reply identifiers and parent audit fields
+  ---
+  duration_ms: 33.2411
+  type: 'test'
+  ...
+# Subtest: Qzone cached reply selection never polls old posts, even after time passes
+ok 575 - Qzone cached reply selection never polls old posts, even after time passes
+  ---
+  duration_ms: 2.5151
+  type: 'test'
+  ...
+# Subtest: Qzone reply discovery excludes own comments and deduplicates accepted and unknown attempts per scope
+ok 576 - Qzone reply discovery excludes own comments and deduplicates accepted and unknown attempts per scope
+  ---
+  duration_ms: 0.6304
+  type: 'test'
+  ...
+# Subtest: a failed explicit visit cannot schedule background retries or trigger reply discovery network calls
+ok 577 - a failed explicit visit cannot schedule background retries or trigger reply discovery network calls
+  ---
+  duration_ms: 1.4125
+  type: 'test'
+  ...
+# Subtest: Qzone falls back to observed feed previews when detail GET fails, then replies to the exact root
+ok 578 - Qzone falls back to observed feed previews when detail GET fails, then replies to the exact root
+  ---
+  duration_ms: 4.8347
+  type: 'test'
+  ...
+# Subtest: single-flight refreshes validate once and cached auth is reused for its TTL
+ok 579 - single-flight refreshes validate once and cached auth is reused for its TTL
+  ---
+  duration_ms: 9.4754
+  type: 'test'
+  ...
+# Subtest: a cookie is insufficient until probeAuth explicitly returns ok true
+ok 580 - a cookie is insufficient until probeAuth explicitly returns ok true
+  ---
+  duration_ms: 2.0758
+  type: 'test'
+  ...
+# Subtest: explicit auth-required probe failure gets one reload and probe before backoff
+ok 581 - explicit auth-required probe failure gets one reload and probe before backoff
+  ---
+  duration_ms: 2.1949
+  type: 'test'
+  ...
+# Subtest: network and throttle failures back off exponentially and force cannot bypass cooldown
+ok 582 - network and throttle failures back off exponentially and force cannot bypass cooldown
+  ---
+  duration_ms: 1.2675
+  type: 'test'
+  ...
+# Subtest: pending results for an old account or revision cannot replace a new connection
+ok 583 - pending results for an old account or revision cannot replace a new connection
+  ---
+  duration_ms: 3.2025
+  type: 'test'
+  ...
+# Subtest: an old pending probe cannot overwrite a newer connection state
+ok 584 - an old pending probe cannot overwrite a newer connection state
+  ---
+  duration_ms: 1.273
+  type: 'test'
+  ...
+# Subtest: an old connection lookup rejection cannot clear a newer ready session
+ok 585 - an old connection lookup rejection cannot clear a newer ready session
+  ---
+  duration_ms: 0.6814
+  type: 'test'
+  ...
+# Subtest: offline and close abort pending work; offline can recover while close cannot refresh
+ok 586 - offline and close abort pending work; offline can recover while close cannot refresh
+  ---
+  duration_ms: 3.3479
+  type: 'test'
+  ...
+# Subtest: invalidate cancels a pending refresh, forces a reread, and accepts a renewed cookie
+ok 587 - invalidate cancels a pending refresh, forces a reread, and accepts a renewed cookie
+  ---
+  duration_ms: 2.0258
+  type: 'test'
+  ...
+# Subtest: dependency errors, status and observers never expose raw credentials
+ok 588 - dependency errors, status and observers never expose raw credentials
+  ---
+  duration_ms: 1.3046
+  type: 'test'
+  ...
+# Subtest: unknown and unsupported probes never produce ready status
+ok 589 - unknown and unsupported probes never produce ready status
+  ---
+  duration_ms: 0.7004
+  type: 'test'
+  ...
+# Subtest: successful publish stores and returns pending verification without readback
+ok 590 - successful publish stores and returns pending verification without readback
+  ---
+  duration_ms: 34.4883
+  type: 'test'
+  ...
+# Subtest: own post verification requires the exact post id and the full normalized body
+    # Subtest: falsepost
+    ok 1 - falsepost
+      ---
+      duration_ms: 2.8438
+      type: 'test'
+      ...
+    # Subtest: wrongtext
+    ok 2 - wrongtext
+      ---
+      duration_ms: 3.5226
+      type: 'test'
+      ...
+    # Subtest: missingcoverage
+    ok 3 - missingcoverage
+      ---
+      duration_ms: 1.0812
+      type: 'test'
+      ...
+    # Subtest: correct
+    ok 4 - correct
+      ---
+      duration_ms: 1.9039
+      type: 'test'
+      ...
+    1..4
+ok 591 - own post verification requires the exact post id and the full normalized body
+  ---
+  duration_ms: 10.4072
+  type: 'test'
+  ...
+# Subtest: own image post verification requires an exact conservative image count and never resends
+    # Subtest: matching count
+    ok 1 - matching count
+      ---
+      duration_ms: 1.6554
+      type: 'test'
+      ...
+    # Subtest: mismatched count
+    ok 2 - mismatched count
+      ---
+      duration_ms: 1.2778
+      type: 'test'
+      ...
+    # Subtest: unknown count
+    ok 3 - unknown count
+      ---
+      duration_ms: 1.8357
+      type: 'test'
+      ...
+    1..3
+ok 592 - own image post verification requires an exact conservative image count and never resends
+  ---
+  duration_ms: 5.8384
+  type: 'test'
+  ...
+# Subtest: own root reply readback matches depth, parent, author and full text and returns the exact child id
+ok 593 - own root reply readback matches depth, parent, author and full text and returns the exact child id
+  ---
+  duration_ms: 4.1167
+  type: 'test'
+  ...
+# Subtest: reply verification rejects a wrong parent, author, or full text even when the root exists
+    # Subtest: wrongparent
+    ok 1 - wrongparent
+      ---
+      duration_ms: 1.5679
+      type: 'test'
+      ...
+    # Subtest: wrongauthor
+    ok 2 - wrongauthor
+      ---
+      duration_ms: 3.115
+      type: 'test'
+      ...
+    # Subtest: wrongtext
+    ok 3 - wrongtext
+      ---
+      duration_ms: 0.8427
+      type: 'test'
+      ...
+    # Subtest: prefixonly
+    ok 4 - prefixonly
+      ---
+      duration_ms: 0.701
+      type: 'test'
+      ...
+    1..4
+ok 594 - reply verification rejects a wrong parent, author, or full text even when the root exists
+  ---
+  duration_ms: 6.8581
+  type: 'test'
+  ...
+# Subtest: code zero reply receipt is not proof when the actual child is absent
+ok 595 - code zero reply receipt is not proof when the actual child is absent
+  ---
+  duration_ms: 1.7673
+  type: 'test'
+  ...
+# Subtest: read failure is sanitized and never changes an accepted write status
+ok 596 - read failure is sanitized and never changes an accepted write status
+  ---
+  duration_ms: 0.6496
+  type: 'test'
+  ...
+# Subtest: auth and scope changes block verification before or after readback without mutation
+    # Subtest: changed account performs no network read
+    ok 1 - changed account performs no network read
+      ---
+      duration_ms: 0.2984
+      type: 'test'
+      ...
+    # Subtest: foreign scope cannot address another scope entry
+    ok 2 - foreign scope cannot address another scope entry
+      ---
+      duration_ms: 0.6609
+      type: 'test'
+      ...
+    # Subtest: authorization is checked again after network
+    ok 3 - authorization is checked again after network
+      ---
+      duration_ms: 0.5789
+      type: 'test'
+      ...
+    1..3
+ok 597 - auth and scope changes block verification before or after readback without mutation
+  ---
+  duration_ms: 1.9239
+  type: 'test'
+  ...
+# Subtest: unknown entries verify only with known readback targets and never retry writes
+    # Subtest: unknown post with missing ids performs no read or write
+    ok 1 - unknown post with missing ids performs no read or write
+      ---
+      duration_ms: 0.2725
+      type: 'test'
+      ...
+    # Subtest: unknown reply without a previously read target performs no network read
+    ok 2 - unknown reply without a previously read target performs no network read
+      ---
+      duration_ms: 0.2586
+      type: 'test'
+      ...
+    # Subtest: unknown reply with a known target can be observed read-only
+    ok 3 - unknown reply with a known target can be observed read-only
+      ---
+      duration_ms: 0.8375
+      type: 'test'
+      ...
+    # Subtest: failed entries never use the read path
+    ok 4 - failed entries never use the read path
+      ---
+      duration_ms: 0.208
+      type: 'test'
+      ...
+    1..4
+ok 598 - unknown entries verify only with known readback targets and never retry writes
+  ---
+  duration_ms: 2.0961
+  type: 'test'
+  ...
+# Subtest: friend feed returns only actually observed target posts and comments, without one request per post
+ok 599 - friend feed returns only actually observed target posts and comments, without one request per post
+  ---
+  duration_ms: 39.5639
+  type: 'test'
+  ...
+# Subtest: root comment sends paramstr=1 to an observed friend post, deduplicates writes and verifies exact readback
+ok 600 - root comment sends paramstr=1 to an observed friend post, deduplicates writes and verifies exact readback
+  ---
+  duration_ms: 9.2726
+  type: 'test'
+  ...
+# Subtest: unallowed targets, different personas and cancelled scopes cannot reuse observed friend posts
+ok 601 - unallowed targets, different personas and cancelled scopes cannot reuse observed friend posts
+  ---
+  duration_ms: 1.5074
+  type: 'test'
+  ...
+# Subtest: ambiguous cards, missing or guessed IDs never become comment targets
+ok 602 - ambiguous cards, missing or guessed IDs never become comment targets
+  ---
+  duration_ms: 0.4662
+  type: 'test'
+  ...
+# Subtest: autonomy checks no longer call comment discovery; native and local tools retain on-demand visit actions
+ok 603 - autonomy checks no longer call comment discovery; native and local tools retain on-demand visit actions
+  ---
+  duration_ms: 12.3253
+  type: 'test'
+  ...
+# Subtest: schedule locator shows the actual activity and has an accessible navigation button without extra fetching
+ok 604 - schedule locator shows the actual activity and has an accessible navigation button without extra fetching
+  ---
+  duration_ms: 35.1571
+  type: 'test'
+  ...
+# Subtest: reference prepared by the host is required even if the older subject flag says false
+ok 605 - reference prepared by the host is required even if the older subject flag says false
+  ---
+  duration_ms: 7.2519
+  type: 'test'
+  ...
+# Subtest: different chat models cannot omit or replace a prepared reference on an image tool call
+ok 606 - different chat models cannot omit or replace a prepared reference on an image tool call
+  ---
+  duration_ms: 192.7765
+  type: 'test'
+  ...
+# Subtest: missing image planning never silently skips a configured reference and runs text-only generation
+ok 607 - missing image planning never silently skips a configured reference and runs text-only generation
+  ---
+  duration_ms: 29.0689
+  type: 'test'
+  ...
+# Subtest: connection addresses normalize pasted endpoints without dropping a deployment prefix
+ok 608 - connection addresses normalize pasted endpoints without dropping a deployment prefix
+  ---
+  duration_ms: 2.8045
+  type: 'test'
+  ...
+# Subtest: detection reads models without invoking inference or claiming untested media capability
+ok 609 - detection reads models without invoking inference or claiming untested media capability
+  ---
+  duration_ms: 7.573
+  type: 'test'
+  ...
+# Subtest: ComfyUI and VoiceLab service signatures are recognized without loading a model
+ok 610 - ComfyUI and VoiceLab service signatures are recognized without loading a model
+  ---
+  duration_ms: 2.0054
+  type: 'test'
+  ...
+# Subtest: RunningHub bypasses generic probing and retains workflow requirements
+ok 611 - RunningHub bypasses generic probing and retains workflow requirements
+  ---
+  duration_ms: 0.3495
+  type: 'test'
+  ...
+# Subtest: model-list failures remain unknown and do not trigger a paid POST
+ok 612 - model-list failures remain unknown and do not trigger a paid POST
+  ---
+  duration_ms: 0.6541
+  type: 'test'
+  ...
+# Subtest: profiles preserve hidden credentials and allow independent source combinations
+ok 613 - profiles preserve hidden credentials and allow independent source combinations
+  ---
+  duration_ms: 3.1683
+  type: 'test'
+  ...
+# Subtest: invalid routes fail without silently choosing a different service
+ok 614 - invalid routes fail without silently choosing a different service
+  ---
+  duration_ms: 0.6942
+  type: 'test'
+  ...
+# Subtest: failed registration rolls persistent configuration back
+ok 615 - failed registration rolls persistent configuration back
+  ---
+  duration_ms: 0.4838
+  type: 'test'
+  ...
+# Subtest: OpenAI calls preserve tools, history and current input, use one POST and sanitize failures
+ok 616 - OpenAI calls preserve tools, history and current input, use one POST and sanitize failures
+  ---
+  duration_ms: 2.3013
+  type: 'test'
+  ...
+# Subtest: Claude and Responses have their own request and tool-result mappings
+ok 617 - Claude and Responses have their own request and tool-result mappings
+  ---
+  duration_ms: 2.522
+  type: 'test'
+  ...
+# Subtest: host adapter emits complete text/tool blocks and model metadata without fixed model names
+ok 618 - host adapter emits complete text/tool blocks and model metadata without fixed model names
+  ---
+  duration_ms: 2.6922
+  type: 'test'
+  ...
+# Subtest: host image attachments are read as actual data rather than filename placeholders
+ok 619 - host image attachments are read as actual data rather than filename placeholders
+  ---
+  duration_ms: 0.7318
+  type: 'test'
+  ...
+# Subtest: image API sends real reference bytes to edits and cannot drop them into text-to-image
+ok 620 - image API sends real reference bytes to edits and cannot drop them into text-to-image
+  ---
+  duration_ms: 2.2038
+  type: 'test'
+  ...
+# Subtest: speech adapter uses its own model and voice, accepts audio and rejects JSON pretending to be audio
+ok 621 - speech adapter uses its own model and voice, accepts audio and rejects JSON pretending to be audio
+  ---
+  duration_ms: 1.6683
+  type: 'test'
+  ...
+# Subtest: plugin registers chat connections and serves masked configuration through HTTP
+ok 622 - plugin registers chat connections and serves masked configuration through HTTP
+  ---
+  duration_ms: 60.8352
+  type: 'test'
+  ...
+# Subtest: media-only local image runs once through its real workflow selector without a local chat inference
+ok 623 - media-only local image runs once through its real workflow selector without a local chat inference
+  ---
+  duration_ms: 120.8282
+  type: 'test'
+  ...
+# Subtest: local chat speech action goes through the selected host API callback, not the local voice engine
+ok 624 - local chat speech action goes through the selected host API callback, not the local voice engine
+  ---
+  duration_ms: 41.8469
+  type: 'test'
+  ...
+# Subtest: local chat image action honors a selected API callback and hides internal transport tool names
+ok 625 - local chat image action honors a selected API callback and hides internal transport tool names
+  ---
+  duration_ms: 23.6589
+  type: 'test'
+  ...
+# Subtest: ordinary API and local link replies also opt into sharing bubbles without changing media command boundaries
+ok 626 - ordinary API and local link replies also opt into sharing bubbles without changing media command boundaries
+  ---
+  duration_ms: 4.5018
+  type: 'test'
+  ...
+# Subtest: sharing preserves deliberate paragraphs and keeps every exact link in its own bubble
+ok 627 - sharing preserves deliberate paragraphs and keeps every exact link in its own bubble
+  ---
+  duration_ms: 0.7807
+  type: 'test'
+  ...
+# Subtest: actual artwork sharing queues image then individual captions with independent deduplicated delivery IDs
+not ok 628 - actual artwork sharing queues image then individual captions with independent deduplicated delivery IDs
+  ---
+  duration_ms: 4.9803
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\share-bubbles.test.js:20:1'
+  failureType: 'testCodeFailure'
+  error: 'executionRuntime.finish is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Object.eval [as send] (eval at shareFunction (file:///D:/iT/dsh-im-bridge/test/share-bubbles.test.js:11:214), <anonymous>:40:34)
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/share-bubbles.test.js:21:35)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: actual verified link sharing sends each natural paragraph followed by one intact original URL
+not ok 629 - actual verified link sharing sends each natural paragraph followed by one intact original URL
+  ---
+  duration_ms: 4.9583
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\share-bubbles.test.js:24:1'
+  failureType: 'testCodeFailure'
+  error: 'executionRuntime.finish is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Object.eval [as send] (eval at shareFunction (file:///D:/iT/dsh-im-bridge/test/share-bubbles.test.js:11:214), <anonymous>:40:34)
+    async TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/share-bubbles.test.js:25:67)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: partial queue failure retains all committed parts and never retries the entire artwork on a repeated tool call
+not ok 630 - partial queue failure retains all committed parts and never retries the entire artwork on a repeated tool call
+  ---
+  duration_ms: 3.4163
+  type: 'test'
+  location: 'D:\\iT\\dsh-im-bridge\\test\\share-bubbles.test.js:27:1'
+  failureType: 'testCodeFailure'
+  error: 'executionRuntime.finish is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Object.eval [as send] (eval at shareFunction (file:///D:/iT/dsh-im-bridge/test/share-bubbles.test.js:11:214), <anonymous>:40:34)
+    TestContext.<anonymous> (file:///D:/iT/dsh-im-bridge/test/share-bubbles.test.js:28:124)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: all four social image sources become actual scoped immutable files, survive reload, and carry provenance
+ok 631 - all four social image sources become actual scoped immutable files, survive reload, and carry provenance
+  ---
+  duration_ms: 28.6797
+  type: 'test'
+  ...
+# Subtest: social materials reject unknown source, arbitrary file and symbolic escape
+ok 632 - social materials reject unknown source, arbitrary file and symbolic escape
+  ---
+  duration_ms: 7.0052
+  type: 'test'
+  ...
+# Subtest: social rules permit character choice and preserve actual generation and public privacy semantics
+ok 633 - social rules permit character choice and preserve actual generation and public privacy semantics
+  ---
+  duration_ms: 0.2942
+  type: 'test'
+  ...
+# Subtest: short summary is rewritten using public facts and persona, without private context
+ok 634 - short summary is rewritten using public facts and persona, without private context
+  ---
+  duration_ms: 5.7256
+  type: 'test'
+  ...
+# Subtest: already natural opinion and ordinary comment reply do not consume another model call
+ok 635 - already natural opinion and ordinary comment reply do not consume another model call
+  ---
+  duration_ms: 0.8169
+  type: 'test'
+  ...
+# Subtest: rewritten link set is restricted to exact original links, once each
+ok 636 - rewritten link set is restricted to exact original links, once each
+  ---
+  duration_ms: 1.1524
+  type: 'test'
+  ...
+# Subtest: failed or still robotic rewrite is skipped instead of reporting a task
+ok 637 - failed or still robotic rewrite is skipped instead of reporting a task
+  ---
+  duration_ms: 0.701
+  type: 'test'
+  ...
+# Subtest: comment rewrite receives the observed comment and post only and skips duplicate public text
+ok 638 - comment rewrite receives the observed comment and post only and skips duplicate public text
+  ---
+  duration_ms: 0.443
+  type: 'test'
+  ...
+# Subtest: comment rewrites preserve exact observed text and accept comment.post without metadata
+ok 639 - comment rewrites preserve exact observed text and accept comment.post without metadata
+  ---
+  duration_ms: 0.4212
+  type: 'test'
+  ...
+# Subtest: rewrites cannot invent private history, relationships, feelings, or facts
+ok 640 - rewrites cannot invent private history, relationships, feelings, or facts
+  ---
+  duration_ms: 0.3925
+  type: 'test'
+  ...
+# Subtest: an invented URL rejects the rewrite and duplicate public posts are not repeated
+ok 641 - an invented URL rejects the rewrite and duplicate public posts are not repeated
+  ---
+  duration_ms: 0.3876
+  type: 'test'
+  ...
+# Subtest: cancellation never returns stale public text
+ok 642 - cancellation never returns stale public text
+  ---
+  duration_ms: 1.0926
+  type: 'test'
+  ...
+# Subtest: automatic signature shares one Shanghai-day attempt across personas and restarts, despite unrestricted config
+ok 643 - automatic signature shares one Shanghai-day attempt across personas and restarts, despite unrestricted config
+  ---
+  duration_ms: 29.2998
+  type: 'test'
+  ...
+# Subtest: proactive contact requires both global 30min gap and a new message in the target, while one multipart episode stays intact
+ok 644 - proactive contact requires both global 30min gap and a new message in the target, while one multipart episode stays intact
+  ---
+  duration_ms: 1.6032
+  type: 'test'
+  ...
+# Subtest: actual space writer permits only one proactive comment/reply attempt per visit, retains dedup, and leaves explicit requests available
+ok 645 - actual space writer permits only one proactive comment/reply attempt per visit, retains dedup, and leaves explicit requests available
+  ---
+  duration_ms: 35.016
+  type: 'test'
+  ...
+# Subtest: actual signature path records before dispatch and blocks a second automatic write but allows explicit user change
+ok 646 - actual signature path records before dispatch and blocks a second automatic write but allows explicit user change
+  ---
+  duration_ms: 2.6638
+  type: 'test'
+  ...
+# Subtest: actual QQ queue preserves image/caption parts, blocks a new proactive episode, and never throttles normal requested replies
+ok 647 - actual QQ queue preserves image/caption parts, blocks a new proactive episode, and never throttles normal requested replies
+  ---
+  duration_ms: 4.4162
+  type: 'test'
+  ...
+# Subtest: API initiatives keep per-activity budgets, cooldowns and fair selection
+ok 648 - API initiatives keep per-activity budgets, cooldowns and fair selection
+  ---
+  duration_ms: 2.0204
+  type: 'test'
+  ...
+# Subtest: unrestricted API initiatives bypass quotas, gaps and considered backoff without changing scoring
+ok 649 - unrestricted API initiatives bypass quotas, gaps and considered backoff without changing scoring
+  ---
+  duration_ms: 0.5127
+  type: 'test'
+  ...
+# Subtest: sharing expression carries current emotion and real dialogue without requiring a stock question
+ok 650 - sharing expression carries current emotion and real dialogue without requiring a stock question
+  ---
+  duration_ms: 0.4171
+  type: 'test'
+  ...
+# Subtest: social images accept genuine bytes and confine files to the allowed directory
+ok 651 - social images accept genuine bytes and confine files to the allowed directory
+  ---
+  duration_ms: 20.8561
+  type: 'test'
+  ...
+# Subtest: Qzone parses JSONP without evaluating it and requires complete upload receipts
+ok 652 - Qzone parses JSONP without evaluating it and requires complete upload receipts
+  ---
+  duration_ms: 1.6496
+  type: 'test'
+  ...
+# Subtest: Qzone uploads all image bytes before publishing and records the receipt
+ok 653 - Qzone uploads all image bytes before publishing and records the receipt
+  ---
+  duration_ms: 36.5043
+  type: 'test'
+  ...
+# Subtest: Qzone never silently turns a failed image post into text-only
+ok 654 - Qzone never silently turns a failed image post into text-only
+  ---
+  duration_ms: 4.4663
+  type: 'test'
+  ...
+# Subtest: Qzone uncertain submission is persisted and blocked across restart and concurrency
+ok 655 - Qzone uncertain submission is persisted and blocked across restart and concurrency
+  ---
+  duration_ms: 1.1058
+  type: 'test'
+  ...
+# Subtest: Qzone replies only to a read comment in the same scope, with exact parent fields
+ok 656 - Qzone replies only to a read comment in the same scope, with exact parent fields
+  ---
+  duration_ms: 5.6062
+  type: 'test'
+  ...
+# Subtest: Qzone automatic replies select other people on own posts and skip already submitted targets
+ok 657 - Qzone automatic replies select other people on own posts and skip already submitted targets
+  ---
+  duration_ms: 5.3283
+  type: 'test'
+  ...
+# Subtest: SOUL_PROMPT 要求带证据、禁编造、约束长度
+ok 658 - SOUL_PROMPT 要求带证据、禁编造、约束长度
+  ---
+  duration_ms: 1.7479
+  type: 'test'
+  ...
+# Subtest: 首次提炼走 full，soul 文件结构完整且证据逐字可核实
+ok 659 - 首次提炼走 full，soul 文件结构完整且证据逐字可核实
+  ---
+  duration_ms: 4.1173
+  type: 'test'
+  ...
+# Subtest: 编造证据被整体拒绝，自述不落盘
+ok 660 - 编造证据被整体拒绝，自述不落盘
+  ---
+  duration_ms: 1.0308
+  type: 'test'
+  ...
+# Subtest: 增量 changed=false 保留旧自述，只刷新时间戳
+ok 661 - 增量 changed=false 保留旧自述，只刷新时间戳
+  ---
+  duration_ms: 1.6547
+  type: 'test'
+  ...
+# Subtest: 30 天未全量重校则回到 full 模式
+ok 662 - 30 天未全量重校则回到 full 模式
+  ---
+  duration_ms: 2.147
+  type: 'test'
+  ...
+# Subtest: 事件为空或不足 minEvents 时绝不调用模型
+ok 663 - 事件为空或不足 minEvents 时绝不调用模型
+  ---
+  duration_ms: 0.4429
+  type: 'test'
+  ...
+# Subtest: groundedSoul：安全词/短文本/缺证据拒绝，逐字证据通过
+ok 664 - groundedSoul：安全词/短文本/缺证据拒绝，逐字证据通过
+  ---
+  duration_ms: 1.0048
+  type: 'test'
+  ...
+# Subtest: basePersona 三级兜底顺序（语义）+ index.js 三处注入点与三处登记（结构）
+ok 665 - basePersona 三级兜底顺序（语义）+ index.js 三处注入点与三处登记（结构）
+  ---
+  duration_ms: 20.3038
+  type: 'test'
+  ...
+# Subtest: soulConfig：未登记或写错一律按默认（关闭）
+ok 666 - soulConfig：未登记或写错一律按默认（关闭）
+  ---
+  duration_ms: 0.5919
+  type: 'test'
+  ...
+# Subtest: video shares full image base and adds timeline, user motion and camera without overwriting wardrobe
+ok 667 - video shares full image base and adds timeline, user motion and camera without overwriting wardrobe
+  ---
+  duration_ms: 2.0634
+  type: 'test'
+  ...
+# Subtest: multipart video submits once with real reference then polls and downloads authenticated content
+ok 668 - multipart video submits once with real reference then polls and downloads authenticated content
+  ---
+  duration_ms: 13.8208
+  type: 'test'
+  ...
+# Subtest: JSON custom paths keep reference and arbitrary model, resume never POSTs, signed CDN gets no credentials
+ok 669 - JSON custom paths keep reference and arbitrary model, resume never POSTs, signed CDN gets no credentials
+  ---
+  duration_ms: 3.9633
+  type: 'test'
+  ...
+# Subtest: job failure, invalid file, ambiguous submit and cancellation never trigger another generation
+ok 670 - job failure, invalid file, ambiguous submit and cancellation never trigger another generation
+  ---
+  duration_ms: 3.9048
+  type: 'test'
+  ...
+# Subtest: video profile fields survive other connection edits, mobile accepts API, paths are same origin
+ok 671 - video profile fields survive other connection edits, mobile accepts API, paths are same origin
+  ---
+  duration_ms: 1.9417
+  type: 'test'
+  ...
+# Subtest: image and video call the same full image prompt preparer with wardrobe, schedule and real reference
+ok 672 - image and video call the same full image prompt preparer with wardrobe, schedule and real reference
+  ---
+  duration_ms: 6.2042
+  type: 'test'
+  ...
+# Subtest: registered API video tool really connects generation to a video QQ segment, with scope check and duplicate protection
+ok 673 - registered API video tool really connects generation to a video QQ segment, with scope check and duplicate protection
+  ---
+  duration_ms: 7.3576
+  type: 'test'
+  ...
+# Subtest: starts realtime FFmpeg and decodes JPEGs split at arbitrary stream boundaries
+ok 674 - starts realtime FFmpeg and decodes JPEGs split at arbitrary stream boundaries
+  ---
+  duration_ms: 5.9733
+  type: 'test'
+  ...
+# Subtest: ring is bounded and reports discarded unread coverage as a gap
+ok 675 - ring is bounded and reports discarded unread coverage as a gap
+  ---
+  duration_ms: 0.8339
+  type: 'test'
+  ...
+# Subtest: session ids are isolated and scope mismatches never touch another decoder
+ok 676 - session ids are isolated and scope mismatches never touch another decoder
+  ---
+  duration_ms: 0.6783
+  type: 'test'
+  ...
+# Subtest: pause, resume, seek, stale close, and stop have truthful process lifecycles
+ok 677 - pause, resume, seek, stale close, and stop have truthful process lifecycles
+  ---
+  duration_ms: 6.6943
+  type: 'test'
+  ...
+# Subtest: read cancellation removes its listeners without stopping the decoder
+ok 678 - read cancellation removes its listeners without stopping the decoder
+  ---
+  duration_ms: 0.6242
+  type: 'test'
+  ...
+# Subtest: EOF resolves a pending read as ended and cleanup remains explicit
+ok 679 - EOF resolves a pending read as ended and cleanup remains explicit
+  ---
+  duration_ms: 0.6786
+  type: 'test'
+  ...
+# Subtest: oversized corrupt JPEG data and decoder exits produce sanitized failures
+ok 680 - oversized corrupt JPEG data and decoder exits produce sanitized failures
+  ---
+  duration_ms: 1.3543
+  type: 'test'
+  ...
+# Subtest: coded network failures are sanitized and remain eligible for CDN failover
+ok 681 - coded network failures are sanitized and remain eligible for CDN failover
+  ---
+  duration_ms: 19.4974
+  type: 'test'
+  ...
+# Subtest: basic FFmpeg sampling runs without Python, accepts a platform object, and proves JPEG frames at requested times
+ok 682 - basic FFmpeg sampling runs without Python, accepts a platform object, and proves JPEG frames at requested times
+  ---
+  duration_ms: 29.9892
+  type: 'test'
+  ...
+# Subtest: Bilibili direct media uses basic FFmpeg with Referer and UA only
+ok 683 - Bilibili direct media uses basic FFmpeg with Referer and UA only
+  ---
+  duration_ms: 49.1969
+  type: 'test'
+  ...
+# Subtest: Bilibili HTTP failures expose only a sanitized status and source host
+ok 684 - Bilibili HTTP failures expose only a sanitized status and source host
+  ---
+  duration_ms: 13.1308
+  type: 'test'
+  ...
+# Subtest: Bilibili validation rejects lookalike hosts, credentials, and custom ports before fetching
+ok 685 - Bilibili validation rejects lookalike hosts, credentials, and custom ports before fetching
+  ---
+  duration_ms: 18.2154
+  type: 'test'
+  ...
+# Subtest: non-Bilibili web mode remains enhanced-only and does not fall back to basic
+ok 686 - non-Bilibili web mode remains enhanced-only and does not fall back to basic
+  ---
+  duration_ms: 12.9498
+  type: 'test'
+  ...
+# Subtest: direct user local paths stay rejected while a platform-returned file URL is accepted
+ok 687 - direct user local paths stay rejected while a platform-returned file URL is accepted
+  ---
+  duration_ms: 22.7672
+  type: 'test'
+  ...
+# Subtest: a platform-returned HTTPS QQ URL is validated and downloaded before basic sampling
+ok 688 - a platform-returned HTTPS QQ URL is validated and downloaded before basic sampling
+  ---
+  duration_ms: 24.8374
+  type: 'test'
+  ...
+# Subtest: an optional enhanced-analysis failure falls back to basic sampling for an attachment
+ok 689 - an optional enhanced-analysis failure falls back to basic sampling for an attachment
+  ---
+  duration_ms: 26.3034
+  type: 'test'
+  ...
+# Subtest: missing platform files and invalid containers are not hidden by enhanced fallback
+ok 690 - missing platform files and invalid containers are not hidden by enhanced fallback
+  ---
+  duration_ms: 16.0711
+  type: 'test'
+  ...
+# Subtest: aborting during enhanced analysis prevents attachment fallback
+ok 691 - aborting during enhanced analysis prevents attachment fallback
+  ---
+  duration_ms: 38.1976
+  type: 'test'
+  ...
+# Subtest: runtime resolution prefers existing custom executables over PATH and separates basic from enhanced readiness
+ok 692 - runtime resolution prefers existing custom executables over PATH and separates basic from enhanced readiness
+  ---
+  duration_ms: 23.042
+  type: 'test'
+  ...
+# Subtest: Windows PATH resolution requires .exe while Linux rejects Windows executables
+ok 693 - Windows PATH resolution requires .exe while Linux rejects Windows executables
+  ---
+  duration_ms: 13.3606
+  type: 'test'
+  ...
+# Subtest: a missing custom executable falls through to the PATH candidate
+ok 694 - a missing custom executable falls through to the PATH candidate
+  ---
+  duration_ms: 8.3089
+  type: 'test'
+  ...
+# Subtest: ordinary QQ video request actually prepares, generates, enqueues once and repeated tool call reuses file/receipt
+ok 695 - ordinary QQ video request actually prepares, generates, enqueues once and repeated tool call reuses file/receipt
+  ---
+  duration_ms: 4.5523
+  type: 'test'
+  ...
+# Subtest: download error resumes existing remote job; missing QQ enqueue retries delivery only
+ok 696 - download error resumes existing remote job; missing QQ enqueue retries delivery only
+  ---
+  duration_ms: 0.6064
+  type: 'test'
+  ...
+# Subtest: changed account/persona/config and cancelled tasks cannot send a finished old video
+ok 697 - changed account/persona/config and cancelled tasks cannot send a finished old video
+  ---
+  duration_ms: 0.6348
+  type: 'test'
+  ...
+# Subtest: uncertain submission marker persists so retry must resume and never silently submit a second job
+ok 698 - uncertain submission marker persists so retry must resume and never silently submit a second job
+  ---
+  duration_ms: 0.5393
+  type: 'test'
+  ...
+# Subtest: plugin HTTP flow discovers, tests, saves, toggles, exports and isolates account sites
+ok 699 - plugin HTTP flow discovers, tests, saves, toggles, exports and isolates account sites
+  ---
+  duration_ms: 196.4774
+  type: 'test'
+  ...
+# Subtest: public website transport rejects private, mapped, reserved IPs and credential URLs
+ok 700 - public website transport rejects private, mapped, reserved IPs and credential URLs
+  ---
+  duration_ms: 7.7275
+  type: 'test'
+  ...
+# Subtest: transport validates every DNS result and pins actual socket lookup
+ok 701 - transport validates every DNS result and pins actual socket lookup
+  ---
+  duration_ms: 2.1463
+  type: 'test'
+  ...
+# Subtest: cross-origin redirect is rejected before sending second request
+ok 702 - cross-origin redirect is rejected before sending second request
+  ---
+  duration_ms: 0.5101
+  type: 'test'
+  ...
+# Subtest: HTML search detection preserves real names and fixed fields without login tools
+ok 703 - HTML search detection preserves real names and fixed fields without login tools
+  ---
+  duration_ms: 7.3157
+  type: 'test'
+  ...
+# Subtest: OpenAPI maps path/query types and omits authentication, writes and unsupported shapes
+ok 704 - OpenAPI maps path/query types and omits authentication, writes and unsupported shapes
+  ---
+  duration_ms: 1.6387
+  type: 'test'
+  ...
+# Subtest: direct OpenAPI document produces callable tools; missing search remains explicit
+ok 705 - direct OpenAPI document produces callable tools; missing search remains explicit
+  ---
+  duration_ms: 1.9049
+  type: 'test'
+  ...
+# Subtest: preview does not enable tools; save, discovery, schema and search execute with exact fields
+ok 706 - preview does not enable tools; save, discovery, schema and search execute with exact fields
+  ---
+  duration_ms: 4.8852
+  type: 'test'
+  ...
+# Subtest: call validation blocks unknown params, cross-site pages, state-changing GET and disabled tools
+ok 707 - call validation blocks unknown params, cross-site pages, state-changing GET and disabled tools
+  ---
+  duration_ms: 2.1377
+  type: 'test'
+  ...
+# Subtest: OpenAPI calls interpolate path, validate enum/types and reject missing input
+ok 708 - OpenAPI calls interpolate path, validate enum/types and reject missing input
+  ---
+  duration_ms: 2.2139
+  type: 'test'
+  ...
+# Subtest: disabling during an in-flight call discards its result
+ok 709 - disabling during an in-flight call discards its result
+  ---
+  duration_ms: 1.5331
+  type: 'test'
+  ...
+# Subtest: dynamic search does not claim completion from an empty shell and can reuse an authorized renderer
+ok 710 - dynamic search does not claim completion from an empty shell and can reuse an authorized renderer
+  ---
+  duration_ms: 2.9556
+  type: 'test'
+  ...
+# Subtest: MCP lifecycle, list, successful call, error results, and unknown methods are standard JSON-RPC
+ok 711 - MCP lifecycle, list, successful call, error results, and unknown methods are standard JSON-RPC
+  ---
+  duration_ms: 1.6414
+  type: 'test'
+  ...
+# Subtest: actual stdio process emits only MCP messages and discovers persisted sites
+ok 712 - actual stdio process emits only MCP messages and discovers persisted sites
+  ---
+  duration_ms: 129.1192
+  type: 'test'
+  ...
+# Subtest: API tool registration and the local tool router share the exact website executor
+ok 713 - API tool registration and the local tool router share the exact website executor
+  ---
+  duration_ms: 2.4911
+  type: 'test'
+  ...
+# Subtest: a real website search receipt satisfies local search/read checks without redundant generic search
+ok 714 - a real website search receipt satisfies local search/read checks without redundant generic search
+  ---
+  duration_ms: 4.7569
+  type: 'test'
+  ...
+# Subtest: upload, inspect and import persists normalized graph plus automatic bindings without generating
+ok 715 - upload, inspect and import persists normalized graph plus automatic bindings without generating
+  ---
+  duration_ms: 89.6425
+  type: 'test'
+  ...
+# Subtest: imported chat workflows are selectable and run without requiring one of the three presets
+ok 716 - imported chat workflows are selectable and run without requiring one of the three presets
+  ---
+  duration_ms: 84.0303
+  type: 'test'
+  ...
+# Subtest: model listing reads arbitrary local providers and does not restrict model ids
+ok 717 - model listing reads arbitrary local providers and does not restrict model ids
+  ---
+  duration_ms: 23.2565
+  type: 'test'
+  ...
+# Subtest: bad import selections are rejected without pretending that the workflow is usable
+ok 718 - bad import selections are rejected without pretending that the workflow is usable
+  ---
+  duration_ms: 11.1378
+  type: 'test'
+  ...
+# Subtest: choosing one output imports only its ancestors, avoiding unintended extra generations
+ok 719 - choosing one output imports only its ancestors, avoiding unintended extra generations
+  ---
+  duration_ms: 35.9309
+  type: 'test'
+  ...
+# Subtest: an arbitrary chat workflow can use a manually confirmed text receipt and become the active chat atomically
+ok 720 - an arbitrary chat workflow can use a manually confirmed text receipt and become the active chat atomically
+  ---
+  duration_ms: 28.9698
+  type: 'test'
+  ...
+# Subtest: chat import in a mixed workflow chooses text ancestors instead of the default image branch
+ok 721 - chat import in a mixed workflow chooses text ancestors instead of the default image branch
+  ---
+  duration_ms: 13.3419
+  type: 'test'
+  ...
+# Subtest: manual chat output still rejects missing nodes and unsafe field names
+ok 722 - manual chat output still rejects missing nodes and unsafe field names
+  ---
+  duration_ms: 30.9227
+  type: 'test'
+  ...
+# Subtest: API graph identifies positive/negative via connections, not node order or text contents
+ok 723 - API graph identifies positive/negative via connections, not node order or text contents
+  ---
+  duration_ms: 5.0234
+  type: 'test'
+  ...
+# Subtest: linked string input resolves to a primitive text source
+ok 724 - linked string input resolves to a primitive text source
+  ---
+  duration_ms: 0.8681
+  type: 'test'
+  ...
+# Subtest: multiple active samplers do not silently pick a seed
+ok 725 - multiple active samplers do not silently pick a seed
+  ---
+  duration_ms: 15.2969
+  type: 'test'
+  ...
+# Subtest: shared positive and negative text source requires an explicit choice
+ok 726 - shared positive and negative text source requires an explicit choice
+  ---
+  duration_ms: 0.3876
+  type: 'test'
+  ...
+# Subtest: zeroed negative conditioning does not mislabel the positive prompt as negative
+ok 727 - zeroed negative conditioning does not mislabel the positive prompt as negative
+  ---
+  duration_ms: 0.411
+  type: 'test'
+  ...
+# Subtest: video output and source image are identified
+ok 728 - video output and source image are identified
+  ---
+  duration_ms: 1.1766
+  type: 'test'
+  ...
+# Subtest: chat graph detects user input, system, history and output without requiring a model preset
+ok 729 - chat graph detects user input, system, history and output without requiring a model preset
+  ---
+  duration_ms: 0.6817
+  type: 'test'
+  ...
+# Subtest: malformed JSON and dangling links cannot become ready imports
+ok 730 - malformed JSON and dangling links cannot become ready imports
+  ---
+  duration_ms: 0.7596
+  type: 'test'
+  ...
+# Subtest: Qwen native image JSON input is discovered separately from a LoadImage filename
+ok 731 - Qwen native image JSON input is discovered separately from a LoadImage filename
+  ---
+  duration_ms: 0.5868
+  type: 'test'
+  ...
+# Subtest: BOM and prompt wrappers are supported
+ok 732 - BOM and prompt wrappers are supported
+  ---
+  duration_ms: 0.739
+  type: 'test'
+  ...
+# Subtest: ordinary UI workflow converts widgets and skips seed-control widgets
+ok 733 - ordinary UI workflow converts widgets and skips seed-control widgets
+  ---
+  duration_ms: 2.0278
+  type: 'test'
+  ...
+# Subtest: reroute is resolved transparently
+ok 734 - reroute is resolved transparently
+  ---
+  duration_ms: 0.4685
+  type: 'test'
+  ...
+# Subtest: missing definitions and mismatched dynamic widgets fail with actionable diagnostics
+ok 735 - missing definitions and mismatched dynamic widgets fail with actionable diagnostics
+  ---
+  duration_ms: 0.3876
+  type: 'test'
+  ...
+# Subtest: unused unknown UI nodes are ignored rather than blocking a valid output branch
+ok 736 - unused unknown UI nodes are ignored rather than blocking a valid output branch
+  ---
+  duration_ms: 0.235
+  type: 'test'
+  ...
+1..736
+# tests 757
+# suites 0
+# pass 745
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7372.6006
