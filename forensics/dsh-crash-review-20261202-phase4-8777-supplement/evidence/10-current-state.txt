@@ -1,0 +1,12 @@
+# 10 — 当前只读状态
+
+At: 2026-12-02T20:59:39.7826307+08:00
+DSH process count: 0
+launcher.ps1 process count: 0
+local-model-server.mjs process count: 0
+Port 8777 listeners: 0
+Port 8787 listeners: 0
+Port 3000 listeners: 1
+
+说明：本轮只读检查，没有执行一键启动、没有启动/停止/杀死 DSH、launcher、bridge 或 8777，
+没有修改 settings.json、index.js、local-model-server.mjs 或任何生产文件。
