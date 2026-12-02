@@ -1,0 +1,121 @@
+{
+  "schema": "r2.6-vm-feasibility-baseline/v1",
+  "collected_at": "2026-12-02T13:29:03+09:00",
+  "collection_mode": "read-only; no feature enablement, no VM software install, no firewall change, no reboot, no DSH start",
+  "host_identity": "redacted",
+  "os": {
+    "caption": "Microsoft Windows 11 专业版",
+    "version": "10.0.26100",
+    "build": "26100",
+    "architecture": "64-bit",
+    "edition_id": "Professional",
+    "install_date": "2026-08-03T13:44:40",
+    "last_boot": "2026-11-28T16:08:24",
+    "activation_license_status": 1,
+    "activation_channel": "RETAIL"
+  },
+  "firmware": {
+    "type": "Uefi",
+    "manufacturer": "American Megatrends Inc.",
+    "board_vendor": "ASUS",
+    "boot_path": "\\Windows\\system32\\winload.efi",
+    "secure_boot_enabled": false,
+    "tpm_present": true,
+    "tpm_spec_version": "2.0",
+    "vbs_status": 0
+  },
+  "cpu": {
+    "name": "AMD Ryzen 5 5600 6-Core Processor",
+    "physical_cores": 6,
+    "logical_processors": 12,
+    "max_clock_mhz": 3501,
+    "address_width": 64,
+    "vm_monitor_mode_extensions": true,
+    "slat": true,
+    "virtualization_firmware_enabled": false
+  },
+  "hypervisor": {
+    "hypervisor_present": false,
+    "systeminfo_vm_monitor_mode_extensions": "Yes",
+    "systeminfo_virtualization_enabled_in_firmware": "No",
+    "systeminfo_slat": "Yes",
+    "systeminfo_dep": "Yes",
+    "bcd_hypervisorlaunchtype": "not_set",
+    "hyperv_guest_services_present": 8,
+    "hyperv_guest_services_state": "Stopped/Manual",
+    "vmms_or_vmcompute_running": false
+  },
+  "memory": {
+    "total_visible_kb": 16685440,
+    "free_physical_kb": 5454052,
+    "total_physical_bytes": 17085890560,
+    "total_gib_approx": 15.91,
+    "free_gib_approx": 5.13
+  },
+  "storage": [
+    {"drive": "C:", "filesystem": "NTFS", "size_gib": 200.0, "free_gib": 108.8},
+    {"drive": "D:", "filesystem": "NTFS", "size_gib": 731.2, "free_gib": 271.7}
+  ],
+  "physical_disk": {
+    "model": "KIOXIA-EXCERIA G2 SSD",
+    "partition_style": "GPT",
+    "bus_type": "NVMe",
+    "size_gib": 931.5
+  },
+  "optional_features": {
+    "Containers-DisposableClientVM": "Disabled",
+    "Microsoft-Hyper-V-All": "Disabled",
+    "Microsoft-Hyper-V-Hypervisor": "Disabled",
+    "Microsoft-Hyper-V-Services": "Disabled",
+    "VirtualMachinePlatform": "Disabled",
+    "Microsoft-Windows-Subsystem-Linux": "Disabled",
+    "Containers": "Disabled",
+    "matching_windows_packages_installed": 0
+  },
+  "virtualization_software": {
+    "installed_matching_display_names": 0,
+    "running_vm_or_container_processes": 0
+  },
+  "network": {
+    "physical_adapters": 1,
+    "adapter_description": "Realtek PCIe GbE Family Controller",
+    "link_speed": "1 Gbps",
+    "ipv4_assigned": true,
+    "default_gateway_present": true,
+    "dns_servers_present": true,
+    "hyperv_vswitch_management_cmdlets_available": false,
+    "firewall_profiles": {
+      "Domain": {"enabled": false, "default_inbound": "NotConfigured", "default_outbound": "NotConfigured"},
+      "Private": {"enabled": false, "default_inbound": "NotConfigured", "default_outbound": "NotConfigured"},
+      "Public": {"enabled": false, "default_inbound": "NotConfigured", "default_outbound": "NotConfigured"}
+    }
+  },
+  "pending_restart_signals": {
+    "cbs_reboot_pending_key_present": false,
+    "windows_update_reboot_required_key_present": false,
+    "pending_file_rename_operations_present": true,
+    "pending_file_rename_entries_observed": 24,
+    "interpretation": "No CBS/WU mandatory reboot marker; PFRO entries exist. Enabling Hyper-V/Sandbox will still require the feature's own restart."
+  },
+  "dsh_environment": {
+    "dsh_home_env_user_scope_set": true,
+    "dsh_home_env_process_scope_set": true,
+    "dsh_home_env_value_redacted": true,
+    "dsh_agents_home_env_user_scope_set": true,
+    "dsh_agents_home_env_process_scope_set": true,
+    "dsh_agents_home_env_value_redacted": true,
+    "dsh_or_electron_processes_running": 0,
+    "qq_napcat_onebot_im_bridge_processes_running": 0
+  },
+  "scope_guards": {
+    "windows_features_enabled_this_round": false,
+    "vm_software_installed_or_removed_this_round": false,
+    "firewall_rules_modified_this_round": false,
+    "host_rebooted_this_round": false,
+    "dsh_started_this_round": false,
+    "production_credentials_read_or_copied": false,
+    "production_memory_content_read_or_copied": false,
+    "production_services_contacted": false,
+    "dsh_real_tool_calls_made": false
+  }
+}

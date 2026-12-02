@@ -1,0 +1,111 @@
+{
+  "schema": "r2.6-dsh-inventory/v1",
+  "collected_at": "2026-12-02T13:29:03+09:00",
+  "version": {
+    "product": "DeepSeek Harness",
+    "desktop_version": "0.2.2-rc.5",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "24.21.0",
+    "python": "3.12.14",
+    "pnpm": "11.28.5"
+  },
+  "install": {
+    "directory": "%LOCALAPPDATA%\\Programs\\DeepSeek Harness",
+    "files": 7884,
+    "bytes": 1129755729,
+    "gib_approx": 1.05,
+    "asar": {
+      "relative_path": "resources\\app.asar",
+      "bytes": 209083008,
+      "sha256": "5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69"
+    },
+    "bundled_runtime": {
+      "path": "resources\\runtime",
+      "versions_json": {"schemaVersion": 1, "node": "24.21.0", "pnpm": "11.28.5"},
+      "contains_bin_cli_primary_runtime": true
+    },
+    "unpacked_native_payload": {
+      "files": 1666,
+      "mib_approx": 253.8
+    }
+  },
+  "production_home": {
+    "configured_by_user_and_process_environment": true,
+    "environment_names": ["DSH_HOME", "DSH_AGENTS_HOME"],
+    "actual_paths_redacted": true,
+    "files": 37942,
+    "bytes": 1281969477,
+    "gib_approx": 1.19,
+    "top_level_directories": [
+      ".dsh-meow", "agents", "attachments", "dsh-market", "dsh-pet", "dsh-runtimes",
+      "electron", "im-bridge", "im-bridge-chats", "profiles", "sessions", "storages",
+      "whale-audio", "whale-bubble-imgs", "whale-roles"
+    ],
+    "top_level_sensitive_files_present": [".credentials.yaml", ".env"],
+    "sensitive_content_read_or_copied": false
+  },
+  "home_resolution": {
+    "source_package": "@deepseek-ai/dsh-home-paths/src/index.ts",
+    "package_sha256": "143A1583D9F5203F000DA672DE1DD27FE9994DB9332D8C25F101C149C91CB643",
+    "environment_override": "DSH_HOME",
+    "agents_environment_override": "DSH_AGENTS_HOME",
+    "precedence": "explicit configured path > environment variable > ~/.dsh",
+    "empty_environment_value_treated_as_unset": true
+  },
+  "cli": {
+    "package": "@deepseek-ai/dsh",
+    "bin": "lib/bin.js",
+    "supported_entry_modes": ["<profile>", "--profile <name>", "--profile <name> --from-default-profile <template>", "web", "headless", "sdk", "sdk-minimal", "acp"],
+    "profile_directory": "$DSH_HOME/profiles/<name>",
+    "inspection_without_start": ["--dump-default-config", "--dump-config", "--dump-config-schema"],
+    "desktop_profile_name_reserved": true
+  },
+  "production_desktop_profile": {
+    "package_dependencies": [
+      "digital-life-core:file:D:/iT/digital-life-core",
+      "dsh-im-bridge:link:D:/iT/dsh-im-bridge",
+      "dsh-pet:0.4.8",
+      "dsh-volcengine-plugin:^0.8.5",
+      "dsh-whale-widget:0.4.2",
+      "dshmarket:1.73.19"
+    ],
+    "bundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "dshmarket",
+      "dsh-whale-widget",
+      "dsh-pet",
+      "dsh-volcengine-plugin",
+      "dsh-im-bridge",
+      "digital-life-core"
+    ],
+    "patch_ids": [
+      "agent-default-model", "ui-settings-account", "ui-chat", "ui-settings",
+      "llm-pi-ai", "ui-theme", "meow-memory", "qq-mode", "genui",
+      "agent-preset-registry", "web-search-deepseek", "digital-life-core",
+      "system-prompt", "llm-volcengine", "sandbox-policy"
+    ],
+    "must_exclude_in_isolated_profile": [
+      "dsh-im-bridge", "digital-life-core", "meow-memory", "qq-mode",
+      "dsh-volcengine-plugin", "sandbox-policy additionalWritableRoots D:/iT"
+    ],
+    "neutral_home_patch": "dsh-memory-layer disabled:true"
+  },
+  "independent_copy_feasibility": {
+    "copy_install_directory_possible": true,
+    "copy_production_home_whole": false,
+    "reason": "production home contains credentials, sessions, IM bridge chats, memory and storages",
+    "fresh_home_required": true,
+    "fresh_agents_home_required": true,
+    "launch_environment_override_required": true,
+    "desktop_shortcut_has_no_arguments": true,
+    "same_host_shared_electron_or_single_instance_risk": "unverified; must use isolated VM or separate Windows user",
+    "startup_verification_without_start_possible": "dsh --profile <test> --dump-config"
+  },
+  "runtime_verification": {
+    "app_asar_sha256": "5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69",
+    "runtime_json_sha256": "67EB75D68A29871E04E245346351E89224C86D0D0D5298984F9A9DE519C074F6",
+    "runtime_json_bytes": 598
+  }
+}
