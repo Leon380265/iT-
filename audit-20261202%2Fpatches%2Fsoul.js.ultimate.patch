@@ -1,0 +1,59 @@
+diff --git a/soul.js b/soul.js
+index a285531..08f961c 100644
+--- a/soul.js
++++ b/soul.js
+@@ -45,47 +45,48 @@ export function groundedSoul(parsed,events,{maxText=800,hasText=false}={}){
+     if(quote.length<4||!ids.length)continue;
+     if(unsafe.test(quote))continue;
+     if(!ids.every(id=>events.some(e=>e.id===id)))continue;
+     // 逐字核实：quote 必须是任一来源事件的原文子串（与成长链路同一口径）。
+     if(!ids.some(id=>String(events.find(e=>e.id===id)?.text||'').includes(quote)))continue;
+     evidence.push({quote,sourceIds:ids});
+   }
+   if(!evidence.length)throw Error('证据均无法在聊天记录中核实');
+   return {changed:true,text,evidence};
+ }
+ 
+ export function createSoulStore({storage,now=()=>Date.now(),config,allowed,personas=()=>[],collectEvents=()=>[],basePersonaSeed=()=>'',ask,log=()=>{}}){
+   const cache=new Map();let busy=false,closed=false;
+   const fileOf=meta=>'soul-'+hashOf([meta.accountId||'',meta.personaId])+'.json';
+   function get(meta){
+-    const file=fileOf(meta);if(cache.has(file))return cache.get(file);
++    const file=fileOf(meta);
+     let d;try{d=storage.read(file);}catch{}
+-    // 严格匹配：旧文档的 accountId/personaId 与当前入参不一致即视为串号，
+-    // 不回填、不修改旧文档，按空文档处理（不落盘覆盖旧文件）。
++    // 严格匹配：旧文档的 accountId/personaId 与当前入参不一致即视为串号。
++    // fail-closed：直接抛错并停用本次 soul 读取，绝不构造空骨架回填、绝不覆盖旧文件。
+     const mismatch=!!d&&d.version===1&&d.level==='soul'&&(String(d.meta?.accountId||'')!==String(meta.accountId||'')||String(d.meta?.personaId||'')!==String(meta.personaId||''));
+-    if(mismatch)d=null;
++    if(mismatch){throw new Error(`soul 身份不匹配，已停用读取: ${meta.accountId||''}/${meta.personaId||''}`);}
++    if(cache.has(file))return cache.get(file);
+     if(!d||d.version!==1||d.level!=='soul')d={version:1,level:'soul',meta:{accountId:meta.accountId||'',personaId:meta.personaId},text:'',evidence:[],updatedAt:0,lastAt:0,lastFullAt:0,status:null};
+     d.evidence=Array.isArray(d.evidence)?d.evidence.slice(-12):[];
+     cache.set(file,d);return d;
+   }
+   function save(d){d.updatedAt=now();storage.write(fileOf(d.meta),d);cache.set(fileOf(d.meta),d);}
+   function textFor(meta){
+     if(!allowed?.(meta))return '';
+-    const d=get(meta);
++    let d;try{d=get(meta);}catch{return '';}
+     return typeof d.text==='string'&&d.text.trim()?d.text.trim():'';
+   }
+-  function snapshot(meta){if(!allowed?.(meta))return null;const d=get(meta);return {meta:{...d.meta},text:d.text,evidence:cloneE(d.evidence),lastAt:d.lastAt,lastFullAt:d.lastFullAt,status:d.status?{...d.status}:null};}
++  function snapshot(meta){if(!allowed?.(meta))return null;let d;try{d=get(meta);}catch{return null;}return {meta:{...d.meta},text:d.text,evidence:cloneE(d.evidence),lastAt:d.lastAt,lastFullAt:d.lastFullAt,status:d.status?{...d.status}:null};}
+   function cloneE(list){return (list||[]).map(e=>({quote:e.quote,sourceIds:[...e.sourceIds]}));}
+   function reset(meta){const d=get(meta),next={...d,text:'',evidence:[],lastAt:0,lastFullAt:0,status:null};save(next);Object.assign(d,next);}
+   async function tick({maxJobs=1,force=false}={}){
+     if(busy||closed)return {done:0,skipped:closed?'closed':'busy'};
+     if(config().enabled!==true)return {done:0,skipped:'disabled'};
+     busy=true;let done=0,attempted=0;
+     try{
+       const cfg=config();
+       for(const meta of personas()){
+         if(attempted>=maxJobs)break;
+         if(!allowed?.(meta))continue;
+         const d=get(meta);
+         // 频率：30 天全量重校一次（首次提炼也算全量），其余走增量。
+         const dueFull=!d.lastFullAt||now()-d.lastFullAt>=cfg.fullDays*DAY_MS;
+         const mode=dueFull?'full':'incremental';
