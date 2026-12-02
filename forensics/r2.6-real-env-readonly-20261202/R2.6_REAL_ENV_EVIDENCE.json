@@ -1,0 +1,334 @@
+{
+  "schema": "r2.6-real-env-readonly-evidence/v1",
+  "generatedAt": "2026-12-02T10:36:23+09:00",
+  "phase": "R2.6 real-environment read-only evidence",
+  "boundaries": {
+    "readOnly": true,
+    "productionModified": false,
+    "patchInstalled": false,
+    "serviceStartedStoppedOrRestarted": false,
+    "realMemoryToolCalled": false,
+    "qqSent": false,
+    "realToolInvoked": false,
+    "uploadDeployProductionScriptRun": false,
+    "newFilesRoot": "D:\\iT\\r2.6-real-env-readonly-20261202"
+  },
+  "host": {
+    "os": "Windows 11 Pro 10.0.26100 64-bit",
+    "shell": "PowerShell 7.6.4",
+    "timeZone": "Asia/Seoul (UTC+9)",
+    "observedAt": "2026-12-02 10:36:23 +09:00"
+  },
+  "dshInstallation": {
+    "root": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness",
+    "executable": {
+      "path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+      "bytes": 246341104,
+      "sha256": "96062A66A78BAA8A4E8DDBF16F21057F9719043C37C8DE8C05D04FA062D3029A"
+    },
+    "appAsar": {
+      "path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar",
+      "bytes": 209083008,
+      "sha256": "5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69"
+    },
+    "productVersion": "0.2.2-rc.5",
+    "productVersionEvidence": [
+      "dsh/package.json: @deepseek-ai/dsh-desktop-runtime version 0.2.2-rc.5",
+      "dsh/node_modules/@deepseek-ai/dsh/package.json: @deepseek-ai/dsh version 0.2.2-rc.5"
+    ],
+    "electronRuntimeVersion": "44.7.0",
+    "electronVersionFile": {
+      "path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\version",
+      "content": "44.7.0",
+      "note": "This is the Electron runtime version, not the DSH product version."
+    },
+    "runtime": {
+      "versionsJsonBytes": 67,
+      "node": "24.21.0",
+      "pnpm": "11.28.5"
+    },
+    "updateChannel": {
+      "provider": "generic",
+      "url": "https://download.deepseek.com/dsh-desk/feeds/win-x64/",
+      "channel": "nightly"
+    }
+  },
+  "runtimeState": {
+    "checkedAt": "2026-12-02 10:36 KST",
+    "dshProcessPresent": false,
+    "launcherManagedPid": 37940,
+    "launcherManagedPidPresent": false,
+    "relatedProcesses": [],
+    "listeningPorts": {
+      "8777": false,
+      "8787": false,
+      "5173": false,
+      "6099": false,
+      "3000": false,
+      "3001": false
+    },
+    "launcherLogLastDshStart": "2026-11-30 14:05:53",
+    "launcherLogLastGuard": "2026-11-30 14:06:01",
+    "launcherLogExitAfterLastStartObserved": false,
+    "conclusion": "DSH is not running; runtime-loaded source version cannot be observed. Disk/package evidence only."
+  },
+  "profile": {
+    "home": "D:\\iT\\dsh-home",
+    "desktopProfile": "D:\\iT\\dsh-home\\profiles\\desktop",
+    "profilePackageJsonSha256": "1EF3E6DB2C39B34DFB407E6D6860A52FECC0FAABBB16928B6DC1A3FED4DB1777",
+    "cordisPatchSha256": "4E5FA6AC95D90ED32C26DB56FAF5B8B94B2001D6DFE394952D27FE6ABD9B1A08",
+    "bundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "dshmarket",
+      "dsh-whale-widget",
+      "dsh-pet",
+      "dsh-volcengine-plugin",
+      "dsh-im-bridge",
+      "digital-life-core"
+    ],
+    "bridgeResolution": {
+      "dependency": "dsh-im-bridge",
+      "spec": "link:D:/iT/dsh-im-bridge",
+      "profileNodeModulesPath": "D:\\iT\\dsh-home\\profiles\\desktop\\node_modules\\dsh-im-bridge",
+      "linkType": "SymbolicLink",
+      "target": "..\\..\\..\\..\\dsh-im-bridge",
+      "effectivePath": "D:\\iT\\dsh-im-bridge"
+    },
+    "digitalLifeCoreResolution": {
+      "dependency": "digital-life-core",
+      "spec": "file:D:/iT/digital-life-core",
+      "profileNodeModulesPath": "D:\\iT\\dsh-home\\profiles\\desktop\\node_modules\\digital-life-core",
+      "linkType": null,
+      "sourcePath": "D:\\iT\\digital-life-core\\index.ts",
+      "profileCopyPath": "D:\\iT\\dsh-home\\profiles\\desktop\\node_modules\\digital-life-core\\index.ts",
+      "sameSha256": true,
+      "sha256": "F81AB6346CBDD54FA2B0CBBC174F26FE94BA9EA564F52EA05D45416E916FC64D"
+    },
+    "agentPreset": {
+      "default": "standard",
+      "selectedDefault": "standard",
+      "standardDefinition": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml",
+      "standardPluginCount": 23,
+      "standardRegistersPresetScopedTools": true,
+      "standardToolExamples": [
+        "tool-pwsh",
+        "tool-fs",
+        "tool-fs-search",
+        "tool-jobs",
+        "tool-schedule",
+        "tool-skill",
+        "tool-goal",
+        "tool-subagent",
+        "tool-subagent-fork",
+        "tool-workflow",
+        "tool-ask-user",
+        "tool-todo",
+        "tool-web",
+        "present",
+        "tool-office"
+      ],
+      "r1TestPresetPresent": false,
+      "r1TestPresetRequired": "r1-test-unpublished"
+    }
+  },
+  "keySources": [
+    {
+      "path": "D:\\iT\\dsh-im-bridge\\index.js",
+      "bytes": 959281,
+      "lastWriteTime": "2026-12-02 10:23:11",
+      "sha256": "7AC4D314409925255D5EF3BC124FBEACABF9AE3F9A53D9AA6DA818DC4A211F97",
+      "role": "production bridge plugin (not loaded in current read-only phase)"
+    },
+    {
+      "path": "D:\\iT\\dsh-im-bridge\\memory-hub.js",
+      "bytes": 36031,
+      "lastWriteTime": "2026-12-02 10:23:05",
+      "sha256": "9145799C984C4B606833FF38E143B4FA9434F4942B16BB05DC31CD76478043BB",
+      "role": "production memory hub source (not loaded)"
+    },
+    {
+      "path": "D:\\iT\\dsh-im-bridge\\importance-index.js",
+      "bytes": 7797,
+      "lastWriteTime": "2026-12-02 10:22:53",
+      "sha256": null,
+      "role": "production importance index source (not loaded)"
+    },
+    {
+      "path": "D:\\iT\\digital-life-core\\index.ts",
+      "bytes": 359461,
+      "sha256": "F81AB6346CBDD54FA2B0CBBC174F26FE94BA9EA564F52EA05D45416E916FC64D",
+      "role": "production life-core plugin (not loaded)"
+    }
+  ],
+  "apiContracts": [
+    {
+      "id": "tools.restrict",
+      "source": "dsh/node_modules/@deepseek-ai/dsh-tools/src/index.ts",
+      "observed": [
+        "Requires scopeOf(this.ctx) !== undefined; a context-global restriction is rejected.",
+        "Empty filters are rejected.",
+        "Unknown allow/deny names are rejected.",
+        "run_code is reserved and cannot be named.",
+        "Returns the exact ctx.effect disposer.",
+        "Restrictions intersect; scoped registrations in the viewing scope's own layer remain visible.",
+        "view(scope): inherited global/ancestor tools are masked by restrictions; own layer tools are not."
+      ]
+    },
+    {
+      "id": "tools.guard",
+      "source": "dsh/node_modules/@deepseek-ai/dsh-tools/src/pipeline.ts",
+      "observed": [
+        "prepare(): tools/pre-execute waterfall -> optional approval -> tools.checkGuards(exec) -> dispatch.",
+        "Guard denial returns a final result before dispatchToolBody.",
+        "Guard is synchronous; approval path is asynchronous."
+      ]
+    },
+    {
+      "id": "AgentSetup",
+      "source": "dsh/node_modules/@deepseek-ai/dsh-agent/src/index.ts",
+      "observed": [
+        "AgentSetup = (agentCtx, agent) => AgentSetupCommit | Promise<AgentSetupCommit | void> | void.",
+        "Everything registered through agentCtx (scoped tools, prompt sections/variables, restrict(), listeners, awaited child plugins) exists before agent/created and first prompt assembly.",
+        "Setup throw/rejection or commit throw rolls back the scope without announcing Agent creation."
+      ]
+    },
+    {
+      "id": "SystemPrompt.section/assemble",
+      "source": "dsh/node_modules/@deepseek-ai/dsh-system-prompt/src/index.ts",
+      "observed": [
+        "SECTION_ORDERS.HARNESS_IDENTITY=-1000; DEPLOYMENT_PERSONA_PREFIX=0; ... DEPLOYMENT_PERSONA_SUFFIX=10200.",
+        "R2.6 M2 uses order 10250 and name r1:test-authorization; this is after the highest built-in section 10200.",
+        "assemble scope is the agent; section registration on agentCtx is checked in the agent/chained view."
+      ]
+    },
+    {
+      "id": "agentPresets.mount",
+      "source": "dsh/node_modules/@deepseek-ai/dsh-agent-preset-registry/src/index.ts",
+      "observed": [
+        "composeAgent(presetId): setup installs model selection then awaits presets.mount(agentCtx, resolvedId).",
+        "mount binds an unpublished Agent context to a retained preset revision.",
+        "A preset is a declarative child plugin list; it can create an empty test preset."
+      ]
+    },
+    {
+      "id": "request/header.tools",
+      "source": "dsh/node_modules/@deepseek-ai/dsh-agent-loop/src/agent.ts",
+      "observed": [
+        "buildRequest() constructs canonicalHeader with { tools } when tools.length > 0.",
+        "request/header is appended with the actual tool list used for the request.",
+        "M3 can read header.tools from session/event; this is the real model-facing tool table."
+      ]
+    },
+    {
+      "id": "tools/change",
+      "source": "dsh/node_modules/@deepseek-ai/dsh-scope/src/store.ts + dsh-tools/src/index.ts",
+      "observed": [
+        "ScopedLayers.effect() calls onChange after layer registration/release.",
+        "ToolsService constructs ScopedLayers with () => this.ctx.emit('tools/change').",
+        "Cordis EventService._resolve() filters only when a thisArg carries Context.filter; a plain ctx.emit('tools/change') has no filter, so registered listeners are not filtered out by event scope."
+      ]
+    }
+  ],
+  "r26Candidate": {
+    "root": "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6",
+    "files": 137,
+    "sourceSha256": "FA0CE46AAA3FEA69E87BA279B8F29AB11B6B8945D97EB022CA153831D7969A00",
+    "testsSha256": "635E2893C8C34911D157FD14983E8E7EF21A4403782C30BD281D6739D0F0E694",
+    "realDshIntegrationEntryPresent": false,
+    "fakeHarnessPresent": true,
+    "fakeHarnessPath": "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\r1-test-harness-lifecycle.ts",
+    "auditRoot": "D:\\iT\\r1-m1-m2-m3-review-20261201\\evidence\\runtime-audit",
+    "auditRootIsR1Legacy": true,
+    "testPresetRequired": "r1-test-unpublished",
+    "testPresetExistsInDesktopProfile": false,
+    "executorModeAssumption": "native model-facing tools (not PTC)",
+    "ptcCompatible": false
+  },
+  "compatibilityMatrix": [
+    {
+      "id": "restrict-available",
+      "verdict": "PASS_STATIC",
+      "reason": "tools.restrict exists and matches scoped-context semantics; bridge_context must be known before install."
+    },
+    {
+      "id": "restrict-before-tool-table",
+      "verdict": "PARTIAL",
+      "reason": "AgentSetup contract supports it, but no real assembly adapter is present in R2.6; agent/created fallback is later than the intended contract."
+    },
+    {
+      "id": "guard-before-execution",
+      "verdict": "PASS_STATIC",
+      "reason": "checkGuards runs after pre-execute/approval and before dispatchToolBody; guard denial is final."
+    },
+    {
+      "id": "self-registered-or-ptc-bypass",
+      "verdict": "PARTIAL_FAIL_RISK",
+      "reason": "Own agent-scoped tools remain visible under restrict; PTC exposes run_code and cannot be restricted by name. Native executor must be pinned."
+    },
+    {
+      "id": "tools-change",
+      "verdict": "PASS_STATIC_UNVERIFIED_RUNTIME",
+      "reason": "ScopedLayers emits tools/change on layer changes; plain emit is unfiltered. Agent-scope delivery and timing need real test."
+    },
+    {
+      "id": "lifecycle-cleanup",
+      "verdict": "PASS_STATIC",
+      "reason": "restrict/on return exact disposers; setup rollback owns scoped world. Real dispose must still be tested."
+    },
+    {
+      "id": "async-sync-exceptions",
+      "verdict": "PARTIAL",
+      "reason": "Offline tests cover formatting/fail-closed; real approval ordering and async event exceptions remain unverified."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "title": "No real DSH integration adapter",
+      "severity": "blocker-for-real-test",
+      "evidence": "R2.6 only provides standalone functions plus a fake harness; no test-only plugin/preset or programmatic setup driver is included.",
+      "resolution": "Add test-only programmatic driver under D:\\iT sandbox: boot() + ctx.agents.create({ setup }). Do not modify production profile."
+    },
+    {
+      "id": "G2",
+      "title": "Audit root points to legacy R1 evidence",
+      "severity": "high",
+      "evidence": "R1_TEST_AUDIT_ROOT is hardcoded to D:\\iT\\r1-m1-m2-m3-review-20261201\\evidence\\runtime-audit; assertR1TestAuditPath accepts only that root.",
+      "resolution": "In the test copy only, change root to a new R2.6 sandbox audit root and rerun path tests."
+    },
+    {
+      "id": "G3",
+      "title": "Test preset does not exist",
+      "severity": "high",
+      "evidence": "R2.6 requires meta.agentPreset=r1-test-unpublished; desktop profile only has standard.",
+      "resolution": "Declare an empty r1-test-unpublished preset in the isolated test profile; never edit desktop profile."
+    },
+    {
+      "id": "G4",
+      "title": "PTC mode incompatible with exact bridge_context table check",
+      "severity": "high",
+      "evidence": "restrict cannot name run_code; PTC exposes run_code instead of per-tool schemas; R2.6 expects exactly bridge_context.",
+      "resolution": "Pin native executor and add an explicit startup assertion; do not mix PTC into this test."
+    },
+    {
+      "id": "G5",
+      "title": "Own agent-scoped tool exemption",
+      "severity": "medium",
+      "evidence": "ToolsService.view() leaves own layer registrations visible; restrict only masks inherited tools.",
+      "resolution": "Add fail-closed test where a tool is registered in agentCtx after restrict; expect final table check/audit failure and no unauthorized execution."
+    },
+    {
+      "id": "G6",
+      "title": "Runtime state inconsistent and DSH offline",
+      "severity": "medium",
+      "evidence": "Launcher log shows DSH pid 37940 started then guard; pid absent; no exit record; all related ports closed.",
+      "resolution": "Treat as unverified runtime. Phase 2 must start a separate test process, not the production launcher."
+    }
+  ],
+  "finalAnswers": {
+    "q1CanR26Connect": "Static API compatible; not directly connectable to production desktop profile. Requires test-only setup adapter, isolated test preset, new audit root, and native executor. Real runtime not verified.",
+    "q2CanIsolateTest": "Yes, feasible with separate DSH_HOME/profile/Agent, synthetic bridge_context, local mock LLM, no production bridge/life-core/NapCat/credentials. Phase 2 start of a test process needs approval.",
+    "q3ReviewAndApproval": "Longniang must review the test-only assembly, isolated home/profile, audit root change, native executor pin, synthetic tool boundary, cleanup and upload plan. Extra approval is required to start a separate test DSH/Node process and local mock LLM; using the real bridge instead of a synthetic tool needs separate approval and network/QQ denial proof."
+  }
+}
