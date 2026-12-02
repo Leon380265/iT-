@@ -1,0 +1,112 @@
+{
+  "suite": "T3-concurrency-clear-v2",
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "failed": [],
+  "results": [
+    {
+      "id": "T3.S1a",
+      "name": "takeHandoffMemo 取出内容",
+      "expect": "含备忘录A",
+      "actual": "【上一局备忘录】备忘录A：他说周末要去海边",
+      "pass": true
+    },
+    {
+      "id": "T3.S1b",
+      "name": "取出后磁盘副本同步销毁",
+      "expect": {
+        "get": null,
+        "disk": 0
+      },
+      "actual": {
+        "get": null,
+        "disk": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "T3.S1c",
+      "name": "同键二次取用",
+      "expect": "空串（绝不二次注入）",
+      "actual": "",
+      "pass": true
+    },
+    {
+      "id": "T3.S2",
+      "name": "生成中触发 /new → epoch 不符丢弃",
+      "expect": {
+        "mismatch": true,
+        "get": null
+      },
+      "actual": {
+        "mismatch": true,
+        "get": null
+      },
+      "pass": true
+    },
+    {
+      "id": "T3.S3",
+      "name": "生成中清空记忆 → 不复活",
+      "expect": {
+        "disk": 0,
+        "get": null
+      },
+      "actual": {
+        "disk": 0,
+        "get": null
+      },
+      "pass": true
+    },
+    {
+      "id": "T3.S4a",
+      "name": "重启后磁盘仍可读（持久化设计事实）",
+      "expect": "get 非空",
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "T3.S4b",
+      "name": "重启后旧代际回写被丢弃",
+      "expect": {
+        "mismatch": true
+      },
+      "actual": {
+        "mismatch": true
+      },
+      "pass": true
+    },
+    {
+      "id": "T3.S4c",
+      "name": "重启前已清空的会话，重启后取不到",
+      "expect": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "id": "T3.S5",
+      "name": "换人设 → 接住块完全短路",
+      "expect": {
+        "carryRan": false,
+        "pendingDelta": 0
+      },
+      "actual": {
+        "carryRan": false,
+        "pendingDelta": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "T3.S6",
+      "name": "超过 6 小时 freshOnly → null",
+      "expect": null,
+      "actual": null,
+      "pass": true
+    }
+  ],
+  "evidence": {
+    "takeHandoffMemoLines": 8,
+    "clearByKeyLines": 5
+  },
+  "note": "全部断言驱动真实生产函数体；进程内真并发需上线联调"
+}
