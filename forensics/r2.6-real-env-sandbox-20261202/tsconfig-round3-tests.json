@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "lib": ["ES2022"]
+  },
+  "files": [
+    "runtime/node_modules/@types/node/index.d.ts",
+    "testsrc/r1-test-constants.ts",
+    "testsrc/m1-test-tool-allowlist.ts",
+    "testsrc/m2-test-authorization-prompt.ts",
+    "testsrc/m3-test-session-audit.ts",
+    "testsrc/m1-test-tool-allowlist.test.ts",
+    "testsrc/m1-test-identity-is-seeded.test.ts",
+    "testsrc/m2-test-authorization-prompt.test.ts",
+    "testsrc/m3-test-session-audit.test.ts",
+    "testsrc/r1-test-harness-lifecycle.ts",
+    "testsrc/r1-test-harness-lifecycle.test.ts"
+  ]
+}

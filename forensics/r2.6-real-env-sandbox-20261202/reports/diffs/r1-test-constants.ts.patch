@@ -1,0 +1,18 @@
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\r1-test-constants.ts" "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\r1-test-constants.ts"
+index aedaf2f..b62f6ba 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\r1-test-constants.ts"
++++ "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\r1-test-constants.ts"
+@@ -58,7 +58,7 @@ export const R1_TEST_AGENT_ID_PREFIX = 'r1-test-'
+  * path outside this root (including `..`, absolute escapes, symlink escapes, or
+  * any production file) is rejected before the file is opened.
+  */
+-export const R1_TEST_AUDIT_ROOT = 'D:\\iT\\r1-m1-m2-m3-review-20261201\\evidence\\runtime-audit'
++export const R1_TEST_AUDIT_ROOT = 'D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\evidence\\runtime-audit'
+ 
+ export type R1TestResourceStatus =
+   | 'not_attempted'
+@@ -154,3 +154,4 @@ export function assertR1TestEnvironment(): void {
+   }
+ }
+ 
++

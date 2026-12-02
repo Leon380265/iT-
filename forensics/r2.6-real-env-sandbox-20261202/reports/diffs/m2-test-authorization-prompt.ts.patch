@@ -1,0 +1,111 @@
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m2-test-authorization-prompt.ts" "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m2-test-authorization-prompt.ts"
+index e2868d7..868d804 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m2-test-authorization-prompt.ts"
++++ "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m2-test-authorization-prompt.ts"
+@@ -51,6 +51,13 @@ function sha256(value: string): string {
+   return createHash('sha256').update(value, 'utf8').digest('hex')
+ }
+ 
++function safeMessage(value: unknown): string {
++  if (value instanceof Error) {
++    try { return value.message } catch { return '<unreadable error>' }
++  }
++  try { return String(value) } catch { return '<unreadable error>' }
++}
++
+ export interface R1TestPromptVerification {
+   sectionIndex: number
+   sectionCount: number
+@@ -174,13 +181,22 @@ export async function installR1TestAuthorizationPrompt(
+   }
+ 
+   let disposeSection: (() => void) | undefined
+-  let disposed = false
++  let disposeState: 'not_attempted' | 'disposed' | 'dispose_failed' = 'not_attempted'
+   let installationRenderedSha256 = ''
+   let installationRenderedLength = 0
+   const dispose = (): void => {
+-    if (disposed) return
+-    disposed = true
+-    disposeSection?.()
++    if (disposeState === 'disposed') return
++    if (disposeState === 'dispose_failed') {
++      throw new Error('R1 M2 refused to repeat dispose: the previous section removal was not confirmed')
++    }
++    try {
++      disposeSection?.()
++      disposeSection = undefined
++      disposeState = 'disposed'
++    } catch (error) {
++      disposeState = 'dispose_failed'
++      throw error
++    }
+   }
+ 
+   const verify = async (): Promise<R1TestPromptVerification> => {
+@@ -295,8 +311,63 @@ export async function installR1TestAuthorizationPrompt(
+       },
+     }
+   } catch (error) {
+-    try { dispose() } catch { /* best effort; the original error is the test failure */ }
+-    audit.record({ type: 'prompt/install_failed', error: String(error) })
++    const failures: string[] = []
++    let cleanupConfirmed = false
++    let cleanupError: unknown
++    try {
++      dispose()
++      cleanupConfirmed = (disposeState as string) === 'disposed'
++    } catch (disposeFailure) {
++      cleanupError = disposeFailure
++      failures.push('cleanup: ' + safeMessage(disposeFailure))
++    }
++
++    const safeRecord = (event: Record<string, unknown>, phase: string): void => {
++      try {
++        audit.record(event)
++      } catch (auditFailure) {
++        failures.push(phase + ': ' + safeMessage(auditFailure))
++      }
++    }
++
++    safeRecord({
++      type: 'prompt/install_failed',
++      error: safeMessage(error),
++      cleanupState: cleanupConfirmed ? 'disposed' : 'dispose_failed',
++      cleanupConfirmed,
++    }, 'prompt-install-failed-record')
++
++    if (!cleanupConfirmed) {
++      safeRecord({
++        type: 'prompt/cleanup_unknown',
++        error: safeMessage(cleanupError),
++        reason: 'prompt section removal was not confirmed; resource state is uncertain',
++      }, 'prompt-cleanup-unknown-record')
++    }
++
++    if (failures.length > 0) {
++      safeRecord({
++        type: 'prompt/audit_failed',
++        failures: [...failures],
++        originalErrorPreserved: true,
++        cleanupState: cleanupConfirmed ? 'disposed' : 'dispose_failed',
++      }, 'prompt-audit-failed-record')
++    }
++
++    // Preserve the original installation error object. Audit and cleanup failures are
++    // attached as metadata, never thrown in place of the original error.
++    try {
++      Object.defineProperty(error, 'r1PromptInstallFailure', {
++        value: {
++          cleanupState: cleanupConfirmed ? 'disposed' : 'dispose_failed',
++          cleanupError: cleanupError === undefined ? undefined : safeMessage(cleanupError),
++          auditFailures: [...failures],
++        },
++        enumerable: false,
++        configurable: false,
++        writable: false,
++      })
++    } catch { /* non-extensible error object: audit/cleanup metadata remains in the audit log */ }
+     throw error
+   }
+ }

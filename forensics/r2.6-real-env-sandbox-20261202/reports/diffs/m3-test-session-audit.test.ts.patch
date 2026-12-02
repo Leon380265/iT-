@@ -1,0 +1,156 @@
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m3-test-session-audit.test.ts" "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m3-test-session-audit.test.ts"
+index 4379b0e..fba4b80 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m3-test-session-audit.test.ts"
++++ "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m3-test-session-audit.test.ts"
+@@ -6,6 +6,7 @@
+  */
+ 
+ import assert from 'node:assert/strict'
++import { mkdirSync, rmSync, unlinkSync } from 'node:fs'
+ import { createHash } from 'node:crypto'
+ import { join } from 'node:path'
+ import type { Agent } from '@deepseek-ai/dsh-agent'
+@@ -30,11 +31,26 @@ function makeAgent(): Agent {
+ 
+ class FakeContext {
+   private listener: ((session: unknown, event: unknown) => void) | undefined
++  throwOnSubscribe = false
++  throwAfterSubscribe = false
++  failDispose = false
++  offCalls = 0
+   on(name: string, listener: (session: unknown, event: unknown) => void): () => void {
+     if (name !== 'session/event') throw new Error('unexpected event: ' + name)
++    if (this.throwOnSubscribe) throw new Error('simulated session listener subscription failure')
+     this.listener = listener
+-    return () => { this.listener = undefined }
++    if (this.throwAfterSubscribe) throw new Error('simulated session listener subscription failure after registration')
++    return () => {
++      if (this.failDispose) throw new Error('simulated session listener dispose failure')
++      if (this.listener === listener) this.listener = undefined
++    }
+   }
++  off(name: string, listener: (session: unknown, event: unknown) => void): void {
++    if (name !== 'session/event') throw new Error('unexpected event: ' + name)
++    this.offCalls += 1
++    if (this.listener === listener) this.listener = undefined
++  }
++  hasListener(): boolean { return this.listener !== undefined }
+   emit(event: unknown): void {
+     if (this.listener === undefined) throw new Error('audit start was not called')
+     this.listener(undefined, event)
+@@ -367,6 +383,92 @@ async function testAuditPathRejection(): Promise<void> {
+   )
+ }
+ 
++function makeRawAudit(name: string, ctx: FakeContext): R1TestAudit {
++  return new R1TestAudit(ctx as unknown as Context, makeAgent(), join(R1_TEST_AUDIT_ROOT, 'r27-' + name + '.jsonl'), {
++    expectedPromptSha256: PROMPT_SHA,
++    expectedPromptLength: R1_TEST_AUTHORIZATION_TEXT.length,
++  })
++}
++
++async function testR27StartFailureBeforeRegistration(): Promise<void> {
++  const ctx = new FakeContext()
++  ctx.throwOnSubscribe = true
++  const audit = makeRawAudit('start-before', ctx)
++  assert.throws(() => audit.start(), /simulated session listener subscription failure/)
++  assert.equal(audit.listenerState().started, false)
++  assert.match(String(audit.listenerState().startFailure), /simulated session listener subscription failure/)
++  assert.equal(audit.recordsSnapshot().some(item => item.type === 'audit/listener_start_failed'), true)
++  assert.throws(() => audit.start(), /refused to repeat start after failure/)
++  audit.dispose()
++}
++
++async function testR27StartFailureAfterRegistrationRollsBackListener(): Promise<void> {
++  const ctx = new FakeContext()
++  ctx.throwAfterSubscribe = true
++  const audit = makeRawAudit('start-after', ctx)
++  assert.throws(() => audit.start(), /failure after registration/)
++  assert.equal(audit.listenerState().started, false)
++  assert.equal(ctx.hasListener(), false)
++  assert.equal(ctx.offCalls, 1)
++  assert.equal(audit.recordsSnapshot().some(item => item.type === 'audit/listener_start_failed'), true)
++  audit.dispose()
++}
++
++async function testR27DisposeFailureIsRecordedAndStartIsRefusedAfterDispose(): Promise<void> {
++  const ctx = new FakeContext()
++  const audit = makeRawAudit('dispose-fail', ctx)
++  audit.start()
++  ctx.failDispose = true
++  assert.throws(() => audit.dispose(), /simulated session listener dispose failure/)
++  assert.match(String(audit.listenerState().disposeFailure), /simulated session listener dispose failure/)
++  assert.equal(audit.recordsSnapshot().some(item => item.type === 'audit/listener_dispose_failed'), true)
++  assert.throws(() => audit.dispose(), /refused to repeat dispose after failure/)
++  assert.throws(() => audit.start(), /already disposed/)
++}
++
++async function testR27AuditWriteFailureDoesNotBubbleFromListener(): Promise<void> {
++  const ctx = new FakeContext()
++  const audit = makeRawAudit('write-fail', ctx)
++  audit.start()
++  const path = join(R1_TEST_AUDIT_ROOT, 'r27-write-fail.jsonl')
++  unlinkSync(path)
++  mkdirSync(path)
++  try {
++    assert.doesNotThrow(() => ctx.emit(toolCall(1, 'r27-call', R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] })))
++    const failures = audit.auditFailures()
++    assert.equal(failures.length > 0, true)
++    assert.equal(failures.some(item => item.eventType === 'audit/tool-call'), true)
++    const summary = audit.summary()
++    assert.equal((summary['auditWriteFailureCount'] as number) > 0, true)
++    assert.equal(summary['testAuthorizationVerified'], false)
++    assert.equal(summary['testAuthorizationStatus'], 'unknown')
++  } finally {
++    audit.dispose()
++    rmSync(path, { recursive: true, force: true })
++  }
++}
++
++async function testR27RecordAfterDisposeIsNotSilentlyDropped(): Promise<void> {
++  const ctx = new FakeContext()
++  const audit = makeRawAudit('after-dispose', ctx)
++  audit.start()
++  audit.dispose()
++  assert.throws(() => audit.record({ type: 'audit/late-event' }), /audit is disposed/)
++}
++
++async function testR27RepeatedStartAndStopIsDeterministic(): Promise<void> {
++  const ctx = new FakeContext()
++  const audit = makeRawAudit('repeat', ctx)
++  audit.start()
++  audit.start()
++  assert.equal(ctx.hasListener(), true)
++  ctx.emit(toolCall(1, 'r27-repeat-call', R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }))
++  audit.dispose()
++  audit.dispose()
++  assert.equal(ctx.hasListener(), false)
++  assert.throws(() => audit.start(), /already disposed/)
++}
++
+ async function runCase(name: string, fn: () => Promise<void>): Promise<void> {
+   await fn()
+   process.stdout.write('CASE PASS ' + name + '\n')
+@@ -391,9 +493,15 @@ async function main(): Promise<void> {
+   await runCase('error_missing_iserror_with_data_error', testMissingIsErrorWithDataError)
+   await runCase('error_both_fields_missing', testBothErrorFieldsMissing)
+   await runCase('error_invalid_data_error_type', testInvalidDataErrorType)
++  await runCase('r27_start_failure_before_registration', testR27StartFailureBeforeRegistration)
++  await runCase('r27_start_failure_after_registration_rolls_back_listener', testR27StartFailureAfterRegistrationRollsBackListener)
++  await runCase('r27_dispose_failure_recorded_and_start_refused', testR27DisposeFailureIsRecordedAndStartIsRefusedAfterDispose)
++  await runCase('r27_audit_write_failure_does_not_bubble_from_listener', testR27AuditWriteFailureDoesNotBubbleFromListener)
++  await runCase('r27_record_after_dispose_not_silently_dropped', testR27RecordAfterDisposeIsNotSilentlyDropped)
++  await runCase('r27_repeated_start_and_stop_deterministic', testR27RepeatedStartAndStopIsDeterministic)
+   process.stdout.write(JSON.stringify({
+     ok: true,
+-    cases: 18,
++    cases: 24,
+     note: 'fake session events only; audit files under dedicated runtime-audit root',
+   }) + '\n')
+ }
+@@ -406,3 +514,5 @@ main().catch(error => {
+ 
+ 
+ 
++
++

@@ -1,0 +1,91 @@
+{
+  "captured_at": "2026-12-02T11:51:40.9395845+08:00",
+  "root": "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202",
+  "files": [
+    {
+      "path": "candidates\\m1-test-tool-allowlist.ts",
+      "bytes": 60534,
+      "sha256": "8C50965F3DB2CF0B4C41EE2E1AF5009CDF58DC41466BBE02FE4BD421EC85FD9C"
+    },
+    {
+      "path": "candidates\\m2-test-authorization-prompt.ts",
+      "bytes": 14642,
+      "sha256": "CFAD11ABA7FD2C9D2E94C067B5FCDBA091283A1D23A3B2ABDB48BFD2098E6952"
+    },
+    {
+      "path": "candidates\\m3-test-session-audit.ts",
+      "bytes": 37978,
+      "sha256": "E7A47BB9AEFF7AC8C7F43CFA51FAADE4FE52D1BEAFC04F8E27D699D92E99CEDC"
+    },
+    {
+      "path": "candidates\\r1-test-constants.ts",
+      "bytes": 5765,
+      "sha256": "58145BF0EBDD8A50CED650DE36A054EBB6E54A5B0E3066EBCD7703F63D24BFDF"
+    },
+    {
+      "path": "candidates\\r1-test-harness-lifecycle.ts",
+      "bytes": 12164,
+      "sha256": "C8C11FA5E826B47998D7848DC633D05D838A83899641583E56F527E87B46730B"
+    },
+    {
+      "path": "testsrc\\m1-test-identity-is-seeded.test.ts",
+      "bytes": 3473,
+      "sha256": "B9E6300CBE9CA392CF9100BD4567898BE4294752F679A7439411309844FDF4A6"
+    },
+    {
+      "path": "testsrc\\m1-test-tool-allowlist.test.ts",
+      "bytes": 95855,
+      "sha256": "9AF292B4AD385E111CA33D3553B1A185FC0B589ECFD15ABE1721E4C3429A3DFE"
+    },
+    {
+      "path": "testsrc\\m1-test-tool-allowlist.ts",
+      "bytes": 60534,
+      "sha256": "8C50965F3DB2CF0B4C41EE2E1AF5009CDF58DC41466BBE02FE4BD421EC85FD9C"
+    },
+    {
+      "path": "testsrc\\m2-test-authorization-prompt.test.ts",
+      "bytes": 11686,
+      "sha256": "FE89B72BE27EF2742124218CCB4DA6BF8CCA2DB9F7F5F56BF4A606241E0A13CD"
+    },
+    {
+      "path": "testsrc\\m2-test-authorization-prompt.ts",
+      "bytes": 14642,
+      "sha256": "CFAD11ABA7FD2C9D2E94C067B5FCDBA091283A1D23A3B2ABDB48BFD2098E6952"
+    },
+    {
+      "path": "testsrc\\m3-test-session-audit.test.ts",
+      "bytes": 23009,
+      "sha256": "6386AA5DDEF57B230D196EEA4107B6408F9A3ED6AD06F794480FD531844DB126"
+    },
+    {
+      "path": "testsrc\\m3-test-session-audit.ts",
+      "bytes": 37978,
+      "sha256": "E7A47BB9AEFF7AC8C7F43CFA51FAADE4FE52D1BEAFC04F8E27D699D92E99CEDC"
+    },
+    {
+      "path": "testsrc\\r1-test-constants.ts",
+      "bytes": 5765,
+      "sha256": "58145BF0EBDD8A50CED650DE36A054EBB6E54A5B0E3066EBCD7703F63D24BFDF"
+    },
+    {
+      "path": "testsrc\\r1-test-harness-lifecycle.test.ts",
+      "bytes": 24260,
+      "sha256": "7E114F1F8E12D739DBB9C59EA4E4AE2C00EFEA0AD2602C0A43F7B3EDFC6AB33D"
+    },
+    {
+      "path": "testsrc\\r1-test-harness-lifecycle.ts",
+      "bytes": 12164,
+      "sha256": "C8C11FA5E826B47998D7848DC633D05D838A83899641583E56F527E87B46730B"
+    },
+    {
+      "path": "runtime\\node\\node.exe",
+      "bytes": 93915464,
+      "sha256": "D702DAA815EABBFF763C7D3808E235CF031CF2CA70211B56847BC72F51E240E5"
+    },
+    {
+      "path": "tsconfig-round3-tests.json",
+      "bytes": 792,
+      "sha256": "61A2BCD3F9EBD8F54CEA9EADDA401BC0EF15229735EEE8F4690418782CBEAD33"
+    }
+  ]
+}

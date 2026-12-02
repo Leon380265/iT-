@@ -1,0 +1,1 @@
+D:/iT/r2.6-real-env-sandbox/round3-20261202/testsrc/m2-test-authorization-prompt.ts(319,26): error TS2367: This comparison appears to be unintentional because the types '"not_attempted"' and '"disposed"' have no overlap.

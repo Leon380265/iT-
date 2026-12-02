@@ -1,0 +1,131 @@
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m2-test-authorization-prompt.test.ts" "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m2-test-authorization-prompt.test.ts"
+index 49f6c1e..46252c4 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m2-test-authorization-prompt.test.ts"
++++ "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m2-test-authorization-prompt.test.ts"
+@@ -35,16 +35,22 @@ class FakeSystemPrompt {
+     { name: 'persona', order: 100, interpolate: false, text: 'PERSONA\n' },
+     { name: 'deployment-suffix', order: 10200, interpolate: false, text: 'DEPLOYMENT SUFFIX\n' },
+   ]
++  failSection = false
++  failDispose = false
++  failAssemble = false
+ 
+   section(section: FakeSection): () => void {
++    if (this.failSection) throw new Error('simulated prompt section registration failure')
+     this.sections.push(section)
+     return () => {
++      if (this.failDispose) throw new Error('simulated prompt section dispose failure')
+       const index = this.sections.indexOf(section)
+       if (index >= 0) this.sections.splice(index, 1)
+     }
+   }
+ 
+   async assemble(_context: Record<string, unknown>): Promise<{ sections: readonly FakeSection[] }> {
++    if (this.failAssemble) throw new Error('simulated prompt assemble failure after registration')
+     return { sections: [...this.sections].sort((left, right) => left.order - right.order) }
+   }
+ 
+@@ -146,6 +152,88 @@ async function testObservedDiffersFromInstall(): Promise<void> {
+   installed.dispose()
+ }
+ 
++async function testR27InstallFailurePreservesOriginalAndSeparatesAuditFailure(): Promise<void> {
++  const agent = makeAgent()
++  const prompt = new FakeSystemPrompt()
++  prompt.failSection = true
++  const records: Record<string, unknown>[] = []
++  const audit: R1AuditSink = {
++    record(event) {
++      records.push(event)
++      if (event.type === 'prompt/install_failed') throw new Error('simulated audit write failure')
++    },
++    setAuthorization() { /* M2 does not own authorization state */ },
++  }
++  let caught: unknown
++  try {
++    await installR1TestAuthorizationPrompt({ systemPrompt: prompt } as unknown as Context, agent, audit)
++  } catch (error) {
++    caught = error
++  }
++  assert.equal(caught instanceof Error, true)
++  assert.match((caught as Error).message, /simulated prompt section registration failure/)
++  const metadata = (caught as Error & { r1PromptInstallFailure?: { auditFailures?: string[] } }).r1PromptInstallFailure
++  assert.ok(metadata !== undefined)
++  assert.equal(metadata?.auditFailures?.some(item => item.includes('prompt-install-failed-record')), true)
++  assert.equal(records.some(record => record.type === 'prompt/audit_failed'), true)
++}
++
++async function testR27CleanupFailureMarksUncertainAndPreservesOriginal(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, prompt, audit, records } = makeHarness()
++  prompt.failDispose = true
++  prompt.failAssemble = true
++  let caught: unknown
++  try {
++    await installR1TestAuthorizationPrompt(ctx, agent, audit)
++  } catch (error) {
++    caught = error
++  }
++  assert.equal(caught instanceof Error, true)
++  assert.match((caught as Error).message, /simulated prompt assemble failure after registration/)
++  const metadata = (caught as Error & { r1PromptInstallFailure?: { cleanupState?: string; cleanupError?: string } }).r1PromptInstallFailure
++  assert.equal(metadata?.cleanupState, 'dispose_failed')
++  assert.match(String(metadata?.cleanupError), /simulated prompt section dispose failure/)
++  assert.equal(records.some(record => record.type === 'prompt/cleanup_unknown'), true)
++  const cleanupRecord = records.find(record => record.type === 'prompt/cleanup_unknown')
++  assert.equal(cleanupRecord?.reason, 'prompt section removal was not confirmed; resource state is uncertain')
++}
++
++async function testR27DisposeFailureIsNotRetriedAsSuccess(): Promise<void> {
++  const agent = makeAgent()
++  const { ctx, prompt, audit } = makeHarness()
++  const installed = await installR1TestAuthorizationPrompt(ctx, agent, audit)
++  prompt.failDispose = true
++  assert.throws(() => installed.dispose(), /simulated prompt section dispose failure/)
++  assert.throws(() => installed.dispose(), /refused to repeat dispose/)
++}
++
++async function testR27AuditFailureDoesNotHideCleanupFailure(): Promise<void> {
++  const agent = makeAgent()
++  const prompt = new FakeSystemPrompt()
++  prompt.failDispose = true
++  prompt.failAssemble = true
++  const records: Record<string, unknown>[] = []
++  const audit: R1AuditSink = {
++    record(event) {
++      records.push(event)
++      if (event.type === 'prompt/cleanup_unknown') throw new Error('simulated cleanup audit failure')
++    },
++    setAuthorization() { /* M2 does not own authorization state */ },
++  }
++  let caught: unknown
++  try {
++    await installR1TestAuthorizationPrompt({ systemPrompt: prompt } as unknown as Context, agent, audit)
++  } catch (error) {
++    caught = error
++  }
++  assert.match((caught as Error).message, /simulated prompt assemble failure/)
++  const metadata = (caught as Error & { r1PromptInstallFailure?: { auditFailures?: string[]; cleanupState?: string } }).r1PromptInstallFailure
++  assert.equal(metadata?.cleanupState, 'dispose_failed')
++  assert.equal(metadata?.auditFailures?.some(item => item.includes('prompt-cleanup-unknown-record')), true)
++  assert.equal(records.some(record => record.type === 'prompt/audit_failed'), true)
++}
++
+ async function runCase(name: string, fn: () => Promise<void>): Promise<void> {
+   await fn()
+   process.stdout.write('CASE PASS ' + name + '\n')
+@@ -159,9 +247,13 @@ async function main(): Promise<void> {
+   await runCase('section_not_last', testSectionNotLast)
+   await runCase('observed_missing_and_trailing_text', testObservedMissingAndTrailingText)
+   await runCase('observed_differs_from_install', testObservedDiffersFromInstall)
++  await runCase('r27_install_failure_preserves_original_and_separates_audit', testR27InstallFailurePreservesOriginalAndSeparatesAuditFailure)
++  await runCase('r27_cleanup_failure_marks_uncertain_and_preserves_original', testR27CleanupFailureMarksUncertainAndPreservesOriginal)
++  await runCase('r27_dispose_failure_is_not_retried_as_success', testR27DisposeFailureIsNotRetriedAsSuccess)
++  await runCase('r27_audit_failure_does_not_hide_cleanup_failure', testR27AuditFailureDoesNotHideCleanupFailure)
+   process.stdout.write(JSON.stringify({
+     ok: true,
+-    cases: 6,
++    cases: 10,
+     note: 'fake systemPrompt only; real renderPrompt formatting; no model request',
+   }) + '\n')
+ }

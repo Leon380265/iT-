@@ -1,0 +1,108 @@
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m1-test-tool-allowlist.ts" "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m1-test-tool-allowlist.ts"
+index d4113c4..0362baf 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m1-test-tool-allowlist.ts"
++++ "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m1-test-tool-allowlist.ts"
+@@ -401,6 +401,10 @@ export interface GuardState {
+   globalDefinitionIdentity: R1ToolDefinition | undefined
+   expectedAgent: Agent | undefined
+   sourceVerifier: (() => string | undefined) | undefined
++  // R2.7: re-read the Agent-scoped tool table immediately before every guarded call.
++  // `tools/change` is a global broadcast without an Agent identity payload, so the
++  // event is only an audit trigger; it is never treated as proof of this Agent's table.
++  verifyToolTable?: (() => readonly string[]) | undefined
+   // R2.5: guard/listener audit failures are kept outside the authorization
+   // reason. `auditFailureBlocked` is sticky for this guard lifetime so a sink
+   // failure cannot be retried into an allowed call.
+@@ -544,6 +548,65 @@ export function createR1TestGuard(
+       )
+     }
+ 
++    // R2.7: do not trust the global `tools/change` event as an Agent-scoped signal.
++    // Re-read the table bound to this Agent immediately before every guarded call.
++    // This closes the register-return -> call path even if the listener is missed,
++    // delayed, or delivered because a different Agent changed its table.
++    if (state.verifyToolTable !== undefined) {
++      let currentToolNames: readonly string[]
++      try {
++        currentToolNames = state.verifyToolTable()
++      } catch (error) {
++        const descriptor = safeErrorDescriptor(error)
++        const detail = 'tool table verification threw before a guarded call: ' + descriptor.text
++        state.violation = detail
++        appendFormatFailure(guardAuditFailures, 'guard-table-recheck-throw', descriptor)
++        safeGuardRecord({
++          type: 'authorization/table_violation',
++          detail,
++          cause: descriptor.text,
++          phase: 'guard-table-recheck-throw',
++          source: 'agent-scoped-recheck',
++          ...(descriptor.formatFailure === undefined ? {} : { formatFailure: descriptor.formatFailure }),
++        }, 'guard-table-recheck-throw')
++        return denial(
++          'tool table could not be re-verified before the guarded call',
++          detail,
++          guardAuditFailures,
++        )
++      }
++      if (!sameNames(currentToolNames, [R1_TEST_ALLOWED])) {
++        const detail = 'tool table changed after the allowlist (pre-call recheck): ' + currentToolNames.join(',')
++        state.violation = detail
++        safeGuardRecord({
++          type: 'authorization/table_violation',
++          detail,
++          phase: 'guard-table-recheck',
++          source: 'agent-scoped-recheck',
++          toolNames: [...currentToolNames],
++        }, 'guard-table-recheck')
++        return denial(
++          'tool table changed after the allowlist was installed',
++          detail,
++          guardAuditFailures,
++        )
++      }
++      const recheckAudited = safeGuardRecord({
++        type: 'authorization/table_recheck',
++        phase: 'guard-table-recheck',
++        source: 'agent-scoped',
++        toolCount: currentToolNames.length,
++        toolNames: [...currentToolNames],
++      }, 'guard-table-recheck-ok')
++      if (!recheckAudited) {
++        return denial(
++          'tool table recheck audit failed; refusing the guarded call',
++          'audit_failure',
++          guardAuditFailures,
++        )
++      }
++    }
++
+     let sourceResult: unknown
+     try {
+       sourceResult = state.sourceVerifier?.()
+@@ -858,6 +921,7 @@ export async function installR1TestToolAllowlist(
+     globalDefinitionIdentity: backingSource.globalDefinition,
+     expectedAgent: agent,
+     sourceVerifier: undefined,
++    verifyToolTable: () => toolNames(agentCtx, agent),
+     auditFailures: [],
+     auditFailureBlocked: false,
+   }
+@@ -1153,6 +1217,18 @@ export async function installR1TestToolAllowlist(
+           )
+           return
+         }
++        // R2.7: `tools/change` has no Agent identity payload in DSH 0.2.2-rc.5.
++        // The own-Agent table is unchanged here, so the event may belong to another
++        // Agent or an unattributed global change. Record it, but do not turn it into
++        // this Agent's violation. The per-call guard recheck above is the boundary.
++        safeChangeRecord({
++          type: 'authorization/table_change_observed',
++          phase: 'tools-change-unattributed',
++          source: 'unattributed-global-event',
++          ownTableChanged: false,
++          toolNames: [...current],
++          toolCount: current.length,
++        }, 'tools-change-unattributed')
+         let currentSource: unknown
+         try {
+           currentSource = sourceVerifier()

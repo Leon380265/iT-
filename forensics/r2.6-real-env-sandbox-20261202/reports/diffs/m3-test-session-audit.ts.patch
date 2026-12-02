@@ -1,0 +1,323 @@
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m3-test-session-audit.ts" "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m3-test-session-audit.ts"
+index e9a48a8..2d29c05 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m3-test-session-audit.ts"
++++ "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m3-test-session-audit.ts"
+@@ -76,10 +76,23 @@ export interface R1TestAuditFinishOptions {
+   cleanupErrors?: string[]
+ }
+ 
++export interface R1TestAuditWriteFailure {
++  phase: string
++  eventType?: string
++  message: string
++}
++
+ function sha256(value: string): string {
+   return createHash('sha256').update(value, 'utf8').digest('hex')
+ }
+ 
++function safeMessage(value: unknown): string {
++  if (value instanceof Error) {
++    try { return value.message } catch { return '<unreadable error>' }
++  }
++  try { return String(value) } catch { return '<unreadable error>' }
++}
++
+ function isObject(value: unknown): value is Record<string, unknown> {
+   return value !== null && typeof value === 'object' && !Array.isArray(value)
+ }
+@@ -190,6 +203,9 @@ export class R1TestAudit implements R1AuditSink {
+   private off: (() => void) | undefined
+   private disposed = false
+   private started = false
++  private startFailure: string | undefined
++  private disposeFailure: string | undefined
++  private readonly auditWriteFailures: R1TestAuditWriteFailure[] = []
+   private cleanupSuccess: boolean | undefined
+   private cleanupErrors: string[] = []
+   private expectedPromptSha256 = ''
+@@ -275,16 +291,74 @@ export class R1TestAudit implements R1AuditSink {
+   }
+ 
+   start(): void {
++    if (this.disposed) {
++      throw new Error('R1 M3 refused to start: the audit was already disposed')
++    }
+     if (this.started) return
++    if (this.startFailure !== undefined) {
++      throw new Error('R1 M3 refused to repeat start after failure: ' + this.startFailure)
++    }
+     assertR1TestEnvironment()
+-    const ctx = this.agentCtx as unknown as { on?: (name: string, listener: (session: unknown, event: unknown) => void) => () => void }
++    const ctx = this.agentCtx as unknown as {
++      on?: (name: string, listener: (session: unknown, event: unknown) => void) => () => void
++      off?: (name: string, listener: (session: unknown, event: unknown) => void) => void
++    }
+     if (typeof ctx.on !== 'function') {
+-      throw new Error('R1 M3 refused to run: agentCtx.on(session/event) is unavailable')
++      this.startFailure = 'agentCtx.on(session/event) is unavailable'
++      throw new Error('R1 M3 refused to run: ' + this.startFailure)
+     }
+-    this.started = true
+-    this.off = ctx.on('session/event', (_session, event) => {
++    const listener = (_session: unknown, event: unknown): void => {
+       this.handle(event)
+-    })
++    }
++    let listenersRegistered = false
++    try {
++      const off = ctx.on('session/event', listener)
++      if (typeof off !== 'function') {
++        throw new Error('agentCtx.on(session/event) did not return a disposer; listener registration is not confirmed')
++      }
++      listenersRegistered = true
++      this.off = off
++      // R2.7: started becomes true only after registration is confirmed.
++      this.started = true
++    } catch (error) {
++      const message = safeMessage(error)
++      let rollbackFailure = ''
++      if (listenersRegistered || typeof ctx.off === 'function') {
++        try {
++          if (typeof ctx.off === 'function') ctx.off('session/event', listener)
++        } catch (rollbackError) {
++          rollbackFailure = safeMessage(rollbackError)
++        }
++      }
++      this.started = false
++      this.off = undefined
++      this.startFailure = rollbackFailure === ''
++        ? message
++        : message + '; listener rollback failed: ' + rollbackFailure
++      this.recordSafely({
++        type: 'audit/listener_start_failed',
++        error: message,
++        listenerRollbackAttempted: listenersRegistered || typeof ctx.off === 'function',
++        listenerRollbackFailure: rollbackFailure || undefined,
++      }, 'listener-start-failed')
++      throw error
++    }
++  }
++
++  auditFailures(): R1TestAuditWriteFailure[] {
++    return this.auditWriteFailures.map(item => ({ ...item }))
++  }
++
++  recordsSnapshot(): Record<string, unknown>[] {
++    return this.records.map(item => ({ ...item }))
++  }
++
++  listenerState(): { started: boolean; startFailure?: string; disposeFailure?: string } {
++    return {
++      started: this.started,
++      ...(this.startFailure === undefined ? {} : { startFailure: this.startFailure }),
++      ...(this.disposeFailure === undefined ? {} : { disposeFailure: this.disposeFailure }),
++    }
+   }
+ 
+   setExpectedPromptHash(sha256Hex: string, length: number): void {
+@@ -300,7 +374,7 @@ export class R1TestAudit implements R1AuditSink {
+ 
+   setAuthorization(state: R1TestAuthorizationState): void {
+     this.auth = { ...state }
+-    this.record({
++    this.recordSafely({
+       type: 'authorization/state',
+       active: state.active,
+       allowedTool: state.allowedTool,
+@@ -313,7 +387,13 @@ export class R1TestAudit implements R1AuditSink {
+   }
+ 
+   record(event: Record<string, unknown>): void {
+-    if (this.disposed) return
++    if (this.disposed) {
++      throw new Error('R1 M3 audit is disposed; refusing to drop a record silently')
++    }
++    this.appendRecord(event)
++  }
++
++  private appendRecord(event: Record<string, unknown>): void {
+     const stamped = {
+       schemaVersion: 2,
+       at: new Date().toISOString(),
+@@ -323,10 +403,53 @@ export class R1TestAudit implements R1AuditSink {
+     appendFileSync(this.auditPath, JSON.stringify(stamped) + '\n', 'utf8')
+   }
+ 
++  /**
++   * Session listeners must not throw because the audit disk is full or the file was
++   * replaced. A failed write is kept in a separate in-memory channel and a separate
++   * `audit/write_failed` record is attempted. Neither the original event nor the
++   * failure is silently discarded.
++   */
++  private recordSafely(event: Record<string, unknown>, phase = 'session-event'): boolean {
++    if (this.disposed) {
++      this.auditWriteFailures.push({
++        phase,
++        eventType: typeof event.type === 'string' ? event.type : undefined,
++        message: 'audit is disposed; event was not written',
++      })
++      return false
++    }
++    try {
++      this.appendRecord(event)
++      return true
++    } catch (error) {
++      const message = safeMessage(error)
++      this.auditWriteFailures.push({
++        phase,
++        eventType: typeof event.type === 'string' ? event.type : undefined,
++        message,
++      })
++      try {
++        this.appendRecord({
++          type: 'audit/write_failed',
++          phase,
++          eventType: typeof event.type === 'string' ? event.type : undefined,
++          error: message,
++        })
++      } catch (secondary) {
++        this.auditWriteFailures.push({
++          phase: phase + '-failure-record',
++          eventType: 'audit/write_failed',
++          message: safeMessage(secondary),
++        })
++      }
++      return false
++    }
++  }
++
+   private handle(rawEvent: unknown): void {
+     if (!isObject(rawEvent) || typeof rawEvent.type !== 'string') {
+       this.malformedEvents += 1
+-      this.record({ type: 'audit/malformed-event', reason: 'event is not an object with a string type' })
++      this.recordSafely({ type: 'audit/malformed-event', reason: 'event is not an object with a string type' })
+       return
+     }
+     const event = rawEvent as SessionEventLike
+@@ -349,7 +472,7 @@ export class R1TestAudit implements R1AuditSink {
+         this.systemPromptLatestSha256 = analysis.observedTextSha256
+         this.systemPromptLatestLength = analysis.observedTextLength
+         this.systemPromptFirstMismatchIndex = analysis.firstMismatchIndex
+-        this.record({
++        this.recordSafely({
+           type: 'audit/system-prompt',
+           seq,
+           time,
+@@ -396,7 +519,7 @@ export class R1TestAudit implements R1AuditSink {
+         if (missing) this.missingToolTableCount += 1
+         if (invalid) this.invalidToolTableCount += 1
+         this.latestToolNamesSha256 = names === undefined ? '' : sha256(names.join('\n'))
+-        this.record({
++        this.recordSafely({
+           type: 'audit/tool-table',
+           seq,
+           time,
+@@ -460,7 +583,7 @@ export class R1TestAudit implements R1AuditSink {
+           this.malformedEvents += 1
+           const existing = this.calls.get(callId)
+           if (existing) existing.duplicate = true
+-          this.record({
++          this.recordSafely({
+             type: 'audit/tool-call-duplicate',
+             seq,
+             time,
+@@ -486,7 +609,7 @@ export class R1TestAudit implements R1AuditSink {
+           && Array.isArray(bridgeArgs.topics)
+           && bridgeArgs.topics.length === 1
+           && bridgeArgs.topics[0] === R1_TEST_ALLOWED_TOPIC
+-        this.record({
++        this.recordSafely({
+           type: 'audit/tool-call',
+           seq,
+           time,
+@@ -555,7 +678,7 @@ export class R1TestAudit implements R1AuditSink {
+         if (!callIdValid) {
+           this.malformedEvents += 1
+           this.orphanResults += 1
+-          this.record({
++          this.recordSafely({
+             type: 'audit/tool-result-malformed',
+             seq,
+             time,
+@@ -571,7 +694,7 @@ export class R1TestAudit implements R1AuditSink {
+         if (start !== undefined && start.resultSeq !== undefined) {
+           this.duplicateResults += 1
+           this.malformedEvents += 1
+-          this.record({
++          this.recordSafely({
+             type: 'audit/tool-result-duplicate',
+             seq,
+             time,
+@@ -604,7 +727,7 @@ export class R1TestAudit implements R1AuditSink {
+           this.bridgeReturnedOk = this.bridgeReturnedOk && explicitNoError
+         }
+ 
+-        this.record({
++        this.recordSafely({
+           type: 'audit/tool-result',
+           seq,
+           time,
+@@ -679,6 +802,7 @@ export class R1TestAudit implements R1AuditSink {
+     if (pendingCalls > 0) reasons.push('pending tool call without result exists')
+     if (this.orphanResults > 0) reasons.push('orphan tool result exists')
+     if (this.duplicateCallIds > 0) reasons.push('duplicate callId exists')
++    if (this.auditWriteFailures.length > 0) reasons.push('audit write failure exists')
+     if (this.cleanupSuccess !== true) reasons.push('cleanup success was not established')
+ 
+     const verified = reasons.length === 0
+@@ -730,6 +854,11 @@ export class R1TestAudit implements R1AuditSink {
+       testAuthorizationReasons: reasons,
+       cleanupSuccess: this.cleanupSuccess,
+       cleanupErrors: [...this.cleanupErrors],
++      auditWriteFailureCount: this.auditWriteFailures.length,
++      auditWriteFailures: this.auditWriteFailures.map(item => ({ ...item })),
++      listenerStarted: this.started,
++      listenerStartFailure: this.startFailure,
++      listenerDisposeFailure: this.disposeFailure,
+       organToolsCalled: [...this.organTools].sort(),
+       organToolCallCount: this.organToolCallCount,
+       unknownToolsCalled: [...this.unknownTools].sort(),
+@@ -760,15 +889,33 @@ export class R1TestAudit implements R1AuditSink {
+     if (options.cleanupSuccess !== undefined) this.cleanupSuccess = options.cleanupSuccess
+     if (options.cleanupErrors !== undefined) this.cleanupErrors = [...options.cleanupErrors]
+     const summary = this.summary()
+-    this.record(summary)
++    this.recordSafely(summary)
+     return [...this.records]
+   }
+ 
+   dispose(): void {
+-    if (this.disposed) return
+-    this.disposed = true
+-    this.off?.()
++    if (this.disposed) {
++      if (this.disposeFailure !== undefined) {
++        throw new Error('R1 M3 refused to repeat dispose after failure: ' + this.disposeFailure)
++      }
++      return
++    }
++    this.started = false
++    try {
++      const off = this.off
++      this.off = undefined
++      off?.()
++    } catch (error) {
++      this.disposeFailure = safeMessage(error)
++      this.recordSafely({
++        type: 'audit/listener_dispose_failed',
++        error: this.disposeFailure,
++      }, 'listener-dispose-failed')
++      this.disposed = true
++      throw error
++    }
+     this.off = undefined
++    this.disposed = true
+   }
+ }
+ 
+@@ -782,3 +929,4 @@ function isBridgeArguments(args: unknown): boolean {
+   return true
+ }
+ 
++

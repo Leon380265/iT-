@@ -1,0 +1,11 @@
+CASE PASS install_and_observed_exact
+CASE PASS marker_missing
+CASE PASS marker_duplicate
+CASE PASS section_not_last
+CASE PASS observed_missing_and_trailing_text
+CASE PASS observed_differs_from_install
+CASE PASS r27_install_failure_preserves_original_and_separates_audit
+CASE PASS r27_cleanup_failure_marks_uncertain_and_preserves_original
+CASE PASS r27_dispose_failure_is_not_retried_as_success
+CASE PASS r27_audit_failure_does_not_hide_cleanup_failure
+{"ok":true,"cases":10,"note":"fake systemPrompt only; real renderPrompt formatting; no model request"}

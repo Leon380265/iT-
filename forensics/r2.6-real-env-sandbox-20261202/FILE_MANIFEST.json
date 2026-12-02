@@ -1,0 +1,844 @@
+{
+  "package": "forensics/r2.6-real-env-sandbox-20261202",
+  "generated_at": "2026-12-02T11:56:27.2973541+08:00",
+  "root": "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202",
+  "self_excluded": [
+    "FILE_MANIFEST.json",
+    "SHA256SUMS.txt"
+  ],
+  "github_excluded": [
+    "runtime/node/node.exe",
+    "runtime/node_modules/",
+    "testsrc/node_modules",
+    "tmp/"
+  ],
+  "file_count": 118,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5911,
+      "lines": 56,
+      "md5": "D9557DD950377C8BAE37C0577F6D9152",
+      "sha256": "AD3AC2FF44EB0B3ABFADC22C88313C7FD8B7AF9AC7D7681A3023A7A0A3AE05A8"
+    },
+    {
+      "path": "BLOCKER_FIX_REPORT.md",
+      "bytes": 14230,
+      "lines": 186,
+      "md5": "092F13E625893FE7584DAA76B397B065",
+      "sha256": "1DFE21CFBE232F68AA06DC77F8D57EEFF10592F78C4850C48186224C6BB19A1D"
+    },
+    {
+      "path": "SOURCE_EVIDENCE.md",
+      "bytes": 6798,
+      "lines": 136,
+      "md5": "D6497FBBE22BB911A7B8154AF9875D9D",
+      "sha256": "6FCDF7F124C79C85CBC73C9A937631DBF2C1B9EA5B82A5C38209A47D2C541423"
+    },
+    {
+      "path": "M1_M2_M3_DIFF.md",
+      "bytes": 44895,
+      "lines": 1019,
+      "md5": "C065E4206C4C306ADAFF0D5BAF4B2756",
+      "sha256": "216C43439C4D9127E3936A61189BA7FCACA8A624DEB0E4BD227C54F5165E358E"
+    },
+    {
+      "path": "TEST_REPORT.md",
+      "bytes": 7460,
+      "lines": 131,
+      "md5": "ED83140C5A9B628ADA0DE22288323C55",
+      "sha256": "1BE8A4A783718C95C60ACEED69984CA19FA66A4F3E7B036566827499E8EBE27A"
+    },
+    {
+      "path": "SANDBOX_ISOLATION_REPORT.md",
+      "bytes": 7470,
+      "lines": 121,
+      "md5": "EB4B6EE6B781DC6CAFE8EA866D82B1A5",
+      "sha256": "AB57C998862CE4F68C6891D381ECE9410FE842B5D1B4D41996C242559A5CBF10"
+    },
+    {
+      "path": "DELIVERY_RECEIPT.md",
+      "bytes": 5120,
+      "lines": 73,
+      "md5": "9918CE4AC003D5B3ED160A007D893BBA",
+      "sha256": "04E593666CFA2B2128FAB1E0C1DA3CF1193F1EA374E6F0AE92B4EC8CD79ED00E"
+    },
+    {
+      "path": "tsconfig-round3-tests.json",
+      "bytes": 792,
+      "lines": 26,
+      "md5": "0A6B63371328C154FAA9CC2B5C12BDDD",
+      "sha256": "61A2BCD3F9EBD8F54CEA9EADDA401BC0EF15229735EEE8F4690418782CBEAD33"
+    },
+    {
+      "path": "candidates/m1-test-tool-allowlist.ts",
+      "bytes": 60534,
+      "lines": 1384,
+      "md5": "63DA91E0D9527503268B590C21400340",
+      "sha256": "8C50965F3DB2CF0B4C41EE2E1AF5009CDF58DC41466BBE02FE4BD421EC85FD9C"
+    },
+    {
+      "path": "candidates/m2-test-authorization-prompt.ts",
+      "bytes": 14642,
+      "lines": 343,
+      "md5": "0FE87225FCC45DA6A2E0B89DA341370C",
+      "sha256": "CFAD11ABA7FD2C9D2E94C067B5FCDBA091283A1D23A3B2ABDB48BFD2098E6952"
+    },
+    {
+      "path": "candidates/m3-test-session-audit.ts",
+      "bytes": 37978,
+      "lines": 870,
+      "md5": "C8CDE8414C6EC13889A2466D6AA15301",
+      "sha256": "E7A47BB9AEFF7AC8C7F43CFA51FAADE4FE52D1BEAFC04F8E27D699D92E99CEDC"
+    },
+    {
+      "path": "candidates/r1-test-constants.ts",
+      "bytes": 5765,
+      "lines": 135,
+      "md5": "DC2287B86F2D8A046AFAF194A570FCFA",
+      "sha256": "58145BF0EBDD8A50CED650DE36A054EBB6E54A5B0E3066EBCD7703F63D24BFDF"
+    },
+    {
+      "path": "candidates/r1-test-harness-lifecycle.ts",
+      "bytes": 12164,
+      "lines": 291,
+      "md5": "CB40235AACC184DC11F8883D5A8BAE9F",
+      "sha256": "C8C11FA5E826B47998D7848DC633D05D838A83899641583E56F527E87B46730B"
+    },
+    {
+      "path": "testsrc/m1-test-identity-is-seeded.test.ts",
+      "bytes": 3473,
+      "lines": 86,
+      "md5": "A6BF7D87079636C0BBB338AAD5B96883",
+      "sha256": "B9E6300CBE9CA392CF9100BD4567898BE4294752F679A7439411309844FDF4A6"
+    },
+    {
+      "path": "testsrc/m1-test-tool-allowlist.test.ts",
+      "bytes": 95855,
+      "lines": 1951,
+      "md5": "A824C9A0EA999A4BF018C978E19FE5D3",
+      "sha256": "9AF292B4AD385E111CA33D3553B1A185FC0B589ECFD15ABE1721E4C3429A3DFE"
+    },
+    {
+      "path": "testsrc/m1-test-tool-allowlist.ts",
+      "bytes": 60534,
+      "lines": 1384,
+      "md5": "63DA91E0D9527503268B590C21400340",
+      "sha256": "8C50965F3DB2CF0B4C41EE2E1AF5009CDF58DC41466BBE02FE4BD421EC85FD9C"
+    },
+    {
+      "path": "testsrc/m2-test-authorization-prompt.test.ts",
+      "bytes": 11686,
+      "lines": 238,
+      "md5": "37FE9E87B4D25BD655C80361A0308AA2",
+      "sha256": "FE89B72BE27EF2742124218CCB4DA6BF8CCA2DB9F7F5F56BF4A606241E0A13CD"
+    },
+    {
+      "path": "testsrc/m2-test-authorization-prompt.ts",
+      "bytes": 14642,
+      "lines": 343,
+      "md5": "0FE87225FCC45DA6A2E0B89DA341370C",
+      "sha256": "CFAD11ABA7FD2C9D2E94C067B5FCDBA091283A1D23A3B2ABDB48BFD2098E6952"
+    },
+    {
+      "path": "testsrc/m3-test-session-audit.test.ts",
+      "bytes": 23009,
+      "lines": 468,
+      "md5": "C152E33C6391BC0645E12D1A071EEB42",
+      "sha256": "6386AA5DDEF57B230D196EEA4107B6408F9A3ED6AD06F794480FD531844DB126"
+    },
+    {
+      "path": "testsrc/m3-test-session-audit.ts",
+      "bytes": 37978,
+      "lines": 870,
+      "md5": "C8CDE8414C6EC13889A2466D6AA15301",
+      "sha256": "E7A47BB9AEFF7AC8C7F43CFA51FAADE4FE52D1BEAFC04F8E27D699D92E99CEDC"
+    },
+    {
+      "path": "testsrc/r1-test-constants.ts",
+      "bytes": 5765,
+      "lines": 135,
+      "md5": "DC2287B86F2D8A046AFAF194A570FCFA",
+      "sha256": "58145BF0EBDD8A50CED650DE36A054EBB6E54A5B0E3066EBCD7703F63D24BFDF"
+    },
+    {
+      "path": "testsrc/r1-test-harness-lifecycle.test.ts",
+      "bytes": 24260,
+      "lines": 485,
+      "md5": "AF31C2E8C802C98898406243B1A5E3C6",
+      "sha256": "7E114F1F8E12D739DBB9C59EA4E4AE2C00EFEA0AD2602C0A43F7B3EDFC6AB33D"
+    },
+    {
+      "path": "testsrc/r1-test-harness-lifecycle.ts",
+      "bytes": 12164,
+      "lines": 291,
+      "md5": "CB40235AACC184DC11F8883D5A8BAE9F",
+      "sha256": "C8C11FA5E826B47998D7848DC633D05D838A83899641583E56F527E87B46730B"
+    },
+    {
+      "path": "reports/diffs/m1-test-tool-allowlist.test.ts.patch",
+      "bytes": 6002,
+      "lines": 130,
+      "md5": "0DF09C3F456EE4DA67EEBE32FBA7F312",
+      "sha256": "926539E28CCA5F1835109A3941D9E554B2E2165A0D4296F7872BAA1431C0DC59"
+    },
+    {
+      "path": "reports/diffs/m1-test-tool-allowlist.ts.patch",
+      "bytes": 5046,
+      "lines": 108,
+      "md5": "98969C841DFFA5BF23C0CC4A153ADB1B",
+      "sha256": "1673818B19EFD774CE151B89C04048EB000B764D51A3FECF4F0694A6CD78E703"
+    },
+    {
+      "path": "reports/diffs/m2-test-authorization-prompt.test.ts.patch",
+      "bytes": 6718,
+      "lines": 131,
+      "md5": "8D33180F31F4819CA02BBF296D8166A8",
+      "sha256": "6F526FFD5F21B86BD1D516C94E20B70E381199A43E556912DAE2A3E159E65FC2"
+    },
+    {
+      "path": "reports/diffs/m2-test-authorization-prompt.ts.patch",
+      "bytes": 4213,
+      "lines": 111,
+      "md5": "11DCF172565844E6F404253B72F05439",
+      "sha256": "BD5C73B3214DCB2534213AD5B022BAC81CE4DC631CFA2C4EAA55A4410E29F260"
+    },
+    {
+      "path": "reports/diffs/m3-test-session-audit.test.ts.patch",
+      "bytes": 7528,
+      "lines": 156,
+      "md5": "487170B8F46B0176A066A2AFBA5DCF6A",
+      "sha256": "36A9595074116B492ED8F7FCD68930DA2C8587A98273BF617922B1FBBD08805E"
+    },
+    {
+      "path": "reports/diffs/m3-test-session-audit.ts.patch",
+      "bytes": 12693,
+      "lines": 323,
+      "md5": "C36D569F8CD226F6045670A936BD275A",
+      "sha256": "D21AE37EEADEAE225CCBFD1147F673BD8A3670B7A63136DE790CBFABF51FC7BE"
+    },
+    {
+      "path": "reports/diffs/r1-test-constants.ts.patch",
+      "bytes": 948,
+      "lines": 18,
+      "md5": "410AD5E494BDC8A4B0967312771F57E6",
+      "sha256": "5F7DA0F9459D7AB88FD5A822CF1A7618B3BE17CA20E070F02B2130DEA60CB616"
+    },
+    {
+      "path": "logs/afternew-m1-test-tool-allowlist.txt",
+      "bytes": 4556,
+      "lines": 78,
+      "md5": "8CDCBCFC48B30BBC9984A49F0D7E80F7",
+      "sha256": "6DA838DF2AA03441A8724723C304885F5FD9EF55299FBCD17767C2316CF6E611"
+    },
+    {
+      "path": "logs/afternew-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/afternew-m3-test-session-audit.txt",
+      "bytes": 1105,
+      "lines": 23,
+      "md5": "157C317AB45D094A21C4A7192024D91D",
+      "sha256": "81A95983D157A456C6A5687A51073FDCDD8F370E7CB0F2B1942C15FDD300548A"
+    },
+    {
+      "path": "logs/afternew2-m1-test-tool-allowlist.txt",
+      "bytes": 4548,
+      "lines": 76,
+      "md5": "A4CFF4AB29338D3EEA7B2D52D3C73765",
+      "sha256": "ACBC7730D9B477F253A721E7B39CBA18E92EC6F658F258C18C928BA54BEF2E7E"
+    },
+    {
+      "path": "logs/afternew2-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/afternew2-m3-test-session-audit.txt",
+      "bytes": 1292,
+      "lines": 26,
+      "md5": "EAA58C70E6B0E353195D33EC90C7C666",
+      "sha256": "F3E818CD50EBA497A8BE68BD8C30DEBC4365FFC9B01C1C47E3BBB2CC99907A91"
+    },
+    {
+      "path": "logs/afternew3-m1-test-tool-allowlist.txt",
+      "bytes": 4559,
+      "lines": 76,
+      "md5": "9BC0ABE21A7D0566723344C113E83FE5",
+      "sha256": "B5BDAFEA797C0D6459AD3C3C50E4F56279558D5A7D9798B9FBF15B270562F007"
+    },
+    {
+      "path": "logs/afternew3-m3-test-session-audit.txt",
+      "bytes": 1292,
+      "lines": 26,
+      "md5": "EAA58C70E6B0E353195D33EC90C7C666",
+      "sha256": "F3E818CD50EBA497A8BE68BD8C30DEBC4365FFC9B01C1C47E3BBB2CC99907A91"
+    },
+    {
+      "path": "logs/afternew4-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/afternew4-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/afterpatch-m1-test-tool-allowlist.txt",
+      "bytes": 4069,
+      "lines": 72,
+      "md5": "7138467E1B2370937E9A6476D0B5603F",
+      "sha256": "1C9CD63079A4649770423008A3A876539C281DE6DE9D449A7AC3ECC066247A7B"
+    },
+    {
+      "path": "logs/afterpatch-m2-test-authorization-prompt.txt",
+      "bytes": 310,
+      "lines": 7,
+      "md5": "FBFE54727697087DF581433F00B05BD8",
+      "sha256": "4E166F827D62DFD07E6DEC8D02E9EBC8F285CD417CEEC8268D4BEF2D3A29FCA1"
+    },
+    {
+      "path": "logs/afterpatch-m3-test-session-audit.txt",
+      "bytes": 774,
+      "lines": 19,
+      "md5": "C510EEDAD61F942C3E004B03F23856FA",
+      "sha256": "2DB36CAF326BD603169535ADC8F7C59BC07914253F67F88262F9479576CA7518"
+    },
+    {
+      "path": "logs/baseline-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/baseline-m1-test-tool-allowlist.txt",
+      "bytes": 4069,
+      "lines": 72,
+      "md5": "7138467E1B2370937E9A6476D0B5603F",
+      "sha256": "1C9CD63079A4649770423008A3A876539C281DE6DE9D449A7AC3ECC066247A7B"
+    },
+    {
+      "path": "logs/baseline-m2-test-authorization-prompt.txt",
+      "bytes": 310,
+      "lines": 7,
+      "md5": "FBFE54727697087DF581433F00B05BD8",
+      "sha256": "4E166F827D62DFD07E6DEC8D02E9EBC8F285CD417CEEC8268D4BEF2D3A29FCA1"
+    },
+    {
+      "path": "logs/baseline-m2.txt",
+      "bytes": 310,
+      "lines": 7,
+      "md5": "FBFE54727697087DF581433F00B05BD8",
+      "sha256": "4E166F827D62DFD07E6DEC8D02E9EBC8F285CD417CEEC8268D4BEF2D3A29FCA1"
+    },
+    {
+      "path": "logs/baseline-m3-test-session-audit.txt",
+      "bytes": 774,
+      "lines": 19,
+      "md5": "C510EEDAD61F942C3E004B03F23856FA",
+      "sha256": "2DB36CAF326BD603169535ADC8F7C59BC07914253F67F88262F9479576CA7518"
+    },
+    {
+      "path": "logs/baseline-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/final-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/final-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/final-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/final-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/final-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/final2-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/final2-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/final3-repeat1-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/final3-repeat1-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/final3-repeat1-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/final3-repeat1-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/final3-repeat1-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/final3-repeat2-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/final3-repeat2-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/final3-repeat2-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/final3-repeat2-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/final3-repeat2-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/final3-repeat3-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/final3-repeat3-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/final3-repeat3-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/final3-repeat3-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/final3-repeat3-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/fingerprint-run-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/fingerprint-run-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/fingerprint-run-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/fingerprint-run-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/fingerprint-run-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/repeat1-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/repeat1-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/repeat1-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/repeat1-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/repeat1-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/repeat2-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/repeat2-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/repeat2-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/repeat2-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/repeat2-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/repeat3-m1-test-identity-is-seeded.txt",
+      "bytes": 317,
+      "lines": 7,
+      "md5": "2BCEC551ABA7FF547C4ED3DE7792DB2F",
+      "sha256": "D665260CF89BD0623F388DC1FB4D4F178A1CAE4D59C6BFA3F866B200DCCFB8E0"
+    },
+    {
+      "path": "logs/repeat3-m1-test-tool-allowlist.txt",
+      "bytes": 4295,
+      "lines": 76,
+      "md5": "09D00FD7E295DF6B954F8A4ABD78FB0F",
+      "sha256": "25BBBF0D98FE6A084567BB42FAA013DDD5E1F9F243FB8DD545D796CB28249A5B"
+    },
+    {
+      "path": "logs/repeat3-m2-test-authorization-prompt.txt",
+      "bytes": 567,
+      "lines": 11,
+      "md5": "06587BD84C4A1DFA04A6A02CEE43E135",
+      "sha256": "2896A77CE613E13B7E5651B0F4CF2A25D9D848385E015C4DC5ECCCBF8806F82F"
+    },
+    {
+      "path": "logs/repeat3-m3-test-session-audit.txt",
+      "bytes": 1124,
+      "lines": 25,
+      "md5": "C6141044475C337D78E259C08A481B60",
+      "sha256": "7AA4870A33DCE4D0AE7AB4DB17F1445A36E86F14D5C603C1BCC9C7B696FE4018"
+    },
+    {
+      "path": "logs/repeat3-r1-test-harness-lifecycle.txt",
+      "bytes": 6390,
+      "lines": 49,
+      "md5": "C5FADAD5D915FF7D6D5D27E56A2C01DB",
+      "sha256": "65B763CF4F7E0070224BAA25C7104D24F1971620F8E5A50173E7B22F86DEA29D"
+    },
+    {
+      "path": "logs/tsc-round3-tests-final.txt",
+      "bytes": 12,
+      "lines": 1,
+      "md5": "36846898FB26165473AF8EA9249B106A",
+      "sha256": "317105606DC7D3A0A5C85CBA517F8CDAAB4DEBF707C6F57223DA251DA1C984CE"
+    },
+    {
+      "path": "logs/tsc-round3-tests.txt",
+      "bytes": 222,
+      "lines": 1,
+      "md5": "078DB9B8449E7D706D7C6A810468DA55",
+      "sha256": "1A06F0ACAD7148D4B4BED96EE3AF5CA2C5D71F5E3257944A3E3E9D9C364D979E"
+    },
+    {
+      "path": "home/profiles/r2.6-test/README.md",
+      "bytes": 904,
+      "lines": 13,
+      "md5": "B61C3713A7C91ED6DF956F3F6683A507",
+      "sha256": "E870BCFD8FE8D4E85FE785C223A0118FD76901EC9C992DC0ED6930E881942637"
+    },
+    {
+      "path": "evidence/fingerprints/after-run.json",
+      "bytes": 3152,
+      "lines": 91,
+      "md5": "5D2CDF742E4A450FD0488F2CF2C0996B",
+      "sha256": "324DA74ABD73716A3389F95443EDD34671058CE74179095760C56F4C2C42D510"
+    },
+    {
+      "path": "evidence/fingerprints/before-run.json",
+      "bytes": 3152,
+      "lines": 91,
+      "md5": "2E7A341CE2A1BE6E1AA1DBF51DB27B36",
+      "sha256": "B1A049AC8F4E1086C7137511606B06ABD4B3ED8AAA88017EDAFD9BF73B487CFC"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-auth-false.jsonl",
+      "bytes": 5158,
+      "lines": 7,
+      "md5": "D525EEDC58A640772671C17AEBE77DFF",
+      "sha256": "8E100BDAB830B011A2AD757298771A383C6A7BAADED896AB7982CF112A4C972F"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-callid-anomalies.jsonl",
+      "bytes": 6827,
+      "lines": 10,
+      "md5": "974D89C2FED915534600660744220B7F",
+      "sha256": "692A3BD364518F5D6D0EF28C9ED69DFE8348BF84F16076552EEFA90D8EB7A008"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-clean.jsonl",
+      "bytes": 5082,
+      "lines": 7,
+      "md5": "AFA5EBADCC3CEDBDFF696F2C6E9321CA",
+      "sha256": "8DA9E1688E739D42C5199DE4284DD781162DA1B2BDB872278F11892BE845FB38"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-data-error.jsonl",
+      "bytes": 5204,
+      "lines": 7,
+      "md5": "DFC28CF955BD27DC1C787B6FB7F6B171",
+      "sha256": "4B997B3805B246EEC96B70C1DCFB28DE2631F2291B4127C9B7440810660FEECD"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-empty-callid.jsonl",
+      "bytes": 5240,
+      "lines": 7,
+      "md5": "40E0E212546588B40CB0954BD528DCDF",
+      "sha256": "C97A70539E077B8DD3A0D177C38F7BA074C23CE91592A8F9DFCFC04DD3A80B0A"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-empty-table.jsonl",
+      "bytes": 5105,
+      "lines": 7,
+      "md5": "7AA0CBA8FE3AF900EE49D96E54601545",
+      "sha256": "AB5B8D85846A63427B53E46F7BBD48E997FE45D2999B58A0753B0AD5504DF7DA"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-error-matrix-both-missing.jsonl",
+      "bytes": 5181,
+      "lines": 7,
+      "md5": "DCEBC0538402791016FE33B79EF6B525",
+      "sha256": "F09FFE48064685DE412BE465F37EEC7BE44D3A2D57866DBFBD09AD4DC5646DD2"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-error-matrix-false-no-error.jsonl",
+      "bytes": 5082,
+      "lines": 7,
+      "md5": "8698423C7355796AC3BB66D708B45851",
+      "sha256": "880917325E5575F934BF1DD38377310345F4E7B9515370F61FC3637C5D1A2391"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-error-matrix-false-with-error.jsonl",
+      "bytes": 5193,
+      "lines": 7,
+      "md5": "D1C5021CC5081B39FF46B997484FC1C2",
+      "sha256": "30A2EF993D171819ABCE766A8E7D9282F20DE3DCF5392A3171D6512B9905E5C6"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-error-matrix-invalid-data-error.jsonl",
+      "bytes": 5180,
+      "lines": 7,
+      "md5": "2A5A4165E7625A219A6E95E4535F6E4D",
+      "sha256": "F3F56E46264C1CAA2717FE469244478656EDE41CBCCD5A39B62640B570F5CCA5"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-error-matrix-missing-iserror-with-error.jsonl",
+      "bytes": 5194,
+      "lines": 7,
+      "md5": "3102C355604BD95D4FE3F54AEB3D0E25",
+      "sha256": "F509143C3BF614851355C954A4E7A117638BB758114EC08CABACC44405611C9A"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-error-matrix-true-no-error.jsonl",
+      "bytes": 5151,
+      "lines": 7,
+      "md5": "37D5DB4FE07E9425D17E92108109CDCA",
+      "sha256": "5F12E27EEF85AAB6305CA475178D266262F7D3A06EF6AD4B013CB390DE8E9791"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-error-matrix-true-with-error.jsonl",
+      "bytes": 5201,
+      "lines": 7,
+      "md5": "024D79955968AD00D04D3BFE5106F5A1",
+      "sha256": "652D9185ED2026C3E34626DAA181F87622DE92D7EFB44CE02E87CD2589823BF9"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-missing-table.jsonl",
+      "bytes": 4901,
+      "lines": 7,
+      "md5": "79BDB87D2252042EDFE37F7FDDD799D1",
+      "sha256": "0EC58DE9AFCF53776C8B5076EBBE9ECEDCCFABA9CD127897791D93802C3B04D9"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-organ-table.jsonl",
+      "bytes": 5187,
+      "lines": 7,
+      "md5": "EBACFDABE6DB93D65D2B344D8CD36BC6",
+      "sha256": "5CC6979A67DC44AF99F3E0F0290881766A867BBB9D4477016273DA74E89D88CD"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-organ-twice.jsonl",
+      "bytes": 6298,
+      "lines": 9,
+      "md5": "04F790E41EC78F5DE96CDD01960AAFF3",
+      "sha256": "555DBB015660936688A9DC7B923A7D350A05E6F6B8A887C06D58295E1205BAFD"
+    },
+    {
+      "path": "evidence/runtime-audit/offline-pending-malformed.jsonl",
+      "bytes": 5146,
+      "lines": 7,
+      "md5": "F6BCE1D68419953C35F9A524E92834E9",
+      "sha256": "FBD3C0CA79D0E7F6F0B27BDB2BD98E98AF678FA4FBF1A9FD9038621CD4F311C5"
+    },
+    {
+      "path": "evidence/runtime-audit/r27-after-dispose.jsonl",
+      "bytes": 425,
+      "lines": 1,
+      "md5": "582F2B14A5C81D7B1DB7A02CBA25BE26",
+      "sha256": "60E7055BAE76C04C5451610427BA717CDEA26B31120CC6441E6728010C7BED72"
+    },
+    {
+      "path": "evidence/runtime-audit/r27-dispose-fail.jsonl",
+      "bytes": 569,
+      "lines": 2,
+      "md5": "88622EDADB8E9B2C893453156B6CEE69",
+      "sha256": "082DBACC7197F63AD32FECC66A1B00E45547491911ED7B71E1E158308C8EE57A"
+    },
+    {
+      "path": "evidence/runtime-audit/r27-repeat.jsonl",
+      "bytes": 1134,
+      "lines": 2,
+      "md5": "A6A3D1CE4395043F5B7F54097DDE32A7",
+      "sha256": "04869D4FB8D5ED6FAFA341AEDDA1675866DFF5DAA773C36105ACC34D8FAFBA1D"
+    },
+    {
+      "path": "evidence/runtime-audit/r27-start-after.jsonl",
+      "bytes": 624,
+      "lines": 2,
+      "md5": "87FA940B03BC06EC8CED35963810C201",
+      "sha256": "1DA22F37B130D972C10EBA06308EC54D6FA8C850028D1C7FE2730ADC14F40EA2"
+    },
+    {
+      "path": "evidence/runtime-audit/r27-start-before.jsonl",
+      "bytes": 605,
+      "lines": 2,
+      "md5": "9010AD283B58EDCB6E77EF6BE2AE1F0D",
+      "sha256": "3AF2BEBA7F3FFEAF54A0409A3C1EB61A486A049CDC3B20A8248F859F83E8E43A"
+    }
+  ]
+}

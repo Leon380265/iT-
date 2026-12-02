@@ -1,0 +1,130 @@
+diff --git "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m1-test-tool-allowlist.test.ts" "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m1-test-tool-allowlist.test.ts"
+index 848d6da..d164df8 100644
+--- "D:\\iT\\r1-m1-m2-m3-review-20261201-r2.6\\candidates\\m1-test-tool-allowlist.test.ts"
++++ "D:\\iT\\r2.6-real-env-sandbox\\round3-20261202\\testsrc\\m1-test-tool-allowlist.test.ts"
+@@ -182,6 +182,10 @@ class FakeTools implements R1ToolsLike {
+     for (const listener of this.changeListeners) listener()
+   }
+ 
++  addAgentToolSilently(tool: ToolDef): void {
++    this.extraAgentTools.push(tool)
++  }
++
+   removeAgentTool(tool: ToolDef): void {
+     const index = this.extraAgentTools.indexOf(tool)
+     if (index >= 0) this.extraAgentTools.splice(index, 1)
+@@ -1938,6 +1942,91 @@ async function runCase(name: string, fn: () => Promise<void>): Promise<void> {
+   process.stdout.write('CASE PASS ' + name + '\n')
+ }
+ 
++async function testR27GuardTableRecheckBlocksMissedEvent(): Promise<void> {
++  const agent = makeAgent()
++  const harness = makeHarness(agent)
++  const authorization = await installR1TestToolAllowlist(harness.ctx, agent, harness.audit)
++
++  // Simulate a registration that did not deliver tools/change to this Agent.
++  harness.tools.addAgentToolSilently(harness.tools.other)
++  let bodyRuns = 0
++  const decision = dispatchDecision(
++    harness.tools.registeredGuard,
++    execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }),
++    () => { bodyRuns += 1 },
++  )
++  assert.match(String(denialInfo(decision).reason), /tool table changed/)
++  assert.equal(bodyRuns, 0)
++  assert.match(String(authorization.violation()), /pre-call recheck/)
++  harness.tools.removeAgentTool(harness.tools.other)
++  await authorization.dispose()
++}
++
++async function testR27ForeignToolsChangeDoesNotPoisonOwnAgent(): Promise<void> {
++  const agent = makeAgent()
++  const harness = makeHarness(agent)
++  const authorization = await installR1TestToolAllowlist(harness.ctx, agent, harness.audit)
++
++  // tools/change has no Agent identity in DSH 0.2.2-rc.5. This simulates another
++  // Agent's change: the own-Agent table is unchanged.
++  harness.tools.emitChange()
++  assert.equal(authorization.violation(), undefined)
++  const observed = harness.records.find(record => record.type === 'authorization/table_change_observed')
++  assert.ok(observed !== undefined)
++  assert.equal(observed?.ownTableChanged, false)
++  assert.equal(observed?.source, 'unattributed-global-event')
++
++  // The same event must not turn a still-valid own table into a denial.
++  let bodyRuns = 0
++  const decision = dispatchDecision(
++    harness.tools.registeredGuard,
++    execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }, 'r27-foreign-call'),
++    () => { bodyRuns += 1 },
++  )
++  assert.equal(decision, undefined)
++  assert.equal(bodyRuns, 1)
++
++  await authorization.dispose()
++}
++
++async function testR27UnattributedChangeIsCaughtByCallRecheck(): Promise<void> {
++  const agent = makeAgent()
++  const harness = makeHarness(agent)
++  const authorization = await installR1TestToolAllowlist(harness.ctx, agent, harness.audit)
++
++  harness.tools.emitChange()
++  assert.equal(authorization.violation(), undefined)
++  harness.tools.addAgentToolSilently(harness.tools.other)
++  let bodyRuns = 0
++  const decision = dispatchDecision(
++    harness.tools.registeredGuard,
++    execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }, 'r27-unattributed-call'),
++    () => { bodyRuns += 1 },
++  )
++  assert.match(String(denialInfo(decision).reason), /tool table changed/)
++  assert.equal(bodyRuns, 0)
++  harness.tools.removeAgentTool(harness.tools.other)
++  await authorization.dispose()
++}
++
++async function testR27TableRecheckThrowFailsClosed(): Promise<void> {
++  const agent = makeAgent()
++  const harness = makeHarness(agent)
++  const state = makeGuardState(agent, {
++    verifyToolTable: () => { throw new Error('simulated scoped table read failure') },
++  })
++  const guard = createR1TestGuard(harness.audit, state)
++  let bodyRuns = 0
++  const decision = dispatchDecision(
++    guard,
++    execution(agent, R1_TEST_ALLOWED_TOOL, { action: 'get', topics: ['memory'] }, 'r27-recheck-throw'),
++    () => { bodyRuns += 1 },
++  )
++  assert.match(String(denialInfo(decision).reason), /tool table verification threw/)
++  assert.equal(bodyRuns, 0)
++  assert.match(String(state.violation), /scoped table read failure/)
++}
++
+ async function main(): Promise<void> {
+   assert.equal(R1_TEST_AUTHORIZATION_TEXT_SHA256.length, 64)
+   assert.equal(R1_TEST_AUTHORIZATION_TEXT.includes('[R1-TEST-AUTHORIZATION-20261201]'), true)
+@@ -2012,10 +2101,14 @@ async function main(): Promise<void> {
+   await runCase('r26_install_source_check_audit_rejection_blocks_before_resources', testR26InstallSourceCheckAuditRejectionBlocksBeforeResources)
+   await runCase('r26_install_audit_rejection_rolls_back_in_order', testR26InstallAuditRejectionRollsBackInOrder)
+   await runCase('r26_install_unprintable_audit_rejection_no_unhandled', testR26InstallUnprintableAuditRejectionNoUnhandled)
++  await runCase('r27_guard_table_recheck_blocks_missed_event', testR27GuardTableRecheckBlocksMissedEvent)
++  await runCase('r27_foreign_tools_change_does_not_poison_own_agent', testR27ForeignToolsChangeDoesNotPoisonOwnAgent)
++  await runCase('r27_unattributed_change_is_caught_by_call_recheck', testR27UnattributedChangeIsCaughtByCallRecheck)
++  await runCase('r27_table_recheck_throw_fails_closed', testR27TableRecheckThrowFailsClosed)
+   // Export a compact, reviewable result only after all assertions pass.
+   process.stdout.write(JSON.stringify({
+     ok: true,
+-    cases: 71,
++    cases: 75,
+     note: 'fake tools only; no real agent, tool, or memory call',
+   }) + '\n')
+ }
+@@ -2032,3 +2125,6 @@ main().catch(error => {
+ 
+ 
+ 
++
++
++
