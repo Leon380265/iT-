@@ -11,7 +11,7 @@
 
 | 层级 | 采什么 | 频率 | 目的 |
 |---|---|---|---|
-| L0 系统 | Total/Free Physical、Total/Free Virtual、Commit Limit/Committed/Percent、PageFile Allocated/Current/Peak | 30s | 判断提交内存/页面文件是否触顶 |
+| L0 系统 | Total/Free Physical、Total/Free Virtual、Commit Limit/Committed/Percent、PageFile Allocated/Current/Peak | 30s 刷新 / 5s 行 | 判断提交内存/页面文件是否触顶 |
 | L1 进程 | DSH 进程树（PID、PPID、进程类型）、Working Set、Private Bytes、HandleCount、ThreadCount、CPU、StartTime | 5s | 判断是谁在涨、涨多快、是否有句柄/线程泄漏 |
 | L2 Crashpad | `debug.log` 新增行、`0xEA` / `not connected`、`crashpad-handler` 进程、`CHROME_CRASHPAD_PIPE_NAME` | 5s / 30s | 判断注册失败与 handler 归属 |
 | L3 退出 | host log、Application Error/WER 1000/1001、System 26/41/1001、DSH 退出码、dump 文件 | 退出后一次性 | 判断原始异常与是否有 dump |
@@ -125,3 +125,4 @@
 ## 9. 大白话总结
 
 下一次别等崩了再抓瞎：先让一个小监控在后台每 5 秒记一次“谁占了多少内存、句柄多少”，每 30 秒记一次“系统提交内存和页面文件到哪了”，同时盯着 Crashpad 的 0xEA 和“not connected”。一旦内存过线、句柄过线、或者 Crashpad 又报没连上，就自动存一份快照。DSH 退出后再补一份完整快照，把 Application Error、WER、BugCheck、host log 一起收。这样下次至少能回答“是谁涨的、有没有 dump、是不是又注册到豆包的管道上了”，而不是只有一个 0xFFFF7003。
+
