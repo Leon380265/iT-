@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-02T06:41:17.049Z",
+  "keys": [
+    {
+      "keyId": "longniang-2026-12",
+      "subject": "LongNiang",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAKJ4NjWRLoyEFg2sYnMquNbT6xVj4IdmSTDhNcNWhZyc=\n-----END PUBLIC KEY-----\n",
+      "validFrom": "2026-12-01T00:00:00Z",
+      "validTo": "2027-12-31T23:59:59Z",
+      "allowedDstPrefixes": [
+        "D:/iT/dsh-home/im-bridge/",
+        "D:/iT/audit-archive-20261202/"
+      ]
+    }
+  ]
+}

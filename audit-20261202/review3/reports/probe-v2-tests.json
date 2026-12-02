@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-12-02T07:15:57.295Z",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "case": "P0 索引未变化 → 0 告警",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "alerts 为空",
+          "ok": true
+        },
+        {
+          "desc": "changed=false",
+          "ok": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "case": "P1 索引变化 + 无装配记录 → 非法篡改告警",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "有 1 条 ALERT",
+          "ok": true
+        },
+        {
+          "desc": "不出现 authorized",
+          "ok": true
+        }
+      ],
+      "alerts": [
+        "ALERT: importance-index.json 发生变化且无有效签名审批（疑似非法篡改，entries=2959）"
+      ]
+    },
+    {
+      "case": "P2 变化 + 合法签名装配 → 授权，基线待确认",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "装配器退出 0",
+          "ok": true
+        },
+        {
+          "desc": "状态 authorized",
+          "ok": true
+        },
+        {
+          "desc": "无 ALERT",
+          "ok": true
+        },
+        {
+          "desc": "有 ACTION 提示确认基线",
+          "ok": true
+        }
+      ],
+      "alerts": [],
+      "actions": [
+        "ACTION: 索引发生合法装配（approval=AP-20261202071553-a8f202ca，approvedBy=LongNiang），基线指纹待人工确认：运行 confirm-baseline.ps1"
+      ]
+    },
+    {
+      "case": "P3 人工确认基线后 → 0 告警 + INFO",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "confirm 退出 0",
+          "ok": true
+        },
+        {
+          "desc": "baselineConfirmed=true",
+          "ok": true
+        },
+        {
+          "desc": "alerts 为空",
+          "ok": true
+        },
+        {
+          "desc": "有 INFO 合法装配记录",
+          "ok": true
+        }
+      ],
+      "alerts": [],
+      "actions": [
+        "INFO: 索引变化为合法装配（approval=AP-20261202071553-a8f202ca，approvedBy=LongNiang），基线已确认"
+      ],
+      "actual": "2c072a3bf4c4e07a09f3392e7d07f59cb733c3dc056338e0e48c847c6c7427c9",
+      "cfCode": 0,
+      "cfOut": "{\r\n    \"sha256\":  \"2c072a3bf4c4e07a09f3392e7d07f59cb733c3dc056338e0e48c847c6c7427c9\",\r\n    \"entries\":  2959,\r\n    \"bytes\":  710910,\r\n    \"confirmedBy\":  \"LongNiang\",\r\n    \"confirmedAt\":  \"2026-12-02T15:15:54.8230246+08:00\",\r\n    \"basedOnApprovalId\":  \"AP-20261202071553-a8f202ca\",\r\n    \"basedOnApprov",
+      "cfErr": ""
+    },
+    {
+      "case": "P3b 基线确认 sha 不符 → 拒绝",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "退出 3",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": "P4 伪造签名 journal → 非法",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "有 ALERT 无有效签名审批",
+          "ok": true
+        },
+        {
+          "desc": "approval.authorized=false",
+          "ok": true
+        }
+      ],
+      "alerts": [
+        "ALERT: importance-index.json 发生变化且无有效签名审批（疑似非法篡改，entries=2959）",
+        "ALERT: install-journal 出现 1 份装配记录，且未通过审批验签"
+      ]
+    },
+    {
+      "case": "P5 journal 损坏 → fail-closed 告警",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "有 ALERT 含 fail-closed",
+          "ok": true
+        },
+        {
+          "desc": "state=corrupt",
+          "ok": true
+        }
+      ],
+      "alerts": [
+        "ALERT: 装配日志或审批校验器异常，无法判定索引变化合法性（fail-closed）：install-2026-12-02.jsonl:1 Unexpected end of JSON input",
+        "ALERT: install-journal 出现 1 份装配记录，且未通过审批验签"
+      ]
+    }
+  ]
+}

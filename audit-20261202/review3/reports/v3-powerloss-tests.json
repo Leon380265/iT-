@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-12-02T07:12:32.863Z",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "case": "P1 rename 前断电（staging 已落盘、生产未替换）",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "模拟断电退出 137",
+          "ok": true
+        },
+        {
+          "desc": "生产文件未变",
+          "ok": true
+        },
+        {
+          "desc": "staging 残留存在",
+          "ok": true
+        },
+        {
+          "desc": "journal 有 pending",
+          "ok": true
+        },
+        {
+          "desc": "原审批重跑退 7",
+          "ok": true
+        },
+        {
+          "desc": "--recover 收尾退 0",
+          "ok": true
+        },
+        {
+          "desc": "journal 有 recovered",
+          "ok": true
+        }
+      ],
+      "staging": [
+        "dst.txt.staging-pl-p1"
+      ],
+      "replayCode": 7,
+      "recoverCode": 0
+    },
+    {
+      "case": "P2 rename 后未写 completed（审计未完成）",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "退出 6",
+          "ok": true
+        },
+        {
+          "desc": "报错含「审计未完成」",
+          "ok": true
+        },
+        {
+          "desc": "生产已替换为源内容",
+          "ok": true
+        },
+        {
+          "desc": "生成 audit-incomplete 标记",
+          "ok": true
+        },
+        {
+          "desc": "journal 仍只有 pending",
+          "ok": true
+        },
+        {
+          "desc": "同 changeId 重跑退 7",
+          "ok": true
+        },
+        {
+          "desc": "--recover 退 0（只补记，不回滚）",
+          "ok": true
+        },
+        {
+          "desc": "恢复后生产仍为新内容（如实暴露缺口）",
+          "ok": true
+        }
+      ],
+      "marker": [
+        "dst.txt.audit-incomplete-pl-p2.json"
+      ],
+      "replayCode": 7,
+      "recoverCode": 0
+    },
+    {
+      "case": "P3 pending/journal 半行损坏",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "新装配退 7",
+          "ok": true
+        },
+        {
+          "desc": "报错含 fail-closed/损坏",
+          "ok": true
+        },
+        {
+          "desc": "dry-run 也退 7",
+          "ok": true
+        }
+      ],
+      "code": 7,
+      "dry": 7,
+      "err": "✗ 装配日志/台账损坏，拒绝执行（fail-closed）：D:\\iT\\audit-archive-20261202\\.v3-powerloss\\p3-pending-corrupt\\journal\\install-2026-12-02.jsonl:3 JSONL 损坏（Expected ',' or '}' after property value in JSON at position 36 (line 1 column 37)）",
+      "dryErr": "✗ 装配日志/台账损坏，拒绝执行（fail-closed）：D:\\iT\\audit-archive-20261202\\.v3-powerloss\\p3-pending-corrupt\\journal\\install-2026-12-02.jsonl:3 JSONL 损坏（Expected ',' or '}' after property value in JSON at position 36 (line 1 column 37)）"
+    },
+    {
+      "case": "P4 completed 存在但 dst 哈希不符",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "装配本身已成功（对照组）",
+          "ok": true
+        },
+        {
+          "desc": "探针判定 unauthorized（不认假 completed）",
+          "ok": true
+        },
+        {
+          "desc": "v3 重放仍退 5（completed 存在）",
+          "ok": true
+        }
+      ],
+      "state": "unauthorized",
+      "details": {
+        "journalId": "install-20261202071231-x9hk1",
+        "approvalId": "AP-20261202071231-ab85c2c3",
+        "appliedAt": "2026-12-02T07:12:31.838Z",
+        "dstSha256After": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "reason": "journal 记录的装配后哈希与当前文件哈希不一致（可能被二次篡改）"
+      }
+    },
+    {
+      "case": "P5 备份在替换前被替换/篡改",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "退出 3",
+          "ok": true
+        },
+        {
+          "desc": "报错含「备份」与「篡改/替换」",
+          "ok": true
+        },
+        {
+          "desc": "生产文件未变",
+          "ok": true
+        },
+        {
+          "desc": "journal 有 failed-backup",
+          "ok": true
+        }
+      ],
+      "code": 3
+    },
+    {
+      "case": "P6 staging 残留",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "有残留时退 7",
+          "ok": true
+        },
+        {
+          "desc": "报错含 staging 残留",
+          "ok": true
+        },
+        {
+          "desc": "清理后同审批退 0",
+          "ok": true
+        }
+      ],
+      "blocked": 7,
+      "afterClean": 0
+    },
+    {
+      "case": "P7 日志被删（区分「仅日志」与「日志+台账」）",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "仅删 journal、台账仍在 → 退 5（台账兜底）",
+          "ok": true
+        },
+        {
+          "desc": "日志+台账全删 → 退 0（重放窗口，如实暴露）",
+          "ok": true
+        }
+      ],
+      "ledgerOnly": 5,
+      "bothDeleted": 0
+    },
+    {
+      "case": "P8 同一审批重复使用",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "首次装配退 0",
+          "ok": true
+        },
+        {
+          "desc": "二次重放退 5",
+          "ok": true
+        },
+        {
+          "desc": "报错含「已使用过/重放」",
+          "ok": true
+        }
+      ],
+      "first": 0,
+      "second": 5
+    }
+  ]
+}

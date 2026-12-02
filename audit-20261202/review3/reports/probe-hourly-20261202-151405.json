@@ -1,0 +1,210 @@
+﻿{
+    "tag":  "hourly",
+    "probe":  "v2",
+    "at":  "2026-12-02T15:14:05.1751943+08:00",
+    "switches":  {
+                     "agentIsolation":  false,
+                     "handoffMemo":  false,
+                     "soulDistill":  false,
+                     "importanceIndex":  false,
+                     "importanceFilter":  false,
+                     "unhandledGuard":  false
+                 },
+    "anyNewOn":  false,
+    "settings":  {
+                     "sha256":  "1b509be59883d48cadca4fd6045cfca9db7a6322b047a34c8235165d8962515b",
+                     "bytes":  12868,
+                     "mtime":  "2026-11-27T19:47:40.7600224+08:00"
+                 },
+    "processes":  [
+                      {
+                          "ProcessId":  28500,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-11-29T14:10:32.4696120+08:00",
+                          "Cmd":  "C:\\Users\\Administrator\\.workbuddy\\binaries\\node\\versions\\22.22.2-6\\node.exe --disable-warning=ExperimentalWarning --disable-warning=ExperimentalWarning D:\\wenji"
+                      },
+                      {
+                          "ProcessId":  30060,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-11-29T14:55:43.2153090+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\node.exe\" \"D:\\wenjian\\Doubao\\app\\sdks\\gcu_run"
+                      },
+                      {
+                          "ProcessId":  39516,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T03:02:12.9149070+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\\\node.exe\"  \"C:\\Users\\Administrator\\AppData\\L"
+                      },
+                      {
+                          "ProcessId":  48220,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T03:02:16.2239280+08:00",
+                          "Cmd":  "\"node\"   \"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\.cache\\node\\npm-cache\\_npx\\a5e8c76eabd3d282\\node_modules\\.bin\\\\..\\@capcut\\jianyi"
+                      },
+                      {
+                          "ProcessId":  35640,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T03:02:16.2696190+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\node.exe\" \"C:\\Users\\Administrator\\AppData\\Loc"
+                      },
+                      {
+                          "ProcessId":  29120,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T03:02:16.9652800+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\node.exe\" \"C:\\Users\\Administrator\\AppData\\Loc"
+                      },
+                      {
+                          "ProcessId":  38860,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T03:02:17.1187700+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\node.exe\" C:\\Users\\Administrator\\AppData\\Loca"
+                      },
+                      {
+                          "ProcessId":  45524,
+                          "Name":  "NapCatWinBootMain.exe",
+                          "CreationDate":  "2026-12-02T15:12:52.8161240+08:00",
+                          "Cmd":  "\"D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe\" 3200319984 "
+                      },
+                      {
+                          "ProcessId":  34824,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T15:12:57.3500010+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\\\node.exe\"  \"C:\\Users\\Administrator\\AppData\\L"
+                      },
+                      {
+                          "ProcessId":  37120,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T15:12:57.5949260+08:00",
+                          "Cmd":  "\"node\"   \"D:\\iT\\digital-life-core\\web-ui\\node_modules\\.bin\\\\..\\concurrently\\dist\\bin\\concurrently.js\" -n bridge,web -c yellow,cyan \"npm:bridge\" \"npm:dev\""
+                      },
+                      {
+                          "ProcessId":  42824,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T15:12:58.0972960+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\\\node.exe\"  \"C:\\Users\\Administrator\\AppData\\L"
+                      },
+                      {
+                          "ProcessId":  31976,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T15:12:58.0973170+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\node\\\\node.exe\"  \"C:\\Users\\Administrator\\AppData\\L"
+                      },
+                      {
+                          "ProcessId":  21684,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T15:12:58.2997170+08:00",
+                          "Cmd":  "node  server/bridge.mjs"
+                      },
+                      {
+                          "ProcessId":  29848,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T15:12:58.3089130+08:00",
+                          "Cmd":  "\"node\"   \"D:\\iT\\digital-life-core\\web-ui\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" "
+                      },
+                      {
+                          "ProcessId":  50804,
+                          "Name":  "node.exe",
+                          "CreationDate":  "2026-12-02T15:13:05.7789180+08:00",
+                          "Cmd":  "node D:\\iT\\dsh-home\\profiles\\desktop\\node_modules\\esbuild-wasm\\bin\\esbuild --service=0.28.2 --ping"
+                      },
+                      {
+                          "ProcessId":  46040,
+                          "Name":  "pwsh.exe",
+                          "CreationDate":  "2026-12-02T15:14:03.9561590+08:00",
+                          "Cmd":  "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\fa694f517e5995233c80a9a8db5212c2\\pwsh\\pwsh.exe\" -NoLogo -NoProfile -ExecutionPolicy"
+                      }
+                  ],
+    "files":  [
+                  {
+                      "name":  "bridge.log",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  615822,
+                      "mtime":  "2026-12-02T15:13:20.0633746+08:00"
+                  },
+                  {
+                      "name":  "state.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  74203,
+                      "mtime":  "2026-12-01T00:19:10.2039325+08:00"
+                  },
+                  {
+                      "name":  "messages.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  181495,
+                      "mtime":  "2026-12-02T15:13:08.8423776+08:00"
+                  },
+                  {
+                      "name":  "features.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  2533814,
+                      "mtime":  "2026-12-02T15:13:50.6930156+08:00"
+                  },
+                  {
+                      "name":  "importance-index.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  710873,
+                      "mtime":  "2026-12-01T23:55:09.8237788+08:00"
+                  },
+                  {
+                      "name":  "memory-hub",
+                      "kind":  "dir",
+                      "files":  2961,
+                      "bytes":  2095216,
+                      "mtime":  "2026-12-01T00:16:02.9522317+08:00"
+                  },
+                  {
+                      "name":  "learning-memory",
+                      "kind":  "dir",
+                      "files":  3,
+                      "bytes":  283770,
+                      "mtime":  "2026-12-01T00:01:09.7636687+08:00"
+                  },
+                  {
+                      "name":  "persona-growth",
+                      "kind":  "dir",
+                      "files":  2,
+                      "bytes":  76650,
+                      "mtime":  "2026-12-01T00:15:59.1179751+08:00"
+                  },
+                  {
+                      "name":  "operation-journal",
+                      "kind":  "dir",
+                      "files":  18,
+                      "bytes":  18720709,
+                      "mtime":  "2026-12-02T15:13:10.5960973+08:00"
+                  }
+              ],
+    "handoff":  {
+                    "dirExists":  false,
+                    "files":  0
+                },
+    "importanceIndex":  {
+                            "path":  "D:\\iT\\dsh-home\\im-bridge\\importance-index.json",
+                            "exists":  true,
+                            "sha256":  "8b815d4988c8f61714decc801e5b67a347cef8ca19dc97369fa12a1141da075f",
+                            "entries":  2959,
+                            "ctime":  "2026-12-02T10:22:46.3879140+08:00",
+                            "mtime":  "2026-12-01T23:55:09.8237788+08:00",
+                            "changed":  false,
+                            "approval":  null
+                        },
+    "installJournal":  {
+                           "dirExists":  false,
+                           "files":  0,
+                           "lastLine":  null
+                       },
+    "logTailErrors":  {
+
+                      },
+    "actions":  [
+
+                ],
+    "alerts":  [
+
+               ]
+}

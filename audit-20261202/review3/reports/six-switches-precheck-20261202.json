@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-02T15:15:38.5094982+08:00",
+  "settingsSha": "1b509be59883d48cadca4fd6045cfca9db7a6322b047a34c8235165d8962515b",
+  "topLevelPresent": {
+    "agentIsolation": false,
+    "handoffMemo": false,
+    "soulDistill": false,
+    "memory.importanceIndex": false,
+    "memory.importanceFilter": false,
+    "reliability.unhandledGuard": false
+  },
+  "effective": {
+    "agentIsolation": false,
+    "handoffMemo": false,
+    "soulDistill": false,
+    "memory.importanceIndex": false,
+    "memory.importanceFilter": false,
+    "reliability.unhandledGuard": false
+  }
+}

@@ -1,0 +1,14 @@
+[2026-12-02T07:13:08.818Z] apply: ws=ws://127.0.0.1:3001 users=[] groups=[] cwd=D:\iT\dsh-home\profiles\desktop
+[2026-12-02T07:13:08.819Z] WARNING: allowUsers and allowGroups are both empty — every incoming message will be denied.
+[2026-12-02T07:13:08.825Z] startup cancel skipped for private:2802653820: session "session-eec1c9cf-bb75-4947-b2b5-f302f1868bb3" not found (not attached)
+[2026-12-02T07:13:08.826Z] startup cancel skipped for private:3042249573: session "session-013e9ce2-7d60-4368-91da-e281fbb2f550" not found (not attached)
+[2026-12-02T07:13:08.911Z] [write-tool] registered bridge_write_file
+[2026-12-02T07:13:08.912Z] registered phone_learning tool
+[2026-12-02T07:13:10.058Z] [hb] boot v4 2026-12-02T07:13:10.058Z
+[2026-12-02T07:13:10.536Z] 本地模型网关已启动：http://127.0.0.1:8777/v1
+[2026-12-02T07:13:10.594Z] onebot websocket connected
+[2026-12-02T07:13:10.623Z] catch-up skipped: account id unknown
+[2026-12-02T07:13:10.624Z] onebot lifecycle: connect
+[2026-12-02T07:13:10.814Z] model catalog → deepseek-account: deepseek-flash(off|low|high|max), deepseek-v4-pro(off|low|high|max)  ·  magpie: group/cheap-first(low|high|max)  ·  magpie-anthropic: zcode/GLM-5.3-Flash(low|high|max), zcode/GLM-5.2(off|high|max), zcode/GLM-5-Turbo(off|high)  ·  local-xiaoxiaoyu: xiaoxiaoyu  ·  ag: agnes-2.5-flash(off|low|medium|high)  ·  aa: gemini-3.8-flash, gemini-4, opus5.5, x-deepseek-v4.1-flash  ·  volcengine: doubao-seed-2.1-lite(off|minimal|low|medium|high), deepseek-v4.1-flash(off|low|high|max), kimi-k3(low|high|max), glm-5.3-flash(minimal|low|medium|high|xhigh|max); default={"provider":"volcengine","model":"deepseek-v4.1-flash","reasoningEffort":"low"}
+[2026-12-02T07:13:14.274Z] friend cache refreshed: 4 friends
+[2026-12-02T07:13:20.063Z] [hb] diag chatByKey=0 turnOwner=0 busy=0 turns[]
