@@ -4,9 +4,10 @@
 - 交付时间：2026-12-02
 - 状态：**准备完成，交龙娘审查；本轮未执行任何系统级变更**
 - 内容提交：`83d8573`（`docs(r2.6): add Hyper-V remote preparation package`）
+- 最终提交：本回执所在提交（以仓库 `main` HEAD 为准）
 - 独立目录：`forensics/r2.6-hyperv-preparation-20261202`
 - 仓库：`Leon380265/iT-`，分支 `main`
-- 目录树：https://github.com/Leon380265/iT-/tree/83d8573/forensics/r2.6-hyperv-preparation-20261202
+- 目录树：https://github.com/Leon380265/iT-/tree/main/forensics/r2.6-hyperv-preparation-20261202
 
 ---
 
@@ -30,7 +31,7 @@
 
 ## 2. Raw 回读结果
 
-对内容提交 `83d8573` 逐文件访问 `raw.githubusercontent.com` 并计算 SHA256：
+对内容提交 `83d8573` 的 8 个内容文件逐文件访问 `raw.githubusercontent.com` 并计算 SHA256：
 
 - 回读文件：8/8
 - 字节一致：8/8
@@ -39,7 +40,7 @@
 
 回读方式：`curl --noproxy '*' --ssl-no-revoke -fsSL <raw-url>`，本地 `Get-FileHash -Algorithm SHA256`，与上传前哈希逐项比对。
 
-本回执 `DELIVERY_RECEIPT.md` 在后续提交中单独上传并回读；最终文件数以最终提交为准。
+本回执随最终提交再单独回读；最终提交合计 9 个文件，按同样方式逐文件核对。
 
 ---
 
