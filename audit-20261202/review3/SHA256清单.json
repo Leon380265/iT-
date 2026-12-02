@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T07:22:25.874Z",
+  "generatedAt": "2026-12-02T07:33:23.910Z",
   "project": "dsh-im-bridge review3",
   "files": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "obs-probe-v2.ps1",
-      "bytes": 9257,
-      "sha256": "55657bd255b82b1b2132a1c8708e90357ae45e8a3a7411a9932451cd9f623b4f"
+      "bytes": 9544,
+      "sha256": "654166b215137fa4c93ee16dd73969c0f8964808d2d3f668583f1b0cb1fc6505"
     },
     {
       "path": "tools/confirm-baseline.ps1",
@@ -75,7 +75,7 @@
     {
       "path": "reports/probe-v2-tests.json",
       "bytes": 3878,
-      "sha256": "e047f5cb02031d4a8a102e0e984809478b84e80266a47404d4b9c682616612be"
+      "sha256": "8a6b074d5287668db67fd692d6acdb6e59257586a747a1c073844e3bedbbe69d"
     },
     {
       "path": "reports/prod-writers.json",
@@ -118,9 +118,9 @@
       "sha256": "5eb8ca3c19bc223229ab445c832cddd196ec8bcf49f4262f596619f7236b30a5"
     },
     {
-      "path": "reports/probe-hourly-20261202-151405.json",
-      "bytes": 11011,
-      "sha256": "dd1def1c126176afa0d57e9df2144544d43a4553b0cea7e14b899a3c8760bd1e"
+      "path": "reports/probe-hourly-20261202-153254.json",
+      "bytes": 13283,
+      "sha256": "bce2e7ff8ad95fb48b1fbb6f73f6f78bbf1cc0e28063d745cef2888499fd545e"
     },
     {
       "path": "绕过路径整改方案.md",
@@ -139,8 +139,8 @@
     },
     {
       "path": "远程重启与基线观察报告-20261202.md",
-      "bytes": 5813,
-      "sha256": "6a1893845ee881360f99fc9c25227089b3f711217a0853214e1088c216bf0a48"
+      "bytes": 6253,
+      "sha256": "9232acf77256f910cc663baaae7a1736667a92875832848a800cf491a8a0f1e3"
     },
     {
       "path": "keys/trusted-approvers.json",
@@ -159,8 +159,8 @@
     },
     {
       "path": "工程规范整改-第三轮-20261202.md",
-      "bytes": 139450,
-      "sha256": "43d8f7d4d0a3cafe2f3dde6f6ccb9d616cb3ddd03a7f81b790e9a47b8f8e056a"
+      "bytes": 140185,
+      "sha256": "a5dd5bd68fe51a21a42237b2070d52c578156d285996a247b99f9fc034d4ae59"
     }
   ]
 }

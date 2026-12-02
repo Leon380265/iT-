@@ -34,16 +34,17 @@ function FSha($p) {
   } finally { $fs.Dispose() }
 }
 
-$procRaw = Get-CimInstance Win32_Process -Filter "Name='node.exe' OR Name='pwsh.exe' OR Name='NapCatWinBootMain.exe'" -ErrorAction SilentlyContinue
-# 转成纯字典：CimInstance 在 ConvertTo-Json 时可能懒加载 WMI 属性导致长时间挂起
+# 用 Get-Process 代替 Win32_Process：受限环境下 WMI 可能长时间挂起，且 CimInstance 转 JSON 有懒加载风险
+$procRaw = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in @('node','pwsh','powershell','NapCatWinBootMain','DeepSeek Harness') }
 $proc = @($procRaw | ForEach-Object {
   [ordered]@{
-    ProcessId    = $_.ProcessId
-    Name         = $_.Name
-    CreationDate = if ($_.CreationDate) { $_.CreationDate.ToString('o') } else { $null }
-    Cmd          = if ($_.CommandLine) { $_.CommandLine.Substring(0, [Math]::Min(160, $_.CommandLine.Length)) } else { '' }
+    ProcessId    = $_.Id
+    Name         = $_.ProcessName
+    CreationDate = if ($_.StartTime) { $_.StartTime.ToString('o') } else { $null }
+    Cmd          = ''
   }
 })
+
 
 $setPath = Join-Path $Base 'settings.json'
 $setHash = if (Test-Path -LiteralPath $setPath) { (FSha $setPath) } else { $null }
@@ -80,6 +81,7 @@ $files = @(
   }
 }
 
+
 $handoffDir = Join-Path $Base 'handoff-memo'
 $handoff = [ordered]@{
   dirExists = (Test-Path -LiteralPath $handoffDir)
@@ -109,6 +111,7 @@ if (Test-Path -LiteralPath $idxPath) {
   }
 }
 
+
 $ijDir = $JournalDir
 $ij = [ordered]@{ dirExists = (Test-Path -LiteralPath $ijDir); files = 0; lastLine = $null }
 if ($ij.dirExists) {
@@ -126,11 +129,16 @@ if ($ij.dirExists) {
   }
 }
 
+
 $errHits = @()
 if (Test-Path -LiteralPath (Join-Path $Base 'bridge.log')) {
-  $tail = Get-Content -LiteralPath (Join-Path $Base 'bridge.log') -Tail 400 -Encoding utf8
-  $errHits = $tail | Where-Object { $_ -match 'ERROR|错误|Exception|Unhandled|unhandledRejection|ECONNRESET|EACCES|FATAL' } | Select-Object -Last 12
+  # Windows PowerShell 5.1 的 Get-Content -Tail 会返回带 ReadCount/value 的包装对象，
+  # 直接进 ConvertTo-Json 会膨胀到 MB 级并卡死；改为 .NET 读文本后切行，只保留纯字符串。
+  $txt = [IO.File]::ReadAllText((Join-Path $Base 'bridge.log'))
+  $tail = @($txt -split "`r?`n" | Select-Object -Last 400)
+  $errHits = @($tail | Where-Object { $_ -match 'ERROR|错误|Exception|TypeError|Unhandled|unhandledRejection|ECONNRESET|EACCES|FATAL|rename skipped|session pin skipped|turn/end kind=blocked|event dropped' } | Select-Object -Last 12)
 }
+
 
 $snap = [ordered]@{
   tag       = $Tag
@@ -169,5 +177,6 @@ $snap['actions'] = $actions
 $snap['alerts'] = $alerts
 if ($alerts.Count -gt 0) { $alerts | ForEach-Object { Write-Warning $_ } }
 if ($actions.Count -gt 0) { $actions | ForEach-Object { Write-Host $_ } }
-[IO.File]::WriteAllText((Join-Path $OutDir ("probe-$Tag-$stamp.json")), ($snap | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($true))); exit 0
+$jsonText = $snap | ConvertTo-Json -Depth 8
+[IO.File]::WriteAllText((Join-Path $OutDir ("probe-$Tag-$stamp.json")), $jsonText, (New-Object Text.UTF8Encoding($true))); exit 0
 $snap | ConvertTo-Json -Depth 8

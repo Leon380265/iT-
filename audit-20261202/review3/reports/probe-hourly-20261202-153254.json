@@ -1,0 +1,283 @@
+﻿{
+    "tag":  "hourly",
+    "probe":  "v2",
+    "at":  "2026-12-02T15:32:54.4693684+08:00",
+    "switches":  {
+                     "agentIsolation":  false,
+                     "handoffMemo":  false,
+                     "soulDistill":  false,
+                     "importanceIndex":  false,
+                     "importanceFilter":  false,
+                     "unhandledGuard":  false
+                 },
+    "anyNewOn":  false,
+    "settings":  {
+                     "sha256":  "1b509be59883d48cadca4fd6045cfca9db7a6322b047a34c8235165d8962515b",
+                     "bytes":  12868,
+                     "mtime":  "2026-11-27T19:47:40.7600224+08:00"
+                 },
+    "processes":  [
+                      {
+                          "ProcessId":  32372,
+                          "Name":  "DeepSeek Harness",
+                          "CreationDate":  "2026-12-02T15:12:59.4522156+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  33672,
+                          "Name":  "DeepSeek Harness",
+                          "CreationDate":  "2026-12-02T15:13:10.5202537+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  34724,
+                          "Name":  "DeepSeek Harness",
+                          "CreationDate":  "2026-12-02T15:12:59.3795691+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  38664,
+                          "Name":  "DeepSeek Harness",
+                          "CreationDate":  "2026-12-02T15:13:11.8855481+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  43432,
+                          "Name":  "DeepSeek Harness",
+                          "CreationDate":  "2026-12-02T15:12:58.7639556+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  46876,
+                          "Name":  "DeepSeek Harness",
+                          "CreationDate":  "2026-12-02T15:12:59.4233899+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  48212,
+                          "Name":  "DeepSeek Harness",
+                          "CreationDate":  "2026-12-02T15:12:59.7400586+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  45524,
+                          "Name":  "NapCatWinBootMain",
+                          "CreationDate":  "2026-12-02T15:12:52.8161244+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  21684,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T15:12:58.2997178+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  28500,
+                          "Name":  "node",
+                          "CreationDate":  "2026-11-29T14:10:32.4696121+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  29120,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T03:02:16.9652802+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  29848,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T15:12:58.3089137+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  30060,
+                          "Name":  "node",
+                          "CreationDate":  "2026-11-29T14:55:43.2153094+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  31976,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T15:12:58.0973171+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  34824,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T15:12:57.3500015+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  35640,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T03:02:16.2696192+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  37120,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T15:12:57.5949263+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  38860,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T03:02:17.1187702+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  39516,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T03:02:12.9149074+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  42824,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T15:12:58.0972961+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  48220,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T03:02:16.2239287+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  50804,
+                          "Name":  "node",
+                          "CreationDate":  "2026-12-02T15:13:05.7789187+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  32628,
+                          "Name":  "powershell",
+                          "CreationDate":  "2026-11-29T14:10:17.6041205+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  38432,
+                          "Name":  "powershell",
+                          "CreationDate":  "2026-12-02T15:32:53.9969909+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  45236,
+                          "Name":  "powershell",
+                          "CreationDate":  "2026-12-02T15:31:06.5587835+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  46448,
+                          "Name":  "powershell",
+                          "CreationDate":  "2026-12-02T15:12:48.1352312+08:00",
+                          "Cmd":  ""
+                      },
+                      {
+                          "ProcessId":  50288,
+                          "Name":  "pwsh",
+                          "CreationDate":  "2026-12-02T15:32:53.2661122+08:00",
+                          "Cmd":  ""
+                      }
+                  ],
+    "files":  [
+                  {
+                      "name":  "bridge.log",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  630273,
+                      "mtime":  "2026-12-02T15:32:20.9257409+08:00"
+                  },
+                  {
+                      "name":  "state.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  74143,
+                      "mtime":  "2026-12-02T15:32:13.3588306+08:00"
+                  },
+                  {
+                      "name":  "messages.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  181388,
+                      "mtime":  "2026-12-02T15:23:30.7064284+08:00"
+                  },
+                  {
+                      "name":  "features.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  2519614,
+                      "mtime":  "2026-12-02T15:32:51.0892453+08:00"
+                  },
+                  {
+                      "name":  "importance-index.json",
+                      "kind":  "file",
+                      "files":  null,
+                      "bytes":  710873,
+                      "mtime":  "2026-12-01T23:55:09.8237788+08:00"
+                  },
+                  {
+                      "name":  "memory-hub",
+                      "kind":  "dir",
+                      "files":  2973,
+                      "bytes":  2107993,
+                      "mtime":  "2026-12-02T15:23:29.6271134+08:00"
+                  },
+                  {
+                      "name":  "learning-memory",
+                      "kind":  "dir",
+                      "files":  3,
+                      "bytes":  294018,
+                      "mtime":  "2026-12-02T15:29:00.6273675+08:00"
+                  },
+                  {
+                      "name":  "persona-growth",
+                      "kind":  "dir",
+                      "files":  3,
+                      "bytes":  87384,
+                      "mtime":  "2026-12-02T15:28:26.0373729+08:00"
+                  },
+                  {
+                      "name":  "operation-journal",
+                      "kind":  "dir",
+                      "files":  18,
+                      "bytes":  18760285,
+                      "mtime":  "2026-12-02T15:13:10.5960973+08:00"
+                  }
+              ],
+    "handoff":  {
+                    "dirExists":  false,
+                    "files":  0
+                },
+    "importanceIndex":  {
+                            "path":  "D:\\iT\\dsh-home\\im-bridge\\importance-index.json",
+                            "exists":  true,
+                            "sha256":  "8b815d4988c8f61714decc801e5b67a347cef8ca19dc97369fa12a1141da075f",
+                            "entries":  2959,
+                            "ctime":  "2026-12-02T10:22:46.3879140+08:00",
+                            "mtime":  "2026-12-01T23:55:09.8237788+08:00",
+                            "changed":  false,
+                            "approval":  null
+                        },
+    "installJournal":  {
+                           "dirExists":  false,
+                           "files":  0,
+                           "lastLine":  null
+                       },
+    "logTailErrors":  [
+                          "[2026-11-30T16:00:06.443Z] session pin skipped for session-013e9ce2-7d60-4368-91da-e281fbb2f550: cannot pin session \u0027session-013e9ce2-7d60-4368-91da-e281fbb2f550\u0027: the session is archived",
+                          "[2026-11-30T16:00:06.467Z] session pin skipped for session-013e9ce2-7d60-4368-91da-e281fbb2f550: cannot pin session \u0027session-013e9ce2-7d60-4368-91da-e281fbb2f550\u0027: the session is archived",
+                          "[2026-12-02T07:14:10.072Z] session pin skipped for session-013e9ce2-7d60-4368-91da-e281fbb2f550: cannot pin session \u0027session-013e9ce2-7d60-4368-91da-e281fbb2f550\u0027: the session is archived",
+                          "[2026-12-02T07:14:10.097Z] session pin skipped for session-013e9ce2-7d60-4368-91da-e281fbb2f550: cannot pin session \u0027session-013e9ce2-7d60-4368-91da-e281fbb2f550\u0027: the session is archived",
+                          "[2026-12-02T07:18:10.553Z] session pin skipped for session-013e9ce2-7d60-4368-91da-e281fbb2f550: cannot pin session \u0027session-013e9ce2-7d60-4368-91da-e281fbb2f550\u0027: the session is archived",
+                          "[2026-12-02T07:18:10.577Z] session pin skipped for session-013e9ce2-7d60-4368-91da-e281fbb2f550: cannot pin session \u0027session-013e9ce2-7d60-4368-91da-e281fbb2f550\u0027: the session is archived",
+                          "[2026-12-02T07:19:19.235Z] [patch] event dropped: no chat for session session-6c7d4d33-b1a6-4973-a42d-835f9e4d8c9e type=permission/preset",
+                          "[2026-12-02T07:19:19.252Z] rename skipped: failed to rename session \"session-6c7d4d33-b1a6-4973-a42d-835f9e4d8c9e\": TypeError: Cannot read properties of undefined (reading \u0027replace\u0027)"
+                      ],
+    "actions":  [
+
+                ],
+    "alerts":  [
+
+               ]
+}
