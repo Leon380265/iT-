@@ -1,0 +1,43 @@
+# Bridge production changes made before the crash (not by this phase)
+
+This phase did not modify these files. They are recorded because they are production changes made on 2026-12-02, before the 15:49 host termination, and they may confound root-cause analysis.
+
+## Files changed at 13:33-13:36 (+08)
+
+```text
+importance-index.js    8,126 B   2026-12-02 13:33:53   SHA256 1FB9BFCD569EA93BB2963430B182A191A53FB228C505054407C8E2A42F651DBB
+agent-isolation.js     8,104 B   2026-12-02 13:34:01   SHA256 FC7C483597529AB46F9122CD3618813D612579268AE9A4E457D6E8E9F802597E
+expression-learning.js 9,658 B   2026-12-02 13:34:20   SHA256 32C0FE29687C18F1C0C77A5B508A0D61A1404DB99BE648FDDA831DAD5078142C
+soul.js                9,861 B   2026-12-02 13:35:44   SHA256 C05CAC53B277481832235367256589B3B5BEC21ABEE0071B2901CFC2D35577E1
+index.js             978,578 B   2026-12-02 13:36:54   SHA256 865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+```
+
+## Diff scale against the nearest "before-final" backups
+
+```text
+importance-index.js : 8 insertions, 3 deletions
+agent-isolation.js  : 3 insertions, 4 deletions
+soul.js             : 4 insertions, 1 deletion
+index.js            : 25 insertions, 6 deletions
+expression-learning.js : no .bak-before-final backup exists; diff not computed
+```
+
+The `index.js` diff includes:
+- handoff memo: `removeByKey` after in-memory take
+- identity change: discard old memo/pending handoff
+- local persona outfit: sub-agent early return, no shared-state write
+- soul `collectEvents`: add `role` classification
+- `bridge_context`: sub-agent / non-owner read-only tightening
+- `bridge_memory_review`: owner-private-only check
+
+These are logic and permission changes. No obvious unbounded allocation, infinite loop, or large-buffer addition is visible in the diff. That is not proof of innocence; it only means the reviewed diff does not directly explain a memory-exhaustion event.
+
+## Why this matters
+
+- DSH started at 15:12:58, after these changes were written. The bridge plugin therefore ran the new code during the crash window.
+- The settings watcher code under review is inside this same `index.js`; the watcher section itself was not changed by this diff.
+- If 龙娘 wants a full root-cause attribution, the bridge patch track should be reviewed separately from the organ defect track. This phase only records the fingerprints and diff scale.
+
+## Safety
+
+No production file was modified, copied over, or reloaded by this phase. The diff was generated with `git diff --no-index` against existing backups; it is read-only.

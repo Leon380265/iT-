@@ -1,0 +1,109 @@
+# Windows event evidence around the DSH host termination
+
+Host timezone: UTC+08. User local timezone: UTC+07 (subtract 1 hour).
+Query window: 2026-12-02 15:40:00 to 16:00:00 (+08), unless stated otherwise.
+
+## 1. System log - all events in the 15:40-16:00 window
+
+Only three events were returned.
+
+```text
+RECORD=14527
+TIME=2026-12-02T15:47:45.7429477+08:00
+ID=26
+PROVIDER=Application Popup
+LEVEL=信息
+PROC=820
+MSG=弹出应用程序: Windows - 虚拟内存不足: 你的系统虚拟内存不足。要确保 Windows 运行正常，请增加虚拟内存分页文件的大小。有关详细信息，请参阅“帮助”。
+
+RECORD=14528
+TIME=2026-12-02T15:49:04.6054241+08:00
+ID=7009
+PROVIDER=Service Control Manager
+LEVEL=错误
+PROC=992
+MSG=等待 Microsoft Account Sign-in Assistant 服务的连接超时(30000 毫秒)。
+
+RECORD=14529
+TIME=2026-12-02T15:49:04.6054241+08:00
+ID=7000
+PROVIDER=Service Control Manager
+LEVEL=错误
+PROC=992
+MSG=由于下列错误，Microsoft Account Sign-in Assistant 服务启动失败:  服务没有及时响应启动或控制请求。
+```
+
+Notes:
+- Record 14527 is the only "virtual memory insufficient" popup on 2026-12-02 and the only such message in the retained System log history.
+- The popup is 0.633 s before the bridge `settings.json hot-reloaded` line (15:47:46.376) and about 92 s before the host crash log (15:49:18.027).
+- Record 14527 does not identify the process that exhausted commit/virtual address space. `Application Popup` is the popup host, not the offending process.
+- The two Service Control Manager errors are at 15:49:04, 13.3 s before the host crash. They concern the Microsoft Account Sign-in Assistant service, not DSH.
+
+## 2. Required absence checks
+
+```text
+System events IDs 1001 (BugCheck), 41 (Kernel-Power), 6008/6005 (unexpected/clean shutdown),
+1074 (shutdown initiated), 109 (kernel power transition), 15:40-16:00: count = 0
+
+Application log, 15:40-16:00: count = 0
+Security 4688/4689 (process creation/exit), 15:40-16:00: count = 0
+Microsoft-Windows-WER-Diag/Operational, 15:40-16:00: count = 0
+Microsoft-Windows-WerKernel/Operational, 15:40-16:00: count = 0
+Microsoft-Windows-Resource-Exhaustion-Detector/Operational, 15:40-16:00: count = 0
+Microsoft-Windows-Resource-Exhaustion-Resolver/Operational, 15:40-16:00: count = 0
+```
+
+## 3. WMI-Activity - launcher process after host death
+
+```text
+RECORD=19397
+TIME=2026-12-02T15:53:19.0751090+08:00
+ID=5858
+LEVEL=错误
+MSG=Id = {A4302144-7F0F-0006-7730-68A50F7FDD01}；ClientMachine = SK-20260803JBVI；
+用户 = SK-20260803JBVI\Administrator；ClientProcessId = 46448；
+组件 = Unknown；
+操作 = Start IWbemServices::ExecQuery - root\cimv2 :
+SELECT * FROM Win32_Process WHERE Name='DeepSeek Harness.exe'；
+ResultCode = 0x8007000E；PossibleCause = Unknown
+
+RECORD=19398
+TIME=2026-12-02T15:56:11.8664291+08:00
+ID=5858
+LEVEL=错误
+MSG=Id = {A4302144-7F0F-000A-E27E-51A50F7FDD01}；ClientMachine = SK-20260803JBVI；
+用户 = SK-20260803JBVI\Administrator；ClientProcessId = 46448；
+组件 = Unknown；
+操作 = Start IWbemServices::ExecQuery - root\cimv2 :
+SELECT * FROM Win32_Process WHERE Name='DeepSeek Harness.exe'；
+ResultCode = 0x8007000E；PossibleCause = Unknown
+```
+
+Notes:
+- `0x8007000E` is `E_OUTOFMEMORY` returned by WMI to the launcher.
+- ClientProcessId 46448 is the launcher (see `D:\iT\launcher\launcher.log` line 597 onward).
+- The launcher survived the host death and was still issuing process queries at 15:53:19 and 15:56:11, both failing with E_OUTOFMEMORY.
+- This does not prove the launcher killed the host via its Job Object. The launcher was alive after host death, so `KILL_ON_JOB_CLOSE` was not the immediate cause.
+
+## 4. WER diagnostic history (not 12-02)
+
+```text
+Microsoft-Windows-WER-Diag/Operational latest records:
+2026-11-30 23:27:44  id=2  "检测到可能的堆损坏(异常代码 3221225477)。正在启动进一步的诊断。"
+2026-11-30 23:23:56  id=2  "检测到可能的堆损坏(异常代码 3221225477)。正在启动进一步的诊断。"
+2026-11-30 08:16:16  id=2  "检测到可能的堆损坏(异常代码 3221225477)。正在启动进一步的诊断。"
+
+Microsoft-Windows-WerKernel/Operational latest records:
+2026-09-26 17:08:41  id=1002 / 1001  WATCHDOG Live Kernel Dump
+```
+
+There is no 2026-12-02 WER-Diag or WerKernel record.
+
+## 5. Log configuration state
+
+```text
+Microsoft-Windows-Kernel-Process/Analytic: IsEnabled=False, LogMode=Retain
+Microsoft-Windows-Resource-Exhaustion-Detector/Operational: IsEnabled=True, RecordCount=0
+```
+
+Because Kernel-Process/Analytic is disabled, Windows did not record process start/exit events with image path, command line, or exit status for the DSH processes.

@@ -1,0 +1,160 @@
+# Organ health / lastError state evidence
+
+## State files (sanitized)
+
+`D:\iT\digital-life-state\organs\energy-stipend.json`
+- Size 501 B, ctime/mtime 2026-12-02 15:47:54 (+08)
+
+```json
+{
+  "name": "energy-stipend",
+  "version": "1.0.0",
+  "kind": "patch",
+  "status": "loaded",
+  "calls": 22,
+  "energySpent": 0,
+  "chargeMode": "shadow",
+  "capabilities": ["patch:runtime", "state:read"],
+  "tools": [],
+  "lastCallAt": 1796197673494,
+  "lastError": null,
+  "updatedAt": "2026-12-02T07:47:54.427Z"
+}
+```
+
+`D:\iT\digital-life-state\organs\messenger.json`
+- Size 1,356 B, ctime/mtime 2026-12-02 15:47:54 (+08)
+
+```json
+{
+  "name": "messenger",
+  "version": "2.0.0",
+  "kind": "effector",
+  "status": "loaded",
+  "calls": 22,
+  "energySpent": 0,
+  "chargeMode": "shadow",
+  "capabilities": ["tools", "net:webhook", "state:read", "fs:organ"],
+  "tools": [
+    "organ_messenger_can_reach",
+    "organ_messenger_send",
+    "organ_messenger_set_endpoint"
+  ],
+  "lastCallAt": 1796197673494,
+  "lastError": null,
+  "updatedAt": "2026-12-02T07:47:54.434Z"
+}
+```
+
+The `recent` array is omitted from both excerpts because it contains personal/emotional text. Its presence does not affect the health conclusion.
+
+## Two separate health objects
+
+### A. `defineOrgan` wrapper health
+
+`D:\iT\digital-life-core\src\life-organ.ts` (full source in `source\dlc\runtime\life-organ.ts`):
+
+```text
+L766  const health: OrganHealth = { status: 'unloaded', calls: 0, energySpent: 0 }
+L777  health.status = 'loaded'              // onLoad starts
+L787  health.status = 'degraded'            // onLoad catch
+L810  health.status = 'degraded'            // feedback catch
+L821  catch (error) {
+L822    health.lastError = error instanceof Error ? error.message : String(error)
+L823    ctxRef.log('warn', `getPromptContext 异常：${health.lastError}`)
+L824    return null
+L825  }
+L865  health() { return { ...health } }
+```
+
+Key fact: the `getPromptContext` catch writes only `health.lastError`; it does **not** set `health.status = 'degraded'`, does **not** rethrow, and returns `null`.
+
+### B. `OrganHost.runtime.status`
+
+`D:\iT\digital-life-core\lib\src\organ-host.js`:
+
+```text
+L248  const runtime = {
+L254    status: {
+L258      status: 'loaded',
+L259      calls: 0,
+L260      energySpent: 0,
+...
+L264      lastCallAt: null,
+L265    },
+...
+L271  try {
+L272    await organ.onLoad(this.buildContext(runtime));
+...
+L279  catch (error) {
+L281    runtime.status.status = 'failed';
+L282    runtime.status.lastError = ...
+...
+L379  promptText() {
+L382    for (const runtime of this.runtimes.values()) {
+L383      if (runtime.status.status !== 'loaded') continue;
+L387      raws.push(runtime.organ.getPromptContext());
+L389      catch (error) {
+L390        runtime.status.lastError = String(error);
+L391        this.record(runtime.manifest.name, 'error', `getPromptContext 抛错：${String(error)}`);
+L392      }
+```
+
+Key fact: `runtime.status.lastError` is written only if `organ.getPromptContext()` throws into the host. Because the wrapper catches the TypeError and returns `null`, the host catch is never reached.
+
+### C. Telemetry persistence
+
+`D:\iT\digital-life-core\index.ts`:
+
+```text
+L4386  const statuses = organHost.status()
+L4409  lastError: status.lastError ?? null
+L4410  recent: events.filter(...).slice(-20),
+L4411  updatedAt: new Date().toISOString(),
+L4420  function scheduleTelemetryFlush(): void {
+L4422    telemetryTimer = setTimeout(() => { ... flushOrganTelemetry() }, 800)
+```
+
+`organHost.status()` returns `runtime.status` copies (organ-host.js L502-L504), not the wrapper's internal `health`. Therefore the persisted `lastError` can only come from the host-level catches (onLoad, promptText host catch, rewrite host catch) or `makeFailed`; it cannot see the wrapper's `health.lastError`.
+
+## Why the state file still shows loaded
+
+Chain:
+1. `energy-stipend.ts` / `messenger.ts` do not define `getPromptContext`.
+2. `defineOrgan` returns a wrapper whose `getPromptContext` exists but calls `def.getPromptContext(config)`, which is `undefined` → TypeError.
+3. The wrapper's catch writes its own `health.lastError` and returns `null`; it does not change `health.status` and does not rethrow.
+4. `OrganHost.promptText()` sees a normal `null` return, so its catch at L389-L392 never runs; `runtime.status.lastError` stays undefined.
+5. `flushOrganTelemetry()` serializes `status.lastError ?? null`, so the file gets `lastError: null` and `status: 'loaded'`.
+
+No reset-to-null logic was found in `organ-host.js`; `runtime.status.lastError` is simply never set in this path. This is not an asynchronous-write timing issue: the state file was written at 15:47:54, after the warnings, and still shows `loaded`/`null`.
+
+## `health()` consumer check
+
+A repository-wide search for `.health(` outside `node_modules` returned 0 call sites. The wrapper's `health()` method has no consumer; nothing copies its `lastError` into `runtime.status`.
+
+## Loader validation gap
+
+`D:\iT\digital-life-core\lib\src\organ-loader.js`:
+
+```text
+L291  function isOrganLike(value) {
+L295    return !!manifest && typeof manifest.name === 'string' && typeof value.onLoad === 'function';
+L298  export function validateManifest(organ, allowed) {
+...
+L332    if (typeof organ.feedback !== 'function') {
+L333      errors.push('器官必须实现 feedback(stimulus)（可以是返回 {} 的空实现）');
+L334    }
+```
+
+`validateManifest` checks `manifest`, capabilities, network/patch policy and `feedback`, but not `getPromptContext`. It cannot simply check `organ.getPromptContext` either, because `defineOrgan` always adds that wrapper method even when the underlying definition lacks it.
+
+`D:\iT\digital-life-core\lib\src\organ-compiler.js` uses esbuild `transform` (single-file transform, no type checking):
+
+```text
+L126  async function runEsbuild(loader, source, fileName) {
+L128    // 注意：这里是 transform（单文件变换），不是 build。
+L132    const out = await engine.transform(source, {
+L133      loader: 'ts',
+```
+
+`tsconfig.organs.json` includes only `src/**/*.ts`; `web-ui/tsconfig.json` includes only `src` and `vite.config.ts`. Neither covers `web-ui/organs/self-made`.

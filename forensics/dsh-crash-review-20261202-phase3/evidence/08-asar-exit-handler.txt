@@ -1,0 +1,24 @@
+# DSH shell child-exit handler excerpt
+
+Source: `C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar`, member `lib/main.js`
+Read method: read-only asar directory parse (`D:\iT\r26-readonly-asar-read.js`); no production code executed.
+
+The host crash stack points at `app.asar/lib/main.js:11845:64`. The corresponding code is the child process `close` handler:
+
+```js
+this.exitPromise = new Promise((resolve) => {
+  child.once("close", (code) => {
+    const suffix = this.stderr.trim() === "" ? "" : `: ${this.stderr.trim()}`;
+    if (code !== 0 && code !== null) this.fail(new Error(`dsh desktop host exited with ${String(code)}${suffix}`));
+    else this.fail(new Error(`dsh desktop host stopped${suffix}`));
+    resolve();
+  });
+});
+```
+
+Key points:
+- The shell does not crash with the host. It receives the host's exit code (`4294930435`), builds an `Error`, and calls `this.fail(...)` from inside the `close` event handler.
+- Because the throw happens inside an event callback, the resulting stack starts at `ChildProcess.<anonymous>` and ends at `ChildProcess._handle.onexit`; it does not contain the host child's internal exception stack.
+- The `suffix` is `this.stderr.trim()`. The startup-era Crashpad `0xEA` line was captured in stderr, which is why the `Error` message contains both `4294930435` and `0xEA`.
+- The shell then calls `reportFatal(state.failure, "host")` via the backend state callback; `persistCrashReport()` writes the `crash-*-host.log`.
+- `reportFatal` / recovery behavior is parent-side only. It does not change the fact that the host child already self-terminated with `0xFFFF7003`.

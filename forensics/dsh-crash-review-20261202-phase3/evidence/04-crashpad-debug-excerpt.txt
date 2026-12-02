@@ -1,0 +1,51 @@
+# Crashpad debug.log - technical excerpt
+
+Source:
+`C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\debug.log`
+
+Metadata:
+- Size: 43,761 bytes
+- Lines: 298
+- LastWrite: 2026-12-02 15:49:17 (+08)
+- SHA256: `E933DA898D25170DB01A4570E6B472DB764DCBFC680E3905BDE8DCCD41015083`
+
+## First two lines (earliest retained crashpad errors)
+
+```text
+  1: [1122/144519.992:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+  2: [1122/144520.482:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+```
+
+## 2026-12-02 lines 288-298
+
+```text
+288: [1202/151259.470:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+289: [1202/151259.781:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+290: [1202/151310.561:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+291: [1202/151410.377:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+292: [1202/151459.437:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+293: [1202/151810.634:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+294: [1202/151919.333:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+295: [1202/154702.748:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+296: [1202/154733.547:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+297: [1202/154733.709:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+298: [1202/154917.942:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected
+```
+
+## Full-file text checks
+
+```text
+Search for "FATAL ERROR"      : 0 matches
+Search for "heap out of memory": 0 matches
+Search for "allocation failure": 0 matches
+Search for "crashpad_handler"  : 0 matches
+Search for "CreateFile"        : 0 matches
+Search for "not connected"     : 1 match (line 298 only)
+```
+
+## Interpretation guardrails
+
+- `0xEA` is `ERROR_MORE_DATA` from `TransactNamedPipe` in `registration_protocol_win.cc:136`. It has appeared since at least 2026-11-22 14:45 and is present at 2026-12-02 startup (15:12:59.470/15:12:59.781). It is not the final crash event.
+- The only final fatal line is line 298: `crashpad_client_win.cc:867 not connected` at 15:49:17.942.
+- `not connected` means the Crashpad client's `g_signal_exception` was `INVALID_HANDLE_VALUE` when the unhandled-exception path ran. It does not identify the original exception.
+- The file contains no application-level memory allocation error text.

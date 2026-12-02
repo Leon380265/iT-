@@ -1,0 +1,59 @@
+# Crash-window timeline (host local UTC+08)
+
+Times are host local (+08). User local is UTC+07; subtract 1 hour.
+
+## Pre-crash / startup
+
+```text
+15:12:51.084  launcher starts (D:\iT\launcher\launcher.log L597)
+15:12:51.117  Job Object created, KILL_ON_JOB_CLOSE (L598)
+15:12:52.873  NapCatWinBootMain pid 45524 managed (L599)
+15:12:57.178  cmd pid 43436 managed (L601)
+15:12:58.789  DeepSeek Harness pid 43432 managed (L603)
+15:12:59.470  crashpad 0xEA (debug.log first 12-02 line, 288)
+15:12:59.781  crashpad 0xEA (debug.log line 289)
+15:13:06.804  launcher enters "wait for DSH main process to disappear" (L605)
+15:13:11      organ load completes (host log / organ state load events)
+15:32:54      hourly probe snapshot: 7 DSH pids 32372,33672,34724,38664,43432,46876,48212
+```
+
+## Crash window
+
+```text
+15:47:02.748  crashpad 0xEA (debug.log line 295)
+15:47:33.547  crashpad 0xEA (line 296)
+15:47:33.709  crashpad 0xEA (line 297)
+15:47:45.207  bridge p2-capture: tool=bridge_life_share (bridge.log L9645)
+15:47:45.7429477  System Application Popup id 26: "Windows - 虚拟内存不足" (EventRecordID 14527)
+15:47:45.891  bridge tools/result: tool=bridge_life_share len=782 (L9646)
+15:47:46.376  bridge settings.json hot-reloaded (L9647); settings mtime unchanged
+15:47:53.494  organ lastCallAt / feedback (energy-stipend, messenger)
+15:47:54.427  energy-stipend.json updatedAt / mtime
+15:47:54.434  messenger.json updatedAt / mtime
+15:48:06.026  dsh-pet last heartbeat (logs.txt tail)
+15:48:23.254  bridge last log line (bridge.log mtime)
+15:48:54.879  launcher: "主进程查询失败，状态不重置: 内存不足" (launcher.log L606)
+15:49:04.605  System 7009/7000: Microsoft Account Sign-in Assistant timeout / start failure
+15:49:17.942  crashpad final "not connected" (debug.log line 298)
+15:49:18.027  host crash log created (crash-2026-12-02T07-49-18-027Z-host.log)
+```
+
+## Post-crash
+
+```text
+15:53:19.075  WMI 5858, ClientProcessId 46448, Win32_Process query, 0x8007000E (E_OUTOFMEMORY)
+15:56:11.866  WMI 5858, same client 46448, same query, 0x8007000E
+18:35:07      current baseline: DSH absent; commit 14.3 GB / 33.2 GB; page file peak 2,490 MB
+```
+
+## Missing expected pet heartbeat
+
+`dsh-pet` logs every 300 s. Last heartbeat 15:48:06.026. The next expected beat at 15:53:06 is absent. This is consistent with the pet process being killed when the host tree went down, but it does not establish the kill mechanism.
+
+## DSH process IDs at 15:32:54
+
+```text
+32372, 33672, 34724, 38664, 43432, 46876, 48212
+```
+
+The shell/host pid in the crash log is 43432. The snapshot has no per-process memory columns.

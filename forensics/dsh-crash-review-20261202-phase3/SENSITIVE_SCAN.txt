@@ -1,0 +1,13 @@
+# Sensitive-content scan (counts only)
+
+Scan root: D:\iT\dsh-crash-review-20261202-phase3
+Scan time: 2026-12-02 18:53:15 +08:00
+
+This report intentionally contains only file names and match counts. Matched values are not printed.
+
+| File | Category | Count |
+|---|---|---:|
+| `故障调查补充报告_第三阶段_20261202.md` | cn_mobile | 1 |
+
+HIGH-RISK CATEGORY PRESENT: NO. Remaining categories are email/phone/QQ-context or code-looking matches and require manual judgment.
+

@@ -1,0 +1,88 @@
+# Settings hot-reload evidence
+
+## File under watch
+
+```text
+Path        : D:\iT\dsh-home\im-bridge\settings.json
+Size        : 12,868 B
+Creation    : 2026-11-27 06:43:59 (+08)
+LastWrite   : 2026-11-27 19:47:40 (+08)
+ChangeTime  : 2026-11-27 19:47:40 (+08)
+SHA256      : 1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B
+```
+
+The 15:32:54 hourly probe recorded the same size, mtime and SHA256, so the file content did not change between 15:32:54 and the crash.
+
+## All six "hot-reloaded" lines in bridge.log
+
+```text
+L17  : [2026-11-27T11:47:41.267Z] settings.json hot-reloaded from disk
+L526 : [2026-11-27T12:47:55.903Z] settings.json hot-reloaded from disk
+L2971: [2026-11-28T10:48:36.499Z] settings.json hot-reloaded from disk
+L4920: [2026-11-30T07:11:04.222Z] settings.json hot-reloaded from disk
+L7191: [2026-11-30T11:44:55.379Z] settings.json hot-reloaded from disk
+L9647: [2026-12-02T07:47:46.376Z] settings.json hot-reloaded from disk
+```
+
+All timestamps above are UTC (the logger uses `toISOString()`); add 8 hours for host local time.
+
+Only the first reload (2026-11-27 19:47:41.267 +08) coincides with a real settings write:
+- settings mtime 2026-11-27 19:47:40.760
+- reload at 19:47:41.267
+- delta 0.507 s, consistent with the 500 ms debounce.
+
+The other five reloads have no corresponding settings mtime change:
+- 2026-11-27 20:47:55.903
+- 2026-11-28 18:48:36.499
+- 2026-11-30 15:11:04.222
+- 2026-11-30 19:44:55.379
+- 2026-12-02 15:47:46.376
+
+## 12-02 context in bridge.log
+
+```text
+9643: [2026-12-02T07:47:33.468Z] [p2-capture] candidates=1 tool=pwsh
+9644: [2026-12-02T07:47:34.430Z] tools/result: tool=pwsh len=2051
+9645: [2026-12-02T07:47:45.207Z] [p2-capture] candidates=1 tool=bridge_life_share
+9646: [2026-12-02T07:47:45.891Z] tools/result: tool=bridge_life_share len=782
+9647: [2026-12-02T07:47:46.376Z] settings.json hot-reloaded from disk
+9648: [2026-12-02T07:47:53.610Z] tools/result: tool=bridge_life_share len=3464
+```
+
+Local times: 15:47:45.207, 15:47:45.891, 15:47:46.376, 15:47:53.610.
+The reload is 485 ms after the preceding `tools/result` line.
+
+## Backups
+
+```text
+settings.json.bak-token2-20261125  12,856 B  2026-11-25 17:46:02  SHA256 E2E8082C1AE25E973359ABB6EB8034CBBF88E1F949FCD3DF9276A97B7D298AE2
+settings.json.bak-token-20261125   12,859 B  2026-11-24 19:01:40
+settings.json.bak-rawpayload-20261124 12,860 B 2026-11-22 13:22:24
+```
+
+There is no 2026-12-02 settings backup. The newest backup is from 2026-11-25.
+
+## Relevant code
+
+See `source\settings-watcher\index-settings-watcher-excerpt.js`:
+- L1361 settingsFile
+- L1373-L1404 `installSettingsHotReload()` / `reload()`
+- L1390 `if (filename && filename !== 'settings.json') return;`
+- L1391-L1392 500 ms debounce
+- L1845 `loadSettings()`
+- L1970-L1973 `readSettings()` JSON parse
+- L2160-L2174 `saveSettings()` (`.tmp` + `renameSync`)
+- L319 / L343-L370 log file and `makeLogger`
+- L914 `const log = makeLogger(() => logFile)`
+
+## What is established vs inferred
+
+Established:
+- `settings.json` content did not change for the five empty reloads.
+- The 12-02 reload happened 0.633 s after the System "virtual memory insufficient" popup and 485 ms after a bridge tool result.
+- The watcher's `filename` guard lets falsy `filename` through.
+- `saveSettings()` writes `settings.json.tmp` and renames it, so a save can produce several directory events.
+
+Inferred, not yet instrumented:
+- The empty reloads were most likely triggered by a directory event with `filename === null` (or another falsy value), because a real `settings.json` write would have changed mtime and a `bridge.log` write would normally carry `filename='bridge.log'` and be filtered.
+- A direct causal link between `bridge.log` writes, the null filename event, and the reload is plausible but not proven. No watcher event log exists.

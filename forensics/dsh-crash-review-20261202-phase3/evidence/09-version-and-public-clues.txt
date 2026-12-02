@@ -1,0 +1,91 @@
+# Version and public-clue check
+
+## Local version facts
+
+```text
+DSH desktop package : @deepseek-ai/dsh-desktop 0.2.2-rc.5
+Electron            : 44.7.0
+Node                : 24.21.0
+Platform            : win32 x64
+Locale              : zh-CN
+```
+
+The same versions appear in every retained host crash log.
+
+## Electron release notes
+
+Electron 44.7.0 (2026-10-08):
+- Chromium 152.0.7977.130
+- Node 24.21.0
+- V8 15.2.124.28
+- Fixes listed: an uncatchable `TypeError` in `net.fetch` for non-ASCII response headers; preservation of multiple `Set-Cookie` headers.
+- No Windows main-process crash fix is listed.
+
+Electron 44.7.1 (2026-10-14):
+- Chromium 152.0.7977.149
+- Node 24.21.0
+- V8 15.2.124.37
+- Fixes: Linux without display server; Linux GTK menu-bar crash; Linux `WebContentsView` remove/re-add; non-ASCII asar path on Linux; renderer GC in `ShadowRealms`.
+- No Windows main-process crash fix is listed.
+- Other change: Windows mouse forwarding refactor for `setIgnoreMouseEvents(true, { forward: true })`.
+
+URLs:
+- https://releases.electronjs.org/release/v44.7.0
+- https://releases.electronjs.org/release/v44.7.1
+
+## Node 24.21.0 public issue check
+
+One public memory-related Node CVE surfaced in search:
+
+- CVE-2026-123868: HTTP/2 server memory exhaustion; affected range `24.0.0 < 24.22.3`.
+- URL: https://nvd.nist.gov/vuln/detail/cve-2026-123868
+
+Why it is not direct evidence:
+- It is an HTTP/2 server-side protocol issue requiring an HTTP/2 server workload.
+- DSH's host is an Electron desktop host, not a public HTTP/2 server.
+- No DSH HTTP/2 listener was identified in the crash path.
+- It can only be cited as "Node 24.x has had memory-exhaustion bugs", not as the cause of this crash.
+
+## DSH 0.2.2-rc.5 public issue check
+
+Public search for the exact package version plus crash terms did not return a DSH-specific crash report, issue, or changelog entry. The package is a pre-release (`rc.5`), so absence of public reports is expected and is not evidence of absence.
+
+## Crashpad code facts (official)
+
+Official Crashpad `client/crashpad_client_win.cc`:
+- `UnhandledExceptionHandler` checks `g_signal_exception == INVALID_HANDLE_VALUE`.
+- On that branch it logs `not connected` and calls `TerminateProcess(GetCurrentProcess(), kTerminationCodeNotConnectedToHandler)`.
+- `util/win/termination_codes.h` defines:
+  - `kTerminationCodeNotConnectedToHandler = 0xffff7003`
+  - comment: "A dump was requested for a client that was never registered with the crash handler."
+
+URLs:
+- https://chromium.googlesource.com/crashpad/crashpad/+/68095b6a4e6148125fe631c63469496d2afca29c/client/crashpad_client_win.cc
+- https://chromium.googlesource.com/crashpad/crashpad/+/68095b6a4e6148125fe631c63469496d2afca29c/util/win/termination_codes.h
+
+Consequence:
+- `0xFFFF7003` identifies the **termination path**, not the original fault.
+- The same path can be reached by an unhandled exception or by an explicit dump request; without a dump and exception code, they cannot be distinguished.
+- The absence of a dump is explained by the path itself: the client was never registered with a handler.
+
+## Third-party clue, low weight
+
+A public document about a different Electron-based product reports that a Windows utility process died in Chromium/crashpad init with exit `0xFFFF7003`, and recommends a plain Node child (`ELECTRON_RUN_AS_NODE`) that starts no Chromium and no crash handler as a fallback.
+
+URL: https://docs.memrynote.com/architecture/crdt
+
+Why it matters:
+- It confirms that `0xFFFF7003` can appear as a **startup/ crashpad-init failure symptom**, not only as an application exception.
+
+Why it is not proof here:
+- It is a different product and different code.
+- The DSH host had been running for about 36 minutes, not starting up.
+- DSH's `debug.log` does not contain `crash server failed to launch`; it contains `not connected`.
+
+## Local packaging observation
+
+`C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness` contains no standalone `crashpad_handler.exe`, `chrome_crashpad_handler.exe`, or `crashpad_handler.com`:
+- Root files: `DeepSeek Harness.exe`, Electron DLLs/PAKs, `debug.log`, `version`, etc.
+- `resources`: `app.asar`, `default_app.asar`, `elevate.exe`, icons, `app-update.yml`.
+
+The `DeepSeek Harness.exe` binary contains Electron crashpad support strings (`electron_common_crashpad_support`, `CRASHPAD_HANDLER_PID`), so it may operate as the handler itself. This was not verified. Do not treat the missing standalone handler as a confirmed root cause; treat it as a packaging fact worth checking against a known-good Electron 44.7.0 layout.
