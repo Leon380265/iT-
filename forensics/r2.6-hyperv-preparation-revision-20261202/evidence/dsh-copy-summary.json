@@ -1,0 +1,53 @@
+{
+  "schema": "r2.6-dsh-copy-manifest/v1",
+  "collected_at": "2026-12-02T12:49:11.3449896+08:00",
+  "source": "%LOCALAPPDATA%\\Programs\\DeepSeek Harness",
+  "total_files": 7884,
+  "total_bytes": 1129755729.0,
+  "include_files": 7881,
+  "include_bytes": 1129412586.0,
+  "exclude_files": 3,
+  "exclude_bytes": 343143.0,
+  "excluded": [
+    {
+      "relative_path": "debug.log",
+      "bytes": "42189",
+      "sha256": "D17C190A9F1572214060139D096756F4FF0A17DBB1E1B7C6B64F4091F2F6B275",
+      "reason": "runtime-log-not-needed"
+    },
+    {
+      "relative_path": "Uninstall DeepSeek Harness.exe",
+      "bytes": "300648",
+      "sha256": "FA665528A8E100D41EB1598C2407A158FA0CA24EDA53CE51511FFEB3158E871D",
+      "reason": "uninstaller-not-needed"
+    },
+    {
+      "relative_path": "resources\\app-update.yml",
+      "bytes": "306",
+      "sha256": "96C202EA3C06458F37646ABA93512BA634EDD4AB110B24DE0EB44F5582E95D85",
+      "reason": "auto-update-metadata"
+    }
+  ],
+  "key_files": {
+    "DeepSeek Harness.exe": {
+      "bytes": 246341104,
+      "sha256": "96062A66A78BAA8A4E8DDBF16F21057F9719043C37C8DE8C05D04FA062D3029A"
+    },
+    "resources\\app.asar": {
+      "bytes": 209083008,
+      "sha256": "5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69"
+    },
+    "resources\\runtime": {
+      "files": 6136,
+      "bytes": 268261962
+    },
+    "resources\\app.asar.unpacked": {
+      "files": 1666,
+      "bytes": 266174782
+    },
+    "locales": {
+      "files": 55,
+      "bytes": 50643495
+    }
+  }
+}
