@@ -1,0 +1,167 @@
+{
+  "generatedAt": "2026-12-02T07:01:42.289Z",
+  "repo": "https://github.com/Leon380265/iT-",
+  "branch": "main",
+  "prefix": "audit-20261202/review2/",
+  "commit": "26ab59b96a64b4c0404c079f00c6ba1f4efd3d7f",
+  "parent": "8d4bb510fb2b5053ad4a83251e07895d32b8a707",
+  "fileCount": 22,
+  "allMatch": true,
+  "files": [
+    {
+      "path": "tools/install-artifact-v3.mjs",
+      "localSha256": "752a4c80c812a532708dead76150a9cd32362e350a45656de703a57f4bdd72af",
+      "remoteSha256": "752a4c80c812a532708dead76150a9cd32362e350a45656de703a57f4bdd72af",
+      "match": true,
+      "bytes": 15471
+    },
+    {
+      "path": "tools/install-artifact.mjs",
+      "localSha256": "8213ac24b7d00b07a7d58fb69818e0febce55f984a01bec53d6fe7e8995e0572",
+      "remoteSha256": "8213ac24b7d00b07a7d58fb69818e0febce55f984a01bec53d6fe7e8995e0572",
+      "match": true,
+      "bytes": 10717
+    },
+    {
+      "path": "tools/install-artifact-v1.mjs",
+      "localSha256": "1b86544e1016405608641082e58efbf996f3b66074c919056a34106ecf37622a",
+      "remoteSha256": "1b86544e1016405608641082e58efbf996f3b66074c919056a34106ecf37622a",
+      "match": true,
+      "bytes": 6493
+    },
+    {
+      "path": "lib/approval.mjs",
+      "localSha256": "04386bd38d4f5d04d5058a3e58a929364f64556aeaabfb8c4ae8caadb5f0e8ad",
+      "remoteSha256": "04386bd38d4f5d04d5058a3e58a929364f64556aeaabfb8c4ae8caadb5f0e8ad",
+      "match": true,
+      "bytes": 5388
+    },
+    {
+      "path": "tools/issue-approval.mjs",
+      "localSha256": "e2f548017c0bcc2ef591158efc61d238ac9ebb46641fda2a8ebfcf4146602ea4",
+      "remoteSha256": "e2f548017c0bcc2ef591158efc61d238ac9ebb46641fda2a8ebfcf4146602ea4",
+      "match": true,
+      "bytes": 2299
+    },
+    {
+      "path": "tools/probe-approval-check.mjs",
+      "localSha256": "ab8d7ebceaf184728309dad27354673fa0dda2b5830588560f5b82030ded9629",
+      "remoteSha256": "ab8d7ebceaf184728309dad27354673fa0dda2b5830588560f5b82030ded9629",
+      "match": true,
+      "bytes": 4236
+    },
+    {
+      "path": "obs-probe-v2.ps1",
+      "localSha256": "55657bd255b82b1b2132a1c8708e90357ae45e8a3a7411a9932451cd9f623b4f",
+      "remoteSha256": "55657bd255b82b1b2132a1c8708e90357ae45e8a3a7411a9932451cd9f623b4f",
+      "match": true,
+      "bytes": 9257
+    },
+    {
+      "path": "tools/confirm-baseline.ps1",
+      "localSha256": "936c8f3039154f41f2e84504236c650a003144da2ef7e31d96b08d4c7d631e30",
+      "remoteSha256": "936c8f3039154f41f2e84504236c650a003144da2ef7e31d96b08d4c7d631e30",
+      "match": true,
+      "bytes": 2888
+    },
+    {
+      "path": "tools/run-v3-tests.mjs",
+      "localSha256": "cfb182349c732dbe01ff42d5e615d6b46442f0b5966d86127c09b1802ad12013",
+      "remoteSha256": "cfb182349c732dbe01ff42d5e615d6b46442f0b5966d86127c09b1802ad12013",
+      "match": true,
+      "bytes": 16262
+    },
+    {
+      "path": "tools/run-probe-v2-tests.mjs",
+      "localSha256": "ca2570bdeabc79b5175a93454ce52371a1a82aef2863235be252398442a67709",
+      "remoteSha256": "ca2570bdeabc79b5175a93454ce52371a1a82aef2863235be252398442a67709",
+      "match": true,
+      "bytes": 10163
+    },
+    {
+      "path": "tools/scan-writers.mjs",
+      "localSha256": "6cbdd6efa1b8f92853d049a0870424e531e78cebb02f91b8bd5859c5d69a6453",
+      "remoteSha256": "6cbdd6efa1b8f92853d049a0870424e531e78cebb02f91b8bd5859c5d69a6453",
+      "match": true,
+      "bytes": 3700
+    },
+    {
+      "path": "reports/v3-defensive-tests.json",
+      "localSha256": "4df69b3e868247c87a48503136a7ec80462e42d8321e154c9b4a3e80b15ee35b",
+      "remoteSha256": "4df69b3e868247c87a48503136a7ec80462e42d8321e154c9b4a3e80b15ee35b",
+      "match": true,
+      "bytes": 10538
+    },
+    {
+      "path": "reports/probe-v2-tests.json",
+      "localSha256": "9ceb301e2059242dfb658582ce92644cc68e5d1c461110c0d5a8e7759cf46e96",
+      "remoteSha256": "9ceb301e2059242dfb658582ce92644cc68e5d1c461110c0d5a8e7759cf46e96",
+      "match": true,
+      "bytes": 3878
+    },
+    {
+      "path": "reports/prod-writers.json",
+      "localSha256": "ba5aae5598d3bca2453689b8c99735d10c801c1c39c9f9dfa80e9ee830acd28c",
+      "remoteSha256": "ba5aae5598d3bca2453689b8c99735d10c801c1c39c9f9dfa80e9ee830acd28c",
+      "match": true,
+      "bytes": 99936
+    },
+    {
+      "path": "reports/acl-audit-raw.txt",
+      "localSha256": "d2122b96f97fec22192fa44eb106ec0348ed9d206e675034e6c4c9e0fe92cde2",
+      "remoteSha256": "d2122b96f97fec22192fa44eb106ec0348ed9d206e675034e6c4c9e0fe92cde2",
+      "match": true,
+      "bytes": 1400
+    },
+    {
+      "path": "绕过路径整改方案.md",
+      "localSha256": "56865356f3bb80bba302f25ae9184c1398dd089fc69904fc2c238e9c519d47df",
+      "remoteSha256": "56865356f3bb80bba302f25ae9184c1398dd089fc69904fc2c238e9c519d47df",
+      "match": true,
+      "bytes": 4618
+    },
+    {
+      "path": "ACL最小权限方案.md",
+      "localSha256": "db3177de5b78f3f2b1b0c4ab09e199ebb5701984c86f88ca068c3d0eaccbb78e",
+      "remoteSha256": "db3177de5b78f3f2b1b0c4ab09e199ebb5701984c86f88ca068c3d0eaccbb78e",
+      "match": true,
+      "bytes": 5498
+    },
+    {
+      "path": "keys/trusted-approvers.json",
+      "localSha256": "a24e7169b7d0a29141062a1d7840f1f3d8dcf7ea02e713803828b176a28d29d3",
+      "remoteSha256": "a24e7169b7d0a29141062a1d7840f1f3d8dcf7ea02e713803828b176a28d29d3",
+      "match": true,
+      "bytes": 499
+    },
+    {
+      "path": "keys/longniang-ed25519.pub.pem",
+      "localSha256": "f3ae2280161770d5769d1d359d4309234e8e9d7b937519d5796bd9942b5cd73f",
+      "remoteSha256": "f3ae2280161770d5769d1d359d4309234e8e9d7b937519d5796bd9942b5cd73f",
+      "match": true,
+      "bytes": 113
+    },
+    {
+      "path": "install-artifact-v2-to-v3.diff",
+      "localSha256": "715b88ddc3e1374afdcfa85ccf126ca86a276d2f74db577d3f22b62ed7728009",
+      "remoteSha256": "715b88ddc3e1374afdcfa85ccf126ca86a276d2f74db577d3f22b62ed7728009",
+      "match": true,
+      "bytes": 21320
+    },
+    {
+      "path": "工程规范整改-第二轮-20261202.md",
+      "localSha256": "006aeaf8e707211b1b465aad145a91655369feb8eaccd8d86bc3c9db0a9800ef",
+      "remoteSha256": "006aeaf8e707211b1b465aad145a91655369feb8eaccd8d86bc3c9db0a9800ef",
+      "match": true,
+      "bytes": 124500
+    },
+    {
+      "path": "SHA256清单.json",
+      "localSha256": "127477402655b37581d48fdb459559465a75a879d7bebcd88ed999ac7d938ace",
+      "remoteSha256": "127477402655b37581d48fdb459559465a75a879d7bebcd88ed999ac7d938ace",
+      "match": true,
+      "bytes": 3498
+    }
+  ],
+  "rawBase": "https://github.com/Leon380265/iT-/raw/26ab59b96a64b4c0404c079f00c6ba1f4efd3d7f/audit-20261202/review2/"
+}
