@@ -1,0 +1,49 @@
+### R7 outfit read side effect
+FILE: D:\iT\dsh-recall-readonly-round3-audit-20261203\evidence\source\index.js
+
+--- L6191-L6204 ---
+L6191:   function localCurrentPersonaState(chat,request=''){
+L6192:     const p=activePersona(chat.key),id=personaStateId(settings.activeAccountId,p),day=calendarNow(Date.now(),'Asia/Shanghai').day;
+L6193:     // 子 Agent 会话禁止写共享服装状态：只回读已存值，绝不落盘（写点自我保护，不依赖上层拦截）。
+L6194:     if(settings.agentIsolation?.enabled===true&&parseAgentKey(chat.key)){
+L6195:       const stored=featureState.localPersonaState?.[id];
+L6196:       if(stored&&stored.day===day)return {outfit:stored.outfit||'',headwear:stored.headwear||'',day:stored.day};
+L6197:       return {outfit:'',headwear:'',day};
+L6198:     }
+L6199:     featureState.localPersonaState||={};
+L6200:     let scene={};try{scene=lifeMemory?.lifeScene(calendarRole(p.id).meta)||{};}catch{}
+L6201:     const recent=messages.filter(r=>(r.accountId||'')===(settings.activeAccountId||'')&&r.personaId===p.id&&calendarNow(r.time,'Asia/Shanghai').day===day).map((r,i,rows)=>({...r,request:r.dir==='out'?[...rows.slice(0,i)].reverse().find(v=>v.chat===r.chat&&v.dir==='in')?.text||'':''}));
+L6202:     const value=sharedPersonaOutfit({stored:featureState.localPersonaState[id],day,scene,history:recent,request,owner:chat.isOwner===true,baseline:p.prompt||''});
+L6203:     featureState.localPersonaState[id]=value;saveFeatures();return value;
+L6204:   }
+--- L7644-L7644 ---
+L7644:   const featureFile = join(cfg.dataDir, 'features.json');
+--- L7736-L7746 ---
+L7736:   function writeAtomic(file, value) { mkdirSync(dirname(file), { recursive: true }); const temp = file + '.tmp'; writeFileSync(temp, JSON.stringify(value, null, 2)); renameSync(temp, file); }
+L7737:   function saveFeatures() {
+L7738:     const active = featureState.outbox.filter(j => ['queued','sending'].includes(j.status));
+L7739:     featureState.outbox = [...featureState.outbox.filter(j => recordsAllowed(j.chat) && !['queued','sending'].includes(j.status)).slice(-300), ...active];
+L7740:     featureState.inbox = [...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status === 'admitted').slice(-1000), ...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status !== 'admitted').slice(-200)];
+L7741:     featureState.conversation=Object.fromEntries(Object.entries(featureState.conversation||{}).filter(([key])=>recordsAllowed(key)));
+L7742:     featureState.companionSoul=Object.fromEntries(Object.entries(featureState.companionSoul||{}).filter(([key])=>recordsAllowed(key)));
+L7743:     featureState.audits = featureState.audits.filter(j=>recordsAllowed(j.chat)).slice(-300);
+L7744:     featureState.mediaTasks=(featureState.mediaTasks||[]).filter(j=>recordsAllowed(j.chat)).slice(-240);
+L7745:     featureState.qqActions=(featureState.qqActions||[]).slice(-600);
+L7746:     try { writeAtomic(featureFile, { ...featureState, outbox:featureState.outbox.filter(j=>recordsAllowed(j.chat)), inbox:featureState.inbox.filter(j=>recordsAllowed(j.key)), audits:featureState.audits.filter(j=>recordsAllowed(j.chat)) });return true; } catch (error) { log('feature state save failed: ' + error.message);return false; }
+--- L11277-L11280 ---
+L11277:         if(topic==='outfit') {
+L11278:           // Only the genuine current human message may update the shared wardrobe.
+L11279:           const value=localCurrentPersonaState(chat,String(options.trustedWords||''));
+L11280:           sections.outfit={outfit:value.outfit||'',headwear:value.headwear||'',day:value.day,coverage:value.outfit?'当前共享人设服装；私聊、群聊与自拍共用此状态':'当前服装未知，不从旧对话猜测'};
+--- L6297-L6302 ---
+L6297:     if(imagePlan?.ownPortrait&&personaState?.outfit&&!imagePlan.lifeContext?.override?.outfit)imagePlan.lifeContext={...imagePlan.lifeContext,outfit:personaState.outfit};
+L6298:     const turnContext={groupSpeaker:chat.kind==='group'?{id:String(payload.user_id||chat.userId||''),name:String(payload.sender?.card||payload.sender?.nickname||'')}:null,personaState,mediaHistory:localMediaHistory(chat),recordScope:{accountId:scope.accountId,personaId:scope.personaId,chat:chat.key,auditId:''},toolsEnabled:payload._bridgeModelCapabilities?.features?.tools?.supported!==false,judgeMood:shouldJudgeMood(currentMood,payload._bridgeMemoryUserText||text,settings.mood),mood:{score:currentMood.score,dims:currentMood.dims},moodConfig:{enabled:settings.mood?.enabled,confidence:settings.mood?.confidence},voiceEmotion:delivery.emotion,features:packed.counts,waitStyle:personaWaitStyle(preset),recentWaitNotices:localWaitHistory(scope),imagePlan,personaImage};
+L6299:     turnContext.personaReferenceDiagnostics=localPersonaReferenceDiagnostics(chat,turnContext.imagePlan,turnContext.personaImage);
+L6300:     const requestMessages=[{role:'system',content:system,_localContextKind:'persona'}];
+L6301:     requestMessages.push(...packed.messages);
+L6302:     if(personaState)requestMessages.push({role:'system',_localContextKind:'instruction',content:personaStateHint(personaState)});
+--- L6350-L6350 ---
+L6350:       let replyText=prepareLocalReply(alignOutfitReply(stripLocalDuplicatePassages(expression.text,String(text||'')),String(payload._bridgeMemoryUserText||text),personaState),{request:text});
+--- L3501-L3502 ---
+L3501:       const wardrobe=localCurrentPersonaState(chat,audit?humanRequest:'');
+L3502:       if(wardrobe.outfit)lifeContext={...lifeContext,outfit:wardrobe.outfit};

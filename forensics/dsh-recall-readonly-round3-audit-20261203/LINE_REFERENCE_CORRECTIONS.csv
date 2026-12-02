@@ -1,0 +1,12 @@
+old_line,verified_line,function_or_symbol,status,evidence_summary
+"8968-8970","8968-8970","featureAction('memory-hub') / memoryHub.recall","VERIFIED_NO_CHANGE","固定 commit 的 source/index.js 第 8968 行是 route==='memory-hub'，第 8969 行做 key 校验，第 8970 行是 search 的 memoryHub.recall 调用。第二轮报告 L8968-L8970 与固定源码一致。"
+"8917-8924 (instruction claim)","8968-8975 (actual)","featureAction('memory-hub')","CLAIM_REJECTED","指令声称 memory-hub 实际在 L8917-L8924、search 在 L8919；实际 L8917-L8924 是 persona-growth 与 sharing 路由（L8917 personaGrowth、L8919 成长 key、L8922 sharing、L8924 分享 key），不是 memory-hub。"
+"6191-6204","6191-6204","localCurrentPersonaState","VERIFIED_NO_CHANGE","固定源码 L6191 定义 localCurrentPersonaState；L6194 是 agentIsolation 只读保护；L6199-L6203 是 localPersonaState 赋值与 saveFeatures。第二轮报告的 L6191-L6204 与固定源码一致。"
+"6153-6165 (instruction claim)","6191-6203 (actual)","localCurrentPersonaState","CLAIM_REJECTED","指令声称函数从 L6153 开始、写入点在 L6165；实际 L6153 是 localPersonaReferenceDiagnostics 的 return，L6165 是 prioritizeLocalQq 的结束花括号。真正的 localCurrentPersonaState 是 L6191-L6204，写入点是 L6203。"
+"9013-9016","9013-9019","registerFeatureRoutes / feature route handler","VERIFIED_NO_CHANGE","固定源码 L9013 是 route 列表与 server.register，L9014 只允许 POST，L9015 检查 Origin（仅当存在时），L9016 调用 rememberEndpoint，L9017-L9018 读取 body 并调用 featureAction。第二轮报告 L9013-L9016 与固定源码一致。"
+"11277-11280","11277-11280","readConversationContext / outfit branch","VERIFIED_NO_CHANGE","固定源码 L11277 是 topic==='outfit' 分支，L11279 调用 localCurrentPersonaState，L11280 组装 sections.outfit。第二轮报告 L11277-L11280 与固定源码一致。"
+"6194","6194","localCurrentPersonaState agentIsolation guard","VERIFIED_NO_CHANGE","固定源码 L6194 是 if(settings.agentIsolation?.enabled===true&&parseAgentKey(chat.key))；只有该条件成立时才走 L6195-L6197 的只读回读。"
+"6199-6203","6199-6203","localCurrentPersonaState write path","VERIFIED_NO_CHANGE","固定源码 L6199 初始化 localPersonaState，L6202 调 sharedPersonaOutfit，L6203 赋值并 saveFeatures；没有 return 前不写盘的早退分支。"
+"128 / 156","128 / 156","memory-hub recall / lastRecall write","VERIFIED_NO_CHANGE","memory-hub.js L128 的 recall 选项默认 readOnly=false；L156 在 !readOnly 时写 lastRecall 并 save(d)。"
+"277-287","277-287","memory-hub submitCandidate","VERIFIED_NO_CHANGE","memory-hub.js L277-L287 是 submitCandidate：校验 agent 开关、agent key、写入 agentOwner()[0] 的 private owner scope，并 save(d)。第二轮报告引用一致。"
+"11520-11536","11520-11536","registerMemoryAgentTools","VERIFIED_NO_CHANGE","index.js L11520 定义 registerMemoryAgentTools，L11522 要求 agentIsolation.enabled===true，L11525-L11536 注册 bridge_memory_submit 并调用 submitCandidate。第二轮报告引用一致。"

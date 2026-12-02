@@ -1,0 +1,34 @@
+### R6 route and key validation
+FILE: D:\iT\dsh-recall-readonly-round3-audit-20261203\evidence\source\index.js
+
+--- L8968-L8975 ---
+L8968:     if(route==='memory-hub'){
+L8969:       const key=String(body.key||panelOperationKey(''));if(!chatKeyValid(key)||!recordsAllowed(key))throw Error('该对话不在允许范围');const m=hubMeta(key);let result;
+L8970:       if(body.action==='search')result=await memoryHub.recall(m,String(body.query||''),{maxChars:4500});
+L8971:       else if(body.action==='consolidate')result=await memoryHub.maintain(m,{force:true});
+L8972:       else if(body.action==='forget'){result=memoryHub.forget(m,String(body.id||''));clearHandoff(key);}
+L8973:       else if(body.action==='clear'){result=memoryHub.clear(m);clearHandoff(key);}
+L8974:       else if(body.action&&body.action!=='snapshot')throw Error('未知共享记忆操作');
+L8975:       return {ok:true,result,memoryHub:memoryHub.snapshot(m)};
+--- L9009-L9019 ---
+L9009:   function registerFeatureRoutes(server) {
+L9010:     function rememberEndpoint(){}
+L9011:     ctx.effect(()=>{let disposed=false,close=null;void createMobileEndpoint({dataDir:cfg.dataDir,act:body=>featureAction('phone',body),status:()=>({version:PLUGIN_VERSION,edition:isDesktop?'desktop':'mobile',requiresComputer:false,connected:socket?.ready===true,paused:accountPaused,modelConfigured:!!effectiveModel(),phoneBackend:'dshbox-pilot',records:messages.length,personae:settings.personae.length})}).then(stop=>{if(disposed)stop();else close=stop;}).catch(()=>log('手机本地客户端服务启动失败'));return()=>{disposed=true;close?.();};});
+L9012:     ctx.effect(()=>server.register({kind:'exact',path:'/im-bridge/features',handler:(req,res)=>{rememberEndpoint(req);jsonResponse(res,200,featureSnapshot());}}));
+L9013:     for(const route of ['delivery-check','qzone','bilibili','companion','singing','music','memory-hub','phone','persona-growth','sharing','learning','wallet','calendar','companion-state','memory','profile','reliability','retry','inbox-retry','withdraw','regenerate','correction','backup-export','backup-preview','backup-restore'])ctx.effect(()=>server.register({kind:'exact',path:'/im-bridge/features/'+route,handler:(req,res)=>{
+L9014:       if(req.method!=='POST')return jsonResponse(res,405,{error:'需要 POST 请求'});
+L9015:       const origin=req.headers?.origin;if(origin){try{if(new URL(origin).host!==req.headers.host)return jsonResponse(res,403,{error:'请求来源不匹配'})}catch{return jsonResponse(res,403,{error:'请求来源无效'})}}
+L9016:       rememberEndpoint(req);
+L9017:       let body='';let tooLarge=false;req.on('data',chunk=>{if(tooLarge)return;body+=chunk;if(Buffer.byteLength(body)>(route.startsWith('backup-')?48*1024*1024:route==='bilibili'?48*1024*1024:64*1024)){tooLarge=true;jsonResponse(res,413,{error:'请求内容过大'});req.destroy?.();}});
+L9018:       req.on('end',()=>{if(tooLarge)return;void(async()=>{try{const result=await featureAction(route,JSON.parse(body||'{}'));jsonResponse(res,200,result)}catch(error){jsonResponse(res,400,{error:String(error.message||error).slice(0,500)})}})();});
+L9019:     }}));
+--- L1417-L1420 ---
+L1417:   function panelOperationKey(value){
+L1418:     const key=String(value||'');if(key){if(!chatKeyValid(key)||!recordsAllowed(key))throw Error('请选择白名单内的对话作为上下文');return key;}
+L1419:     const owner=settings.owners.find(id=>recordsAllowed('private:'+id));return owner?'private:'+owner:'';
+L1420:   }
+--- L2847-L2850 ---
+L2847:   function recordsAllowed(key) {
+L2848:     const match = /^(private|group):(\d{5,20})$/.exec(String(key || ''));
+L2849:     return !!match && (match[1] === 'private' ? effectiveUsers() : configuredGroups()).map(String).includes(match[2]);
+L2850:   }

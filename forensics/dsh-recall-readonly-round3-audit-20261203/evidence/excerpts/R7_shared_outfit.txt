@@ -1,0 +1,5 @@
+### R7 shared outfit decision
+FILE: D:\iT\dsh-recall-readonly-round3-audit-20261203\evidence\source\local-persona-state.js
+
+--- L23-L ---
+--- L40-L ---

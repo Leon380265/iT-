@@ -1,0 +1,46 @@
+# SECURITY SCAN
+
+**扫描对象：** `D:\iT\dsh-recall-readonly-round3-audit-20261203` 全部交付文件。  
+**扫描时间：** 2026-12-03（Asia/Jakarta）。  
+**性质：** 静态文本扫描；未执行任何服务、接口或生产写入。
+
+## 结果
+
+| 检查项 | 结果 |
+|---|---|
+| PEM 私钥头 | 0 |
+| GitHub PAT (`ghp_` / `github_pat_`) | 0 |
+| OpenAI/通用 `sk-` key | 0 |
+| AWS `AKIA` key | 0 |
+| Slack token (`xox*`) | 0 |
+| `Bearer` 长 token | 0 |
+| 硬编码 `password="..."` | 0 |
+| 真实 memory-hub 数据 / `features.json` / `settings.json` | 未包含 |
+| 真实 QQ 聊天记录 / 记忆正文 | 未包含 |
+| 生产源码修改 | 无 |
+
+**结论：** `0` 个疑似凭据命中。
+
+## 扫描范围与方法
+
+扫描了包内 `.md`、`.csv`、`.txt`、`.js`、`.ts`、`.yml`、`.mjs` 文件，排除 `SHA256SUMS.txt` 自身。使用正则：
+
+```text
+-----BEGIN [A-Z ]*PRIVATE KEY-----
+ghp_[A-Za-z0-9]{20,}
+github_pat_[A-Za-z0-9_]{20,}
+sk-[A-Za-z0-9]{20,}
+AKIA[0-9A-Z]{16}
+xox[baprs]-[A-Za-z0-9-]{10,}
+Bearer\s+[A-Za-z0-9._~+/-]{20,}
+password\s*[:=]\s*["'][^"']{8,}["']
+```
+
+命中明细保存在 `evidence/secret-scan-hits.json`；本次为空数组。
+
+## 备注
+
+- `evidence/source/index.js` 与 `evidence/runtime/*` 是安全审查用的源码副本，包含 `token`、`cookie`、`session`、`password` 等**代码标识符**，但扫描未发现真实凭据值。
+- `evidence/probes/*.mjs` 只读取本地 ASAR header 和文件字节，不含网络请求或写操作。
+- 该扫描不能证明不存在非文本二进制中的秘密；本次交付未包含图片、音频、数据库或压缩包。
+- 没有读取 `D:\iT\dsh-im-bridge\settings.json`、memory-hub 数据文件、`features.json` 或任何真实记忆正文。
