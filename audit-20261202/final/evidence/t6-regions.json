@@ -1,0 +1,56 @@
+{
+  "suite": "T6-region-byte-compare",
+  "total": 6,
+  "identical": 6,
+  "rows": [
+    {
+      "region": "异常兜底钩子 unhandledRejection",
+      "marker": "全局未处理拒绝兜底",
+      "foundInBoth": true,
+      "identical": true,
+      "chars": 1800
+    },
+    {
+      "region": "可靠性/合并窗口 mergeMs",
+      "marker": "mergeMs",
+      "foundInBoth": true,
+      "identical": true,
+      "chars": 1400
+    },
+    {
+      "region": "Watchdog 清理标志 watchdogClearing",
+      "marker": "watchdogClearing",
+      "foundInBoth": true,
+      "identical": true,
+      "chars": 2400
+    },
+    {
+      "region": "群聊压缩记忆 groupCompactMemory",
+      "marker": "groupCompactMemory",
+      "foundInBoth": true,
+      "identical": true,
+      "chars": 1800
+    },
+    {
+      "region": "收件箱排空 drainInbox",
+      "marker": "drainInbox",
+      "foundInBoth": true,
+      "identical": true,
+      "chars": 1800
+    },
+    {
+      "region": "并发收件箱锁 inboxRunning",
+      "marker": "inboxRunning",
+      "foundInBoth": true,
+      "identical": true,
+      "chars": 1400
+    },
+    {
+      "region": "发送闸门 staleSendMs",
+      "marker": "staleSendMs",
+      "foundInBoth": false,
+      "identical": true,
+      "chars": 0
+    }
+  ]
+}
