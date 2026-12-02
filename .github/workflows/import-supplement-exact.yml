@@ -1,0 +1,48 @@
+name: import-supplement-exact
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-supplement-exact.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download exact files and verify SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='audit-20261202/review3-supplement'
+          mkdir -p "$base/tools" "$base/reports"
+          dl() {
+            url="$1"; out="$2"; want="$3"
+            curl -fsSL "$url" -o "$out"
+            echo "$want  $out" | sha256sum -c -
+          }
+          dl 'https://aka.doubaocdn.com/s/GnuJK38Q3c' "$base/补充审计报告-20261202.md" '906b9023c833d55da27cdef6e36d7ff2e3e002bed09bce80859efb5e97c284b9'
+          dl 'https://aka.doubaocdn.com/s/VnVVShUUPI' "$base/tools/recover-v3.mjs" '933877e646caa3633f44487bea86b5178702ed590bd54f70a41792255964c53b'
+          dl 'https://aka.doubaocdn.com/s/tsbyQMWwjR' "$base/tools/audit-replica.mjs" '9c8ddb6f3aff875da896f17f234e5d5c6d858dfde7cda2346daabee20df03605'
+          dl 'https://aka.doubaocdn.com/s/MMaF8WjTIH' "$base/tools/run-p2-recover-tests.mjs" 'a7e18c3baaa3063933a5256898e74f5bd2d98cb7c06c425ca31ee07aada59d11'
+          dl 'https://aka.doubaocdn.com/s/Faf1Z6KUy0' "$base/tools/run-p7-replica-tests.mjs" 'f4b2ae5ba7cbf735f37490221294166e80635e33ea611d8e60fcf2002ba92487'
+          dl 'https://aka.doubaocdn.com/s/wWr5JbnLDQ' "$base/reports/p2-recover-tests.json" '6cd64d119bccaeaf619ce6139b5a83c16721a74dc6724bcd0b1f121c22baf9cd'
+          dl 'https://aka.doubaocdn.com/s/ybGKJRT7Pu' "$base/reports/p7-replica-tests.json" '9a247c7d0e25020eb3dacf21c4cd76253fedb872ad849544ec3bcdbd6e662da6'
+      - name: Commit exact files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'audit-import-bot'
+          git config user.email 'audit-import-bot@users.noreply.github.com'
+          git add 'audit-20261202/review3-supplement'
+          if git diff --cached --quiet; then
+            echo 'No changes to commit'
+            exit 0
+          fi
+          git commit -m 'chore: import exact supplement deliverables'
+          git push
