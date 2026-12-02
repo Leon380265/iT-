@@ -1,0 +1,27 @@
+# 凭据与敏感信息扫描
+
+扫描时间: 2026-12-02T20:58:37+08:00
+扫描目录: D:\iT\dsh-crash-review-20261202-phase4-8777-supplement
+扫描文件数: 16
+规则数: 10
+
+## 规则
+- 私钥头、OpenAI/GitHub/Slack/AWS/Google 令牌格式
+- Bearer / Authorization / Cookie 头
+- api_key/secret/password/access_token/refresh_token/client_secret 赋值
+
+## 结果
+PASS：未发现上述模式命中。
+说明：报告与证据只包含路径、PID、时间戳、SHA256 和源码片段；未包含账号密码、API Key、Token、Cookie 或私钥。
+
+## 人工复核
+- settings.json 只摘录了开关和 baseUrl，未复制 key/token 字段。
+- bridge.log / launcher.log 只摘录了时间、PID、端口、命令行与错误文本，未复制账号标识或鉴权头。
+- 目录内无 .env、密钥文件、证书或浏览器 Cookie 导出。
+
+## 补充敏感标识检查
+- `private:<QQ>` 形式：0
+- 9–11 位连续数字（排除 SHA/时间戳）：0
+- 邮箱地址：0
+- 中国大陆 18 位身份证：0
+- 结论：未发现账号、邮箱、身份证或 QQ 号等个人标识。
