@@ -1,0 +1,13 @@
+line,kind,function_or_context,isOwner_source,enters_main_chats,ensureSession_before_attach,note
+1151,object-literal,outgoingActivityChat,target-derived: kind==='private' && settings.owners.includes(id),false,not applicable,delivery/activity recipient object; not a readConversationContext chat
+4940,object-literal,offerDailyQzone,true,true,yes,owner selected from settings.owners
+5127,object-literal,proactive destination,settings.owners.includes(target),true,yes,non-owner proactive actions blocked at 5128
+5246,object-literal,zzzSleepyPing,true,true,yes,owner private key supplied by caller
+5722,authoritative-assignment,ensureSession,chat.kind==='private' && settings.owners.includes(String(chat.chatId)),n/a,function itself,"single normalization point; recipientDenial + recordsAllowed run first"
+6170,object-literal,localInitiativeContext,true,false,no,"synthetic owner chat; directly passed to readConversationContext"
+6457,object-literal,normal QQ inbound,!isGroup && settings.owners.includes(String(userId)),true,yes,userId from payload; ensureSession recomputes from chatId
+11036,object-literal,panelChatFor,true,false,no,"panelChats only; not QQ chats map"
+11218,object-literal,publish context,true,true,yes,owner from settings.owners + recordsAllowed
+11620,object-literal,desktop-check,true,true,yes,owner from settings.owners
+11757,object-literal,deliverVoice,true,false,not applicable,delivery only; sendSegments
+12207,object-literal,recharge reminder,true,true,yes,owner from settings.owners

@@ -1,0 +1,6 @@
+line,caller,chat_source,trace,speaker_id,notes
+6185,localInitiative readContext,c.chat built in localInitiativeContext (owner from settings.owners),undefined,not passed,owner synthetic chat; no ensureSession
+8410,prepareCalendarContext (normal inbound),chat built in handleIncoming + ensureSession,undefined,payload.user_id,real QQ inbound path
+11252,definition,not applicable,not applicable,not applicable,function definition
+11335,bridge_context tool execute,chats.get(String(exec.agent?.id||'')),false,not passed,tool path; qqReadToolDenial and recordsAllowed guard first
+11376,localQqTools bridge_context,current chat from local turn,false,not passed,local tool path; recordsAllowed guard

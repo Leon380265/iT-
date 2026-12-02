@@ -1,0 +1,95 @@
+{
+  "regex": "/^agent:([a-z0-9_-]{1,40})-([a-z0-9]{1,24})$/i",
+  "cases": [
+    {
+      "key": "agent:sub1-run01",
+      "parsed": {
+        "agentId": "sub1",
+        "runId": "run01",
+        "key": "agent:sub1-run01"
+      },
+      "accepted": true
+    },
+    {
+      "key": "agent:a-b",
+      "parsed": {
+        "agentId": "a",
+        "runId": "b",
+        "key": "agent:a-b"
+      },
+      "accepted": true
+    },
+    {
+      "key": "agent:A_1-R2",
+      "parsed": {
+        "agentId": "A_1",
+        "runId": "R2",
+        "key": "agent:A_1-R2"
+      },
+      "accepted": true
+    },
+    {
+      "key": "agent:sub_1-run-1",
+      "parsed": {
+        "agentId": "sub_1-run",
+        "runId": "1",
+        "key": "agent:sub_1-run-1"
+      },
+      "accepted": true
+    },
+    {
+      "key": "agent:sub1-run01-extra",
+      "parsed": {
+        "agentId": "sub1-run01",
+        "runId": "extra",
+        "key": "agent:sub1-run01-extra"
+      },
+      "accepted": true
+    },
+    {
+      "key": "agent:sub1-run01!",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "agent:sub1",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "agent:sub1-",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "agent:-run01",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "agent:sub1-run_01",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "private:10001",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "group:20001",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "agent:sub1-run01\n",
+      "parsed": null,
+      "accepted": false
+    },
+    {
+      "key": "agent:sub1-run01;",
+      "parsed": null,
+      "accepted": false
+    }
+  ]
+}

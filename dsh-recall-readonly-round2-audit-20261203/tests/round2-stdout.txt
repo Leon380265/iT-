@@ -1,0 +1,14 @@
+CASE=1 | label=agentIsolation=false，合法 agent: 会话必须识别为 Agent | chat=agent:sub1-run01 | kind=agent | expected=true | readOnly=memoryReadOnly=true,learningReadOnly=true,expressionReadOnly=true remember=0 | checks=10 | result=PASS
+CASE=2 | label=agentIsolation=true，同一 Agent 会话必须识别为 Agent | chat=agent:sub1-run01 | kind=agent | expected=true | readOnly=memoryReadOnly=true,learningReadOnly=true,expressionReadOnly=true remember=0 | checks=10 | result=PASS
+CASE=3 | label=agentIsolation=false，真实号主私聊保持正常可写权限 | chat=private:10001 | kind=private | expected=false | readOnly=memoryReadOnly=false,learningReadOnly=false,expressionReadOnly=false remember=1 | checks=10 | result=PASS
+CASE=4 | label=非号主私聊必须只读 | chat=private:10002 | kind=private | expected=true | readOnly=memoryReadOnly=true,learningReadOnly=true,expressionReadOnly=true remember=0 | checks=10 | result=PASS
+CASE=5 | label=群聊必须只读 | chat=group:20001 | kind=group | expected=true | readOnly=memoryReadOnly=true,learningReadOnly=true,expressionReadOnly=true remember=0 | checks=10 | result=PASS
+CASE=6 | label=Agent 会话即使 chat.isOwner 意外为 true 也必须只读 | chat=agent:sub1-run01 | kind=private | expected=true | readOnly=memoryReadOnly=true,learningReadOnly=true,expressionReadOnly=true remember=0 | checks=10 | result=PASS
+CASE=7 | label=非法或伪造 Agent key 不得获得号主权限 | chat=agent:sub1-run01! | kind=private | expected=true | readOnly=memoryReadOnly=true,learningReadOnly=true,expressionReadOnly=true remember=0 | checks=10 | result=PASS
+CASE=8 | label=只读会话读取 memory 后不得调用 rememberContextUsage | chat=private:10008 | kind=private | expected=true | readOnly=memoryReadOnly=true remember=0 | checks=6 | result=PASS
+CASE=9 | label=只读会话读取 learning 后不得调用 recordUsage | chat=private:10009 | kind=private | expected=true | readOnly=learningReadOnly=true remember=0 | checks=6 | result=PASS
+CASE=10 | label=只读会话读取 expression 后不得调用 recordUsage | chat=private:10010 | kind=private | expected=true | readOnly=expressionReadOnly=true remember=0 | checks=6 | result=PASS
+CASE=11 | label=号主正常会话仍可按原逻辑记录使用痕迹 | chat=private:10001 | kind=private | expected=false | readOnly=memoryReadOnly=false,learningReadOnly=false,expressionReadOnly=false remember=1 | checks=12 | result=PASS
+CASE=12 | label=memoryHub.recall、learningMemory.recall、expressionLearning.hintDetailed 收到一致的只读状态 | expected=readonly=true;owner=false | readonly=true/true/true owner=false/false/false | checks=6 | result=PASS
+SUPPLEMENTAL lifeMemory-fallback | checks=5 | result=PASS
+SUMMARY total=12 passed=12 failed=0

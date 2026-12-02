@@ -1,0 +1,68 @@
+{
+  "settingsWhitelist": [
+    "10001",
+    "10002",
+    "20001"
+  ],
+  "settingsOwners": [
+    "10001"
+  ],
+  "cases": [
+    {
+      "name": "owner-private",
+      "key": "private:10001",
+      "chatKeyValid": true,
+      "recipientDenial": "",
+      "acceptedByRecipientDenial": true,
+      "recomputedIsOwner": true
+    },
+    {
+      "name": "non-owner-private",
+      "key": "private:10002",
+      "chatKeyValid": true,
+      "recipientDenial": "",
+      "acceptedByRecipientDenial": true,
+      "recomputedIsOwner": false
+    },
+    {
+      "name": "group",
+      "key": "group:20001",
+      "chatKeyValid": true,
+      "recipientDenial": "",
+      "acceptedByRecipientDenial": true,
+      "recomputedIsOwner": false
+    },
+    {
+      "name": "valid-agent-as-private",
+      "key": "agent:sub1-run01",
+      "chatKeyValid": false,
+      "recipientDenial": "发送对象无效",
+      "acceptedByRecipientDenial": false,
+      "recomputedIsOwner": false
+    },
+    {
+      "name": "valid-agent-with-numeric-id",
+      "key": "agent:sub1-run01",
+      "chatKeyValid": false,
+      "recipientDenial": "对话与收件人不一致",
+      "acceptedByRecipientDenial": false,
+      "recomputedIsOwner": true
+    },
+    {
+      "name": "invalid-agent-as-private",
+      "key": "agent:sub1-run01!",
+      "chatKeyValid": false,
+      "recipientDenial": "对话与收件人不一致",
+      "acceptedByRecipientDenial": false,
+      "recomputedIsOwner": true
+    },
+    {
+      "name": "invalid-agent-non-numeric-id",
+      "key": "agent:sub1-run01!",
+      "chatKeyValid": false,
+      "recipientDenial": "发送对象无效",
+      "acceptedByRecipientDenial": false,
+      "recomputedIsOwner": false
+    }
+  ]
+}

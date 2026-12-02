@@ -1,0 +1,844 @@
+{
+  "sourcePath": "D:\\iT\\dsh-recall-readonly-fix-20261202\\source\\bridge-current\\index.js",
+  "sourceBytes": 978507,
+  "sourceSha256": "FD3059005FC7FDEFDD30240F16B41068E48D4E04E06F63509A347FF55BF000D7",
+  "readFunction": {
+    "startLine": 11252,
+    "endLineExclusive": 11327
+  },
+  "rememberFunction": {
+    "startLine": 11238,
+    "endLineExclusive": 11248
+  },
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "supplemental": {
+    "name": "lifeMemory-fallback",
+    "pass": true,
+    "checks": [
+      {
+        "name": "memoryHubAbsent",
+        "actual": null,
+        "expected": null,
+        "pass": true
+      },
+      {
+        "name": "lifeMemoryCalls",
+        "actual": 1,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "name": "lifeMemoryReadOnlyArg",
+        "actual": "not-passed",
+        "expected": "not-passed",
+        "pass": true
+      },
+      {
+        "name": "rememberCalls",
+        "actual": 0,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "name": "result.ok",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": 1,
+      "label": "agentIsolation=false，合法 agent: 会话必须识别为 Agent",
+      "key": "agent:sub1-run01",
+      "kind": "agent",
+      "isOwner": false,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "result.ok",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memoryAgentId",
+          "actual": "sub1",
+          "expected": "sub1",
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 2,
+      "label": "agentIsolation=true，同一 Agent 会话必须识别为 Agent",
+      "key": "agent:sub1-run01",
+      "kind": "agent",
+      "isOwner": false,
+      "agentIsolation": true,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "result.ok",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memoryAgentId",
+          "actual": "sub1",
+          "expected": "sub1",
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 3,
+      "label": "agentIsolation=false，真实号主私聊保持正常可写权限",
+      "key": "private:10001",
+      "kind": "private",
+      "isOwner": true,
+      "agentIsolation": false,
+      "expectedReadOnly": false,
+      "checks": [
+        {
+          "name": "result.ok",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryReadOnly",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "name": "memoryCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "memoryAgentId",
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 4,
+      "label": "非号主私聊必须只读",
+      "key": "private:10002",
+      "kind": "private",
+      "isOwner": false,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "result.ok",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memoryAgentId",
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 5,
+      "label": "群聊必须只读",
+      "key": "group:20001",
+      "kind": "group",
+      "isOwner": false,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "result.ok",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memoryAgentId",
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 6,
+      "label": "Agent 会话即使 chat.isOwner 意外为 true 也必须只读",
+      "key": "agent:sub1-run01",
+      "kind": "private",
+      "isOwner": true,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "result.ok",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memoryAgentId",
+          "actual": "sub1",
+          "expected": "sub1",
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 7,
+      "label": "非法或伪造 Agent key 不得获得号主权限",
+      "key": "agent:sub1-run01!",
+      "kind": "private",
+      "isOwner": false,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "result.ok",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "memoryCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memoryAgentId",
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 8,
+      "label": "只读会话读取 memory 后不得调用 rememberContextUsage",
+      "key": "private:10008",
+      "kind": "private",
+      "isOwner": false,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "memoryReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "learningRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "expressionRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memeRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 9,
+      "label": "只读会话读取 learning 后不得调用 recordUsage",
+      "key": "private:10009",
+      "kind": "private",
+      "isOwner": false,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "learningReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "learningRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "expressionRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memeRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 10,
+      "label": "只读会话读取 expression 后不得调用 recordUsage",
+      "key": "private:10010",
+      "kind": "private",
+      "isOwner": false,
+      "agentIsolation": false,
+      "expectedReadOnly": true,
+      "checks": [
+        {
+          "name": "expressionReadOnly",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "learningRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "expressionRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        },
+        {
+          "name": "memeRecordCalls",
+          "actual": 0,
+          "expected": 0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 11,
+      "label": "号主正常会话仍可按原逻辑记录使用痕迹",
+      "key": "private:10001",
+      "kind": "private",
+      "isOwner": true,
+      "agentIsolation": false,
+      "expectedReadOnly": false,
+      "checks": [
+        {
+          "name": "memoryReadOnly",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "name": "learningReadOnly",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "name": "expressionReadOnly",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "name": "rememberCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "saveFeaturesCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "learningRecordCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "expressionRecordCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "memeRecordCalls",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "audit.hubMemoryIds",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "audit.learningIds",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "audit.expressionIds",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        },
+        {
+          "name": "audit.memeStudyIds",
+          "actual": 1,
+          "expected": 1,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": 12,
+      "label": "memoryHub.recall、learningMemory.recall、expressionLearning.hintDetailed 收到一致的只读状态",
+      "samples": [
+        {
+          "key": "group:20002",
+          "isOwner": false,
+          "memory": true,
+          "learning": true,
+          "expression": true,
+          "memoryCalls": 1,
+          "learningCalls": 1,
+          "expressionCalls": 1
+        },
+        {
+          "key": "private:10001",
+          "isOwner": true,
+          "memory": false,
+          "learning": false,
+          "expression": false,
+          "memoryCalls": 1,
+          "learningCalls": 1,
+          "expressionCalls": 1
+        }
+      ],
+      "checks": [
+        {
+          "name": "group:20002.pathConsistency",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "group:20002.calls",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "private:10001.pathConsistency",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "private:10001.calls",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "readonlySample",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "name": "ownerSample",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        }
+      ],
+      "expectedReadOnly": "readonly=true;owner=false",
+      "pass": true
+    }
+  ]
+}

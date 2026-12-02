@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-12-02T16:37:28.545Z",
+  "files": {
+    "index": {
+      "path": "D:\\iT\\dsh-recall-readonly-round2-audit-20261203\\source\\index.js",
+      "bytes": 978507,
+      "sha256": "FD3059005FC7FDEFDD30240F16B41068E48D4E04E06F63509A347FF55BF000D7"
+    },
+    "lifeMemory": {
+      "path": "D:\\iT\\dsh-recall-readonly-round2-audit-20261203\\source\\life-memory.js",
+      "bytes": 55843,
+      "sha256": "17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA"
+    },
+    "memoryHub": {
+      "path": "D:\\iT\\dsh-recall-readonly-round2-audit-20261203\\source\\memory-hub.js",
+      "bytes": 39066,
+      "sha256": "F194C5D860870958C1429AD038A449F1124DBDC1CF8A7CE7D9BD3ED4CFA06887"
+    }
+  },
+  "checks": {
+    "readConversationContext_start": 11252,
+    "valid_guard_before_parseAgentKey": true,
+    "valid_guard_has_recordsAllowed": true,
+    "ensureSession_recipientDenial_before_isOwner": true,
+    "ensureSession_recomputes_owner_from_chatId": true,
+    "lifeRecall_has_no_persistent_write": true,
+    "lifeRecall_calls_get_and_recallMemory": true,
+    "hubRecall_has_readOnly_default_false": true,
+    "hubRecall_save_guarded_by_not_readOnly": true
+  },
+  "pass": true,
+  "scope": "static source guard-order probe; does not execute bridge, does not start any service, does not read memory-hub data"
+}

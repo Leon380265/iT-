@@ -1,0 +1,4 @@
+parseAgentKey=null
+privateOwner=true
+recallReadOnly=false
+BOUNDARY_CONFIRMED=true
