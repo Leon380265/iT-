@@ -1,0 +1,268 @@
+{
+  "generatedAt": "2026-12-02T08:42:25.683Z",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "case": "P2-A 哈希不一致：内置 recover 不覆盖 + 独立 recover 识别冲突",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "装配 completed 失败退 6",
+          "ok": true
+        },
+        {
+          "desc": "安装后 DST 已变为源内容",
+          "ok": true
+        },
+        {
+          "desc": "生成 audit-incomplete 标记",
+          "ok": true
+        },
+        {
+          "desc": "篡改后 DST 哈希为攻击者内容",
+          "ok": true
+        },
+        {
+          "desc": "内置 --recover 退 0（只补记）",
+          "ok": true
+        },
+        {
+          "desc": "内置 --recover 后 DST 未被覆盖（仍是篡改哈希）",
+          "ok": true
+        },
+        {
+          "desc": "独立 recover-v3 退 7（HASH_CONFLICT）",
+          "ok": true
+        },
+        {
+          "desc": "独立 recover-v3 报告 state=HASH_CONFLICT",
+          "ok": true
+        },
+        {
+          "desc": "独立 recover-v3 后 DST 仍未被覆盖",
+          "ok": true
+        },
+        {
+          "desc": "独立 recover-v3 写明 actionTaken=NONE",
+          "ok": true
+        }
+      ],
+      "before": "67c8f96934eba25f981274f198daaac7719c2206cd921a12dde076edb7c8aa7a",
+      "afterInstall": "17fd2db19d7c38f84da770c9840ae3d6f4717eabbb8fdc909ff5076aed1bd472",
+      "tampered": "3dc6a8429e7a28b346b42052881f636ec081903bc7f4e336a2dd12fc73739120",
+      "afterBuiltin": "3dc6a8429e7a28b346b42052881f636ec081903bc7f4e336a2dd12fc73739120",
+      "afterVerify": "3dc6a8429e7a28b346b42052881f636ec081903bc7f4e336a2dd12fc73739120",
+      "builtinCode": 0,
+      "verifyCode": 7,
+      "verifyDoc": {
+        "ok": false,
+        "code": 7,
+        "changeId": "P2-A",
+        "state": "HASH_CONFLICT",
+        "reason": "当前生产哈希既不是 before 也不是预期 after：可能被二次篡改，拒绝恢复",
+        "dst": "/home/user/Doubao/chats/38456332744596226/work/v3/tools/.p2-tests/a-hash-mismatch-after-recover/dst.txt",
+        "dstExists": true,
+        "currentSha256": "3dc6a8429e7a28b346b42052881f636ec081903bc7f4e336a2dd12fc73739120",
+        "beforeSha256": "67c8f96934eba25f981274f198daaac7719c2206cd921a12dde076edb7c8aa7a",
+        "expectedSha256": "17fd2db19d7c38f84da770c9840ae3d6f4717eabbb8fdc909ff5076aed1bd472",
+        "srcSha256": "17fd2db19d7c38f84da770c9840ae3d6f4717eabbb8fdc909ff5076aed1bd472",
+        "pendingId": "install-20261202084223-h62ew",
+        "pendingAt": 1796200943649,
+        "incompleteMarkers": [
+          "dst.txt.audit-incomplete-p2-a.json"
+        ],
+        "checkedAt": "2026-12-02T08:42:23.983Z",
+        "actionTaken": "NONE (recover-v3 不写 DST)",
+        "conflictReport": "/home/user/Doubao/chats/38456332744596226/work/v3/tools/.p2-tests/a-hash-mismatch-after-recover/journal/recovery-conflicts/P2-A-1796200943988.json"
+      }
+    },
+    {
+      "case": "P2-D rename 未发生：判定 NOT_APPLIED 且不覆盖",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "模拟断电退 137",
+          "ok": true
+        },
+        {
+          "desc": "DST 仍为 before 哈希",
+          "ok": true
+        },
+        {
+          "desc": "独立 recover --apply 退 0",
+          "ok": true
+        },
+        {
+          "desc": "state=NOT_APPLIED",
+          "ok": true
+        },
+        {
+          "desc": "补记后 DST 仍未变",
+          "ok": true
+        },
+        {
+          "desc": "journal 有 recovered",
+          "ok": true
+        }
+      ],
+      "before": "81a75f266566bad465061f5ecf6268b018f3aeb76d2ceabc9f22fd36836a5869",
+      "after": "81a75f266566bad465061f5ecf6268b018f3aeb76d2ceabc9f22fd36836a5869",
+      "code": 0,
+      "doc": {
+        "ok": true,
+        "code": 0,
+        "changeId": "P2-D",
+        "state": "NOT_APPLIED",
+        "dst": "/home/user/Doubao/chats/38456332744596226/work/v3/tools/.p2-tests/d-not-applied/dst.txt",
+        "currentSha256": "81a75f266566bad465061f5ecf6268b018f3aeb76d2ceabc9f22fd36836a5869",
+        "beforeSha256": "81a75f266566bad465061f5ecf6268b018f3aeb76d2ceabc9f22fd36836a5869",
+        "expectedSha256": "43d02a3b82b53373fbd7b896a211dd71acc36812416b1ed9fb058a82a70ce784",
+        "pendingId": "install-20261202084224-xjfat",
+        "incompleteMarkers": [],
+        "actionTaken": "APPEND_RECOVERY_VERIFIED_ONLY",
+        "checkedAt": "2026-12-02T08:42:24.509Z",
+        "journalRecord": {
+          "kind": "recover",
+          "changeId": "P2-D",
+          "approvalId": "AP-20261202084224-ad6e9740",
+          "actor": "doubao",
+          "host": "unknown",
+          "reason": "recover-verified: P2 恢复",
+          "recoveredFrom": "install-20261202084224-xjfat",
+          "at": "2026-12-02T08:42:24.511Z",
+          "status": "recovered",
+          "verified": true,
+          "recoveryState": "NOT_APPLIED",
+          "dstSha256AtRecovery": "81a75f266566bad465061f5ecf6268b018f3aeb76d2ceabc9f22fd36836a5869",
+          "beforeSha256": "81a75f266566bad465061f5ecf6268b018f3aeb76d2ceabc9f22fd36836a5869",
+          "expectedSha256": "43d02a3b82b53373fbd7b896a211dd71acc36812416b1ed9fb058a82a70ce784",
+          "actionTaken": "APPEND_RECOVERY_VERIFIED_ONLY",
+          "note": "独立 recover-v3 先做哈希判定，只补记不写 DST"
+        },
+        "postRecover": {
+          "dstExists": true,
+          "dstSha256": "81a75f266566bad465061f5ecf6268b018f3aeb76d2ceabc9f22fd36836a5869",
+          "untouched": true
+        },
+        "note": "补记完成；DST 未被写入"
+      }
+    },
+    {
+      "case": "P2-E 目标等于预期 after：判定 APPLIED_VERIFIED 且不覆盖",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "装配 completed 失败退 6",
+          "ok": true
+        },
+        {
+          "desc": "DST 等于 src 哈希",
+          "ok": true
+        },
+        {
+          "desc": "独立 recover --apply 退 0",
+          "ok": true
+        },
+        {
+          "desc": "state=APPLIED_VERIFIED",
+          "ok": true
+        },
+        {
+          "desc": "补记后 DST 未变",
+          "ok": true
+        },
+        {
+          "desc": "journal 有 recovered 且 verified=true",
+          "ok": true
+        }
+      ],
+      "afterInstall": "b8df55913678107e710e5c3690e1d7946087bc38301b19b5368e176c4e297ed2",
+      "after": "b8df55913678107e710e5c3690e1d7946087bc38301b19b5368e176c4e297ed2",
+      "code": 0,
+      "doc": {
+        "ok": true,
+        "code": 0,
+        "changeId": "P2-E",
+        "state": "APPLIED_VERIFIED",
+        "dst": "/home/user/Doubao/chats/38456332744596226/work/v3/tools/.p2-tests/e-applied-verified/dst.txt",
+        "currentSha256": "b8df55913678107e710e5c3690e1d7946087bc38301b19b5368e176c4e297ed2",
+        "beforeSha256": "d11a25d66d949f3c53e7aa77b1a2119048d0a1d3bc03d7f7df0d3132735a06a5",
+        "expectedSha256": "b8df55913678107e710e5c3690e1d7946087bc38301b19b5368e176c4e297ed2",
+        "pendingId": "install-20261202084224-fwczv",
+        "incompleteMarkers": [
+          "dst.txt.audit-incomplete-p2-e.json"
+        ],
+        "actionTaken": "APPEND_RECOVERY_VERIFIED_ONLY",
+        "checkedAt": "2026-12-02T08:42:25.092Z",
+        "journalRecord": {
+          "kind": "recover",
+          "changeId": "P2-E",
+          "approvalId": "AP-20261202084224-15a3fac4",
+          "actor": "doubao",
+          "host": "unknown",
+          "reason": "recover-verified: P2 恢复",
+          "recoveredFrom": "install-20261202084224-fwczv",
+          "at": "2026-12-02T08:42:25.094Z",
+          "status": "recovered",
+          "verified": true,
+          "recoveryState": "APPLIED_VERIFIED",
+          "dstSha256AtRecovery": "b8df55913678107e710e5c3690e1d7946087bc38301b19b5368e176c4e297ed2",
+          "beforeSha256": "d11a25d66d949f3c53e7aa77b1a2119048d0a1d3bc03d7f7df0d3132735a06a5",
+          "expectedSha256": "b8df55913678107e710e5c3690e1d7946087bc38301b19b5368e176c4e297ed2",
+          "actionTaken": "APPEND_RECOVERY_VERIFIED_ONLY",
+          "note": "独立 recover-v3 先做哈希判定，只补记不写 DST"
+        },
+        "postRecover": {
+          "dstExists": true,
+          "dstSha256": "b8df55913678107e710e5c3690e1d7946087bc38301b19b5368e176c4e297ed2",
+          "untouched": true
+        },
+        "note": "补记完成；DST 未被写入"
+      }
+    },
+    {
+      "case": "P2-F 目标缺失：fail-closed，不重建",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "装配 completed 失败退 6",
+          "ok": true
+        },
+        {
+          "desc": "独立 recover 退 7",
+          "ok": true
+        },
+        {
+          "desc": "state=TARGET_MISSING",
+          "ok": true
+        },
+        {
+          "desc": "DST 仍不存在（未重建）",
+          "ok": true
+        }
+      ],
+      "code": 7,
+      "doc": {
+        "ok": false,
+        "code": 7,
+        "changeId": "P2-F",
+        "state": "TARGET_MISSING",
+        "reason": "目标文件缺失：无法证明 rename 已发生，拒绝自动重建/覆盖",
+        "dst": "/home/user/Doubao/chats/38456332744596226/work/v3/tools/.p2-tests/f-target-missing/dst.txt",
+        "dstExists": false,
+        "currentSha256": null,
+        "beforeSha256": "3ad239275836b00a08ddef08721a096d866e8308db61b0c06f9a1cbb6230602e",
+        "expectedSha256": "1e48382cd34d89dfa35ac4389a5c79cf271e1f2e181894ba3dfc61c9bbca1cc7",
+        "srcSha256": "1e48382cd34d89dfa35ac4389a5c79cf271e1f2e181894ba3dfc61c9bbca1cc7",
+        "pendingId": "install-20261202084225-m50ko",
+        "pendingAt": 1796200945436,
+        "incompleteMarkers": [],
+        "checkedAt": "2026-12-02T08:42:25.661Z",
+        "actionTaken": "NONE (recover-v3 不写 DST)",
+        "conflictReport": "/home/user/Doubao/chats/38456332744596226/work/v3/tools/.p2-tests/f-target-missing/journal/recovery-conflicts/P2-F-1796200945665.json"
+      }
+    }
+  ]
+}

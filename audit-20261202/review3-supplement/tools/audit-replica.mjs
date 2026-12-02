@@ -23,8 +23,8 @@
  *   - 外部副本目录应位于另一物理介质/受控网络位置，ACL 只允许审计账户写。
  *   - manifest 是“快速索引”，不是信任根；强对抗场景需要 WORM/只追加存储或远程审计端。
  */
-import {readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, renameSync} from 'node:fs';
-import {join, resolve} from 'node:path';
+import {readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, renameSync, unlinkSync} from 'node:fs';
+import {join, basename, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 
 const args = process.argv.slice(2);
@@ -36,12 +36,14 @@ const get = (n, d = null) => {
 };
 const J = get('journal-dir');
 const R = get('replica-dir');
+const JSON_OUT = args.includes('--json');
 const ALERT = get('alert-file') || null;
 const fail = (code, payload) => {
   console.log(JSON.stringify({ok: false, code, ...payload}, null, 2));
   process.exit(code);
 };
 const shaBuf = (b) => createHash('sha256').update(b).digest('hex');
+const shaFile = (p) => shaBuf(readFileSync(p));
 const nowIso = () => new Date().toISOString();
 const safeMkdir = (p) => { if (!existsSync(p)) mkdirSync(p, {recursive: true}); };
 
@@ -73,6 +75,7 @@ function fileMeta(file) {
   const lines = buf.toString('utf8').split('\n').filter((l) => l.trim() !== '');
   let chain = 'GENESIS';
   for (const line of lines) {
+    // 记录哈希链：prevHash + '\n' + 原始行。用于发现回滚/删行/插行，而不只比整文件哈希。
     chain = shaBuf(Buffer.from(chain + '\n' + line, 'utf8'));
   }
   return {bytes: buf.length, sha256: shaBuf(buf), recordCount: lines.length, lastRecordHash: chain};
@@ -87,7 +90,7 @@ function buildManifest() {
     sourceJournalDir: J,
     replicaDir: R,
     files,
-    manifestSha256: '',
+    manifestSha256: '', // 由写盘前填充（自哈希不能作为信任根，仅做完整性索引）
   };
 }
 function writeJsonAtomic(path, obj) {
@@ -102,6 +105,7 @@ function writeManifest(prevCreatedAt = null) {
   if (prevCreatedAt) m.createdAt = prevCreatedAt;
   m.manifestSha256 = shaBuf(Buffer.from(JSON.stringify({...m, manifestSha256: ''}), 'utf8'));
   writeJsonAtomic(join(R, 'manifest.json'), m);
+  // 独立锚点文件：只存 manifest 摘要，供快速发现 manifest 被整体替换；不是绝对信任根。
   writeJsonAtomic(join(R, 'manifest.anchor.json'), {version: 1, manifestSha256: m.manifestSha256, at: nowIso()});
   return m;
 }
@@ -115,7 +119,10 @@ function mirrorToReplica(manifest) {
   safeMkdir(R);
   safeMkdir(join(R, 'journal'));
   const srcFiles = journalFiles(J);
+  const dstFiles = journalFiles(join(R, 'journal'));
+  // 外部有、本地没有 → 不自动删外部，交给 verify 报警；这里只补/更新本地存在的文件。
   for (const f of srcFiles) copyOne(join(J, f), join(R, 'journal', f));
+  // 本地没有、外部也没有 manifest 记录的文件不处理；本地被删的由 verify 发现。
   const created = manifest ? manifest.createdAt : null;
   return writeManifest(created);
 }
@@ -152,6 +159,7 @@ function verifyNow() {
         if (manifestEntry.lastRecordHash !== lm.lastRecordHash) reasons.push({code: 'MANIFEST_CHAIN_MISMATCH', file: f});
       }
     } else if (manifestEntry) {
+      // 一端缺失，manifest 仍记录 → 明确为删除/丢失告警。
       item.manifestBytes = manifestEntry.bytes;
     }
     details.push(item);
@@ -210,6 +218,7 @@ if (cmd === 'append') {
   if (!record) die(3, 'append 需要 --record <JSON>');
   let line;
   try { line = JSON.stringify(JSON.parse(record)); } catch (e) { die(3, '--record 不是合法 JSON: ' + e.message); }
+  // fail-closed：外部副本写入失败 → 本地也不追加，调用方必须停机。
   const targetFile = get('file') || (`install-${new Date().toISOString().slice(0, 10)}.jsonl`);
   const localPath = join(J, targetFile);
   const replicaPath = join(R, 'journal', targetFile);
@@ -221,6 +230,7 @@ if (cmd === 'append') {
   try {
     writeFileSync(localPath, line + '\n', {encoding: 'utf8', flag: 'a'});
   } catch (e) {
+    // 本地失败：外部已有一条“孤儿记录”，保留为证据，调用方必须停机人工核对。
     die(3, '外部已追加但本地追加失败，状态不确定，必须人工核对: ' + e.message, {file: targetFile, orphanReplicaRecord: true});
   }
   const m = mirrorToReplica(assertReplica());
