@@ -1,0 +1,50 @@
+diff --git a/agent-isolation.js b/agent-isolation.js
+index 5d6147a..a0c3597 100644
+--- a/agent-isolation.js
++++ b/agent-isolation.js
+@@ -3,42 +3,41 @@
+  * 设计要点：
+  *  - 纯逻辑 + 依赖注入（fs / now），可离线单测，不碰 DSH、不调模型。
+  *  - agent key 用独立命名空间 agent:<id>-<runId>，与 private:/group: 完全隔离。
+  *  - agent:<id> 永不直接写 memory-hub 原文，只能提交 pending 候选，主控审核后转正。
+  *  - 默认关闭：调用方（index.js）用 settings.agentIsolation.enabled 控制是否接线。
+  */
+ import {randomUUID} from 'node:crypto';
+ 
+ export const AGENT_KEY_RE = /^agent:([a-z0-9_-]{1,40})-([a-z0-9]{1,24})$/i;
+ export function parseAgentKey(key) {
+   const m = AGENT_KEY_RE.exec(String(key || ''));
+   return m ? {agentId: m[1], runId: m[2], key: String(key)} : null;
+ }
+ export function isAgentKey(key) { return !!parseAgentKey(key); }
+ 
+-/** 工具层白名单：子 Agent 仅可调用的读工具 + 提交接口。 */
++/** 工具层白名单：子 Agent 仅可调用的纯读工具 + 提交接口。
++ * organ_memory_v2_recall/_detail 读取时会写 hits 命中状态，属写副作用，移出白名单直接拦截。 */
+ export const AGENT_ALLOW_TOOLS = new Set([
+-  'bridge_context', 'organ_memory_v2_recall', 'organ_memory_v2_detail',
++  'bridge_context',
+   'bridge_memory_submit', 'bridge_memory_candidates',
+ ]);
+ /** 子 Agent 各工具允许的动作白名单（空数组 = 只读工具，不要求动作）。 */
+ export const AGENT_TOOL_ACTIONS = {
+   bridge_context: ['list', 'get'],
+   bridge_memory_candidates: ['list'],
+   bridge_memory_submit: [],
+-  organ_memory_v2_recall: [],
+-  organ_memory_v2_detail: [],
+ };
+ 
+ const normAction = (s) => String(s ?? '').trim().normalize('NFKC').toLowerCase();
+ 
+ /**
+  * 工具层硬拦截判定（供 operation-policy.check() 调用）。
+  * 会话白名单优先：meta.chatKey 已在主控会话登记表中即放行；否则一律按子 Agent 拦截。
+  * 动作参数先 trim + NFKC 规范化再比对。返回 {allow:boolean, reason:string}。
+  */
+ export function agentWriteVerdict(meta = {}, args = {}, {isMainSession} = {}) {
+   const chatKey = String(meta.chatKey || meta.chat || '');
+   if (typeof isMainSession === 'function' && isMainSession(chatKey)) return {allow: true, reason: 'main-session'};
+   const name = String(args.toolName || args.name || '').trim().normalize('NFKC');
+   const action = normAction(args.action);
+   // 提交候选专用通道。
