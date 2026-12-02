@@ -1,0 +1,46 @@
+diff --git a/importance-index.js b/importance-index.js
+index 7998fd1..1384e0b 100644
+--- a/importance-index.js
++++ b/importance-index.js
+@@ -71,33 +71,38 @@ export function createImportanceIndex({path, now = () => Date.now(), log = () =>
+         // 未知 reason 不丢级别，只降级标记为默认，避免以后扩展枚举时整条失效。
+         reason: IMPORTANCE_REASONS.has(String(raw.reason)) ? String(raw.reason) : 'default-lv3',
+         updatedAt: Number(raw.updatedAt) || 0,
+         version: Number(raw.version) || 1,
+       };
+     }
+     return out;
+   }
+   function load() {
+     if (cache) return cache;
+     try {
+       const raw = JSON.parse(readFileSync(path, 'utf8'));
+       if (raw?.version !== 1 || !raw.entries || typeof raw.entries !== 'object' || Array.isArray(raw.entries)) throw Error('schema');
+       cache = {version: 1, updatedAt: Number(raw.updatedAt) || 0, entries: sanitize(raw.entries), degraded: false};
+     } catch (error) {
+-      // 不删、不覆盖、不重命名损坏文件；只当分级不存在。
+-      log('importance index unreadable: ' + String(error?.message || error).slice(0, 120));
+-      cache = {version: 1, updatedAt: 0, entries: {}, degraded: true};
++      if (error?.code === 'ENOENT') {
++        // 首次运行：索引文件还没生成，这是正常状态，绝不能标成损坏，否则永远建不起来。
++        cache = {version: 1, updatedAt: 0, entries: {}, degraded: false};
++      } else {
++        // 只有真的读不懂（JSON 解析失败 / 结构不符）才算损坏：不删、不覆盖、不重命名；只当分级不存在。
++        log('importance index unreadable: ' + String(error?.message || error).slice(0, 120));
++        cache = {version: 1, updatedAt: 0, entries: {}, degraded: true};
++      }
+     }
+     return cache;
+   }
+   function levelOf(id, fallback = 3) {
+     if (!path) return fallback;
+     const entry = load().entries[String(id)];
+     return entry ? entry.level : fallback;
+   }
+   function set(id, verdict) {
+     const key = String(id || '');
+     if (!/^[a-f0-9]{64}$/i.test(key) || !IMPORTANCE_LEVELS.includes(Number(verdict?.level))) return false;
+     const c = load();
+     // 索引损坏时绝不能继续写：那会把空索引覆盖回磁盘，抹掉全部历史打标。
+     if (c.degraded) return false;
+     c.entries[key] = {
