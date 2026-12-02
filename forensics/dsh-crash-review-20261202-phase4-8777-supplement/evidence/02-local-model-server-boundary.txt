@@ -1,0 +1,98 @@
+# 02 — local-model-server.mjs 入口、服务边界与关闭接口
+
+Source: D:\iT\dsh-im-bridge\local-model-server.mjs
+Bytes: 83837
+Lines: 1199
+Mtime: 2026-11-06T23:46:42.0000000+08:00
+SHA256: 210E586406DF9C8DD58C79FC1BF3693822BC47C2F84AEDBB7FBD1A607061AC1F
+
+## 文件头与直接导入（1-45）
+
+    1: import {AsyncLocalStorage} from 'node:async_hooks';
+    2: import {createForegroundPriority} from './local-foreground.js';
+    3: import {personaStateHint,alignOutfitReply,asksOutfit} from './local-persona-state.js';
+    4: import {resolveLocalPhotoSubject} from './local-portrait-plan.js';
+    5: import {gatewayMediaOverrides,withoutInternalMediaTools} from './service-media-tools.js';
+    6: import {prepareLocalGroupContext} from './local-group-context.js';
+    7: import {localGroupReplyRisk} from './local-group-quality.js';
+    8: import {createBridgeIssues,unresolvedLocalReceipts} from './bridge-issues.js';
+    9: import {selectLocalVoice,voiceServiceState,serviceVoices,requestLocalSpeech,releaseVoiceService} from './local-voice.js';
+   10: import {prepareLocalImagePrompt} from './local-image-prompt.js';
+   11: import {createInvocationJournal,invocationKind} from './invocation-journal.js';
+   12: import {understandLocalTurn} from './local-understanding.js';
+   13: // Local AI gateway, independent of DSH. It exposes an ordinary OpenAI-compatible
+   14: // chat endpoint plus the bridge-only /v1/local/turn agent endpoint.
+   15: import {createHash,randomInt, randomUUID} from 'node:crypto';
+   16: import {appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+   17: import {createServer} from 'node:http';
+   18: import {tmpdir} from 'node:os';
+   19: import {dirname, join, resolve} from 'node:path';
+   20: import {fileURLToPath, pathToFileURL} from 'node:url';
+   21: import {localErrorDetail} from './local-transport.js';
+   22: import {createLocalToolBroker} from './local-tool-broker.js';
+   23: import {createCapabilityDetector} from './local-capabilities.js';
+   24: import {probeColorPng} from './local-probe-image.js';
+   25: import {fastDialoguePlan,FAST_DIALOGUE_RULES,QUALITY_DIALOGUE_RULES,QUALITY_CONVERSATION_RULES,createDialogueStream} from './local-fast-chat.js';
+   26: import {readOpenAIStream} from './local-openai-stream.js';
+   27: import {createWaitNotice,WAIT_NOTICE_RULE} from './local-wait-notice.js';
+   28: import {localIssueReply} from './local-issue-reply.js';
+   29: import {createLocalAgent} from './local-agent.js';
+   30: import {resolveLocalMediaTask,unverifiedMediaProgress} from './local-media-task.js';
+   31: import {planLocalMediaTask} from './local-media-planner.js';
+   32: import {
+   33:   assertModelBaseUrl,
+   34:   buildPromptContext,
+   35:   budgetConversation,
+   36:   chatWorkflowSpec,
+   37:   defaultLocalConfig,
+   38:   mediaWorkflowSpecs,
+   39:   normalizeLocalConfig,
+   40:   publicLocalConfig,
+   41:   resolveMediaWorkflow,
+   42: } from './local-config.js';
+   43: import {createComfyRuntime} from './comfyui-runtime.js';
+   44: import {localRequiredDataTools} from './local-search-task.js';
+   45: import {reconcileLocalToolAudio} from './local-audio-evidence.js';
+
+## 服务对象、close()、listen() 与 direct-run（1167-1199）
+
+ 1167:   return {
+ 1168:     server,
+ 1169:     runtime,
+ 1170:     get config() {
+ 1171:       return publicLocalConfig(config);
+ 1172:     },
+ 1173:     async close() {
+ 1174:       toolBroker.dispose();
+ 1175:       if (!server.listening) return;
+ 1176:       await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+ 1177:     },
+ 1178:   };
+ 1179: }
+ 1180: 
+ 1181: export async function startLocalModelServer(options = {}) {
+ 1182:   const port = Number(options.port || options.env?.LOCAL_AI_PORT || process.env.LOCAL_AI_PORT || 8777);
+ 1183:   const service = createLocalModelServer(options);
+ 1184:   await new Promise((resolve, reject) => {
+ 1185:     service.server.once('error', reject);
+ 1186:     service.server.listen(port, '127.0.0.1', resolve);
+ 1187:   });
+ 1188:   const address = service.server.address();
+ 1189:   console.log('local-ai ready: http://127.0.0.1:' + address.port + '/v1');
+ 1190:   return service;
+ 1191: }
+ 1192: 
+ 1193: const direct = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+ 1194: if (direct) {
+ 1195:   startLocalModelServer().catch(error => {
+ 1196:     console.error(error);
+ 1197:     process.exitCode = 1;
+ 1198:   });
+ 1199: }
+
+## 静态边界扫描
+
+- 本文件没有 import 'node:child_process'，没有 spawn/spawnSync/execFile/fork。
+- 以本文件为起点，递归解析 45 个相对导入模块；其中 child_process/spawn/spawnSync/execFile/fork 命中数为 0（见 11-source-hashes.csv 的扫描记录）。
+- 服务只监听 127.0.0.1；默认端口 8777（LOCAL_AI_PORT 可覆盖）。
+- close() 存在，但父插件从未调用它；见 01 与报告第 1 节。
