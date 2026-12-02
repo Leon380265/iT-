@@ -1,0 +1,15 @@
+﻿=== BOM 修复前后对比（同一段脚本内容，仅差 UTF-8 BOM）===
+no-bom 前3字节: 24 6D 73
+with-bom 前3字节: EF BB BF
+--- PowerShell 5.1 执行 no-bom ---
+鎺㈤拡鍋ュ悍妫€鏌ワ細蹇収鐩綍 
+alerts=0
+exit=0
+--- PowerShell 5.1 执行 with-bom ---
+探针健康检查：快照目录 
+alerts=0
+exit=0
+
+=== 生产探针文件 ===
+obs-probe.ps1 前3字节: EF BB BF bytes=6107
+probe-health.ps1 前3字节: EF BB BF

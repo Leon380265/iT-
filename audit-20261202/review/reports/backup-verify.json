@@ -1,0 +1,143 @@
+{
+  "generatedAt": "2026-12-02T14:31:43.8517019+08:00",
+  "total": 15,
+  "matched": 15,
+  "mismatched": 0,
+  "rows": [
+    {
+      "file": "agent-isolation.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\agent-isolation.js.bak-before-final-20261202",
+      "manifestSha256": "2bfc636b7994598c067d557946902a62f464afb0d7aa8032b2129c6eb917c46a",
+      "currentSha256": "2bfc636b7994598c067d557946902a62f464afb0d7aa8032b2129c6eb917c46a",
+      "bytesNow": 8094,
+      "bytesManifest": 8094,
+      "match": true
+    },
+    {
+      "file": "handoff-memo.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\handoff-memo.js.bak-before-final-20261202",
+      "manifestSha256": "354b95016c4fb7417bb89a0f13ebfa5cdeec67f7155fa579f7b25e31c8a52484",
+      "currentSha256": "354b95016c4fb7417bb89a0f13ebfa5cdeec67f7155fa579f7b25e31c8a52484",
+      "bytesNow": 6862,
+      "bytesManifest": 6862,
+      "match": true
+    },
+    {
+      "file": "importance-index.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\importance-index.js.bak-before-final-20261202",
+      "manifestSha256": "cedd2d0ca300f72cfb0c04358e2e380ca35de7f5452badf2093b18a80caf0653",
+      "currentSha256": "cedd2d0ca300f72cfb0c04358e2e380ca35de7f5452badf2093b18a80caf0653",
+      "bytesNow": 7797,
+      "bytesManifest": 7797,
+      "match": true
+    },
+    {
+      "file": "index.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\index.js.bak-before-final-20261202",
+      "manifestSha256": "bacfe988631c9ee74b2b4f71efe887e20d8800467f267574a1971c850d6be5e9",
+      "currentSha256": "bacfe988631c9ee74b2b4f71efe887e20d8800467f267574a1971c850d6be5e9",
+      "bytesNow": 976526,
+      "bytesManifest": 976526,
+      "match": true
+    },
+    {
+      "file": "learning-memory.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\learning-memory.js.bak-before-final-20261202",
+      "manifestSha256": "cdd25492f2df7e44302b035ff7024a79908d9a997b7d4f6a1b902c331bf6940b",
+      "currentSha256": "cdd25492f2df7e44302b035ff7024a79908d9a997b7d4f6a1b902c331bf6940b",
+      "bytesNow": 29049,
+      "bytesManifest": 29049,
+      "match": true
+    },
+    {
+      "file": "life-memory.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\life-memory.js.bak-before-final-20261202",
+      "manifestSha256": "17242e2f5397e49378a9a8947acaf6ce06cf0f1a035925aff82679a200ffdfaa",
+      "currentSha256": "17242e2f5397e49378a9a8947acaf6ce06cf0f1a035925aff82679a200ffdfaa",
+      "bytesNow": 55843,
+      "bytesManifest": 55843,
+      "match": true
+    },
+    {
+      "file": "meme-knowledge.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\meme-knowledge.js.bak-before-final-20261202",
+      "manifestSha256": "8c0f52b2081b05202074c4ff333b9813fc89e454771660657be8df416b834f41",
+      "currentSha256": "8c0f52b2081b05202074c4ff333b9813fc89e454771660657be8df416b834f41",
+      "bytesNow": 5327,
+      "bytesManifest": 5327,
+      "match": true
+    },
+    {
+      "file": "memory-hub.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\memory-hub.js.bak-before-final-20261202",
+      "manifestSha256": "f194c5d860870958c1429ad038a449f1124dbdc1cf8a7ce7d9bd3ed4cfa06887",
+      "currentSha256": "f194c5d860870958c1429ad038a449f1124dbdc1cf8a7ce7d9bd3ed4cfa06887",
+      "bytesNow": 39066,
+      "bytesManifest": 39066,
+      "match": true
+    },
+    {
+      "file": "operation-policy.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\operation-policy.js.bak-before-final-20261202",
+      "manifestSha256": "ea1d9a0b93c1ca93783eb58dae9f7f3000aea60671875f0705468b4057d41fe0",
+      "currentSha256": "ea1d9a0b93c1ca93783eb58dae9f7f3000aea60671875f0705468b4057d41fe0",
+      "bytesNow": 11868,
+      "bytesManifest": 11868,
+      "match": true
+    },
+    {
+      "file": "package.json.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\package.json.bak-before-final-20261202",
+      "manifestSha256": "5c119daf70f1c9a07c96f58cbd67c53bcba97e64633d4e8cc8824dc0c8e52eea",
+      "currentSha256": "5c119daf70f1c9a07c96f58cbd67c53bcba97e64633d4e8cc8824dc0c8e52eea",
+      "bytesNow": 9666,
+      "bytesManifest": 9666,
+      "match": true
+    },
+    {
+      "file": "persona-growth.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\persona-growth.js.bak-before-final-20261202",
+      "manifestSha256": "8e8623230c1c5a3f3518d0513e97c5c682f7bdb938ca0f121f2fe964ccc7657a",
+      "currentSha256": "8e8623230c1c5a3f3518d0513e97c5c682f7bdb938ca0f121f2fe964ccc7657a",
+      "bytesNow": 16338,
+      "bytesManifest": 16338,
+      "match": true
+    },
+    {
+      "file": "soul.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\soul.js.bak-before-final-20261202",
+      "manifestSha256": "54bfa8b5e99476e686faf51b1373f5253b6dd2f298ea73c4fbdfe5b2b9ec9553",
+      "currentSha256": "54bfa8b5e99476e686faf51b1373f5253b6dd2f298ea73c4fbdfe5b2b9ec9553",
+      "bytesNow": 9529,
+      "bytesManifest": 9529,
+      "match": true
+    },
+    {
+      "file": "index.js.bak-before-importance-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\index.js.bak-before-importance-20261202",
+      "manifestSha256": "cfa4296d56e38cb9f042d773d0dda264e6c13bdae13abfad9c827b1c5309c183",
+      "currentSha256": "cfa4296d56e38cb9f042d773d0dda264e6c13bdae13abfad9c827b1c5309c183",
+      "bytesNow": 958610,
+      "bytesManifest": 958610,
+      "match": true
+    },
+    {
+      "file": "memory-hub.js.bak-before-importance-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\memory-hub.js.bak-before-importance-20261202",
+      "manifestSha256": "954777a25665c71a85514141b56f614816239033dea89c669549f930dccde80e",
+      "currentSha256": "954777a25665c71a85514141b56f614816239033dea89c669549f930dccde80e",
+      "bytesNow": 34173,
+      "bytesManifest": 34173,
+      "match": true
+    },
+    {
+      "file": "soul-distill.test.js",
+      "path": "D:\\WorkBuddy\\r\\baseline-check\\test\\soul-distill.test.js",
+      "manifestSha256": "59a499cae6d344a266f3c40489335e6745ec49f6357c0d09c81af87acd4de7f3",
+      "currentSha256": "59a499cae6d344a266f3c40489335e6745ec49f6357c0d09c81af87acd4de7f3",
+      "bytesNow": 10776,
+      "bytesManifest": 10776,
+      "match": true
+    }
+  ]
+}

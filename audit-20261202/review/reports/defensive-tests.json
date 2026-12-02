@@ -1,0 +1,221 @@
+{
+  "generatedAt": "2026-12-02T06:26:27.744Z",
+  "testRoot": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "case": "T0 正常装配（正向基线）",
+      "pass": true,
+      "exitCode": 0,
+      "checks": [
+        {
+          "desc": "退出码 0",
+          "ok": true
+        },
+        {
+          "desc": "目标内容 == 源内容",
+          "ok": true
+        },
+        {
+          "desc": "备份存在且内容为旧版本",
+          "ok": true
+        },
+        {
+          "desc": "journal 有 pending + completed 两条",
+          "ok": true
+        },
+        {
+          "desc": "completed 日志记录了前后哈希",
+          "ok": true
+        }
+      ],
+      "journalLines": 2,
+      "stdout": "✓ 已备份 → C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\backup\\target.txt.bak-t0\n✓ 已原子替换 → C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\target.txt\n{\n  \"result\": \"ok\",\n  \"changeId\": \"CH-T0\",\n  \"dst\": \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\ia-tests\\\\t0-happy\\\\target.txt\",\n  \"dstSha256After\": \"a1368942ddbbbf13627b2a409fd07479f919956743b8e1b59836596da6db060a\",\n  \"backup\": \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\ia-tests\\\\t0-happy\\\\backup\\\\target.txt.bak-t0\",\n  \"journalDir\": \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\ia-tests\\\\t0-happy\\\\journal\"\n}",
+      "stderr": ""
+    },
+    {
+      "case": "T1 journal 写失败 → 拒绝替换",
+      "pass": true,
+      "exitCode": 4,
+      "checks": [
+        {
+          "desc": "退出码 4（journal 不可写）",
+          "ok": true
+        },
+        {
+          "desc": "生产文件哈希未变（未被替换）",
+          "ok": true
+        },
+        {
+          "desc": "没有产生备份/临时 staging 残留",
+          "ok": true
+        },
+        {
+          "desc": "stderr 明确说明「生产文件未动」",
+          "ok": true
+        }
+      ],
+      "dstUnchanged": true,
+      "stdout": "",
+      "stderr": "✗ journal 目录不可用，已终止，生产文件未动：EEXIST"
+    },
+    {
+      "case": "T2 装配后哈希不符 → 报错并保留现场",
+      "pass": true,
+      "exitCode": 3,
+      "checks": [
+        {
+          "desc": "退出码 3",
+          "ok": true
+        },
+        {
+          "desc": "生成了 .failed-*.json 现场文件",
+          "ok": true
+        },
+        {
+          "desc": "journal 记了 failed-hash",
+          "ok": true
+        },
+        {
+          "desc": "备份仍在（可回滚）",
+          "ok": true
+        },
+        {
+          "desc": "stderr 同时给出 expected/actual",
+          "ok": true
+        }
+      ],
+      "marker": "target.txt.failed-t2.json",
+      "stdout": "✓ 已备份 → C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\backup\\target.txt.bak-t2\n✓ 已原子替换 → C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\target.txt",
+      "stderr": "✗ 装配后哈希不一致：expected 2255645e3bb3bbe3a53514d9416c98a0a7518506a335f23fd833c7c580fbbed4 / actual 3229bdfecc1a2edb809d3c3765d98b55b01d4e7d62223b24f5cb91a16acd6daa。现场：C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\target.txt.failed-t2.json；备份 C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\backup\\target.txt.bak-t2"
+    },
+    {
+      "case": "T3 目标被锁 → 替换失败且生产不动",
+      "pass": true,
+      "exitCode": 3,
+      "checks": [
+        {
+          "desc": "退出码 3（替换失败）",
+          "ok": true
+        },
+        {
+          "desc": "生产文件哈希未变",
+          "ok": true
+        },
+        {
+          "desc": "journal 记 failed-rename 并保留错误码",
+          "ok": true
+        },
+        {
+          "desc": "staging 临时文件已清理",
+          "ok": true
+        },
+        {
+          "desc": "staging 与目标是同一目录（同卷，保证 rename 为原子元数据操作）",
+          "ok": true
+        }
+      ],
+      "journalStatus": [
+        "pending",
+        "failed-rename"
+      ],
+      "stdout": "✓ 已备份 → C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t3-locked-target\\backup\\target.txt.bak-t3",
+      "stderr": "✗ 替换失败（EPERM），生产文件保持原样，备份保留：C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t3-locked-target\\backup\\target.txt.bak-t3"
+    },
+    {
+      "case": "T4 探针失效 → 元探针必须告警",
+      "pass": true,
+      "exitCode": 1,
+      "checks": [
+        {
+          "desc": "快照超时（5 小时）→ 退出码 1",
+          "ok": true
+        },
+        {
+          "desc": "告警文本含「疑似停摆」",
+          "ok": true
+        },
+        {
+          "desc": "模拟任务 Last Result=1 → 告警",
+          "ok": true
+        },
+        {
+          "desc": "健康快照（当前生产 observation）→ 退出码 0 且 alerts 为空",
+          "ok": true
+        }
+      ],
+      "alerts": [
+        "ALERT: 最新快照已 300 分钟未更新（阈值 90），探针疑似停摆"
+      ],
+      "fakeAlerts": [
+        "ALERT: 计划任务 Last Result = 1（非 0 即失败）"
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "T5 防绕过（授权）与防重放",
+      "pass": true,
+      "exitCode": 5,
+      "checks": [
+        {
+          "desc": "不给审批文件 → 退出码 2 拒绝",
+          "ok": true
+        },
+        {
+          "desc": "审批哈希对不上 → 退出码 2 拒绝",
+          "ok": true
+        },
+        {
+          "desc": "首次授权装配 → 退出码 0",
+          "ok": true
+        },
+        {
+          "desc": "同 changeId 二次装配 → 退出码 5 拒绝重放",
+          "ok": true
+        },
+        {
+          "desc": "重放被拒后目标仍是 drift 状态（未被二次覆盖）",
+          "ok": true
+        },
+        {
+          "desc": "目标已与源同哈希 → no-op 退出 0 且不写日志",
+          "ok": true
+        }
+      ],
+      "noApErr": "✗ --apply 必须提供 --approval",
+      "badErr": "✗ 审批文件的 srcSha256 与实际不一致",
+      "replayErr": "✗ changeId 已执行过，拒绝重放：CH-T5R（见 C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t5-auth-replay\\journal\\install-2026-12-02.jsonl）",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "T6 备份已存在 → 拒绝覆盖",
+      "pass": true,
+      "exitCode": 3,
+      "checks": [
+        {
+          "desc": "首次装配成功",
+          "ok": true
+        },
+        {
+          "desc": "同名备份第二次 → 退出码 3",
+          "ok": true
+        },
+        {
+          "desc": "备份内容仍是第一次的旧版本（未被覆盖）",
+          "ok": true
+        },
+        {
+          "desc": "目标未被第二次替换（仍是 SECOND-ORIGINAL）",
+          "ok": true
+        }
+      ],
+      "firstExit": 0,
+      "stdout": "",
+      "stderr": "✗ 备份已存在，拒绝覆盖：C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t6-backup-collision\\backup\\target.txt.bak-fix"
+    }
+  ]
+}

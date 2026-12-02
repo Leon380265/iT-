@@ -1,0 +1,30 @@
+﻿
+Folder: \
+HostName:                             SK-20260803JBVI
+TaskName:                             \DSH-Baseline-Probe
+Next Run Time:                        2026/12/2 15:05:00
+Status:                               Ready
+Logon Mode:                           Interactive only
+Last Run Time:                        2026/12/2 14:14:32
+Last Result:                          0
+Author:                               SK-20260803JBVI\Administrator
+Task To Run:                          "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "D:\iT\audit-archive-20261202\obs-probe.ps1" -Tag hourly
+Start In:                             N/A
+Comment:                              N/A
+Scheduled Task State:                 Enabled
+Idle Time:                            Disabled
+Power Management:                     Stop On Battery Mode, No Start On Batteries
+Run As User:                          Administrator
+Delete Task If Not Rescheduled:       Disabled
+Stop Task If Runs X Hours and X Mins: 72:00:00
+Schedule:                             Scheduling data is not available in this format.
+Schedule Type:                        One Time Only, Hourly 
+Start Time:                           0:05:00
+Start Date:                           2026/12/2
+End Date:                             N/A
+Days:                                 N/A
+Months:                               N/A
+Repeat: Every:                        1 Hour(s), 0 Minute(s)
+Repeat: Until: Time:                  None
+Repeat: Until: Duration:              Disabled
+Repeat: Stop If Still Running:        Disabled

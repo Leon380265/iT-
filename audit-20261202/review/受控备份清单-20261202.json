@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-02T14:13:23.6058685+08:00",
+  "purpose": "受控备份清单：任何生产替换的原件与指纹以此为准",
+  "total": 15,
+  "entries": [
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "agent-isolation.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\agent-isolation.js.bak-before-final-20261202",
+      "bytes": 8094,
+      "mtime": "2026-12-02 13:15:45",
+      "sha256": "2bfc636b7994598c067d557946902a62f464afb0d7aa8032b2129c6eb917c46a",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "handoff-memo.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\handoff-memo.js.bak-before-final-20261202",
+      "bytes": 6862,
+      "mtime": "2026-12-02 12:47:49",
+      "sha256": "354b95016c4fb7417bb89a0f13ebfa5cdeec67f7155fa579f7b25e31c8a52484",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "importance-index.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\importance-index.js.bak-before-final-20261202",
+      "bytes": 7797,
+      "mtime": "2026-12-02 10:22:53",
+      "sha256": "cedd2d0ca300f72cfb0c04358e2e380ca35de7f5452badf2093b18a80caf0653",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "index.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\index.js.bak-before-final-20261202",
+      "bytes": 976526,
+      "mtime": "2026-12-02 13:19:37",
+      "sha256": "bacfe988631c9ee74b2b4f71efe887e20d8800467f267574a1971c850d6be5e9",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "learning-memory.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\learning-memory.js.bak-before-final-20261202",
+      "bytes": 29049,
+      "mtime": "2026-12-02 12:30:02",
+      "sha256": "cdd25492f2df7e44302b035ff7024a79908d9a997b7d4f6a1b902c331bf6940b",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "life-memory.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\life-memory.js.bak-before-final-20261202",
+      "bytes": 55843,
+      "mtime": "2026-11-28 13:59:29",
+      "sha256": "17242e2f5397e49378a9a8947acaf6ce06cf0f1a035925aff82679a200ffdfaa",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "meme-knowledge.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\meme-knowledge.js.bak-before-final-20261202",
+      "bytes": 5327,
+      "mtime": "2026-11-06 23:46:42",
+      "sha256": "8c0f52b2081b05202074c4ff333b9813fc89e454771660657be8df416b834f41",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "memory-hub.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\memory-hub.js.bak-before-final-20261202",
+      "bytes": 39066,
+      "mtime": "2026-12-02 11:25:34",
+      "sha256": "f194c5d860870958c1429ad038a449f1124dbdc1cf8a7ce7d9bd3ed4cfa06887",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "operation-policy.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\operation-policy.js.bak-before-final-20261202",
+      "bytes": 11868,
+      "mtime": "2026-12-02 13:15:54",
+      "sha256": "ea1d9a0b93c1ca93783eb58dae9f7f3000aea60671875f0705468b4057d41fe0",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "package.json.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\package.json.bak-before-final-20261202",
+      "bytes": 9666,
+      "mtime": "2026-12-02 12:34:21",
+      "sha256": "5c119daf70f1c9a07c96f58cbd67c53bcba97e64633d4e8cc8824dc0c8e52eea",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "persona-growth.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\persona-growth.js.bak-before-final-20261202",
+      "bytes": 16338,
+      "mtime": "2026-12-01 23:35:32",
+      "sha256": "8e8623230c1c5a3f3518d0513e97c5c682f7bdb938ca0f121f2fe964ccc7657a",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "终审6处死穴（批次 12:xx–13:19）",
+      "file": "soul.js.bak-before-final-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\soul.js.bak-before-final-20261202",
+      "bytes": 9529,
+      "mtime": "2026-12-02 13:19:48",
+      "sha256": "54bfa8b5e99476e686faf51b1373f5253b6dd2f298ea73c4fbdfe5b2b9ec9553",
+      "correspondsTo": "本轮 6 处死穴修复前的原件"
+    },
+    {
+      "group": "重要度接线（批次 2026-12-02 10:22:46）",
+      "file": "index.js.bak-before-importance-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\index.js.bak-before-importance-20261202",
+      "bytes": 958610,
+      "mtime": "2026-12-01 23:42:42",
+      "sha256": "cfa4296d56e38cb9f042d773d0dda264e6c13bdae13abfad9c827b1c5309c183",
+      "correspondsTo": "memory-hub.js / index.js 的 importance 接线（2026-12-02 10:22:46 批次）已被覆盖前的原件"
+    },
+    {
+      "group": "重要度接线（批次 2026-12-02 10:22:46）",
+      "file": "memory-hub.js.bak-before-importance-20261202",
+      "path": "D:\\iT\\dsh-im-bridge\\memory-hub.js.bak-before-importance-20261202",
+      "bytes": 34173,
+      "mtime": "2026-12-01 23:13:10",
+      "sha256": "954777a25665c71a85514141b56f614816239033dea89c669549f930dccde80e",
+      "correspondsTo": "memory-hub.js / index.js 的 importance 接线（2026-12-02 10:22:46 批次）已被覆盖前的原件"
+    },
+    {
+      "group": "测试夹具（无正式 .bak）",
+      "file": "soul-distill.test.js",
+      "path": "D:\\WorkBuddy\\r\\baseline-check\\test\\soul-distill.test.js",
+      "bytes": 10776,
+      "mtime": "2026-12-02 11:40:54",
+      "sha256": "59a499cae6d344a266f3c40489335e6745ec49f6357c0d09c81af87acd4de7f3",
+      "correspondsTo": "test/soul-distill.test.js 夹具同步新契约前的版本"
+    }
+  ],
+  "missing": [
+    {
+      "file": "expression-learning.js",
+      "reason": "本轮无备份，仅定点 4 行对照",
+      "counterpartDiff": "diff\\expression-learning-定点对照.txt"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+    "generatedAt":  "2026-12-02T14:28:20.0021980+08:00",
+    "sandbox":  "C:\\Users\\Administrator\\AppData\\Local\\Temp\\redline-tests-20261202",
+    "total":  5,
+    "passed":  5,
+    "results":  [
+                    {
+                        "case":  "R0 正常沙箱（不应误报）",
+                        "expectAlerts":  0,
+                        "actualAlerts":  [
+
+                                         ],
+                        "pass":  true
+                    },
+                    {
+                        "case":  "R1 索引被改（红线一，应报警）",
+                        "expectAlerts":  1,
+                        "actualAlerts":  [
+                                             "ALERT: importance-index.json 哈希变化（entries=）"
+                                         ],
+                        "pass":  true
+                    },
+                    {
+                        "case":  "R2 开关被开（红线二，应报警）",
+                        "expectAlerts":  1,
+                        "actualAlerts":  [
+                                             "ALERT: 有新开关为 true"
+                                         ],
+                        "pass":  true
+                    },
+                    {
+                        "case":  "R3 装配日志出现（红线三，应报警）",
+                        "expectAlerts":  1,
+                        "actualAlerts":  [
+                                             "ALERT: install-journal 出现 1 份装配记录"
+                                         ],
+                        "pass":  true
+                    },
+                    {
+                        "case":  "R4 复原后（不应误报）",
+                        "expectAlerts":  0,
+                        "actualAlerts":  [
+
+                                         ],
+                        "pass":  true
+                    }
+                ]
+}

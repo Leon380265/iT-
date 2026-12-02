@@ -1,0 +1,136 @@
+{
+  "generatedAt": "2026-12-02T06:27:24.504Z",
+  "scannedFiles": 3134,
+  "mentions": 231,
+  "writeNearby": 16,
+  "rows": [
+    {
+      "target": "importance-index.json",
+      "file": "D:\\iT\\dsh-home\\im-bridge\\persona-growth-diagnostic\\tests\\importance-backfill.mjs",
+      "line": 7,
+      "writeNearby": true,
+      "text": "const OUT = join(TEST_DIR, 'importance-index.json');",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\iT\\dsh-home\\im-bridge\\persona-growth-diagnostic\\tests\\migrate-legacy-v2.mjs",
+      "line": 13,
+      "writeNearby": true,
+      "text": "const SETTINGS = 'D:/iT/dsh-home/im-bridge/settings.json';",
+      "insideProductionTree": false
+    },
+    {
+      "target": "memory-hub.js",
+      "file": "D:\\iT\\dsh-home\\im-bridge\\persona-growth-diagnostic\\tests\\test-confidence.mjs",
+      "line": 109,
+      "writeNearby": true,
+      "text": "cpSync(join(SRC, 'memory-hub.js.bak-before-step2-20261201'), origPath);",
+      "insideProductionTree": false
+    },
+    {
+      "target": "importance-index.json",
+      "file": "D:\\iT\\dsh-home\\im-bridge\\persona-growth-diagnostic\\tests\\test-importance-wiring.mjs",
+      "line": 9,
+      "writeNearby": true,
+      "text": "const PROD_INDEX = 'D:/iT/dsh-home/im-bridge/importance-index.json';",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\iT\\dsh-home\\im-bridge\\persona-growth-diagnostic\\tests\\test-step3.mjs",
+      "line": 8,
+      "writeNearby": true,
+      "text": "const SETTINGS = 'D:/iT/dsh-home/im-bridge/settings.json';",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\iT\\dsh-im-bridge\\device-sync.js",
+      "line": 14,
+      "writeNearby": true,
+      "text": "const DATA=new Set(['settings.json','state.json','features.json','usage.json','sticker-notes.json','memories.json','phone-mobile-secrets.json','phone-mobile-secrets.key','phone-payment-ledger.json','w",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\iT\\dsh-im-bridge\\device-sync.js",
+      "line": 103,
+      "writeNearby": true,
+      "text": "async stage(body){if(!/^[a-f0-9-]{36}$/.test(body.id)||!validKey(body.key)||!Number.isSafeInteger(body.offset)||body.offset<0||body.offset>2**40)throw Error('同步分块参数无效');resolveKey(body.key==='secrets/",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\iT\\dsh-im-bridge\\test\\mobile-device-sync.test.js",
+      "line": 15,
+      "writeNearby": true,
+      "text": "fs.writeFileSync(path.join(root,'settings.json'),JSON.stringify(settings));fs.writeFileSync(path.join(root,'service-connections.json'),JSON.stringify(connections));fs.writeFileSync(path.join(root,'web",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\WorkBuddy\\.workbuddy\\connectors-marketplace\\connectors\\tencent-drive\\scripts\\install.ps1",
+      "line": 65,
+      "writeNearby": true,
+      "text": "# 注册 WorkBuddy 会话钩子（写 ~/.workbuddy/settings.json：只增不毁、幂等、改动前自动备份）。",
+      "insideProductionTree": false
+    },
+    {
+      "target": "memory-hub.js",
+      "file": "D:\\WorkBuddy\\r\\audit-claude-20261202\\backup.mjs",
+      "line": 8,
+      "writeNearby": true,
+      "text": "const files = ['index.js','agent-isolation.js','operation-policy.js','handoff-memo.js','soul.js','importance-index.js','learning-memory.js','memory-hub.js','package.json'];",
+      "insideProductionTree": false
+    },
+    {
+      "target": "memory-hub.js",
+      "file": "D:\\WorkBuddy\\r\\audit-final-20261202\\backup-final.mjs",
+      "line": 9,
+      "writeNearby": true,
+      "text": "const files = ['index.js','soul.js','handoff-memo.js','importance-index.js','memory-hub.js','agent-isolation.js','operation-policy.js','learning-memory.js','meme-knowledge.js','package.json','life-mem",
+      "insideProductionTree": false
+    },
+    {
+      "target": "memory-hub.js",
+      "file": "D:\\WorkBuddy\\r\\audit-prep-20261202\\backup.ps1",
+      "line": 4,
+      "writeNearby": true,
+      "text": "$targets = @('index.js','memory-hub.js','soul.js','handoff-memo.js','package.json')",
+      "insideProductionTree": false
+    },
+    {
+      "target": "memory-hub.js",
+      "file": "D:\\WorkBuddy\\r\\audit-prep-20261202\\build-report3.mjs",
+      "line": 115,
+      "writeNearby": true,
+      "text": "md += '- `learning-memory.js`、`memory-hub.js` 本轮无代码改动；其 readOnly 拦截逻辑沿用上一轮 epochfix 已落地版本。\\n';",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\WorkBuddy\\r\\baseline-check\\device-sync.js",
+      "line": 14,
+      "writeNearby": true,
+      "text": "const DATA=new Set(['settings.json','state.json','features.json','usage.json','sticker-notes.json','memories.json','phone-mobile-secrets.json','phone-mobile-secrets.key','phone-payment-ledger.json','w",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\WorkBuddy\\r\\baseline-check\\device-sync.js",
+      "line": 103,
+      "writeNearby": true,
+      "text": "async stage(body){if(!/^[a-f0-9-]{36}$/.test(body.id)||!validKey(body.key)||!Number.isSafeInteger(body.offset)||body.offset<0||body.offset>2**40)throw Error('同步分块参数无效');resolveKey(body.key==='secrets/",
+      "insideProductionTree": false
+    },
+    {
+      "target": "settings.json",
+      "file": "D:\\WorkBuddy\\r\\baseline-check\\test\\mobile-device-sync.test.js",
+      "line": 15,
+      "writeNearby": true,
+      "text": "fs.writeFileSync(path.join(root,'settings.json'),JSON.stringify(settings));fs.writeFileSync(path.join(root,'service-connections.json'),JSON.stringify(connections));fs.writeFileSync(path.join(root,'web",
+      "insideProductionTree": false
+    }
+  ]
+}

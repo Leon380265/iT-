@@ -1,0 +1,243 @@
+{
+  "generatedAt": "2026-12-02T14:29:13.6182310+08:00",
+  "host": "SK-20260803JBVI",
+  "user": "Administrator",
+  "os": "Microsoft Windows 11 专业版",
+  "node": "v22.23.2",
+  "pwsh51": "5.1.26100.3624",
+  "production": {
+    "settings": {
+      "path": "D:\\iT\\dsh-home\\im-bridge\\settings.json",
+      "bytes": 12868,
+      "mtime": "2026-11-27T19:47:40.7600224+08:00",
+      "sha256": "1b509be59883d48cadca4fd6045cfca9db7a6322b047a34c8235165d8962515b"
+    },
+    "importanceIndex": {
+      "path": "D:\\iT\\dsh-home\\im-bridge\\importance-index.json",
+      "bytes": 710873,
+      "ctime": "2026-12-02T10:22:46.3879140+08:00",
+      "mtime": "2026-12-01T23:55:09.8237788+08:00",
+      "sha256": "8b815d4988c8f61714decc801e5b67a347cef8ca19dc97369fa12a1141da075f",
+      "entries": 2959
+    },
+    "installJournalDirExists": false
+  },
+  "artifacts": [
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\tools\\install-artifact.mjs",
+      "bytes": 10717,
+      "sha256": "8213ac24b7d00b07a7d58fb69818e0febce55f984a01bec53d6fe7e8995e0572"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\tools\\install-artifact-v1.mjs",
+      "bytes": 6493,
+      "sha256": "1b86544e1016405608641082e58efbf996f3b66074c919056a34106ecf37622a"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\tools\\probe-health.ps1",
+      "bytes": 3972,
+      "sha256": "9963adebf10730260498574f9115a5ab822c4feff5da35a350e7be75e9caaed3"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\tools\\run-defensive-tests.mjs",
+      "bytes": 14291,
+      "sha256": "5f787205cefb799423b111ca63f32d514d9991bab7c19f208f85a07405064b73"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\tools\\redline-tests.ps1",
+      "bytes": 4752,
+      "sha256": "44565f73261745e797913a0706ada5eaf7b1e974670f2f4e70d5137c600279f8"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\tools\\bypass-scan.mjs",
+      "bytes": 2446,
+      "sha256": "2b9487f2e1a3c9d9a617e10bf64e68d695239a4ec7d0f19a99a8ddd97b4db4df"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\tools\\bypass-scan-critical.mjs",
+      "bytes": 2888,
+      "sha256": "54ef51eed264f5ea86c311729ea7f8c8ba81b44ac8e8ea4933a2664b0ce67cd5"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\obs-probe.ps1",
+      "bytes": 6107,
+      "sha256": "a95a6cd6237cd76e9990a39f28932041a0236e6dfddd9fa8d84f183ae70ea2b4"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\reports\\defensive-tests.json",
+      "bytes": 7417,
+      "sha256": "4c884611b241ac4d3d8754168bdc85f69d3b73afeab67e58a84d0a0aa5a5f72b"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\reports\\redline-tests.json",
+      "bytes": 1992,
+      "sha256": "0c26b43201d735aff9c96347351efabf57527e3a46968fc8339fca6e3c94fb91"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\reports\\bypass-scan.json",
+      "bytes": 234935,
+      "sha256": "15fd04882fd92e758b9e174c69a5774340ea14ae98f54d1f51de0c20c7567891"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\reports\\bypass-scan-critical.json",
+      "bytes": 6025,
+      "sha256": "0ea7d20b0093505983da842a0ed53e2a873ea9f32ebc201d5293e7cabf16b058"
+    },
+    {
+      "path": "D:\\iT\\audit-archive-20261202\\受控备份清单-20261202.json",
+      "bytes": 6964,
+      "sha256": "1b0b381c43a183163fa9d896ba5a0169fb73d182bde883a7b08e019d88e747b4"
+    }
+  ],
+  "observation": [
+    {
+      "file": "probe-hourly-20261202-141433.json",
+      "mtime": "2026-12-02T14:14:33.5500893+08:00",
+      "tag": "hourly",
+      "at": "2026-12-02T14:14:33.0619124+08:00",
+      "anyNewOn": false,
+      "indexChanged": false,
+      "entries": 2959,
+      "alerts": []
+    },
+    {
+      "file": "probe-manual51-20261202-141427.json",
+      "mtime": "2026-12-02T14:14:27.7196948+08:00",
+      "tag": "manual51",
+      "at": "2026-12-02T14:14:27.1219905+08:00",
+      "anyNewOn": false,
+      "indexChanged": false,
+      "entries": 2959,
+      "alerts": []
+    },
+    {
+      "file": "probe-hourly-20261202-140849.json",
+      "mtime": "2026-12-02T14:08:50.1699008+08:00",
+      "tag": "hourly",
+      "at": "2026-12-02T14:08:49.6743787+08:00",
+      "anyNewOn": "PARSE_FAIL",
+      "indexChanged": null,
+      "entries": null,
+      "alerts": [
+        null
+      ]
+    },
+    {
+      "file": "probe-prelaunch-20261202-135931.json",
+      "mtime": "2026-12-02T13:59:31.5325892+08:00",
+      "tag": "prelaunch",
+      "at": "2026-12-02T13:59:31.242863+08:00",
+      "anyNewOn": false,
+      "indexChanged": null,
+      "entries": null,
+      "alerts": [
+        null
+      ]
+    }
+  ],
+  "journalSample": [
+    {
+      "kind": "install",
+      "changeId": "CH-T0",
+      "actor": "doubao",
+      "host": "SK-20260803JBVI",
+      "osUser": "Administrator",
+      "reason": "T0 首装",
+      "approvedBy": "LongNiang",
+      "approvedAt": "2026-12-02T06:26:21.72Z",
+      "target": {
+        "src": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\artifact.txt",
+        "dst": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\target.txt",
+        "backup": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\backup\\target.txt.bak-t0"
+      },
+      "srcSha256": "a1368942ddbbbf13627b2a409fd07479f919956743b8e1b59836596da6db060a",
+      "dstSha256Before": "2bc710f65c54b54b8d3e559ec8e926954d7872878a9ba1031ef85fc66db574e3",
+      "bytes": 21,
+      "jsonMeta": false,
+      "at": 1796192781774,
+      "recordedAt": 1796192781779,
+      "id": "install-20261202062621-dvk0m",
+      "status": "pending",
+      "verified": false,
+      "phase": "preflight"
+    },
+    {
+      "kind": "install",
+      "changeId": "CH-T0",
+      "actor": "doubao",
+      "host": "SK-20260803JBVI",
+      "osUser": "Administrator",
+      "reason": "T0 首装",
+      "approvedBy": "LongNiang",
+      "approvedAt": "2026-12-02T06:26:21.72Z",
+      "target": {
+        "src": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\artifact.txt",
+        "dst": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\target.txt",
+        "backup": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t0-happy\\backup\\target.txt.bak-t0"
+      },
+      "srcSha256": "a1368942ddbbbf13627b2a409fd07479f919956743b8e1b59836596da6db060a",
+      "dstSha256Before": "2bc710f65c54b54b8d3e559ec8e926954d7872878a9ba1031ef85fc66db574e3",
+      "bytes": 21,
+      "jsonMeta": false,
+      "at": 1796192781774,
+      "recordedAt": 1796192781779,
+      "id": "install-20261202062621-6s7yc",
+      "status": "completed",
+      "verified": true,
+      "phase": "completed",
+      "dstSha256After": "a1368942ddbbbf13627b2a409fd07479f919956743b8e1b59836596da6db060a",
+      "appliedAt": "2026-12-02T06:26:21.785Z"
+    },
+    {
+      "kind": "install",
+      "changeId": "CH-T2",
+      "actor": "doubao",
+      "host": "SK-20260803JBVI",
+      "osUser": "Administrator",
+      "reason": "T2 哈希不符",
+      "approvedBy": "LongNiang",
+      "approvedAt": "2026-12-02T06:26:21.865Z",
+      "target": {
+        "src": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\artifact.txt",
+        "dst": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\target.txt",
+        "backup": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\backup\\target.txt.bak-t2"
+      },
+      "srcSha256": "2255645e3bb3bbe3a53514d9416c98a0a7518506a335f23fd833c7c580fbbed4",
+      "dstSha256Before": "14d6fa1d70a8be3225a44189d1c5841df8be8d9145539cdda5166e3fb436e7ae",
+      "bytes": 10,
+      "jsonMeta": false,
+      "at": 1796192781917,
+      "recordedAt": 1796192781921,
+      "id": "install-20261202062621-pfzld",
+      "status": "pending",
+      "verified": false,
+      "phase": "preflight"
+    },
+    {
+      "kind": "install",
+      "changeId": "CH-T2",
+      "actor": "doubao",
+      "host": "SK-20260803JBVI",
+      "osUser": "Administrator",
+      "reason": "T2 哈希不符",
+      "approvedBy": "LongNiang",
+      "approvedAt": "2026-12-02T06:26:21.865Z",
+      "target": {
+        "src": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\artifact.txt",
+        "dst": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\target.txt",
+        "backup": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ia-tests\\t2-hash-mismatch\\backup\\target.txt.bak-t2"
+      },
+      "srcSha256": "2255645e3bb3bbe3a53514d9416c98a0a7518506a335f23fd833c7c580fbbed4",
+      "dstSha256Before": "14d6fa1d70a8be3225a44189d1c5841df8be8d9145539cdda5166e3fb436e7ae",
+      "bytes": 10,
+      "jsonMeta": false,
+      "at": 1796192781917,
+      "recordedAt": 1796192781921,
+      "id": "install-20261202062621-bn6z0",
+      "status": "failed-hash",
+      "verified": false,
+      "phase": "failed",
+      "note": "装配后哈希不一致 expected=2255645e3bb3bbe3a53514d9416c98a0a7518506a335f23fd833c7c580fbbed4 actual=3229bdfecc1a2edb809d3c3765d98b55b01d4e7d62223b24f5cb91a16acd6daa"
+    }
+  ]
+}

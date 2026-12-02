@@ -1,0 +1,23 @@
+# SHA256 清单 · audit-20261202/review/
+# 生成于 2026-12-02T06:32:46.541Z
+
+af29cb6c85437af535658176509e2db183d1bda6da6f68c86d68959c357cebdd     96128  独立审查材料-工程规范-20261202.md
+8213ac24b7d00b07a7d58fb69818e0febce55f984a01bec53d6fe7e8995e0572     10717  tools/install-artifact.mjs
+1b86544e1016405608641082e58efbf996f3b66074c919056a34106ecf37622a      6493  tools/install-artifact-v1.mjs
+9963adebf10730260498574f9115a5ab822c4feff5da35a350e7be75e9caaed3      3972  tools/probe-health.ps1
+5f787205cefb799423b111ca63f32d514d9991bab7c19f208f85a07405064b73     14291  tools/run-defensive-tests.mjs
+44565f73261745e797913a0706ada5eaf7b1e974670f2f4e70d5137c600279f8      4752  tools/redline-tests.ps1
+2b9487f2e1a3c9d9a617e10bf64e68d695239a4ec7d0f19a99a8ddd97b4db4df      2446  tools/bypass-scan.mjs
+54ef51eed264f5ea86c311729ea7f8c8ba81b44ac8e8ea4933a2664b0ce67cd5      2888  tools/bypass-scan-critical.mjs
+2b8a5a7c3b7a6a76943d388a60784b1dcff20cd08da375837fe3692e152d40a2     32594  tools/build-review-md.mjs
+a95a6cd6237cd76e9990a39f28932041a0236e6dfddd9fa8d84f183ae70ea2b4      6107  obs-probe.ps1
+4c884611b241ac4d3d8754168bdc85f69d3b73afeab67e58a84d0a0aa5a5f72b      7417  reports/defensive-tests.json
+0c26b43201d735aff9c96347351efabf57527e3a46968fc8339fca6e3c94fb91      1992  reports/redline-tests.json
+15fd04882fd92e758b9e174c69a5774340ea14ae98f54d1f51de0c20c7567891    234935  reports/bypass-scan.json
+0ea7d20b0093505983da842a0ed53e2a873ea9f32ebc201d5293e7cabf16b058      6025  reports/bypass-scan-critical.json
+4bcec5a96afffa0e44069031ce8ea411a57846ff4f9edd5362c6756b954ed87f      9299  reports/evidence-env.json
+a9f9a1f645281e9010dddce5764660c37f89c8d6a192a61760ffffb26822c1b2      6408  reports/backup-verify.json
+34e716d8e1475c7edcd0c84fb0b6ad0b7c515ec1a164fa3809f3f7742c249a1a       458  reports/bom-evidence.txt
+22f12c840f803dc55ba2334ff7cf7410f714f56d7efb069d97ce6b2ba9b1bb5e      1644  reports/schtask-dsh-baseline-probe.txt
+f95c543c2ffa47d8b800a39ed51bc2c4d8974b4c7a69b1949964c582dd54c7f9       561  reports/acl-dsh-home-im-bridge.txt
+1b0b381c43a183163fa9d896ba5a0169fb73d182bde883a7b08e019d88e747b4      6964  受控备份清单-20261202.json
