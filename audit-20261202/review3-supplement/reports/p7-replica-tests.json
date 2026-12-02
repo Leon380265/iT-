@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-02T08:23:35.514Z",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "case": "T0 初始镜像一致",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "init 退 0",
+          "ok": true
+        },
+        {
+          "desc": "verify 退 0",
+          "ok": true
+        },
+        {
+          "desc": "verify ok=true",
+          "ok": true
+        }
+      ],
+      "initCode": 0,
+      "verifyCode": 0
+    },
+    {
+      "case": "T1 本地 journal 被删",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "verify 退 2（告警）",
+          "ok": true
+        },
+        {
+          "desc": "原因含 LOCAL_FILE_MISSING",
+          "ok": true
+        }
+      ],
+      "verifyCode": 2,
+      "reasons": ["LOCAL_FILE_MISSING"]
+    },
+    {
+      "case": "T2 本地台账被删",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "verify 退 2（告警）",
+          "ok": true
+        },
+        {
+          "desc": "原因含 LOCAL_FILE_MISSING（ledger）",
+          "ok": true
+        }
+      ],
+      "verifyCode": 2,
+      "reasons": ["LOCAL_FILE_MISSING"]
+    },
+    {
+      "case": "T3 历史回滚（本地截断）",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "verify 退 2（告警）",
+          "ok": true
+        },
+        {
+          "desc": "原因含 RECORD_COUNT_MISMATCH",
+          "ok": true
+        },
+        {
+          "desc": "原因含 FILE_SHA_MISMATCH",
+          "ok": true
+        }
+      ],
+      "verifyCode": 2,
+      "reasons": ["FILE_SHA_MISMATCH", "RECORD_COUNT_MISMATCH", "RECORD_CHAIN_MISMATCH", "MANIFEST_SHA_MISMATCH", "MANIFEST_COUNT_MISMATCH", "MANIFEST_CHAIN_MISMATCH"]
+    },
+    {
+      "case": "T4 外部副本不可用",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "verify 退 70（fail-closed）",
+          "ok": true
+        },
+        {
+          "desc": "failClosed=true",
+          "ok": true
+        },
+        {
+          "desc": "原因含 外部副本不可用",
+          "ok": true
+        }
+      ],
+      "verifyCode": 70,
+      "reason": "外部副本不可用（目录缺失）"
+    },
+    {
+      "case": "T5 外部副本不可用时 append 拒绝本地追加",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "append 退 70（fail-closed）",
+          "ok": true
+        },
+        {
+          "desc": "本地 journal 未新增记录",
+          "ok": true
+        }
+      ],
+      "appendCode": 70
+    },
+    {
+      "case": "T6 manifest 锚点被改",
+      "pass": true,
+      "checks": [
+        {
+          "desc": "verify 退 2（告警）",
+          "ok": true
+        },
+        {
+          "desc": "原因含 MANIFEST_ANCHOR_MISMATCH",
+          "ok": true
+        }
+      ],
+      "verifyCode": 2,
+      "reasons": ["MANIFEST_ANCHOR_MISMATCH"]
+    }
+  ]
+}
