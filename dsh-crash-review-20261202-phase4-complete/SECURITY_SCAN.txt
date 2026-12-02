@@ -1,0 +1,47 @@
+# 上传前敏感信息扫描记录
+
+- 扫描时间：2026-12-02 22:30 +08
+- 扫描范围：`D:\iT\dsh-crash-review-20261202-phase4-complete` 下全部文本文件（91 个；不含 `MANIFEST.csv`、`SHA256SUMS.txt`、`SECURITY_SCAN.txt` 自身与 `security-scan-hits.csv`）
+- 扫描方式：本地 PowerShell 正则逐文件扫描；命中明细见 `security-scan-hits.csv`（只保留匹配长度与前 4 字符掩码，不保留完整值）
+- 结论：**PASS（未发现需要上传前移除的密钥、Token、私人聊天或真实记忆数据）**
+
+## 1. 规则与结果
+
+| 规则 | 命中数 | 人工复核结论 |
+|---|---:|---|
+| PEM 私钥头 | 0 | 无 |
+| GitHub Token（`gh[pousr]_` / `github_pat_`） | 0 | 无 |
+| OpenAI `sk-` | 0 | 无 |
+| AWS `AKIA` | 0 | 无 |
+| Google `AIza` | 0 | 无 |
+| Slack `xox[baprs]-` | 0 | 无 |
+| `Bearer <20+ chars>` 字面量 | 0 | 无；源码里是 `'Bearer ' + token/key` 变量拼接，不构成字面凭据 |
+| `Authorization:` / `Cookie:` 头 | 17 | 全部是代码读取/转发 `Authorization`/`Cookie` 变量，或 Electron UI 的 cookie 字段；没有字面凭据 |
+| `api_key/secret/password/token = "..."` 赋值 | 0 | 当前规则下无字面赋值；旧版提到的 UI 键名/标签不构成凭据 |
+| 邮箱 | 0 | 无 |
+| 9–11 位连续数字 | 87 | 全部为 SHA256/SHA1 哈希片段、时间戳、PID、退出码、HTTP 状态码；未发现 `private:<QQ>`（0 条）或独立个人 QQ/手机号 |
+| `private:<QQ>` | 0 | 无 |
+| 中国大陆 18 位身份证 | 0 | 无 |
+
+## 2. 隐私边界复核
+
+以下内容**没有进入本包**：
+
+- `memory-hub` 及真实记忆正文、索引、人格数据。
+- `settings.json` 全文；只保留六个开关的布尔值与 settings SHA256。
+- `bridge.log` 全文；只保留时间线、脱敏摘录与公开事实。
+- 私人聊天正文；host log 的 L13–L22 被排除，技术摘录只保留 L1–L14、L16–L17、L20–L34。
+- 三个安装树独有器官的 `.ts` 正文；只保留名称/大小/时间/SHA256/版本/kind/capabilities。
+- `DeepSeek Harness.exe` / `app.asar` 二进制本体；只保留哈希、大小、版本与提取出的 JS 源文件。
+
+## 3. 仍需注意
+
+1. `source/bridge-current/index.js` 是完整生产源码，包含代码中的默认配置字段、prompt 模板和路径；已扫描无硬编码密钥/QQ/邮箱，但它仍是生产源码，公开上传后任何人都能读到。
+2. `source/organs/energy-stipend.ts` / `messenger.ts` 源码头部有作者标识 `鱼小水 (Digital Life)`；这不是凭据，也不是聊天正文。若龙娘认为该标识也不宜公开，应在上传前统一替换，而不是只删这两个文件。
+3. `source/crashpad/app-asar-lib-main.js` 是第三方 Electron 应用提取代码，包含大量 UI 文案；已扫描无字面密钥，但公开上传仍等于公开该应用的代码片段。
+4. `security-scan-hits.csv` 只保留匹配前缀掩码，不含完整命中值；如不需要审计明细，可在上传前删除，不影响 `SECURITY_SCAN` 结论。
+5. 本扫描是**规则扫描**，不能替代龙娘的人工终审；上传前仍建议对 `index.js`/`app-asar-lib-main.js` 做一次人工浏览。
+
+## 4. 结论
+
+**未发现应阻止上传的密钥、Token、私人聊天或真实记忆数据。** 可以进入 GitHub 上传流程；上传后必须做固定 commit 逐文件 Raw 回读，并把结果写入 `REMOTE_INDEX.md`。

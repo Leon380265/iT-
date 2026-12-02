@@ -1,0 +1,133 @@
+diff --git "a/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-backups\\index.js.bak-before-final-20261202" "b/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-current\\index.js"
+index 8d08bc1..519837a 100644
+--- "a/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-backups\\index.js.bak-before-final-20261202"
++++ "b/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-current\\index.js"
+@@ -972,10 +972,12 @@ export function apply(ctx, rawConfig) {
+   }
+   function takeHandoffMemo(key) {
+     const item = pendingHandoff.get(key);
+     if (!item) return '';
+     pendingHandoff.delete(key); // 读完即删：同一局绝不注入第二次
++    // 终审：内存变量取出后立刻同步销毁磁盘副本，避免残留被再次接住（磁盘是唯一持久来源）。
++    try { getHandoffStore().removeByKey(key); } catch (e) { log('[handoff-memo] removeByKey failed: ' + String(e && e.message || e)); }
+     return Date.now() - (Number(item.at) || 0) > 30 * 60000 ? '' : String(item.text || '');
+   }
+   // 后台交接备忘录（选项A）：轮换前压缩成高信息量 memo，换会话时优先注入；默认关闭。
+   let handoffStore = null;
+   function getHandoffStore() {
+@@ -5727,10 +5729,12 @@ async function zzzSleepyPing(key) {
+       known?.workspace === workspace &&
+       (known?.preset ?? '') === persona.id &&
+       // Owner mode is baked into the preamble, so a chat that changed status
+       // needs a Session of its own.
+       (known?.owner === true) === (chat.isOwner === true);
++    // 换人设/工作区/号主身份 = 身份已换：必须彻底抛弃旧备忘录，不能再接住上一局内容。
++    let identityChanged = false;
+     if (known?.sessionId && sameIdentity) {
+       // 底层 sessionController 没有 inspect 方法（调用会抛 TypeError），
+       // 故不再调用 inspect；直接信任已知会话，用 state 里实时维护的
+       // contextTokens 判断是否需要重建。
+       let alive = true;
+@@ -5778,20 +5782,23 @@ async function zzzSleepyPing(key) {
+       delete state.turns[chat.key];
+       saveState();
+       log(`stored session missing for ${chat.key}; creating a new one`);
+     } else if (known?.sessionId) {
+       log(`persona/workspace changed for ${chat.key} (${known.preset ?? 'default'} → ${persona.id}); new session`);
++      identityChanged = true; // 换人设分支：旧备忘录必须彻底丢弃
+       delete state.chats[chat.key];
+       delete state.turns[chat.key];
+       // 身份/人设已变：先用旧身份精确清掉旧备忘录，再按会话兜底清掉所有身份记录，防 6h 内复活。
+       try { getHandoffStore().remove({accountId: known.accountId || settings.activeAccountId || '', personaId: known.preset || '', key: chat.key}); } catch {}
+       clearHandoffByKey(chat.key);
+       saveState();
+     }
+     // 换会话前把上一局的交接资料接住；下一条用户消息会带它一次。
+     // 优先级：后台备忘录（高信息量）> 14 句原文摘要（兜底）。
+-    if (known?.sessionId) {
++    // 硬边界：换人设（identityChanged）绝不复用旧备忘录与旧摘要，连 pending 都先清掉。
++    if (identityChanged) { pendingHandoff.delete(chat.key); }
++    if (known?.sessionId && !identityChanged) {
+       try {
+         let carried = '';
+         if (settings.handoffMemo?.enabled === true) {
+           try {
+             const memo = getHandoffStore().get({accountId: settings.activeAccountId || '', personaId: activePersona(chat.key).id, key: chat.key});
+@@ -6181,10 +6188,16 @@ async function zzzSleepyPing(key) {
+     });
+     return localInitiative.tick();
+   }
+   function localCurrentPersonaState(chat,request=''){
+     const p=activePersona(chat.key),id=personaStateId(settings.activeAccountId,p),day=calendarNow(Date.now(),'Asia/Shanghai').day;
++    // 子 Agent 会话禁止写共享服装状态：只回读已存值，绝不落盘（写点自我保护，不依赖上层拦截）。
++    if(settings.agentIsolation?.enabled===true&&parseAgentKey(chat.key)){
++      const stored=featureState.localPersonaState?.[id];
++      if(stored&&stored.day===day)return {outfit:stored.outfit||'',headwear:stored.headwear||'',day:stored.day};
++      return {outfit:'',headwear:'',day};
++    }
+     featureState.localPersonaState||={};
+     let scene={};try{scene=lifeMemory?.lifeScene(calendarRole(p.id).meta)||{};}catch{}
+     const recent=messages.filter(r=>(r.accountId||'')===(settings.activeAccountId||'')&&r.personaId===p.id&&calendarNow(r.time,'Asia/Shanghai').day===day).map((r,i,rows)=>({...r,request:r.dir==='out'?[...rows.slice(0,i)].reverse().find(v=>v.chat===r.chat&&v.dir==='in')?.text||'':''}));
+     const value=sharedPersonaOutfit({stored:featureState.localPersonaState[id],day,scene,history:recent,request,owner:chat.isOwner===true,baseline:p.prompt||''});
+     featureState.localPersonaState[id]=value;saveFeatures();return value;
+@@ -11001,11 +11014,11 @@ async function zzzSleepyPing(key) {
+     storage:{read:f=>JSON.parse(readFileSync(join(growthDir(),f),'utf8')),write:(f,d)=>writeAtomic(join(growthDir(),f),d),list:()=>existsSync(growthDir())?readdirSync(growthDir()):[]},
+     config:()=>soulConfig(settings.soulDistill),
+     now:()=>Date.now(),
+     allowed:meta=>!stopped&&!accountPaused&&meta.accountId===(settings.activeAccountId||''),
+     personas:()=>{const seen=new Map();for(const m of lifeMemory?.scopes()||[]){if(m.kind!=='chat'||m.accountId!==(settings.activeAccountId||'')||!recordsAllowed(m.key))continue;const p=settings.personae.find(x=>x.id===m.personaId);if(!seen.has(m.personaId))seen.set(m.personaId,{accountId:m.accountId||'',personaId:m.personaId,personaName:p?.name||m.personaId});}return [...seen.values()];},
+-    collectEvents:(meta)=>{const out=[];for(const s of lifeMemory?.scopes()||[]){if(s.kind!=='chat'||s.personaId!==meta.personaId||(s.accountId||'')!==(meta.accountId||'')||!recordsAllowed(s.key))continue;const doc=lifeMemory.snapshot(s);for(const r of doc.days||[])for(const e of r.events||[])out.push({id:String(r.id)+':'+String(e.id),at:Number(e.at)||Date.parse(String(r.start||'')+'T12:00:00+08:00')||0,speaker:calendarSafeText(e.speakerName||'').slice(0,60),text:calendarSafeText(e.text||'')});}out.sort((a,b)=>a.at-b.at);return out;},
++    collectEvents:(meta)=>{const out=[];const owners=(settings.owners||[]).map(String);for(const s of lifeMemory?.scopes()||[]){if(s.kind!=='chat'||s.personaId!==meta.personaId||(s.accountId||'')!==(meta.accountId||'')||!recordsAllowed(s.key))continue;const doc=lifeMemory.snapshot(s);const chatSpeaker=s.key.startsWith('private:')?s.key.slice(8):'';for(const r of doc.days||[])for(const e of r.events||[]){const role=e.role==='assistant'?'assistant':(owners.includes(String(e.speakerId||chatSpeaker||''))?'owner':'other');out.push({id:String(r.id)+':'+String(e.id),at:Number(e.at)||Date.parse(String(r.start||'')+'T12:00:00+08:00')||0,speaker:calendarSafeText(e.speakerName||'').slice(0,60),text:calendarSafeText(e.text||''),role});}}out.sort((a,b)=>a.at-b.at);return out;},
+     basePersonaSeed:()=>settings.basePersona||DEFAULT_BASE_PERSONA,
+     ask:(system,input,tokens,meta)=>askModel(system,input,tokens,effectiveModel(meta.key),60000,true),
+     log:msg=>log('soul: '+msg),
+   });
+   ctx.effect(()=>()=>soulStore?.close());
+@@ -11249,14 +11262,17 @@ if(error?.code==='TOOL_TIMEOUT'){
+       if(args.action==='list') {
+         const result={ok:true,topics:CONTEXT_TOPICS,coverage:'这里只列目录，没有读取资料；准备主动提起某项事实也应先get，不必每轮查询'};
+         if(options.trace!==false)recordInvocation({id,status:'returned',result},recordScope);
+         return result;
+       }
+-      const query=String(args.query||''),privateOwner=chat.kind==='private'&&chat.isOwner===true;
+-      // 子 Agent 信号仅在隔离开关开启时从宿主会话键解析（绝不取自模型参数）；只读 = 子 Agent 或非号主私聊主控。
++      const query=String(args.query||'');
++      // 子 Agent 信号仅在隔离开关开启时从宿主会话键解析（绝不取自模型参数）。
+       const recallAgent=settings.agentIsolation?.enabled===true?parseAgentKey(chat.key):null;
+-      const recallReadOnly=Boolean(recallAgent?.agentId)||!privateOwner;
++      // 号主私聊主控必须同时满足"不是子 Agent 会话"，子 Agent 不得借用号主私聊享有号主权限。
++      const privateOwner=chat.kind==='private'&&chat.isOwner===true&&!recallAgent;
++      // 终审口径：隔离开关开启时才启用只读判定；子 Agent 或非号主私聊一律只读。
++      const recallReadOnly=settings.agentIsolation?.enabled===true&&(Boolean(recallAgent?.agentId)||!privateOwner);
+       const meta=calendarRole(activePersona(chat.key).id).meta,sections={},sourceIds={};
+       for(const topic of topics) {
+         valid();
+         if(topic==='outfit') {
+           // Only the genuine current human message may update the shared wardrobe.
+@@ -11289,11 +11305,12 @@ if(error?.code==='TOOL_TIMEOUT'){
+           let sources=[];
+           const text=memeKnowledgeHint(query,{allowProfanity:companionSettings().expressionMode==='free',excludeIds:memeStudy?.blocked(learningMeta(chat.key))||[],onRecall:r=>{sources=r.sources||[];}});
+           const practiced=memeStudy?.hint(learningMeta(chat.key),sources);
+           sections.memes={text:text||'',usage:practiced?.text||'',sources};sourceIds.memes=practiced?.ids||[];
+         } else if(topic==='expression') {
+-          const result=expressionLearning?.hintDetailed(learningMeta(chat.key),query,{allowProfanity:companionSettings().expressionMode==='free',ownerPrivate:privateOwner,adult:privateOwner&&settings.realism?.enabled===true&&settings.realism?.adultMode===true});
++          // hintDetailed 会累加 uses 并写 applications，子 Agent / 非号主只读：强传只读，决不落盘。
++          const result=expressionLearning?.hintDetailed(learningMeta(chat.key),query,{allowProfanity:companionSettings().expressionMode==='free',ownerPrivate:privateOwner,readOnly:recallReadOnly,adult:privateOwner&&settings.realism?.enabled===true&&settings.realism?.adultMode===true});
+           sections.expression={text:result?.text||''};sourceIds.expression=result?.ids||[];
+         } else if(topic==='sensation') sections.sensation={text:privateOwner?sensationBlock():'',coverage:privateOwner?'本机当前互动信号':'私人设备感受不向本会话公开'};
+         else if(topic==='devices'&&!privateOwner)sections.devices={available:false,coverage:'私人设备操作说明只提供给号主私聊'};
+         else sections[topic]={guide:detailedContextGuide(chat,topic),enabled:topic==='voice'?settings.voice.enabled:topic==='image'?settings.imagegen.enabled!==false:topic==='video'?settings.videogen?.enabled===true:true};
+       }
+@@ -11527,10 +11544,12 @@ if(error?.code==='TOOL_TIMEOUT'){
+       output:{schema:{type:'object',additionalProperties:true},render:(_a,v)=>[{type:'text',text:JSON.stringify(v)}]},
+       execute:async(args,exec)=>{
+         const chat=chats.get(String(exec.agent?.id||''));
+         if(!chat)throw Error('主控会话不可用');
+         if(parseAgentKey(chat.key))throw Error('子 Agent 不能审核自己的记忆候选');
++        // 审核权只落在号主私聊：群聊与其它会话一律禁用该工具，避免群友经群聊间接触发转正。
++        if(!(chat.kind==='private'&&chat.isOwner===true))throw Error('记忆审核只能在号主私聊中进行');
+         const meta={accountId:settings.activeAccountId||'',key:chat.key,personaId:activePersona(chat.key).id,personaName:activePersona(chat.key).name};
+         if(args.list===true){const snap=memoryHub.snapshot({...meta,key:'private:'+(settings.owners||[])[0]});return {pending:(snap.facts||[]).filter(f=>f.kind==='pending'&&f.source?.type==='agent').map(f=>({id:f.id,text:f.text,reason:f.reviewReason||'',agentId:f.source?.agentId||''}))};}
+         if(!args.id)throw Error('请提供候选 id 或 list=true');
+         return memoryHub.reviewCandidate(meta,{id:String(args.id),approve:args.approve===true,note:String(args.note||'')});
+       },

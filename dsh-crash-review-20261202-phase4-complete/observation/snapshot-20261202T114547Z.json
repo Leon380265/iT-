@@ -1,0 +1,360 @@
+{
+  "capturedAtUtc": "2026-12-02T11:45:49.0629380Z",
+  "capturedAtLocal": "2026-12-02T19:45:49.0630435+08:00",
+  "host": {
+    "computer": "SK-20260803JBVI",
+    "user": "Administrator",
+    "psVersion": "7.6.4",
+    "pid": 50844
+  },
+  "os": {
+    "totalVisibleKB": 16685440,
+    "freePhysicalKB": 8836476,
+    "totalVirtualKB": 32414080,
+    "freeVirtualKB": 18308244,
+    "lastBoot": "2026-11-28T16:08:24.5000000+08:00"
+  },
+  "pageFile": {
+    "allocatedMB": 15360,
+    "currentMB": 369,
+    "peakMB": 2490
+  },
+  "perf": {
+    "commitLimitKB": 33192017920,
+    "committedKB": 14116328,
+    "commitPercent": 43.55,
+    "poolPagedMB": 873.85,
+    "poolNonpagedMB": 582.25
+  },
+  "crashpadEnv": {
+    "name": "CHROME_CRASHPAD_PIPE_NAME",
+    "value": "\\\\.\\pipe\\crashpad_48152_WBCMIRWODWNTICWY",
+    "note": "这是采集进程的环境，不是 12-02 DSH 父进程环境"
+  },
+  "crashpadHandlers": [
+    {
+      "pid": 31676,
+      "parentPid": 36804,
+      "name": "msedge.exe",
+      "processType": "crashpad-handler"
+    },
+    {
+      "pid": 40832,
+      "parentPid": 50412,
+      "name": "WorkBuddy.exe",
+      "processType": "crashpad-handler"
+    },
+    {
+      "pid": 49056,
+      "parentPid": 48152,
+      "name": "Doubao.exe",
+      "processType": "crashpad-handler"
+    }
+  ],
+  "dshProcesses": [
+    {
+      "pid": 49056,
+      "parentPid": 48152,
+      "name": "Doubao",
+      "path": "D:\\wenjian\\Doubao\\app\\Doubao.exe",
+      "processType": "crashpad-handler",
+      "workingSetMB": 13.67,
+      "privateMB": 3.31,
+      "handles": 297,
+      "threads": 13,
+      "cpuSeconds": 0.06,
+      "startTime": "2026-12-02T17:39:27.8852019+08:00"
+    },
+    {
+      "pid": 31676,
+      "parentPid": 36804,
+      "name": "msedge",
+      "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "processType": "crashpad-handler",
+      "workingSetMB": 1.51,
+      "privateMB": 2.98,
+      "handles": 199,
+      "threads": 8,
+      "cpuSeconds": 1.33,
+      "startTime": "2026-11-29T14:10:29.5166463+08:00"
+    },
+    {
+      "pid": 40832,
+      "parentPid": 50412,
+      "name": "WorkBuddy",
+      "path": "D:\\wenjian\\WorkBuddy\\WorkBuddy.exe",
+      "processType": "crashpad-handler",
+      "workingSetMB": 84.21,
+      "privateMB": 10.8,
+      "handles": 179,
+      "threads": 7,
+      "cpuSeconds": 0.05,
+      "startTime": "2026-12-02T17:37:21.7100679+08:00"
+    }
+  ],
+  "topMemoryProcesses": [
+    {
+      "pid": 48176,
+      "name": "Doubao",
+      "privateMB": 585.04,
+      "workingSetMB": 646.38,
+      "handles": 466,
+      "threads": 28
+    },
+    {
+      "pid": 34480,
+      "name": "Doubao",
+      "privateMB": 430.74,
+      "workingSetMB": 256.49,
+      "handles": 760,
+      "threads": 53
+    },
+    {
+      "pid": 28612,
+      "name": "Steam++",
+      "privateMB": 420.05,
+      "workingSetMB": 53.25,
+      "handles": 953,
+      "threads": 52
+    },
+    {
+      "pid": 34208,
+      "name": "dwm",
+      "privateMB": 398.59,
+      "workingSetMB": 88.94,
+      "handles": 1628,
+      "threads": 19
+    },
+    {
+      "pid": 27052,
+      "name": "WorkBuddy",
+      "privateMB": 379.11,
+      "workingSetMB": 293.89,
+      "handles": 491,
+      "threads": 29
+    },
+    {
+      "pid": 39716,
+      "name": "AweSun",
+      "privateMB": 326.09,
+      "workingSetMB": 322.12,
+      "handles": 1045,
+      "threads": 86
+    },
+    {
+      "pid": 29004,
+      "name": "explorer",
+      "privateMB": 286.61,
+      "workingSetMB": 157.43,
+      "handles": 4123,
+      "threads": 72
+    },
+    {
+      "pid": 44836,
+      "name": "WorkBuddy",
+      "privateMB": 280.17,
+      "workingSetMB": 225.99,
+      "handles": 712,
+      "threads": 54
+    },
+    {
+      "pid": 27568,
+      "name": "msedge",
+      "privateMB": 274.61,
+      "workingSetMB": 37.09,
+      "handles": 637,
+      "threads": 40
+    },
+    {
+      "pid": 27796,
+      "name": "WorkBuddy",
+      "privateMB": 245.81,
+      "workingSetMB": 287.76,
+      "handles": 429,
+      "threads": 24
+    },
+    {
+      "pid": 31996,
+      "name": "msedge",
+      "privateMB": 235.7,
+      "workingSetMB": 14.82,
+      "handles": 1154,
+      "threads": 29
+    },
+    {
+      "pid": 41716,
+      "name": "QQ",
+      "privateMB": 210.66,
+      "workingSetMB": 20.24,
+      "handles": 679,
+      "threads": 35
+    },
+    {
+      "pid": 30212,
+      "name": "Doubao",
+      "privateMB": 203.98,
+      "workingSetMB": 232.23,
+      "handles": 315,
+      "threads": 29
+    },
+    {
+      "pid": 50412,
+      "name": "WorkBuddy",
+      "privateMB": 180.61,
+      "workingSetMB": 208.27,
+      "handles": 1314,
+      "threads": 55
+    },
+    {
+      "pid": 33864,
+      "name": "TextInputHost",
+      "privateMB": 173.18,
+      "workingSetMB": 137.18,
+      "handles": 1713,
+      "threads": 49
+    }
+  ],
+  "debugLogTail": [
+    "[1125/073703.502:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073703.528:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073711.891:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073712.059:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073720.078:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073720.249:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073729.273:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073729.439:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073741.719:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073741.886:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073825.646:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/073825.813:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/120125.429:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/120125.685:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/120134.073:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/120325.441:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/122101.024:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/122101.263:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/122647.590:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/122647.829:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/122655.163:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/122847.640:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/123629.478:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/123629.728:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/123637.087:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/123829.483:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1125/123938.488:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124120.365:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124120.596:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124128.419:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124320.384:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124345.206:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124422.136:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124518.448:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124707.703:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124731.270:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124731.434:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124928.706:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124943.929:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/124944.093:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/125349.237:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/125424.458:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/125538.106:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/130307.068:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/134125.866:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/134137.619:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/134137.810:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/134152.757:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/134152.949:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/173203.374:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/173203.607:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/173212.053:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/173403.376:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/173533.346:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/173611.307:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/173611.485:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/174301.768:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/174529.026:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1126/174703.375:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/120943.865:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/120944.178:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/120955.136:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/121054.927:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/121143.879:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/121455.210:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/122916.561:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/130949.806:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/134559.686:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/134625.218:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/134625.372:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/134635.069:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/140553.386:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/140553.631:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/140602.174:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/140753.391:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/142026.099:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/143236.226:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/143310.571:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/151535.968:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/160559.265:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/162508.419:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/162508.577:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170559.282:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170656.408:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170656.563:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170717.639:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170717.796:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170736.099:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170736.261:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170753.511:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170753.671:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170813.257:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170813.415:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170842.702:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170842.858:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170901.670:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170901.828:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170919.971:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170920.133:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170936.348:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/170936.512:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/180559.288:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/190559.301:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/200559.318:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/200653.276:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/200653.433:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/200712.245:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1130/200712.398:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1201/000006.528:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/151259.470:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/151259.781:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/151310.561:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/151410.377:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/151459.437:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/151810.634:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/151919.333:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/154702.748:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/154733.547:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/154733.709:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)",
+    "[1202/154917.942:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:867] not connected"
+  ],
+  "hostLogs": [
+    {
+      "name": "crash-2026-12-02T07-49-18-027Z-host.log",
+      "bytes": 27277,
+      "mtime": "2026-12-02T15:49:18.2582089+08:00",
+      "sha256": "71C55949EA6BD0D3664647AB3A4AB10DE4505D8C92221823BD0C6A1633BFAA2E"
+    },
+    {
+      "name": "crash-2026-11-28T11-30-25-971Z-renderer.log",
+      "bytes": 25521,
+      "mtime": "2026-11-28T19:30:26.0656834+08:00",
+      "sha256": "C46B22057F7F24FFB3F04154E2EEC8F432CEBE503792AB859883E2FB32217644"
+    },
+    {
+      "name": "crash-2026-11-28T05-59-40-405Z-renderer.log",
+      "bytes": 25521,
+      "mtime": "2026-11-28T13:59:40.4730681+08:00",
+      "sha256": "71AC58D8CB6B588D03E7810BED358E1BCE2E32829888125366C6D401F2B2B087"
+    }
+  ],
+  "recentEvents": []
+}

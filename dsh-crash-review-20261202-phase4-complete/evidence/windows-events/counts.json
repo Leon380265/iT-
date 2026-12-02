@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "Microsoft-Windows-Resource-Exhaustion-Detector/Operational": 0,
+    "System": 3,
+    "Microsoft-Windows-WER-Diag/Operational": 0,
+    "Microsoft-Windows-WMI-Activity/Operational": 4,
+    "Application": 0
+  },
+  "note": "本文件为只读 Get-WinEvent 导出；空日志不代表未崩溃，只代表该日志在该窗口无记录。",
+  "windowStart": "2026-12-02T15:40:00+08:00",
+  "windowEnd": "2026-12-02T16:00:00+08:00"
+}

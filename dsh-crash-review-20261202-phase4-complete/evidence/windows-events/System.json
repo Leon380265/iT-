@@ -1,0 +1,32 @@
+[
+  {
+    "LogName": "System",
+    "RecordId": 14529,
+    "TimeCreated": "2026-12-02T15:49:04.6054241+08:00",
+    "Id": 7000,
+    "LevelDisplayName": "错误",
+    "ProviderName": "Service Control Manager",
+    "ProcessId": 992,
+    "Message": "由于下列错误，Microsoft Account Sign-in Assistant 服务启动失败: \r\n服务没有及时响应启动或控制请求。"
+  },
+  {
+    "LogName": "System",
+    "RecordId": 14528,
+    "TimeCreated": "2026-12-02T15:49:04.6054241+08:00",
+    "Id": 7009,
+    "LevelDisplayName": "错误",
+    "ProviderName": "Service Control Manager",
+    "ProcessId": 992,
+    "Message": "等待 Microsoft Account Sign-in Assistant 服务的连接超时(30000 毫秒)。"
+  },
+  {
+    "LogName": "System",
+    "RecordId": 14527,
+    "TimeCreated": "2026-12-02T15:47:45.7429477+08:00",
+    "Id": 26,
+    "LevelDisplayName": "信息",
+    "ProviderName": "Application Popup",
+    "ProcessId": 820,
+    "Message": "弹出应用程序: Windows - 虚拟内存不足: 你的系统虚拟内存不足。要确保 Windows 运行正常，请增加虚拟内存分页文件的大小。有关详细信息，请参阅“帮助”。 "
+  }
+]

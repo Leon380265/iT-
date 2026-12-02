@@ -1,0 +1,30 @@
+diff --git "a/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-backups\\agent-isolation.js.bak-before-final-20261202" "b/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-current\\agent-isolation.js"
+index 5d6147a..a0c3597 100644
+--- "a/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-backups\\agent-isolation.js.bak-before-final-20261202"
++++ "b/D:\\iT\\dsh-crash-review-20261202-phase4\\source\\bridge-current\\agent-isolation.js"
+@@ -13,22 +13,21 @@ export function parseAgentKey(key) {
+   const m = AGENT_KEY_RE.exec(String(key || ''));
+   return m ? {agentId: m[1], runId: m[2], key: String(key)} : null;
+ }
+ export function isAgentKey(key) { return !!parseAgentKey(key); }
+ 
+-/** 工具层白名单：子 Agent 仅可调用的读工具 + 提交接口。 */
++/** 工具层白名单：子 Agent 仅可调用的纯读工具 + 提交接口。
++ * organ_memory_v2_recall/_detail 读取时会写 hits 命中状态，属写副作用，移出白名单直接拦截。 */
+ export const AGENT_ALLOW_TOOLS = new Set([
+-  'bridge_context', 'organ_memory_v2_recall', 'organ_memory_v2_detail',
++  'bridge_context',
+   'bridge_memory_submit', 'bridge_memory_candidates',
+ ]);
+ /** 子 Agent 各工具允许的动作白名单（空数组 = 只读工具，不要求动作）。 */
+ export const AGENT_TOOL_ACTIONS = {
+   bridge_context: ['list', 'get'],
+   bridge_memory_candidates: ['list'],
+   bridge_memory_submit: [],
+-  organ_memory_v2_recall: [],
+-  organ_memory_v2_detail: [],
+ };
+ 
+ const normAction = (s) => String(s ?? '').trim().normalize('NFKC').toLowerCase();
+ 
+ /**

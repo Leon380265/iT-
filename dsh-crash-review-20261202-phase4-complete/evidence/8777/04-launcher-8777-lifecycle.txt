@@ -1,0 +1,59 @@
+# 04 — launcher 对 8777 的启动清理、退出清理与 Job Object
+
+Source: D:\iT\launcher\launcher.ps1
+Bytes: 22127
+Mtime: 2026-11-17T21:51:44.1186961+08:00
+SHA256: E71EFFCFCAACC7E07293E9D6884F78AD9CD9870B994D90D9691CD1FCED7F3882
+
+## 超级清道夫包含 8777（110-122）
+
+  110: # ---------- 超级清道夫 ----------
+  111: function Invoke-SuperSweep {
+  112:     $list = @('NapCatWinBootMain', 'NapCat', 'NapCatQQ', 'NapCatShell')
+  113:     foreach ($n in $list) {
+  114:         Get-Process -Name $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  115:     }
+  116:     # 防误杀：只杀 iT 目录下的 QQ，绝不碰系统/个人 QQ
+  117:     Get-CimInstance Win32_Process -Filter "Name='QQ.exe' OR Name='QQNT.exe'" |
+  118:       Where-Object { $_.ExecutablePath -and $_.ExecutablePath -like 'D:\iT\*' } |
+  119:       ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force } catch {} }
+  120:     Remove-StaleByPort ([int[]]@(6099, 3000, 3001, 8787, 5173, 8777))
+  121:     Start-Sleep -Seconds 1
+  122: }
+
+## 启动顺序：先建 Job，再清端口（337-346）
+
+  337: try {
+  338:     Write-Log '===== Launcher 启动 ====='
+  339: 
+  340:     # ① 建 Job（KILL_ON_JOB_CLOSE：launcher 一退出，内核清空整窝）
+  341:     $script:job = New-JobObject
+  342:     Write-Log 'Job Object 已创建（KILL_ON_JOB_CLOSE）'
+  343: 
+  344:     # ② 启动前清残留：8787 与 5173 都要清
+  345:     Remove-StaleByPort ([int[]]$cfg.portsToCleanOnStart)
+  346:     Start-Sleep -Seconds 1
+
+## DSH 退出后的精确兜底不包含 8777（465-480）
+
+  465:     # ⑦ 优雅期
+  466:     Start-Sleep -Seconds ([int]$cfg.timing.graceSec)
+  467: 
+  468:     # ⑧ 精确兜底
+  469:     Remove-StaleByPort ([int[]]@(8787, 5173, 6099, 3000, 3001))
+  470:     foreach ($n in $cfg.napcat.processNames) {
+  471:         Get-Process -Name $n -ErrorAction SilentlyContinue | ForEach-Object {
+  472:             Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+  473:         }
+  474:     }
+  475: } catch {
+  476:     Write-Log ('[异常] {0}' -f $_.Exception.Message)
+  477: } finally {
+  478:     if ($script:job -ne [IntPtr]::Zero) { [void][JobNative]::CloseHandle($script:job) }
+  479:     foreach ($n in @('NapCatWinBootMain')) {
+  480:         Get-Process -Name $n -ErrorAction SilentlyContinue |
+
+结论：8777 在启动清理列表里，但不在退出精确兜底列表；正常退出时依靠
+KILL_ON_JOB_CLOSE Job Object 清空整窝。若 launcher 卡住未退出，Job 仍持有，
+8777 可以继续存活；这正解释了 15:48 后 6 个 DSH 进程（含疑似 8777 的 33672）
+在 16:05、17:05 仍然存在，直到 launcher 46448 消失后才全部消失。

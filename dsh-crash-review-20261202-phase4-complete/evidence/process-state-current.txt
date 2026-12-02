@@ -1,0 +1,44 @@
+# 当前只读进程/端口状态（不是 12-02 15:47 现场）
+capturedAt=2026-12-02T22:19:22.2198914+08:00
+
+## DeepSeek Harness count=0
+
+
+## launcher count=0
+
+
+## local-model-server count=0
+
+
+## ComfyUI count=0
+
+
+## python count=0
+
+
+## node count=6
+
+   Id ProcessName StartTime          WorkingSetMB PrivateMB
+   -- ----------- ---------          ------------ ---------
+25532 node        2026/12/2 17:37:21       117.50    127.20
+27752 node        2026/12/2 17:42:10        56.70     59.50
+28472 node        2026/12/2 17:42:10        52.50     55.30
+35364 node        2026/12/2 17:42:10        57.40     61.30
+36376 node        2026/12/2 17:42:10        45.50     50.90
+47372 node        2026/12/2 17:42:06        65.60     70.90
+
+## port 8777 listen_count=0
+
+
+## port 8787 listen_count=0
+
+
+## port 8188 listen_count=0
+
+
+## port 3000 listen_count=1
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+127.0.0.1         3000         48668
+

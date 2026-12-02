@@ -1,0 +1,55 @@
+# Host crash log - technical excerpt (sanitized)
+
+Source:
+`D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-12-02T07-49-18-027Z-host.log`
+
+Metadata:
+- Size: 27,277 bytes
+- Lines: 41
+- Created / LastWrite: 2026-12-02 15:49:18 (+08)
+- SHA256: `71C55949EA6BD0D3664647AB3A4AB10DE4505D8C92221823BD0C6A1633BFAA2E`
+
+Sanitization:
+- Lines 15, 18 and 19 contain user memory/session text and are intentionally excluded.
+- Line numbers below are the original line numbers, so gaps are expected.
+- Lines 1-14, 16-17 and 20-34 are reproduced verbatim.
+
+```text
+  1: time: 2026-12-02T07:49:18.027Z
+  2: source: host
+  3: phase: running
+  4: app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+  5: platform: win32 x64
+  6: electron: 44.7.0
+  7: node: 24.21.0
+  8: locale: zh-CN
+  9: shell pid: 43432
+ 10:
+ 11: --- error ---
+ 12: Error: dsh desktop host exited with 4294930435: [1202/151259.781:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+ 13: [life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格
+ 14: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+ 16: [organ:energy-stipend] getPromptContext 异常：def.getPromptContext is not a function
+ 17: [organ:messenger] getPromptContext 异常：def.getPromptContext is not a function
+ 20: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+ 21: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+ 22: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+ 23: [1202/154917.942:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected
+ 24:     at ChildProcess.<anonymous> (file:///C:/Users/Administrator/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/lib/main.js:11845:64)
+ 25:     at ChildProcess.wrapper (node:events:639:12)
+ 26:     at ChildProcess.emit (node:events:514:28)
+ 27:     at maybeClose (node:internal/child_process:1141:16)
+ 28:     at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+ 29:   hostRunId: '4ba18e87-b02e-4a5b-85f6-d7587ad85ee0'
+ 30: }
+ 31:
+ 32: --- renderer console (error level, oldest first) ---
+ 33: (no error-level renderer console output was captured)
+ 34:
+```
+
+Interpretation guardrails:
+- `4294930435` is `0xFFFF7003`, a Crashpad termination code, not a business/OOM code.
+- The `0xEA` text in line 12 is startup-era Crashpad pipe noise aggregated into stderr; it is not the final crash timestamp.
+- The stack in lines 24-28 belongs to the parent shell's `ChildProcess close` handler in `app.asar/lib/main.js`, not to the crashed host child.
+- Lines 16-17 are organ warnings that were present in every recorded host crash log, but correlation is not proof of causation.

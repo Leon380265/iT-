@@ -1,0 +1,42 @@
+[
+  {
+    "LogName": "Microsoft-Windows-WMI-Activity/Operational",
+    "RecordId": 19398,
+    "TimeCreated": "2026-12-02T15:56:11.8664291+08:00",
+    "Id": 5858,
+    "LevelDisplayName": "错误",
+    "ProviderName": "Microsoft-Windows-WMI-Activity",
+    "ProcessId": 3732,
+    "Message": "Id = {A4302144-7F0F-000A-E27E-51A50F7FDD01}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\\Administrator；ClientProcessId = 46448；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - root\\cimv2 : SELECT * FROM Win32_Process WHERE Name='DeepSeek Harness.exe'；ResultCode = 0x8007000E；PossibleCause = Unknown"
+  },
+  {
+    "LogName": "Microsoft-Windows-WMI-Activity/Operational",
+    "RecordId": 19397,
+    "TimeCreated": "2026-12-02T15:53:19.075109+08:00",
+    "Id": 5858,
+    "LevelDisplayName": "错误",
+    "ProviderName": "Microsoft-Windows-WMI-Activity",
+    "ProcessId": 3732,
+    "Message": "Id = {A4302144-7F0F-0006-7730-68A50F7FDD01}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\\Administrator；ClientProcessId = 46448；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - root\\cimv2 : SELECT * FROM Win32_Process WHERE Name='DeepSeek Harness.exe'；ResultCode = 0x8007000E；PossibleCause = Unknown"
+  },
+  {
+    "LogName": "Microsoft-Windows-WMI-Activity/Operational",
+    "RecordId": 19396,
+    "TimeCreated": "2026-12-02T15:51:49.3873241+08:00",
+    "Id": 5858,
+    "LevelDisplayName": "错误",
+    "ProviderName": "Microsoft-Windows-WMI-Activity",
+    "ProcessId": 3732,
+    "Message": "Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown"
+  },
+  {
+    "LogName": "Microsoft-Windows-WMI-Activity/Operational",
+    "RecordId": 19395,
+    "TimeCreated": "2026-12-02T15:41:49.2470001+08:00",
+    "Id": 5858,
+    "LevelDisplayName": "错误",
+    "ProviderName": "Microsoft-Windows-WMI-Activity",
+    "ProcessId": 3732,
+    "Message": "Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown"
+  }
+]

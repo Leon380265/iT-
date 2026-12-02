@@ -1,0 +1,41 @@
+# 03 — 8777 与宿主之间的反向工具会话边界
+
+Source: D:\iT\dsh-im-bridge\local-tool-broker.js
+Bytes: 6481
+Mtime: 2026-11-06T23:46:42.0000000+08:00
+SHA256: 53BA56711F417C1FE9726D35A8D20C2A4FBB86FF2D6EB270A85DAA47655874AB
+
+## 设计注释（8-10）
+
+    8: /** Reverse requests: only the initiating host polls and executes its own tools.
+    9:  * The gateway never accepts a callback URL or executes a host command itself.
+   10:  */
+
+## 宿主轮询并执行自己的工具（81-103）
+
+   81:   try{
+   82:     auth=(await call('/v1/local/tools/session',{tools:descriptors})).session;
+   83:     pump=(async()=>{
+   84:       while(!controller.signal.aborted){
+   85:         const response=await call('/v1/local/tools/poll',{session:auth},{timeoutMs:30000});
+   86:         if(response.done)break;
+   87:         for(const job of response.calls||[]){
+   88:           if(controller.signal.aborted)break;
+   89:           let result;
+   90:           try{
+   91:             if(!Object.hasOwn(tools,job.name))throw Error('本轮没有这个工具');
+   92:             result=await tools[job.name].execute(job.arguments,{signal:controller.signal});
+   93:           }catch(error){result={ok:false,error:String(error?.message||error).slice(0,1000)};}
+   94:           if(!controller.signal.aborted)await call('/v1/local/tools/result',{session:auth,callId:job.id,result});
+   95:         }
+   96:       }
+   97:     })().catch(error=>{if(!controller.signal.aborted){pumpError=error;controller.abort(error);}});
+   98:     const result=await call('/v1/local/turn',{messages,toolSession:auth,origin,stream:typeof onEvent==='function',...(turnContext?{turnContext}:{})},{onEvent});
+   99:     if(pumpError)throw pumpError;
+  100:     return {ok:true,status:200,body:result};
+  101:   }finally{
+  102:     controller.abort();signal?.removeEventListener('abort',abort);await pump;
+  103:     if(auth)try{await request(base+'/v1/local/tools/close',{method:'POST',body:{session:auth},timeoutMs:2000});}catch{}
+
+结论：网关不接受 callback URL、不自行执行宿主命令；由发起方 bridge 轮询
+/v1/local/tools/poll，并在宿主侧执行 bridge_* 工具。因此 8777 不会直接回调主 DSH。

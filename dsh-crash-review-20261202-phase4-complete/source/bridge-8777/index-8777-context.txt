@@ -1,0 +1,66 @@
+# 8777 调用链与索引上下文（从生产 index.js 按行号抽取，只读）
+
+生产文件: D:\iT\dsh-im-bridge\index.js
+SHA256: 865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+
+## L38-L40
+```js
+   38: import {AsyncLocalStorage} from 'node:async_hooks';
+   39: import {runWithHostTools} from './local-tool-broker.js';
+   40: import {localRequirements,chooseLocalRoute,waitForLocalRoute,createModelRouter,localCompletionInput} from './local-routing.js';
+```
+
+## L1275-L1292
+```js
+ 1275:       }
+ 1276:       throw Error('未知操作');
+ 1277:     }catch(error){jsonResponse(res,400,{error:String(error?.message||error).slice(0,300)});}})();});
+ 1278:   }}));}
+ 1279:   // 本地模型网关：8777 没在监听就拉起来，供 DSH 当自定义 OpenAI 兼容 provider 用。
+ 1280:   ctx.effect(()=>{if(!isDesktop)return()=>{};void(async()=>{try{
+ 1281:     const open=await new Promise(done=>{const socket=connect({host:'127.0.0.1',port:8777});socket.setTimeout(500);socket.once('connect',()=>{socket.destroy();done(true);});socket.once('timeout',()=>{socket.destroy();done(false);});socket.once('error',()=>{socket.destroy();done(false);});});
+ 1282:     if(open)return;
+ 1283:     const here=dirname(fileURLToPath(import.meta.url));
+ 1284:     if(!existsSync(join(here,'local-model-server.mjs')))return;
+ 1285:     const child=spawn(process.execPath,[join(here,'local-model-server.mjs')],{detached:true,stdio:'ignore',cwd:here});
+ 1286:     child.unref();
+ 1287:     log('本地模型网关已启动：http://127.0.0.1:8777/v1');
+ 1288:   }catch(error){log('本地模型网关启动失败：'+String(error?.message||error).slice(0,200));}})();return()=>{};});
+ 1289: 
+ 1290:   ctx.on('approval/request', (request, next) => {
+ 1291:     const agent = request?.agent;
+ 1292:     if (!agent || !chats.has(agent.id)) return next();
+```
+
+## L1845-L1852
+```js
+ 1845:   function loadSettings() { return apiOnlySettings(applyNonpaymentPolicy(readSettings(),{mobile:!isDesktop}),!isDesktop); }
+ 1846:   function readSettings() {
+ 1847:     const base = {
+ 1848:       contactProfiles: {},
+ 1849:       localChat: { enabled: false, apiComplement:false, baseUrl: 'http://127.0.0.1:8777', voiceCooldownMin: 15 },
+ 1850:       companion:companionConfig(),
+ 1851:       realism:realismConfig(),
+ 1852:       mood:moodConfig(),
+```
+
+## L1870-L1875
+```js
+ 1870:         localai: { baseUrl: 'http://127.0.0.1:8777', preset: '20261103_211710_2c068d' },
+ 1871:       },
+ 1872:       search: { engine: 'host', searxUrl: '', customUrl: '' },
+ 1873:       memory: { mode:'auto',schedule:'daily',enabled: true, everyTurns: 40, maxChars: 1200 },
+ 1874:       agentIsolation: { enabled: false },
+ 1875:       handoffMemo: { enabled: false, triggerTurns: 20 },
+```
+
+## L2010-L2015
+```js
+ 2010:           ...voiceExtras(parsed.voice),
+ 2011:           engine: normalizeVoiceEngine(parsed.voice?.engine),
+ 2012:           localai: {...{baseUrl:'http://127.0.0.1:8777',preset:'default'},...parsed.voice?.localai},
+ 2013:           customUrl: typeof parsed.voice?.customUrl === 'string' ? parsed.voice.customUrl : '',
+ 2014:           customVoice: typeof parsed.voice?.customVoice === 'string' ? parsed.voice.customVoice : '',
+ 2015:           pythonPath: typeof parsed.voice?.pythonPath === 'string' ? parsed.voice.pythonPath : '',
+```
+

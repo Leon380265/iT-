@@ -1,0 +1,13 @@
+# 12 — 8777 递归依赖静态扫描
+
+起点: D:\iT\dsh-im-bridge\local-model-server.mjs
+递归可达文件数: 45
+child_process/spawn/spawnSync/execFile/fork 命中数: 0
+
+命中文件：
+无
+
+额外扫描（8787 / 127.0.0.1:3000 / app.relaunch / CHROME_CRASHPAD）命中：
+无
+
+说明：tone-routing.js 的两处“DeepSeek Harness”只是错误文案/提示词，不是网络回调。

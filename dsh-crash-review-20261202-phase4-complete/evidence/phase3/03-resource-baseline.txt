@@ -1,0 +1,64 @@
+# Resource baseline after the crash
+
+Measurement time: 2026-12-02 18:35:07 (+08) / 10:35:07 UTC.
+State: DSH is not running. These values are a post-crash baseline and DO NOT represent the crash instant.
+
+## Operating system memory
+
+```text
+LastBootUpTime          : 2026-11-28 16:08:24
+TotalVisibleMemorySize  : 16,685,440 KB  (about 15.9 GiB)
+FreePhysicalMemory      : 9,297,740 KB   (about 8.9 GiB)
+TotalVirtualMemorySize  : 32,414,080 KB
+FreeVirtualMemory       : 18,435,236 KB
+SizeStoredInPagingFiles : 15,728,640 KB
+FreeSpaceInPagingFiles  : 15,345,904 KB
+```
+
+## Page file
+
+```text
+Name              : C:\pagefile.sys
+AllocatedBaseSize : 15,360 MB
+CurrentUsage      : 373 MB
+PeakUsage         : 2,490 MB
+TempPageFile      : False
+
+Win32_ComputerSystem.AutomaticManagedPagefile : True
+Win32_PageFileSetting                          : no instance returned
+```
+
+## Performance counters
+
+```text
+\Memory\Committed Bytes      : 14,317,551,616 B
+\Memory\Commit Limit         : 33,192,017,920 B
+\Memory\Available Bytes      : 9,509,240,832 B
+\Memory\Cache Bytes           :   554,168,320 B
+\Paging File(_Total)\% Usage       : 2.43
+\Paging File(_Total)\% Usage Peak  : 16.21
+```
+
+## Current process totals
+
+```text
+Process count       : 210
+Working set sum     : 6.23 GB
+Private bytes sum   : 7.93 GB
+```
+
+## What this proves and what it does not
+
+Proves:
+- After DSH exited, the machine was not in a persistent page-file-exhausted state.
+- The page file peak of 2,490 MB is far below the allocated 15,360 MB.
+- Commit charge at 18:35 was about 14.3 GB against a 33.2 GB limit.
+- `AutomaticManagedPagefile=True`; there is no separate `Win32_PageFileSetting` override.
+
+Does not prove:
+- The commit/virtual-address state at 15:47:45 or 15:49:17.
+- Which process caused the 15:47:45 "virtual memory insufficient" popup.
+- That DSH itself suffered a JS heap OOM or a commit-limit failure.
+- That the popup and the host termination share one cause.
+
+The snapshot at 15:32:54 lists seven DSH processes but contains no per-process Working Set, Private Bytes, commit charge, or handle counts. There is therefore no historical per-process memory curve for the crash window.

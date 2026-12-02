@@ -1,0 +1,51 @@
+# 01 — dsh-im-bridge 启动 8777 的源码上下文
+
+Source: D:\iT\dsh-im-bridge\index.js
+Bytes: 978578
+Mtime: 2026-12-02T13:36:54.0698962+08:00
+SHA256: 865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+
+说明：这是生产桌面 profile 所加载的 dsh-im-bridge/index.js 的同字节源副本。
+桌面部署副本 D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge\index.js
+与上面这份 SHA256 完全一致（见 11-source-hashes.csv）。
+
+## index.js:1258-1295（逐行）
+
+ 1258:         }catch(error){
+ 1259:           settings.localChat=previousChat;
+ 1260:           settings.comfyui=previousComfy;
+ 1261:           throw error;
+ 1262:         }
+ 1263:         return jsonResponse(res,200,{ok:true,config:c,gateway:{reachable:true}});
+ 1264:       }
+ 1265:       if(input.action==='release')return jsonResponse(res,200,await gateway('/v1/local/release',{method:'POST',body:{}}));
+ 1266:       if(input.action==='caption')throw Error('控制台不再接受任意本机图片路径；请用试聊页上传本轮图片');
+ 1267:       if(input.action==='chat'||input.action==='test'){
+ 1268:         const text=String(input.text||input.message||'').trim();if(!text)throw Error('先写一句话');
+ 1269:         const messages=Array.isArray(input.messages)?input.messages:[{role:'system',content:String(input.system||settings.basePersona||'')},{role:'user',content:text}];
+ 1270:         const previewKey=panelOperationKey(input.contextKey||'');
+ 1271:         const previewChat={key:previewKey,kind:previewKey.startsWith('group:')?'group':'private'};
+ 1272:         const imagePlan=localImagePlan(previewChat,text),personaImage=localPersonaReference(previewChat,text,imagePlan);
+ 1273:         const result=await gateway('/v1/local/turn',{method:'POST',body:{messages,origin:'preview',turnContext:{recordScope:invocationScope(previewKey),waitStyle:personaWaitStyle(activePersona(previewKey).prompt||''),imagePlan,personaImage,personaReferenceDiagnostics:localPersonaReferenceDiagnostics(previewChat,imagePlan,personaImage)}}});
+ 1274:         return jsonResponse(res,200,{...result,qqDelivered:false});
+ 1275:       }
+ 1276:       throw Error('未知操作');
+ 1277:     }catch(error){jsonResponse(res,400,{error:String(error?.message||error).slice(0,300)});}})();});
+ 1278:   }}));}
+ 1279:   // 本地模型网关：8777 没在监听就拉起来，供 DSH 当自定义 OpenAI 兼容 provider 用。
+ 1280:   ctx.effect(()=>{if(!isDesktop)return()=>{};void(async()=>{try{
+ 1281:     const open=await new Promise(done=>{const socket=connect({host:'127.0.0.1',port:8777});socket.setTimeout(500);socket.once('connect',()=>{socket.destroy();done(true);});socket.once('timeout',()=>{socket.destroy();done(false);});socket.once('error',()=>{socket.destroy();done(false);});});
+ 1282:     if(open)return;
+ 1283:     const here=dirname(fileURLToPath(import.meta.url));
+ 1284:     if(!existsSync(join(here,'local-model-server.mjs')))return;
+ 1285:     const child=spawn(process.execPath,[join(here,'local-model-server.mjs')],{detached:true,stdio:'ignore',cwd:here});
+ 1286:     child.unref();
+ 1287:     log('本地模型网关已启动：http://127.0.0.1:8777/v1');
+ 1288:   }catch(error){log('本地模型网关启动失败：'+String(error?.message||error).slice(0,200));}})();return()=>{};});
+ 1289: 
+ 1290:   ctx.on('approval/request', (request, next) => {
+ 1291:     const agent = request?.agent;
+ 1292:     if (!agent || !chats.has(agent.id)) return next();
+ 1293:     const chat=chats.get(agent.id);
+ 1294:     if(chat.ownerAccess==='full'&&currentOwnerToolDenial(chat)===undefined){
+ 1295:       log(`owner authorized tool approval for "${request.toolName}" in ${agent.id}`);

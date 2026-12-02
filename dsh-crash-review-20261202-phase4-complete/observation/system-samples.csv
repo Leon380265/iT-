@@ -1,0 +1,2 @@
+tsUtc,tsLocal,totalVisibleKB,freePhysicalKB,totalVirtualKB,freeVirtualKB,commitLimitKB,committedKB,commitPercent,pageFileAllocatedMB,pageFileCurrentMB,pageFilePeakMB,processCount,dshProcessCount,dshWorkingSetMB,dshPrivateMB,dshHandles,dshThreads,newNotConnected,newMoreData,trigger
+2026-12-02T11:35:27.6581605Z,2026-12-02T19:35:27.6581605+08:00,16685440,9011856,32414080,18367788,33192017920,14051372,43.35,15360,384,2490,214,0,0,0,0,0,0,0,

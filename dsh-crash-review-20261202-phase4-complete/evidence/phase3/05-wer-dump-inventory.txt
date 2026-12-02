@@ -1,0 +1,64 @@
+# WER / dump / process-exit inventory
+
+Query time: 2026-12-02 18:35-18:40 (+08).
+
+## Directory counts for files written on 2026-12-02
+
+```text
+C:\ProgramData\Microsoft\Windows\WER\ReportArchive      count_today = 0
+C:\ProgramData\Microsoft\Windows\WER\ReportQueue        count_today = 0
+C:\Windows\Minidump                                     count_today = 0
+C:\Windows\LiveKernelReports                            count_today = 0
+C:\Windows\System32\LogFiles\WMI\RtBackup               count_today = 0
+C:\Users\Administrator\AppData\Local\CrashDumps          count_today = 0
+C:\Windows\MEMORY.DMP                                   MISSING
+```
+
+## Existing CrashDumps files (none are DSH)
+
+```text
+Nexus.exe.25376.dmp                              2,744,092 B  2026-11-28 13:59:40
+SnippingTool.exe.9884.dmp                       15,788,524 B  2026-11-15 15:04:04
+Jianying_17101293781501_installer.exe.11036.dmp  3,566,887 B  2026-11-15 01:46:06
+TASLogin.exe.10796.dmp                           9,823,983 B  2026-11-12 22:23:14
+Nexus.exe.6104.dmp                               2,649,266 B  2026-11-12 21:21:53
+Nexus.exe.11180.dmp                              2,623,149 B  2026-11-12 21:21:31
+Nexus.exe.6856.dmp                               2,514,874 B  2026-11-12 21:20:17
+Nexus.exe.9104.dmp                               2,547,003 B  2026-11-12 20:54:45
+douyin_guard.exe.72604.dmp                         943,862 B  2026-08-28 17:44:27
+YuanShen.exe.24352.dmp                          11,740,515 B  2026-08-27 23:38:20
+```
+
+## Event-log absence
+
+```text
+Application log, 15:40-16:00: 0 events
+Application Error (1000), Windows Error Reporting (1001), .NET Runtime (1026): none in the window
+Security 4688/4689, 15:40-16:00: 0 events
+Microsoft-Windows-Kernel-Process/Analytic: IsEnabled=False
+```
+
+## Why the absence is not proof of "no crash"
+
+`0xFFFF7003` is produced by Crashpad calling `TerminateProcess(GetCurrentProcess(), kTerminationCodeNotConnectedToHandler)`. A process that terminates itself with a custom exit code is not necessarily reported as an "Application Error" and does not necessarily produce a WER dump. The absence of WER records is therefore consistent with the Crashpad self-termination path, not evidence that the host exited cleanly.
+
+What is still missing:
+- The original exception code and faulting module.
+- The host process exit status as seen by Windows (Security 4689 / Kernel-Process are unavailable).
+- A user-mode or kernel dump for the host process.
+- Per-process commit/working-set data at 15:47-15:49.
+
+## Historical host crash logs (same app version)
+
+Every retained `crash-*-host.log` for `0.2.2-rc.5` contains exactly two `def.getPromptContext is not a function` warnings, yet the exit codes differ:
+
+```text
+2026-11-22 19:09:35   exit 1073807364 (0x40010004)   2 organ warnings
+2026-11-23 12:04:54   exit 1                          2 organ warnings
+2026-11-25 16:15:38   exit 4294967295 (0xFFFFFFFF)   2 organ warnings
+2026-11-25 17:09:31   exit 4294967295 (0xFFFFFFFF)   2 organ warnings
+2026-11-25 17:45:56   exit 4294967295 (0xFFFFFFFF)   2 organ warnings
+2026-12-02 15:49:18   exit 4294930435 (0xFFFF7003)   2 organ warnings
+```
+
+This shows the organ warnings are a constant companion, not a unique differentiator for the 12-02 exit code.

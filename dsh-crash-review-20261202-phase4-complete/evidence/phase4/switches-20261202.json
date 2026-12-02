@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-12-02T19:34:00.7024905+08:00",
+  "settingsPath": "D:\\iT\\dsh-home\\im-bridge\\settings.json",
+  "settingsSha256": "1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B",
+  "agentIsolation": {
+    "raw": null,
+    "effective": false,
+    "defaultSource": "index.js L1874 default enabled:false"
+  },
+  "handoffMemo": {
+    "raw": null,
+    "effective": false,
+    "defaultSource": "index.js L1875 default enabled:false"
+  },
+  "soulDistill": {
+    "raw": null,
+    "effective": false,
+    "defaultSource": "index.js L1876 default enabled:false"
+  },
+  "importanceIndex": {
+    "raw": null,
+    "effective": false,
+    "defaultSource": "index.js L2033 parsed.memory?.importanceIndex===true"
+  },
+  "importanceFilter": {
+    "raw": null,
+    "effective": false,
+    "defaultSource": "index.js L2034 parsed.memory?.importanceFilter===true"
+  },
+  "unhandledGuard": {
+    "raw": null,
+    "effective": false,
+    "defaultSource": "index.js L1369 settings.reliability?.unhandledGuard===true"
+  }
+}
