@@ -16,6 +16,7 @@
 
 | 路径 | 说明 | 上传 |
 |---|---|---|
+| `.gitattributes` | `* -text`，保证上传文件按原始字节存储 | 是 |
 | `source/README.md` | 源码包说明与排除清单 | 是 |
 | `source/bridge-current/importance-index.js` | 当前 8,126 B 副本 | 是 |
 | `source/bridge-current/agent-isolation.js` | 当前 8,104 B 副本 | 是 |
