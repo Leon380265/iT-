@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-12-02T05:50:48.657Z",
+  "file": "D:/iT/dsh-home/im-bridge/settings.json",
+  "bytes": 12868,
+  "mtime": "2026-11-27T11:47:40.760Z",
+  "sha256": "1b509be59883d48cadca4fd6045cfca9db7a6322b047a34c8235165d8962515b",
+  "jsonValid": true,
+  "switches": [
+    {
+      "key": "agentIsolation.enabled",
+      "label": "子 Agent 隔离",
+      "gate": "settings.agentIsolation?.enabled === true",
+      "defaultFromCode": false,
+      "codeRef": "index.js:1874/2036",
+      "presentInSettings": false,
+      "rawValue": null,
+      "effective": false
+    },
+    {
+      "key": "handoffMemo.enabled",
+      "label": "后台交接备忘录",
+      "gate": "settings.handoffMemo?.enabled === true",
+      "defaultFromCode": false,
+      "codeRef": "index.js:1875/2037",
+      "presentInSettings": false,
+      "rawValue": null,
+      "effective": false
+    },
+    {
+      "key": "soulDistill.enabled",
+      "label": "人格自动提炼 soul",
+      "gate": "soulConfig(settings.soulDistill) → enabled",
+      "defaultFromCode": false,
+      "codeRef": "index.js:1876/2038 + soul.js soulConfig",
+      "presentInSettings": false,
+      "rawValue": null,
+      "effective": false
+    },
+    {
+      "key": "memory.importanceIndex",
+      "label": "重要度索引",
+      "gate": "parsed.memory?.importanceIndex === true",
+      "defaultFromCode": false,
+      "codeRef": "index.js:2033",
+      "presentInSettings": false,
+      "rawValue": null,
+      "effective": false
+    },
+    {
+      "key": "memory.importanceFilter",
+      "label": "重要度过滤（levels）",
+      "gate": "settings.memory?.importanceFilter === true",
+      "defaultFromCode": false,
+      "codeRef": "index.js:2034",
+      "presentInSettings": false,
+      "rawValue": null,
+      "effective": false
+    },
+    {
+      "key": "reliability.unhandledGuard",
+      "label": "未处理拒绝日志兜底",
+      "gate": "settings.reliability?.unhandledGuard === true",
+      "defaultFromCode": false,
+      "codeRef": "index.js:1369",
+      "presentInSettings": false,
+      "rawValue": null,
+      "effective": false
+    }
+  ],
+  "allNewSwitchesOff": true,
+  "oldFeatures": [
+    {
+      "key": "memory.enabled",
+      "present": true,
+      "value": true
+    },
+    {
+      "key": "learning.enabled",
+      "present": true,
+      "value": true
+    },
+    {
+      "key": "personaGrowth.enabled",
+      "present": true,
+      "value": true
+    },
+    {
+      "key": "life.enabled",
+      "present": true,
+      "value": true
+    },
+    {
+      "key": "companion.enabled",
+      "present": true,
+      "value": true
+    },
+    {
+      "key": "realism.enabled",
+      "present": true,
+      "value": true
+    },
+    {
+      "key": "autonomy.enabled",
+      "present": true,
+      "value": true
+    },
+    {
+      "key": "groupCompactMemory",
+      "present": true,
+      "value": true
+    }
+  ],
+  "redactedContext": {
+    "permissionsMode": "open-nonpayment",
+    "ownerPresent": true,
+    "ownerMasked": "304***73",
+    "ownersCount": 1,
+    "whitelistCount": 2,
+    "note": "本报告不输出任何 QQ 号原文、API Key、token；原始文件按 SHA256 锁定"
+  }
+}
