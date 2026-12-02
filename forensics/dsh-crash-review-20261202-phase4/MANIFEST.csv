@@ -19,7 +19,7 @@
 "observation-smoke\snapshot\snapshot-20261202T114547Z.txt","19397","8FD4E248FA9A925BD85C474A72E54100F9A561572378E926E272257C9600C380","smoke-snapshot","no","contains local process inventory; not uploaded"
 "observation-smoke\system-samples.csv","443","F72E93B92C4FEB06867196094E35C4DA721DE1B194911D4E4E36060E28687E43","smoke-sample","yes",""
 "organ-watcher-patch-design.md","12820","ADFEB980DA5B839211FE14D6613170A23F10DB26155E12B2305B6087873977B3","report","yes",""
-"REMOTE_INDEX.md","12739","69ED7436B973CEBCADFCE43C655D4E13B32C786E190EF92C9B1966A215F1934D","index","yes",""
+"REMOTE_INDEX.md","13490","B3C14F878C28A41499C6E15401CA3EE462D836CC70A61406E2082DC2B1ED677E","index","yes",""
 "source\bridge-backups\agent-isolation.js.bak-before-final-20261202","8094","2BFC636B7994598C067D557946902A62F464AFB0D7AA8032B2129C6EB917C46A","source-backup","yes",""
 "source\bridge-backups\importance-index.js.bak-before-final-20261202","7797","CEDD2D0CA300F72CFB0C04358E2E380CA35DE7F5452BADF2093B18A80CAF0653","source-backup","yes",""
 "source\bridge-backups\index.js.bak-before-final-20261202","976526","BACFE988631C9EE74B2B4F71EFE887E20D8800467F267574A1971C850D6BE5E9","source-backup-full","no","full production source; not uploaded"
