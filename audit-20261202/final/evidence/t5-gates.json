@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-02T05:51:04.170Z",
+  "allInert": true,
+  "rows": [
+    {
+      "feature": "子 Agent 隔离（会话键解析/工作区/工具白名单）",
+      "file": "index.js",
+      "switchOn": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "line": 879,
+          "text": "if (agent && settings.agentIsolation?.enabled === true) return getAgentWorkspaces().acquire(chat.key).dir;"
+        },
+        {
+          "line": 9261,
+          "text": "if (patch.agentIsolation && typeof patch.agentIsolation === 'object') settings.agentIsolation = {enabled: typeof patch.agentIsolation.enabled === 'boolean' ? pa"
+        }
+      ],
+      "effectWhenOff": "关 → recallAgent 恒 null、子 Agent 工作区不启用、context-demand 仍按主控处理",
+      "inert": true
+    },
+    {
+      "feature": "后台交接备忘录生成",
+      "file": "index.js",
+      "switchOn": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "line": 1012,
+          "text": "if (settings.handoffMemo?.enabled !== true) return;"
+        }
+      ],
+      "effectWhenOff": "关 → scheduleHandoffMemo 立即 return，不生成、不落盘",
+      "inert": true
+    },
+    {
+      "feature": "人格自动提炼（soul tick）",
+      "file": "index.js",
+      "switchOn": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "line": 2931,
+          "text": "let soulStore=null;"
+        },
+        {
+          "line": 11013,
+          "text": "soulStore=createSoulStore({"
+        }
+      ],
+      "effectWhenOff": "关 → soulConfig.enabled=false，tick 不迭代任何 persona",
+      "inert": true
+    },
+    {
+      "feature": "重要度索引写入",
+      "file": "index.js",
+      "switchOn": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "line": 2033,
+          "text": "importanceIndex: parsed.memory?.importanceIndex === true,"
+        },
+        {
+          "line": 9257,
+          "text": "importanceIndex: typeof patch.memory.importanceIndex === 'boolean' ? patch.memory.importanceIndex : settings.memory.importanceIndex,"
+        }
+      ],
+      "effectWhenOff": "关 → importance-index 不参与打分/写盘",
+      "inert": true
+    },
+    {
+      "feature": "重要度过滤（levels 过滤）",
+      "file": "index.js",
+      "switchOn": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "line": 2034,
+          "text": "importanceFilter: parsed.memory?.importanceFilter === true,"
+        },
+        {
+          "line": 9258,
+          "text": "importanceFilter: typeof patch.memory.importanceFilter === 'boolean' ? patch.memory.importanceFilter : settings.memory.importanceFilter,"
+        }
+      ],
+      "effectWhenOff": "关 → recall 的 levels 传 undefined，走全量",
+      "inert": true
+    },
+    {
+      "feature": "未处理拒绝日志兜底",
+      "file": "index.js",
+      "switchOn": false,
+      "hitCount": 2,
+      "hits": [
+        {
+          "line": 1365,
+          "text": "// 全局未处理拒绝兜底：默认关，settings.reliability.unhandledGuard===true 才记录；Symbol 标志防热重启重复挂载监听器。"
+        },
+        {
+          "line": 1369,
+          "text": "try { if (settings.reliability?.unhandledGuard === true) log('[unhandledRejection] ' + String(reason && reason.message || reason)); } catch {}"
+        }
+      ],
+      "effectWhenOff": "关 → 钩子存在但不记日志（不改变进程行为）",
+      "inert": true
+    },
+    {
+      "feature": "outfit 子 Agent 拒写",
+      "file": "index.js",
+      "switchOn": false,
+      "hitCount": 1,
+      "hits": [
+        {
+          "line": 6194,
+          "text": "if(settings.agentIsolation?.enabled===true&&parseAgentKey(chat.key)){"
+        }
+      ],
+      "effectWhenOff": "关 → 该分支永不进入",
+      "inert": true
+    }
+  ],
+  "soulGateLines": [
+    {
+      "line": 19,
+      "text": "enabled:value.enabled===true,"
+    },
+    {
+      "line": 85,
+      "text": "if(config().enabled!==true)return {done:0,skipped:'disabled'};"
+    },
+    {
+      "line": 112,
+      "text": "if(closed||!allowed?.(meta)||config().enabled!==true)throw Error('SUPERSEDED');"
+    }
+  ],
+  "note": "settings.json 缺省即 false（loadSettings 归一化 ===true），因此闸门表达式全部取 false，新代码路径不可达"
+}
