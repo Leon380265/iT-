@@ -1,0 +1,6 @@
+﻿id,scenario,expected,actual,pass,detail
+REG-01,子 Agent 仍无条件只读,保留既有行为与生产边界,"source=undefined, saveCalls=0",PASS,"source=undefined, saveCalls=0"
+REG-02,号主明确换装仍可写入,保留既有行为与生产边界,"source=owner-request, saveCalls=1",PASS,"source=owner-request, saveCalls=1"
+REG-03,可靠日程服装只作为只读上下文，不再写盘,保留既有行为与生产边界,"source=schedule, saveCalls=0",PASS,"source=schedule, saveCalls=0"
+REG-04,index.js 与纯函数源码 node --check 通过,保留既有行为与生产边界,两个 exit 0,PASS,两个 exit 0
+REG-05,生产 index.js 未被本轮修改,保留既有行为与生产边界,生产 hash 与第三轮固定记录一致,PASS,生产 hash 与第三轮固定记录一致

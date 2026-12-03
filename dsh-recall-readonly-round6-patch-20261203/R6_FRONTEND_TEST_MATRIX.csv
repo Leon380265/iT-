@@ -1,0 +1,29 @@
+﻿id,class,scenario,expected,actual,pass,detail
+R6-01,第五轮保留：search 不覆盖 snapshot,search 成功：更新搜索结果，不覆盖 snapshot,最终渲染符合 fail-closed 规则,hubPreview 保持原对象；hubSearchResult=找到,PASS,hubPreview 保持原对象；hubSearchResult=找到
+R6-02,第五轮保留：snapshot 成功更新 preview,snapshot 成功：更新 hubPreview,最终渲染符合 fail-closed 规则,hubPreview 指向新 snapshot,PASS,hubPreview 指向新 snapshot
+R6-03,第五轮保留：forget 后刷新,forget 成功：触发 load,最终渲染符合 fail-closed 规则,load 调用=1；hubPreview 更新,PASS,load 调用=1；hubPreview 更新
+R6-04,第五轮保留：clear 后刷新,clear 成功：触发 load,最终渲染符合 fail-closed 规则,load 调用=1；hubPreview 更新,PASS,load 调用=1；hubPreview 更新
+R6-05,第五轮保留：consolidate 后刷新,consolidate 成功：触发 load,最终渲染符合 fail-closed 规则,load 调用=1；hubPreview 更新,PASS,load 调用=1；hubPreview 更新
+R6-06,第五轮保留：刷新后不用旧 facts,load 后使用最新 snapshot，不继续使用旧 facts,最终渲染符合 fail-closed 规则,featureData 旧快照仍在，但渲染用 hubPreview 新快照,PASS,featureData 旧快照仍在，但渲染用 hubPreview 新快照
+R6-07,第五轮保留：刷新失败 fail-closed,snapshot 刷新失败时，不得静默把旧快照当作最新结果,最终渲染符合 fail-closed 规则,最终渲染为 error；hubPreview=null；旧事实不出现,PASS,最终渲染为 error；hubPreview=null；旧事实不出现
+R6-08,第五轮保留：最终渲染只显示最新 facts,snapshot 成功：最终渲染只显示最新 facts,最终渲染符合 fail-closed 规则,ready；新事实出现，旧事实不出现,PASS,ready；新事实出现，旧事实不出现
+R6-09,第五轮保留：普通加载 snapshot 失败,普通页面加载 snapshot 失败：最终渲染显示明确 error，不显示旧 facts,最终渲染符合 fail-closed 规则,load 后 error；旧事实不出现,PASS,load 后 error；旧事实不出现
+R6-10,第五轮保留：error 不因内存旧 preview 回退,error 状态即使内存仍有旧 preview，也不得回退旧 featureData.memoryHub,最终渲染符合 fail-closed 规则,旧 preview 与旧 featureData 均存在，但最终渲染仍不显示旧事实,PASS,旧 preview 与旧 featureData 均存在，但最终渲染仍不显示旧事实
+R6-11,第五轮保留：forget 失败 error,forget 失败：最终渲染 error，不显示旧 facts,最终渲染符合 fail-closed 规则,最终渲染 error；旧事实不出现,PASS,最终渲染 error；旧事实不出现
+R6-12,第五轮保留：clear 失败 error,clear 失败：最终渲染 error，不显示旧 facts,最终渲染符合 fail-closed 规则,最终渲染 error；旧事实不出现,PASS,最终渲染 error；旧事实不出现
+R6-13,第五轮保留：consolidate 失败 error,consolidate 失败：最终渲染 error，不显示旧 facts,最终渲染符合 fail-closed 规则,最终渲染 error；旧事实不出现,PASS,最终渲染 error；旧事实不出现
+R6-14,第五轮保留：失败后重试成功,失败后再次刷新成功：从 error 恢复 ready，并显示新 facts,最终渲染符合 fail-closed 规则,error→ready；旧事实不出现,PASS,error→ready；旧事实不出现
+R6-15,第五轮保留：切换对话不串 facts,切换对话：最终渲染使用新对话 snapshot，不串旧 facts,最终渲染符合 fail-closed 规则,新事实出现；旧对话事实不出现,PASS,新事实出现；旧对话事实不出现
+R6-16,第五轮保留：整体加载失败且无有效 key 空状态,普通页面整体加载失败且无有效 key：空状态，不回退旧 facts,最终渲染符合 fail-closed 规则,features 请求失败后无有效 key；旧事实不出现,PASS,features 请求失败后无有效 key；旧事实不出现
+R6-17,R6 新增类1：初始空 selection 无有效 key 空状态,初始空 selection 且无有效 key：渲染空状态，不显示旧 facts,最终渲染符合 fail-closed 规则,空状态；旧 facts 不出现,PASS,空状态；旧 facts 不出现
+R6-18,R6 新增类2：初始空 selection 有有效 key 显式 snapshot,初始空 selection 且有有效 key：选首个 key，先 loading，再显式 snapshot,最终渲染符合 fail-closed 规则,loading→ready；未继承旧 facts,PASS,loading→ready；未继承旧 facts
+R6-19,R6 新增类3：初始 snapshot 失败 error,初始 snapshot 失败：error，且不显示旧 facts,最终渲染符合 fail-closed 规则,error；旧 facts 不出现,PASS,error；旧 facts 不出现
+R6-20,R6 新增类4：旧 featureData.memoryHub 不再作为 facts 来源,featureData.memoryHub 不再作为 facts 显示来源,最终渲染符合 fail-closed 规则,旧 featureData 存在，但渲染只进入 loading,PASS,旧 featureData 存在，但渲染只进入 loading
+R6-21,R6 新增类5：error 下 selection 失效改选新 key 并 loading,error 下 selection 失效：改选新 key、清 preview、loading、显式 snapshot，不重置 idle,最终渲染符合 fail-closed 规则,error→loading→ready；未回 idle,PASS,error→loading→ready；未回 idle
+R6-22,R6 新增类6：knownChats 为空空状态,knownChats 为空：显示空状态，不渲染旧 preview,最终渲染符合 fail-closed 规则,空状态；旧 preview 不显示,PASS,空状态；旧 preview 不显示
+R6-23,R6 新增类7：A→B 切换只显示 B,A→B 切换：最终只渲染 B 的 facts,最终渲染符合 fail-closed 规则,B facts 出现；A/旧 facts 不出现,PASS,B facts 出现；A/旧 facts 不出现
+R6-24,R6 新增类8：A 慢响应晚于 B 不覆盖,A 慢响应晚于 B：旧响应不得覆盖 B 结果,最终渲染符合 fail-closed 规则,最终仍为 B；A 晚到被序号/key 校验丢弃,PASS,最终仍为 B；A 晚到被序号/key 校验丢弃
+R6-25,R6 新增类9：B 失败 error 不串 A,B 失败：error 且不显示 A 或旧 facts,最终渲染符合 fail-closed 规则,error；A/旧 facts 不出现,PASS,error；A/旧 facts 不出现
+R6-26,R6 新增类10：B 重试成功,B 失败后重试成功：error→ready，显示新 facts,最终渲染符合 fail-closed 规则,重试针对当前有效 selection,PASS,重试针对当前有效 selection
+R6-27,R6 新增类11：forget/clear/consolidate 刷新失败,forget/clear/consolidate 后刷新失败：均 error，不显示旧 facts,最终渲染符合 fail-closed 规则,三种写操作刷新失败均 fail-closed,PASS,三种写操作刷新失败均 fail-closed
+R6-28,R6 新增类12：无有效 key 空状态优先于 error,无有效 key：空状态优先于 error，不显示旧 facts,最终渲染符合 fail-closed 规则,空状态；旧 facts 不出现,PASS,空状态；旧 facts 不出现

@@ -1,0 +1,15 @@
+﻿id,class,scenario,expected,actual,pass,detail
+R7-25,正向1：换上红色连衣裙,明确换装命令可写盘：换上红色连衣裙,仅明确换装命令写盘；其余不写盘,topics=outfit; source=owner-request; saveCalls=1,PASS,topics=outfit; source=owner-request; saveCalls=1
+R7-26,正向2：换成蓝色衣服,明确换装命令可写盘：换成蓝色衣服,仅明确换装命令写盘；其余不写盘,topics=outfit; source=owner-request; saveCalls=1,PASS,topics=outfit; source=owner-request; saveCalls=1
+R7-27,正向3：请穿上白色衬衫,明确换装命令可写盘：请穿上白色衬衫,仅明确换装命令写盘；其余不写盘,topics=outfit; source=owner-request; saveCalls=1,PASS,topics=outfit; source=owner-request; saveCalls=1
+R7-28,反向1：疑问句,疑问句不得写盘：你穿红色衣服吗？,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-29,反向2：评价疑问,评价疑问不得写盘：你穿红色衣服好看吗？,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-30,反向3：评价,评价不得写盘：红色衣服你觉得怎么样？,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-31,反向4：偏好,偏好不得写盘：我喜欢你穿红色衣服。,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-32,反向5：假设,假设不得写盘：如果你穿红色衣服会怎样？,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-33,反向6：否定,否定不得写盘：不要穿红色衣服。,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-34,反向7：否定换装,否定不得写盘：别换成红色衣服。,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-35,反向8：观看请求,观看请求不得写盘：我想看你穿红色衣服。,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-36,反向9：适合性疑问,适合性疑问不得写盘：这套红色衣服适合我吗？,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-37,反向10：评价疑问,评价疑问不得写盘：你穿红色衣服是不是更好看？,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
+R7-38,反向11：假设,假设不得写盘：假设你换成蓝色衣服呢？,仅明确换装命令写盘；其余不写盘,topics=outfit; source=unknown; saveCalls=0,PASS,topics=outfit; source=unknown; saveCalls=0
