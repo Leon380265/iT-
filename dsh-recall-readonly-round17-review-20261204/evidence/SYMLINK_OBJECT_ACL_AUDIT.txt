@@ -1,0 +1,193 @@
+SYMLINK_OBJECT_ACL_AUDIT
+Generated: 
+2026-12-04 01:30:45 +08:00
+
+--- SELF TEST: symbolic link to C:\Windows ---
+MKLinkOutput=The handle is invalid.
+TEST_PATH=D:\iT\dsh-recall-readonly-round17-review-20261204\evidence\icacls-link-selftest-20261204
+EXISTS=True
+LINK_TYPE=SymbolicLink TARGET=C:\Windows
+## icacls /L (link object itself)
+D:\iT\dsh-recall-readonly-round17-review-20261204\evidence\icacls-link-selftest-20261204 BUILTIN\Administrators:(I)(F)
+                                                                                         BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                                                                         NT AUTHORITY\SYSTEM:(I)(F)
+                                                                                         NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                                                                         NT AUTHORITY\Authenticated Users:(I)(M)
+                                                                                         NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                                                                         BUILTIN\Users:(I)(RX)
+                                                                                         BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## icacls (follows target)
+D:\iT\dsh-recall-readonly-round17-review-20261204\evidence\icacls-link-selftest-20261204 NT SERVICE\TrustedInstaller:(F)
+                                                                                         NT SERVICE\TrustedInstaller:(CI)(IO)(F)
+                                                                                         NT AUTHORITY\SYSTEM:(M)
+                                                                                         NT AUTHORITY\SYSTEM:(OI)(CI)(IO)(F)
+                                                                                         BUILTIN\Administrators:(M)
+                                                                                         BUILTIN\Administrators:(OI)(CI)(IO)(F)
+                                                                                         BUILTIN\Users:(RX)
+                                                                                         BUILTIN\Users:(OI)(CI)(IO)(GR,GE)
+                                                                                         CREATOR OWNER:(OI)(CI)(IO)(F)
+                                                                                         APPLICATION PACKAGE AUTHORITY\ALL APPLICATION PACKAGES:(RX)
+                                                                                         APPLICATION PACKAGE AUTHORITY\ALL APPLICATION PACKAGES:(OI)(CI)(IO)(GR,GE)
+                                                                                         APPLICATION PACKAGE AUTHORITY\���������Ƶ�Ӧ�ó����:(RX)
+                                                                                         APPLICATION PACKAGE AUTHORITY\���������Ƶ�Ӧ�ó����:(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## fsutil reparsepoint
+Reparse Tag Value : 0xa000000c
+Tag value: Microsoft
+Tag value: Name Surrogate
+Tag value: Symbolic Link
+
+Reparse Data Length: 0x3c      
+Reparse Data:
+0000:  14 00 1c 00 00 00 14 00  00 00 00 00 43 00 3a 00  ............C.:.
+0010:  5c 00 57 00 69 00 6e 00  64 00 6f 00 77 00 73 00  \.W.i.n.d.o.w.s.
+0020:  5c 00 3f 00 3f 00 5c 00  43 00 3a 00 5c 00 57 00  \.?.?.\.C.:.\.W.
+0030:  69 00 6e 00 64 00 6f 00  77 00 73 00              i.n.d.o.w.s.
+
+SELF_TEST_LINK_DELETED=YES
+--- PLUGIN SYMLINK ---
+PLUGIN_PATH=D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge
+PLUGIN_TYPE=SymbolicLink TARGET=..\..\..\..\dsh-im-bridge
+## plugin /L
+D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge BUILTIN\Administrators:(I)(F)
+                                                           BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                                           NT AUTHORITY\SYSTEM:(I)(F)
+                                                           NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                                           NT AUTHORITY\Authenticated Users:(I)(M)
+                                                           NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                                           BUILTIN\Users:(I)(RX)
+                                                           BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## plugin follows target (for contrast)
+D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge BUILTIN\Administrators:(I)(F)
+                                                           BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                                           NT AUTHORITY\SYSTEM:(I)(F)
+                                                           NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                                           NT AUTHORITY\Authenticated Users:(I)(M)
+                                                           NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                                           BUILTIN\Users:(I)(RX)
+                                                           BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## target normal
+D:\iT\dsh-im-bridge BUILTIN\Administrators:(I)(F)
+                    BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                    NT AUTHORITY\SYSTEM:(I)(F)
+                    NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                    NT AUTHORITY\Authenticated Users:(I)(M)
+                    NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                    BUILTIN\Users:(I)(RX)
+                    BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## plugin parent
+D:\iT\dsh-home\profiles\desktop\node_modules BUILTIN\Administrators:(I)(F)
+                                             BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                             NT AUTHORITY\SYSTEM:(I)(F)
+                                             NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                             NT AUTHORITY\Authenticated Users:(I)(M)
+                                             NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                             BUILTIN\Users:(I)(RX)
+                                             BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## fsutil plugin
+Reparse Tag Value : 0xa000000c
+Tag value: Microsoft
+Tag value: Name Surrogate
+Tag value: Symbolic Link
+
+Reparse Data Length: 0x70      
+Reparse Data:
+0000:  32 00 32 00 00 00 32 00  01 00 00 00 2e 00 2e 00  2.2...2.........
+0010:  5c 00 2e 00 2e 00 5c 00  2e 00 2e 00 5c 00 2e 00  \.....\.....\...
+0020:  2e 00 5c 00 64 00 73 00  68 00 2d 00 69 00 6d 00  ..\.d.s.h.-.i.m.
+0030:  2d 00 62 00 72 00 69 00  64 00 67 00 65 00 2e 00  -.b.r.i.d.g.e...
+0040:  2e 00 5c 00 2e 00 2e 00  5c 00 2e 00 2e 00 5c 00  ..\.....\.....\.
+0050:  2e 00 2e 00 5c 00 64 00  73 00 68 00 2d 00 69 00  ....\.d.s.h.-.i.
+0060:  6d 00 2d 00 62 00 72 00  69 00 64 00 67 00 65 00  m.-.b.r.i.d.g.e.
+
+--- NAPCAT JUNCTION ---
+JUNCTION_PATH=D:\iT\NapCat.52230.Shell\config
+JUNCTION_TYPE=Junction TARGET=D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\config
+## junction /L
+D:\iT\NapCat.52230.Shell\config BUILTIN\Administrators:(I)(F)
+                                BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                NT AUTHORITY\SYSTEM:(I)(F)
+                                NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                NT AUTHORITY\Authenticated Users:(I)(M)
+                                NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                BUILTIN\Users:(I)(RX)
+                                BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## junction follows target
+D:\iT\NapCat.52230.Shell\config BUILTIN\Administrators:(I)(F)
+                                BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                NT AUTHORITY\SYSTEM:(I)(F)
+                                NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                NT AUTHORITY\Authenticated Users:(I)(M)
+                                NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                BUILTIN\Users:(I)(RX)
+                                BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## parent
+D:\iT\NapCat.52230.Shell BUILTIN\Administrators:(I)(F)
+                         BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                         NT AUTHORITY\SYSTEM:(I)(F)
+                         NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                         NT AUTHORITY\Authenticated Users:(I)(M)
+                         NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                         BUILTIN\Users:(I)(RX)
+                         BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## fsutil junction
+Reparse Tag Value : 0xa0000003
+Tag value: Microsoft
+Tag value: Name Surrogate
+Tag value: Mount Point
+Substitue Name offset: 0
+Substitue Name length: 156
+Print Name offset:     158
+Print Name Length:     148
+Substitute Name:       \??\D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\config
+Print Name:            D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\config
+
+Reparse Data Length: 0x13c     
+Reparse Data:
+0000:  00 00 9c 00 9e 00 94 00  5c 00 3f 00 3f 00 5c 00  ........\.?.?.\.
+0010:  44 00 3a 00 5c 00 69 00  54 00 5c 00 4e 00 61 00  D.:.\.i.T.\.N.a.
+0020:  70 00 43 00 61 00 74 00  2e 00 35 00 32 00 32 00  p.C.a.t...5.2.2.
+0030:  33 00 30 00 2e 00 53 00  68 00 65 00 6c 00 6c 00  3.0...S.h.e.l.l.
+0040:  5c 00 76 00 65 00 72 00  73 00 69 00 6f 00 6e 00  \.v.e.r.s.i.o.n.
+0050:  73 00 5c 00 39 00 2e 00  39 00 2e 00 33 00 33 00  s.\.9...9...3.3.
+0060:  2d 00 35 00 32 00 32 00  33 00 30 00 5c 00 72 00  -.5.2.2.3.0.\.r.
+0070:  65 00 73 00 6f 00 75 00  72 00 63 00 65 00 73 00  e.s.o.u.r.c.e.s.
+0080:  5c 00 61 00 70 00 70 00  5c 00 6e 00 61 00 70 00  \.a.p.p.\.n.a.p.
+0090:  63 00 61 00 74 00 5c 00  63 00 6f 00 6e 00 66 00  c.a.t.\.c.o.n.f.
+00a0:  69 00 67 00 00 00 44 00  3a 00 5c 00 69 00 54 00  i.g...D.:.\.i.T.
+00b0:  5c 00 4e 00 61 00 70 00  43 00 61 00 74 00 2e 00  \.N.a.p.C.a.t...
+00c0:  35 00 32 00 32 00 33 00  30 00 2e 00 53 00 68 00  5.2.2.3.0...S.h.
+00d0:  65 00 6c 00 6c 00 5c 00  76 00 65 00 72 00 73 00  e.l.l.\.v.e.r.s.
+00e0:  69 00 6f 00 6e 00 73 00  5c 00 39 00 2e 00 39 00  i.o.n.s.\.9...9.
+00f0:  2e 00 33 00 33 00 2d 00  35 00 32 00 32 00 33 00  ..3.3.-.5.2.2.3.
+0100:  30 00 5c 00 72 00 65 00  73 00 6f 00 75 00 72 00  0.\.r.e.s.o.u.r.
+0110:  63 00 65 00 73 00 5c 00  61 00 70 00 70 00 5c 00  c.e.s.\.a.p.p.\.
+0120:  6e 00 61 00 70 00 63 00  61 00 74 00 5c 00 63 00  n.a.p.c.a.t.\.c.
+0130:  6f 00 6e 00 66 00 69 00  67 00 00 00              o.n.f.i.g...
+

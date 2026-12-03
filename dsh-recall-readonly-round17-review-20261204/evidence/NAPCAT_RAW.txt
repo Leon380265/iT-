@@ -1,0 +1,95 @@
+NAPCAT_RAW
+Generated: 
+2026-12-04 01:29:22 +08:00
+
+ROOT=D:\iT\NapCat.52230.Shell
+
+Mode   Length Name                  LinkType Target
+----   ------ ----                  -------- ------
+-a---       0 beacon_report.log              
+l----         config                Junction D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\config
+-a---  117746 debug.log                      
+-a---  212992 guild1.db                      
+-a---   32768 guild1.db-shm                  
+-a---       0 guild1.db-wal                  
+-a---  567336 msvcp140.dll                   
+-a---     109 napcat_stderr.txt              
+-a---    5776 napcat_stdout.txt              
+-a---      61 napcat.bat                     
+-a---     491 napcat.kill.qq.bat             
+-a---      56 napcat.quick.bat               
+-a---   18944 NapCatWinBootHook.dll          
+-a---   32768 NapCatWinBootMain.exe          
+-a--- 1717800 QQ.exe                         
+-a---      73 ReadMe.txt                     
+da---         versions                       
+
+
+--- D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe ---
+Length=32768
+SHA256=8B860A0BE0993211C8664A08097D09979FB7E3406F63247C5A3B4251DAD8E744
+Signature=NotSigned
+D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe BUILTIN\Administrators:(I)(F)
+                                               NT AUTHORITY\SYSTEM:(I)(F)
+                                               NT AUTHORITY\Authenticated Users:(I)(M)
+                                               BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\NapCat.52230.Shell\QQ.exe ---
+Length=1717800
+SHA256=ABBED71FC3DFE84FA712A2243041029C4A2E60B25595528522CB92C5758D388A
+Signature=Valid
+D:\iT\NapCat.52230.Shell\QQ.exe BUILTIN\Administrators:(I)(F)
+                                NT AUTHORITY\SYSTEM:(I)(F)
+                                NT AUTHORITY\Authenticated Users:(I)(M)
+                                BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\NapCat.52230.Shell\NapCatWinBootHook.dll ---
+Length=18944
+SHA256=E7F9D3AEC57B82E2FDB8EE2C874845641D8ED60BA7741FE2B20BE2DE9305D172
+Signature=NotSigned
+D:\iT\NapCat.52230.Shell\NapCatWinBootHook.dll BUILTIN\Administrators:(I)(F)
+                                               NT AUTHORITY\SYSTEM:(I)(F)
+                                               NT AUTHORITY\Authenticated Users:(I)(M)
+                                               BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\NapCat.52230.Shell\napcat.bat ---
+Length=61
+SHA256=ACE20C49B216299E5ADCFB0F74E2BB186798E96DA2896EE6EDAC75D744CC3798
+Signature=UnknownError
+D:\iT\NapCat.52230.Shell\napcat.bat BUILTIN\Administrators:(I)(F)
+                                    NT AUTHORITY\SYSTEM:(I)(F)
+                                    NT AUTHORITY\Authenticated Users:(I)(M)
+                                    BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\NapCat.52230.Shell\napcat.quick.bat ---
+Length=56
+SHA256=610716BA7E0A3E49529015146DEBBE62DB149CC635511E75406AA82933BD8896
+Signature=UnknownError
+D:\iT\NapCat.52230.Shell\napcat.quick.bat BUILTIN\Administrators:(I)(F)
+                                          NT AUTHORITY\SYSTEM:(I)(F)
+                                          NT AUTHORITY\Authenticated Users:(I)(M)
+                                          BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- config junction ---
+ATTR=Directory, ReparsePoint, NotContentIndexed TARGET=D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\config
+D:\iT\NapCat.52230.Shell\config BUILTIN\Administrators:(I)(F)
+                                BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                NT AUTHORITY\SYSTEM:(I)(F)
+                                NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                NT AUTHORITY\Authenticated Users:(I)(M)
+                                NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                BUILTIN\Users:(I)(RX)
+                                BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+

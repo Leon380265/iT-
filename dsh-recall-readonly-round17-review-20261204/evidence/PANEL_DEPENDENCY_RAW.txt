@@ -1,0 +1,212 @@
+PANEL_DEPENDENCY_RAW
+Generated: 
+2026-12-04 01:29:22 +08:00
+
+--- WHERE ---
+## npm
+C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\npm.cmd
+C:\Program Files\nodejs\npm
+C:\Program Files\nodejs\npm.cmd
+C:\Users\Administrator\.ai-manager\runtimes\node\24.22.2\npm
+C:\Users\Administrator\.ai-manager\runtimes\node\24.22.2\npm.cmd
+
+## node
+C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe
+C:\Program Files\nodejs\node.exe
+C:\Users\Administrator\.ai-manager\runtimes\node\24.22.2\node.exe
+
+## cmd
+C:\Windows\System32\cmd.exe
+
+## powershell
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+
+## wscript
+C:\Windows\System32\wscript.exe
+
+--- NPM/CMD/POWERSHELL ACL ---
+## C:\Program Files\nodejs\npm.cmd
+C:\Program Files\nodejs\npm.cmd BUILTIN\Users:(I)(RX)
+                                NT AUTHORITY\Authenticated Users:(I)(RX)
+                                BUILTIN\Administrators:(I)(F)
+                                NT AUTHORITY\SYSTEM:(I)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+SHA256=21B46C69AD6E2F231F02A9E120F4BA6C8E75FEF5A45637103002EAB99F888AB8
+## C:\Program Files\nodejs\node.exe
+C:\Program Files\nodejs\node.exe BUILTIN\Users:(I)(RX)
+                                 NT AUTHORITY\Authenticated Users:(I)(RX)
+                                 BUILTIN\Administrators:(I)(F)
+                                 NT AUTHORITY\SYSTEM:(I)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+SHA256=D702DAA815EABBFF763C7D3808E235CF031CF2CA70211B56847BC72F51E240E5
+## C:\Windows\System32\cmd.exe
+C:\Windows\System32\cmd.exe NT SERVICE\TrustedInstaller:(F)
+                            BUILTIN\Administrators:(RX)
+                            NT AUTHORITY\SYSTEM:(RX)
+                            BUILTIN\Users:(RX)
+                            APPLICATION PACKAGE AUTHORITY\ALL APPLICATION PACKAGES:(RX)
+                            APPLICATION PACKAGE AUTHORITY\���������Ƶ�Ӧ�ó����:(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+SHA256=6EEF334D826BE3DC737BB30FBE84B69E529AAB956EC33D714B5A75276A58ED04
+## C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe NT SERVICE\TrustedInstaller:(F)
+                                                          BUILTIN\Administrators:(RX)
+                                                          NT AUTHORITY\SYSTEM:(RX)
+                                                          BUILTIN\Users:(RX)
+                                                          APPLICATION PACKAGE AUTHORITY\ALL APPLICATION PACKAGES:(RX)
+                                                          APPLICATION PACKAGE AUTHORITY\���������Ƶ�Ӧ�ó����:(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+SHA256=75F490D70F821AFBBBB28D8AE45FA712C0EF39F73832AF5FF0DF284BEB22A9FC
+## C:\Windows\System32\wscript.exe
+C:\Windows\System32\wscript.exe NT SERVICE\TrustedInstaller:(F)
+                                BUILTIN\Administrators:(RX)
+                                NT AUTHORITY\SYSTEM:(RX)
+                                BUILTIN\Users:(RX)
+                                APPLICATION PACKAGE AUTHORITY\ALL APPLICATION PACKAGES:(RX)
+                                APPLICATION PACKAGE AUTHORITY\���������Ƶ�Ӧ�ó����:(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+SHA256=3AD6379EA4E9C7412724CAB9831090FA4AB4648D2EACC952C3EEC104057CB388
+--- web-ui package ---
+{
+  "name": "digital-life-webui",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Life-OS 进化中枢：只读观测台（脉动 / 器官树 / 执念星系 / 作息标签）+ 内置操作手册阅读器",
+  "scripts": {
+    "dev": "vite",
+    "bridge": "node server/bridge.mjs",
+    "dev:all": "concurrently -n bridge,web -c yellow,cyan \"npm:bridge\" \"npm:dev\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.5.13",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
+
+--- bridge.mjs settings write ---
+
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:11: * 启动：node server/bridge.mjs
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:12: * 环境变量：
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:13: *   DL_STATE  状态文件路径（默认 ~/.dsh/digital-life-core/state.json）
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:14: *   DL_PORT   监听端口（默认 8787）
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:15: */
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:53:
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:54:const PORT = Number(process.env.DL_PORT ?? 8787)
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:55:const STATE_PATH = process.env.DL_STATE
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:56:  ?? path.join('D:/iT/digital-life-state', 'state.json')
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:57:const ORGANS_DIR = process.env.DL_ORGANS
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:58:  ?? path.join(path.dirname(STATE_PATH), 'organs')
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:59:const FRIENDS_PATH = process.env.DL_FRIENDS
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:61:
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:62:const IM_DIR_CANDIDATES = [
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:63:  process.env.DL_IM_DIR,
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:64:  path.join(os.homedir(), '.dsh', 'im-bridge'),
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:65:].filter(Boolean)
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:384:      state.chemicals = chemicals
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:385:      // 时间戳不动：改的是"她是多少"，不是"时间过去了多久"。
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:386:      fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`, 'utf8')
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:387:      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:388:      res.end(JSON.stringify({ ok: true, applied, rejected }))
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:465:      if (applied.length > 0) {
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:466:        doc.temperament = next
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:467:        fs.writeFileSync(writeTarget, `${JSON.stringify(doc, null, 2)}\n`, 'utf8')
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:468:      }
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:469:      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:499:  if (url.pathname === '/api/people') {
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:500:    try {
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:501:      const settingsPath = process.env.DL_SETTINGS ?? path.join(os.homedir(), '.dsh', 'im-bridge', 'settings.json')
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:502:      const settings = readJson(settingsPath)
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:503:      if (!settings) {
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:504:        res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' })
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:526:      // 主人名字兜底：从 messages.json 找 speakerName
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:527:      const msgDirCandidates = [
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:528:        process.env.DL_IM_DIR,
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:529:        path.dirname(FRIENDS_PATH),
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:530:        'D:/iT',
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:576:        return
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:577:      }
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:578:      const settingsPath = process.env.DL_SETTINGS ?? path.join(os.homedir(), '.dsh', 'im-bridge', 'settings.json')
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:579:      const settings = readJson(settingsPath)
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:580:      if (!settings) {
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:581:        res.writeHead(503, { 'content-type': 'application/json; charset=utf-8' })
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:594:      let next = allowed ? (has ? list : [...list, id]) : (has ? list.filter((x) => x !== id) : list)
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:595:      settings.whitelist = next
+> D:\iT\digital-life-core\web-ui\server\bridge.mjs:596:      fs.writeFileSync(settingsPath, `${JSON.stringify(settings, null, 2)}\n`, 'utf8')
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:597:      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+  D:\iT\digital-life-core\web-ui\server\bridge.mjs:598:      res.end(JSON.stringify({ ok: true, id, allowed: allowed && !owners.has(id), whitelist: next }))
+
+
+--- web-ui ACL ---
+## D:\iT\digital-life-core\web-ui
+D:\iT\digital-life-core\web-ui BUILTIN\Administrators:(I)(F)
+                               BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                               NT AUTHORITY\SYSTEM:(I)(F)
+                               NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                               NT AUTHORITY\Authenticated Users:(I)(M)
+                               NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                               BUILTIN\Users:(I)(RX)
+                               BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## D:\iT\digital-life-core\web-ui\package.json
+D:\iT\digital-life-core\web-ui\package.json BUILTIN\Administrators:(I)(F)
+                                            NT AUTHORITY\SYSTEM:(I)(F)
+                                            NT AUTHORITY\Authenticated Users:(I)(M)
+                                            BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## D:\iT\digital-life-core\web-ui\node_modules
+D:\iT\digital-life-core\web-ui\node_modules BUILTIN\Administrators:(I)(F)
+                                            BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                            NT AUTHORITY\SYSTEM:(I)(F)
+                                            NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                            NT AUTHORITY\Authenticated Users:(I)(M)
+                                            NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                            BUILTIN\Users:(I)(RX)
+                                            BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+## D:\iT\dsh-im-bridge
+D:\iT\dsh-im-bridge BUILTIN\Administrators:(I)(F)
+                    BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                    NT AUTHORITY\SYSTEM:(I)(F)
+                    NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                    NT AUTHORITY\Authenticated Users:(I)(M)
+                    NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                    BUILTIN\Users:(I)(RX)
+                    BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+

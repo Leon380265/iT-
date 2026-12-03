@@ -1,0 +1,107 @@
+LAUNCHER_STATIC_REFERENCES
+Generated: 
+2026-12-04 01:24:07 +08:00
+Source: 
+D:\iT\launcher\launcher.ps1
+SHA256: 
+E71EFFCFCAACC7E07293E9D6884F78AD9CD9870B994D90D9691CD1FCED7F3882
+
+PATTERN [Invoke-Expression] HITS=0
+
+PATTERN [iex] HITS=0
+
+PATTERN [\. \$] HITS=0
+
+PATTERN [dot-source] HITS=0
+
+PATTERN [\.\s+[A-Za-z]] HITS=0
+
+PATTERN [& ] HITS=0
+
+PATTERN [Start-Process] HITS=4
+65: Start-Process -FilePath 'wscript.exe' -ArgumentList $tmp -WindowStyle Hidden
+165: $tk = Start-Process -FilePath "$env:SystemRoot\System32\taskkill.exe" -ArgumentList ('/PID {0} /T /F' -f $ep) -NoNewWindow -Wait -PassThru
+331: $p = Start-Process @sp
+368: $panel = Start-Process @sp
+
+PATTERN [Start-Member] HITS=3
+323: function Start-Member([string]$file, [string]$args_, [string]$workDir, [string]$windowStyle) {
+349: $nap = Start-Member $cfg.napcat.exe $cfg.napcat.args $cfg.napcat.workDir 'Minimized'
+388: $dsh = Start-Member $cfg.dsh.exe '' $cfg.dsh.workDir 'Normal'
+
+PATTERN [Add-Type] HITS=3
+23: Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+54: Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+212: Add-Type -TypeDefinition @'
+
+PATTERN [Import-Module] HITS=0
+
+PATTERN [Get-Content] HITS=1
+33: $cfg = Get-Content -LiteralPath $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
+
+PATTERN [RunAs] HITS=1
+81: $psi.Verb      = 'RunAs'
+
+PATTERN [PSCommandPath] HITS=1
+80: $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+
+PATTERN [ExecutionPolicy] HITS=1
+80: $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+
+PATTERN [Invoke-WebRequest] HITS=1
+379: $r = Invoke-WebRequest -Uri $cfg.panel.healthUrl -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+
+PATTERN [cmd.exe] HITS=0
+
+PATTERN [ComSpec] HITS=1
+360: FilePath = $env:ComSpec
+
+PATTERN [wscript] HITS=1
+65: Start-Process -FilePath 'wscript.exe' -ArgumentList $tmp -WindowStyle Hidden
+
+PATTERN [taskkill] HITS=3
+165: $tk = Start-Process -FilePath "$env:SystemRoot\System32\taskkill.exe" -ArgumentList ('/PID {0} /T /F' -f $ep) -NoNewWindow -Wait -PassThru
+166: Write-Log ('    taskkill 退出码={0}' -f $tk.ExitCode)
+168: Write-Log ('    taskkill 失败，退回单杀：{0}' -f $_.Exception.Message)
+
+PATTERN [Stop-Process] HITS=9
+103: Stop-Process -Id $pid_ -Force -ErrorAction Stop
+114: Get-Process -Name $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+119: ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force } catch {} }
+133: try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch {}
+169: try { Stop-Process -Id $ep -Force -ErrorAction Stop } catch { }
+181: Stop-Process -Id ([int]$r.ProcessId) -Force -ErrorAction Stop
+472: Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+481: ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch {} }
+485: ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force } catch {} }
+
+PATTERN [Get-CimInstance] HITS=9
+100: $ci = Get-CimInstance Win32_Process -Filter ("ProcessId={0}" -f $pid_)
+117: Get-CimInstance Win32_Process -Filter "Name='QQ.exe' OR Name='QQNT.exe'" |
+131: $stale = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*launcher.ps1*' -and $_.ProcessId -ne $PID })
+148: $script:existingDsh = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction Stop |
+175: $left = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction SilentlyContinue |
+189: $final = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction SilentlyContinue |
+300: $all = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction SilentlyContinue)
+314: $all = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction Stop)
+483: Get-CimInstance Win32_Process -Filter "Name='QQ.exe' OR Name='QQNT.exe'" |
+
+--- execution policy ---
+
+        Scope ExecutionPolicy
+        ----- ---------------
+MachinePolicy       Undefined
+   UserPolicy       Undefined
+      Process          Bypass
+  CurrentUser       Undefined
+ LocalMachine          Bypass
+
+
+--- signatures ---
+SIG|D:\iT\launcher\launcher.ps1|NotSigned|
+SIG|D:\iT\launcher\launcher.json|UnknownError|
+SIG|D:\iT\launcher\panel.bat|UnknownError|
+SIG|D:\iT\launcher\启动iT.vbs|NotSigned|
+SIG|D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe|NotSigned|
+SIG|D:\iT\NapCat.52230.Shell\QQ.exe|Valid|CN=Tencent Technology (Shenzhen) Company Limited, O=Tencent Technology (Shenzhen) Company Limited, L=Shenzhen, S=Guangdong Province, C=CN, SERIALNUMBER=9144030071526726XG, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.1=Shenzhen, OID.1.3.6.1.4.1.311.60.2.1.2=Guangdong Province, OID.1.3.6.1.4.1.311.60.2.1.3=CN
+SIG|C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe|Valid|CN="Hangzhou DeepSeek Artificial Intelligence Co., Ltd.", O="Hangzhou DeepSeek Artificial Intelligence Co., Ltd.", L=Hangzhou, S=Zhejiang, C=CN, OID.1.3.6.1.4.1.311.60.2.1.1=Hangzhou, OID.1.3.6.1.4.1.311.60.2.1.2=Zhejiang, OID.1.3.6.1.4.1.311.60.2.1.3=CN, SERIALNUMBER=91330105MACPN4X08Y, OID.2.5.4.15=Private Organization

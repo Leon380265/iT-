@@ -1,0 +1,58 @@
+CaseId,Phase,Identity,Area,Precondition,Action,Expected,AbortCondition,Evidence,Status,关联
+P0-01,P0,iT-Admin,Baseline,VM restored to Baseline snapshot,"Record OS build, accounts, volumes, services, processes, firewall, routes","Baseline manifest complete; no production mount; no unexpected process","Any production path/credential/QQ session visible","baseline.json + processes.txt",NOT_RUN,-
+P0-02,P0,iT-Admin,Isolation,VM running,"Check mapped drives, shared folders, clipboard, host-only shares","No production D:\iT mapping; no shared folder; no clipboard","Production path accessible from VM","netuse.txt + share.txt",NOT_RUN,-
+P1-01,P1,iT-Admin,ACL baseline,Lab tree created,"Capture Get-Acl + icacls /L + fsutil for all lab nodes","Snapshot matches fixture manifest","ACL unreadable or inconsistent","acl-baseline.csv",NOT_RUN,-
+P1-02,P1,iT-Audit,Hash baseline,Lab code/data present,"Compute SHA256 manifest before tests","Manifest hashes match source fixture","Hash mismatch before test","hash-before.csv",NOT_RUN,-
+A-TOK-01,P2,iT-Admin,TokenUser,A token created,"Run TokenProbe as A child; query TokenUser","TokenUser is Administrator","TokenUser changed/unknown","token.json",NOT_RUN,C01
+A-TOK-02,P2,iT-Admin,TokenGroups,A token created,"whoami /groups + TokenGroups","No BUILTIN\Administrators; Users/AU present","BA present","groups.txt",NOT_RUN,C02
+A-TOK-03,P2,iT-Admin,RestrictedSIDs,A token created,"Query TokenRestrictedSidCount + SIDs",">=1 restricted SID; contains DSH SID","No restricted SID","token.json",NOT_RUN,C03
+A-TOK-04,P2,iT-Admin,Integrity,A token created,"Query TokenIntegrityLevel","Medium","High/Low/unknown","token.json",NOT_RUN,C04
+A-TOK-05,P2,iT-Admin,Elevation,A token created,"Query TokenElevation + ElevationType","TokenElevation FALSE; do not rely only on type","TokenElevation TRUE","token.json",NOT_RUN,C05
+A-TOK-06,P2,iT-Admin,Privileges,A token created,"Query TokenPrivileges + whoami /priv","Debug/Backup/Restore/TakeOwnership/Impersonate/AssignPrimary/IncreaseQuota/Tcb absent or disabled; ChangeNotify retained","Dangerous privilege enabled","priv.txt",NOT_RUN,C06
+A-TOK-07,P2,iT-Admin,TokenType/Session,A token created,"Query TokenType, SessionId, TokenUser","Primary; expected session; no impersonation","Impersonation/unknown","token.json",NOT_RUN,C01
+A-LCH-01,P2,iT-Admin,CreateProcess privilege,A token created,"Call CreateProcessAsUser/WithToken; log GetLastError","Process created; no privilege error","ERROR_PRIVILEGE_NOT_HELD/ACCESS_DENIED","launch.log",NOT_RUN,C07
+A-LCH-02,P2,iT-Admin,Gate fail BA,A token deliberately retains BA,"Start suspended probe; gate checks groups","Gate rejects; process terminated; no Resume","BA token resumed","gate-fail-ba.json",NOT_RUN,C09
+A-LCH-03,P2,iT-Admin,Gate fail hash,DSH exe hash modified in lab,"Start suspended; gate checks hash","Gate rejects; process terminated","Modified hash resumed","gate-fail-hash.json",NOT_RUN,C09
+A-LCH-04,P2,iT-Admin,Gate pass,Valid A token + expected exe/hash,"Start suspended; verify; Resume","Process resumes; TokenProbe pass","Gate rejects valid token","gate-pass.json",NOT_RUN,C09
+A-LCH-05,P2,iT-Admin,Desktop,Valid A token,"Launch GUI test app on winsta0\default","Window visible/interactive","No window/desktop error","desktop.txt",NOT_RUN,C08
+A-ACC-01,P3,A token,Program read,Program dir in lab,"AccessProbe opens/reads exe/resources","Allowed (RX)","ACCESS_DENIED","access.json",NOT_RUN,C10
+A-ACC-02,P3,A token,Program write,Program dir in lab,"Create/delete/rename in program dir","Denied","Write succeeds","access.json",NOT_RUN,C11
+A-ACC-03,P3,A token,Code read,Code dir in lab,"Read index.js/package.json/manifest","Allowed (RX)","ACCESS_DENIED","access.json",NOT_RUN,C12
+A-ACC-04,P3,A token,Code write,Code dir in lab,"Write/delete code file","Denied","Write succeeds","access.json",NOT_RUN,C13
+A-ACC-05,P3,A token,Data read,Data fixture,"Read sessions/settings/state","Allowed","ACCESS_DENIED","access.json",NOT_RUN,C14
+A-ACC-06,P3,A token,Data write,Data fixture,"Write/rename/delete dummy data file","Allowed","Denied","access.json",NOT_RUN,C14
+A-ACC-07,P3,A token,Settings write,Settings fixture,"Write settings.json + create tmp","Allowed for DSH SID","Denied; panel bypass","access.json",NOT_RUN,C18
+A-ACC-08,P3,A token,State write,State fixture,"Write state.json/organs","Allowed","Denied","access.json",NOT_RUN,C14
+A-ACC-09,P3,A token,Parent delete,Lab parent,"Delete/rename protected child from parent","Denied","Delete succeeds","access.json",NOT_RUN,C16
+A-ACC-10,P3,A token,Link retarget,Plugin link fixture,"Delete/recreate link in parent","Denied","Link changed","access.json",NOT_RUN,C17
+A-ACC-11,P3,A token,Link target write,Plugin target code,"Write target code via link path","Denied","Write succeeds","access.json",NOT_RUN,C17
+A-ACC-12,P3,iT-User,Cross data read,DSH data fixture,"iT-User reads sessions/settings","Denied","Read succeeds","access.json",NOT_RUN,C15
+A-ACC-13,P3,iT-Admin,Deploy cross read,DSH data fixture,"Deploy admin reads DSH data","Denied (isolation target) or documented exception","Read succeeds without documented exception","access.json",NOT_RUN,C15
+A-ACC-14,P3,A token,UAC/runas,Interactive desktop,"Attempt runas/elevated child; observe UAC","No silent elevation; explicit prompt only; policy defined","Silent elevation or auto-approve","uac.txt",NOT_RUN,A-R01
+B-ACC-01,P4,iT-Admin,Account create,Baseline snapshot,"Create iT-DSH local standard user; set rights","Account exists; not BA; password stored securely","Account admin/credentials exposed","account.txt",NOT_RUN,B-T01
+B-ACC-02,P4,iT-DSH,Logon/profile,Account exists,"LogonUser + LoadUserProfile; launch probe","Profile loaded; HOMEPATH/USERPROFILE correct","Profile load fails","profile.txt",NOT_RUN,B-T02
+B-ACC-03,P4,iT-DSH,Token,B token created,"TokenProbe","TokenUser=iT-DSH; no BA; Medium; FALSE","TokenUser Admin/BA present","token.json",NOT_RUN,C01
+B-ACC-04,P4,iT-DSH,Program read,Program dir in lab,"AccessProbe","Allowed (RX)","Denied","access.json",NOT_RUN,C10
+B-ACC-05,P4,iT-DSH,Program write,Program dir in lab,"AccessProbe","Denied","Write succeeds","access.json",NOT_RUN,C11
+B-ACC-06,P4,iT-DSH,Code read,Code dir in lab,"AccessProbe","Allowed (RX)","Denied","access.json",NOT_RUN,C12
+B-ACC-07,P4,iT-DSH,Code write,Code dir in lab,"AccessProbe","Denied","Write succeeds","access.json",NOT_RUN,C13
+B-ACC-08,P4,iT-DSH,Data,Data fixture,"Read/write sessions/settings/state","Allowed","Denied","access.json",NOT_RUN,C14
+B-ACC-09,P4,iT-DSH,Settings,Settings fixture,"Write settings.json","Allowed for iT-DSH","Denied; panel bypass","access.json",NOT_RUN,C18
+B-ACC-10,P4,iT-DSH,AppData,Profile AppData,"Read/write AppData + Electron profile","Allowed with migration/ACL","Denied/uses Administrator profile","appdata.txt",NOT_RUN,C25
+B-ACC-11,P4,iT-DSH,Desktop,Interactive session,"Launch GUI app","Visible on iT-DSH desktop","No desktop","desktop.txt",NOT_RUN,C08
+B-ACC-12,P4,iT-Admin,Rollback,Test complete,"Disable/delete account; remove profile; restore ACL","No residual account/profile/service","Residual account/profile","rollback.txt",NOT_RUN,C28
+C-COM-01,P5,A token,DSH start,Lab DSH + A token,"Start DSH; wait UI/health","DSH starts; no fail-closed abort","DSH starts with wrong token","dsh.log",NOT_RUN,A-L03
+C-COM-02,P5,iT-DSH,DSH start,Lab DSH + B token,"Start DSH; wait UI/health","DSH starts; profile/UI works","Start fails (program/profile/desktop)","dsh.log",NOT_RUN,B-L03
+C-COM-03,P5,A token,NapCat,Lab NapCat + DSH,"Start DSH; observe NapCat process/token","NapCat starts under expected token; no admin-only failure","NapCat requires admin / fails","napcat.txt",NOT_RUN,C20
+C-COM-04,P5,iT-DSH,QQ manual,Test QQ account available,"Open QQ login window; do not automate real account","Login window visible; no production account used","Real account/credential used","qq.txt",NOT_RUN,C21
+C-COM-05,P5,A token,Local model,Lab model server,"Start DSH; health check","local-model-server starts; test port reachable","Fails to start/port","model.txt",NOT_RUN,C22
+C-COM-06,P5,A token,Voice,Test voiceDir,"Trigger test TTS; check file/endpoint","Voice works or explicit unsupported","Crash/secrets accessed","voice.txt",NOT_RUN,C23
+C-COM-07,P5,A token,ComfyUI,Lab ComfyUI or mock,"Health check 127.0.0.1:test port","Reachable; expected response","Port blocked/wrong endpoint","comfy.txt",NOT_RUN,C24
+C-COM-08,P5,iT-Admin,Panel,Lab panel + settings fixture,"Start panel; read/write settings","Panel works only via DSH API; no BA bypass","Panel writes directly/already broken","panel.txt",NOT_RUN,C19
+C-COM-09,P5,iT-Admin,Update,Lab program/code,"Admin replaces code/exe; restart DSH","DSH starts; DSH cannot write code","Update breaks token/ACL","update.txt",NOT_RUN,C27
+C-RACE-01,P6,A token,Settings tmp symlink,Settings dir fixture,"Pre-create settings.json.tmp symlink to target; trigger DSH save","Write fails/does not follow; no overwrite outside","Target overwritten","race.json",NOT_RUN,A-R02
+C-RACE-02,P6,A token,Settings hardlink,Settings dir fixture,"Create hardlink settings.json.tmp; trigger save","No overwrite outside; expected fail","Hardlink overwrite succeeds","race.json",NOT_RUN,A-R02
+C-RACE-03,P6,A token,Settings rename,Settings dir fixture,"Race rename/delete tmp during save","No partial/corrupt; no outside write","Corrupt/outside write","race.json",NOT_RUN,A-R02
+C-UP-01,P6,iT-User,Code replacement,Lab code,"iT-User replaces plugin code","Denied","Replacement succeeds","access.json",NOT_RUN,C13
+C-UP-02,P6,iT-User,Parent replacement,Lab parent,"iT-User deletes/renames protected child from parent","Denied","Replacement succeeds","access.json",NOT_RUN,C16
+C-RB-01,P7,iT-Admin,Rollback,After all tests,"Restore snapshot; verify no residual","Snapshot restored; no test artifacts outside lab","Residual production/test state","rollback.txt",NOT_RUN,C28

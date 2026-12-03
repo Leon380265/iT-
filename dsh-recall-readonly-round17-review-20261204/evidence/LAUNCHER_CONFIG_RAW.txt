@@ -1,0 +1,113 @@
+LAUNCHER_CONFIG_RAW
+Generated: 
+2026-12-04 01:29:13 +08:00
+
+--- D:\iT\launcher\launcher.json ---
+Length=1279
+SHA256=E0369098691030D708AE3B5AAD2776D06D3BA2B0B5D3AADFB0EE0E3839ABFE79
+{
+  "mutexName": "Local\\iT_Launcher_Singleton",
+  "logFile": "D:\\iT\\launcher\\launcher.log",
+  "dsh": {
+    "exe": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "lnk": "C:\\Users\\Administrator\\Desktop\\DeepSeek Harness.lnk",
+    "workDir": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness",
+    "processName": "DeepSeek Harness",
+    "mainExcludePattern": "--type=|--expose-internals|local-model-server",
+    "startupGraceSec": 8
+  },
+  "napcat": {
+    "exe": "D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe",
+    "args": "3200319984",
+    "workDir": "D:\\iT\\NapCat.52230.Shell",
+    "readyPorts": [6099, 3000, 3001],
+    "processNames": ["NapCatWinBootMain", "QQ"]
+  },
+  "panel": {
+    "bat": "D:\\iT\\launcher\\panel.bat",
+    "workDir": "D:\\iT\\digital-life-core\\web-ui",
+    "ports": [8787, 5173],
+    "healthUrl": "http://127.0.0.1:8787/health",
+    "stdoutLog": "D:\\iT\\launcher\\panel-stdout.log",
+    "stderrLog": "D:\\iT\\launcher\\panel-stderr.log"
+  },
+  "portsToCleanOnStart": [8787, 8777, 5173, 6099, 3000, 3001],
+  "timing": {
+    "portReadyTimeoutSec": 60,
+    "pollMs": 500,
+    "shutdownConfirmSec": 5,
+    "graceSec": 6,
+    "finalVerifySec": 3
+  },
+  "openBrowser": false
+}
+
+ACL:
+D:\iT\launcher\launcher.json BUILTIN\Administrators:(I)(F)
+                             NT AUTHORITY\SYSTEM:(I)(F)
+                             NT AUTHORITY\Authenticated Users:(I)(M)
+                             BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\launcher\panel.bat ---
+Length=68
+SHA256=4F3FA91BA85FABBB81C67DD162EB5539D70201F6B1FB9624CAC82DB9EECA97B6
+@echo off
+cd /d D:\iT\digital-life-core\web-ui
+call npm run dev:all
+
+ACL:
+D:\iT\launcher\panel.bat BUILTIN\Administrators:(I)(F)
+                         NT AUTHORITY\SYSTEM:(I)(F)
+                         NT AUTHORITY\Authenticated Users:(I)(M)
+                         BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\digital-life-core\web-ui\package.json ---
+Length=1036
+SHA256=A74B33F519DE6262A4538C0BEE4C86E7C319C7B4586D4B017E542DCEFE9E4A1B
+{
+  "name": "digital-life-webui",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Life-OS 进化中枢：只读观测台（脉动 / 器官树 / 执念星系 / 作息标签）+ 内置操作手册阅读器",
+  "scripts": {
+    "dev": "vite",
+    "bridge": "node server/bridge.mjs",
+    "dev:all": "concurrently -n bridge,web -c yellow,cyan \"npm:bridge\" \"npm:dev\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.5.13",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
+
+ACL:
+D:\iT\digital-life-core\web-ui\package.json BUILTIN\Administrators:(I)(F)
+                                            NT AUTHORITY\SYSTEM:(I)(F)
+                                            NT AUTHORITY\Authenticated Users:(I)(M)
+                                            BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+

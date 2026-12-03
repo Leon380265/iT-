@@ -1,0 +1,189 @@
+LAUNCHER_ENTRY_RAW
+Generated: 
+2026-12-04 01:29:13 +08:00
+
+--- LNK ---
+Path=C:\Users\Administrator\Desktop\一键启动iT.lnk
+TargetPath=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Arguments=-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "D:\iT\launcher\launcher.ps1"
+WorkingDirectory=D:\iT\launcher
+WindowStyle=1
+Description=一键启动iT（管理员模式）
+SHA256=ED370EC62200F8E158EA78276AF664293A26CF955382028A4FAC1E769961BE27
+ACL:
+C:\Users\Administrator\Desktop\һ������iT.lnk NT AUTHORITY\SYSTEM:(I)(F)
+                                          BUILTIN\Administrators:(I)(F)
+                                          SK-20260803JBVI\Administrator:(I)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\launcher\启动iT.vbs ---
+SHA256=0FB0BEFBBD48BA37549F4C152E888F16640005C02B2E411C53D8DFFFA7FADB76
+Set sh = CreateObject("Shell.Application")
+Set fs = CreateObject("Scripting.FileSystemObject")
+base = fs.GetParentFolderName(WScript.ScriptFullName)
+ps1 = base & "\launcher.ps1"
+psExe = fs.GetSpecialFolder(0) & "\System32\WindowsPowerShell\v1.0\powershell.exe"
+args = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & ps1 & """"
+' runas 触发 UAC 弹窗（黑框隐藏由 -WindowStyle Hidden 控制；UAC 是独立安全桌面，必定弹出）
+sh.ShellExecute psExe, args, base, "runas", 0
+
+ACL:
+D:\iT\launcher\����iT.vbs BUILTIN\Administrators:(I)(F)
+                        NT AUTHORITY\SYSTEM:(I)(F)
+                        NT AUTHORITY\Authenticated Users:(I)(M)
+                        BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- D:\iT\launcher\生成一键启动快捷方式.ps1 ---
+SHA256=3B0694CEDD095A1A99B6DA2B42197C51732E5B5C9698B189371FD0DFF15E285C
+<#
+  生成「一键启动iT.lnk」—— 带管理员盾牌(RunAs) 的桌面快捷方式
+  作者：hy (WorkBuddy)
+  说明：
+    - 本脚本以普通用户权限即可运行，不需要提权。
+    - 它生成的 .lnk 在【双击】时由 Windows 外壳原生弹出 UAC，
+      点“是”即以管理员身份运行 launcher.ps1。
+    - 这是 .lnk 原生机制，不受“禁止脚本提权”的组策略/杀软拦截
+      （VBS 被拦是因为脚本内部调用 ShellExecute("runas")，而 .lnk 是外壳对象）。
+#>
+
+$ErrorActionPreference = 'Stop'
+
+# ---------- 0. 路径 ----------
+$launcherPs1 = 'D:\iT\launcher\launcher.ps1'
+$desktop     = [Environment]::GetFolderPath('Desktop')
+$lnkPath     = Join-Path $desktop '一键启动iT.lnk'
+$pwsh        = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+
+# ---------- 1. 清理旧的没用文件 ----------
+$oldFiles = @(
+    (Join-Path $desktop '启动iT.vbs'),
+    (Join-Path $desktop '启动iT.lnk'),
+    (Join-Path $desktop 'iT.lnk'),
+    'D:\iT\launcher\启动iT.vbs'
+)
+foreach ($f in $oldFiles) {
+    if (Test-Path $f) {
+        Remove-Item $f -Force
+        Write-Host "[清理] 已删除: $f"
+    }
+}
+
+# ---------- 2. 用 WScript.Shell 创建基础 .lnk ----------
+$ws = New-Object -ComObject WScript.Shell
+$sc = $ws.CreateShortcut($lnkPath)
+$sc.TargetPath       = $pwsh
+$sc.Arguments        = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "D:\iT\launcher\launcher.ps1"'
+$sc.WorkingDirectory = 'D:\iT\launcher'
+$sc.Description       = '一键启动 iT（管理员）'
+$sc.WindowStyle       = 7   # 7 = 最小化（与 -WindowStyle Hidden 双保险）
+$sc.Save()
+Write-Host "[创建] 基础快捷方式已保存: $lnkPath"
+
+# ---------- 3. 关键：用 IShellLinkDataList 打上 RunAs 标志 ----------
+# SLDF_RUNAS_USER = 0x00002000 (8192)  —— 对应属性页里“以管理员身份运行”的勾选框
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+
+[ComImport, Guid("00021401-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IShellLinkW {
+    void GetPath(StringBuilder pszFile, int cch, IntPtr pfd, int fFlags);
+    void GetIDList(out IntPtr ppidl);
+    void SetIDList(IntPtr pidl);
+    void GetDescription(StringBuilder pszName, int cch);
+    void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+    void GetWorkingDirectory(StringBuilder pszDir, int cch);
+    void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
+    void GetArguments(StringBuilder pszArgs, int cch);
+    void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
+    void GetHotkey(out short pwHotkey);
+    void SetHotkey(short wHotkey);
+    void GetShowCmd(out int piShowCmd);
+    void SetShowCmd(int iShowCmd);
+    void GetIconLocation(StringBuilder pszIconPath, int cch, out int piIcon);
+    void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
+    void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszDir, int dwReserved);
+    void Resolve(IntPtr hwnd, int fFlags);
+    void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
+}
+
+[ComImport, Guid("45e2b4ae-b1c3-11d0-b92f-00a0c90312e1"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IShellLinkDataList {
+    void AddDataBlock(IntPtr pDataBlock);
+    void CopyDataBlock(uint dwSig, out IntPtr ppDataBlock);
+    void RemoveDataBlock(uint dwSig);
+    void GetFlags(out uint pdwFlags);
+    void SetFlags(uint dwFlags);
+}
+
+[ComImport, Guid("00021401-0000-0000-C000-000000000046"), ClassInterface(ClassInterfaceType.None)]
+class CShellLink { }
+
+[ComImport, Guid("0000010b-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IPersistFile {
+    void GetClassID(out Guid pClassID);
+    [PreserveSig] int IsDirty();
+    void Load([MarshalAs(UnmanagedType.LPWStr)] string pszFileName, int dwMode);
+    void Save([MarshalAs(UnmanagedType.LPWStr)] string pszFileName, [MarshalAs(UnmanagedType.Bool)] bool fRemember);
+    void SaveCompleted([MarshalAs(UnmanagedType.LPWStr)] string pszFileName);
+    void GetCurFile(out string ppszFileName);
+}
+
+public class LnkTool {
+    const uint SLDF_RUNAS_USER = 0x00002000u;
+
+    public static void SetRunAs(string path) {
+        IShellLinkW link = (IShellLinkW)new CShellLink();
+        IPersistFile pf = (IPersistFile)link;
+        pf.Load(path, 2);                 // 2 = STGM_READWRITE
+        IShellLinkDataList dl = (IShellLinkDataList)link;
+        uint flags;
+        dl.GetFlags(out flags);
+        flags |= SLDF_RUNAS_USER;
+        dl.SetFlags(flags);
+        pf.Save(path, true);
+    }
+
+    public static uint GetFlags(string path) {
+        IShellLinkW link = (IShellLinkW)new CShellLink();
+        IPersistFile pf = (IPersistFile)link;
+        pf.Load(path, 0);
+        IShellLinkDataList dl = (IShellLinkDataList)link;
+        uint flags;
+        dl.GetFlags(out flags);
+        return flags;
+    }
+}
+'@
+
+[LnkTool]::SetRunAs($lnkPath)
+
+# ---------- 4. 自检：确认 RunAs 位已置位 ----------
+$flags = [LnkTool]::GetFlags($lnkPath)
+if (($flags -band 0x00002000u) -eq 0x00002000u) {
+    Write-Host "✅ 成功：快捷方式已打上「以管理员身份运行」标志 (RunAs)。" -ForegroundColor Green
+    Write-Host "   位置: $lnkPath"
+    Write-Host "   双击它 -> 弹出 UAC -> 点“是” -> iT 以管理员启动。"
+} else {
+    Write-Warning "⚠️ RunAs 标志未生效，请检查。"
+}
+
+ACL:
+D:\iT\launcher\����һ��������ݷ�ʽ.ps1 BUILTIN\Administrators:(I)(F)
+                              NT AUTHORITY\SYSTEM:(I)(F)
+                              NT AUTHORITY\Authenticated Users:(I)(M)
+                              BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+--- Desktop ACL ---
+C:\Users\Administrator\Desktop NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+                               BUILTIN\Administrators:(I)(OI)(CI)(F)
+                               SK-20260803JBVI\Administrator:(I)(OI)(CI)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+

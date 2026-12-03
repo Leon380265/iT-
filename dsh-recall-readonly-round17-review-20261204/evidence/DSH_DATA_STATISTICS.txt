@@ -1,0 +1,35 @@
+DSH_DATA_STATISTICS
+Generated: 
+2026-12-04 01:37:04 +08:00
+
+DIRECTORIES_INCLUDING_ROOT=2111
+FILES=37963
+BYTES=1277852552
+MAX_DEPTH=13
+ACCESS_NEED_RWX=1682
+ACCESS_NEED_RW=429
+SENSITIVE_DIR_MARKERS=304
+REPARSE_POINTS=1
+
+--- TOP LEVEL BY RECURSIVE BYTES (numeric sort) ---
+
+RelativePath      DirectFiles RecursiveFiles RecursiveBytes AccessNeed SensitiveMarker
+------------      ----------- -------------- -------------- ---------- ---------------
+profiles          0           21423          425642240      R/W/X      
+electron          20          76             364242805      R/W        
+dsh-runtimes      0           6130           268229015      R/W/X      
+sessions          0           70             111671695      R/W        SENSITIVE_NAME_CONTENT_NOT_READ
+im-bridge         28          9986           91350060       R/W        
+attachments       0           176            14632878       R/W        SENSITIVE_NAME_CONTENT_NOT_READ
+storages          1           71             811589         R/W        
+dsh-pet           5           7              759346         R/W        
+cache             0           1              210983         R/W        
+.dsh-meow         4           5              164857         R/W        
+agents            0           7              38857          R/W        
+im-bridge-chats   0           2              4603           R/W        
+dsh-market        1           1              2              R/W/X      
+whale-audio       0           0              0              R/W        SENSITIVE_NAME_CONTENT_NOT_READ
+whale-bubble-imgs 0           0              0              R/W        
+whale-roles       0           0              0              R/W        SENSITIVE_NAME_CONTENT_NOT_READ
+
+
