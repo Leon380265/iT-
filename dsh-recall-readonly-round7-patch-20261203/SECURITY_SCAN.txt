@@ -1,0 +1,12 @@
+第七轮安全与敏感扫描
+日期：2026-12-03
+扫描文件数：27
+
+结果：未发现 GitHub token、密码/secret 赋值、Bearer token、私钥块。
+
+人工边界核对：
+- 未包含 GH_TOKEN；Git 上传使用本机环境变量。
+- 未包含真实 memory-hub / features.json / 人格数据。
+- 测试中只有合成 key（private:10001 / private:20002）和合成 facts。
+- 未包含生产绝对路径以外的敏感配置正文。
+- 未部署、未启停服务。
