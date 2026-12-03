@@ -1,0 +1,6 @@
+id,name,kind,result,detail
+"REG-01","子 Agent 仍无条件只读","extracted-real-mock","PASS","source=undefined, saveCalls=0"
+"REG-02","号主明确换装仍可写入","extracted-real-mock","PASS","source=owner-request, saveCalls=1"
+"REG-03","可靠日程服装只作为只读上下文，不再写盘","extracted-real-mock","PASS","source=schedule, saveCalls=0"
+"REG-04","index.js 与纯函数源码 node --check 通过","structural","PASS","两个 exit 0"
+"REG-05","生产 index.js 未被本轮修改","structural","PASS","生产 hash 与第三轮固定记录一致"

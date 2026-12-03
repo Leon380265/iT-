@@ -1,0 +1,68 @@
+# 第五轮安全与边界扫描
+
+生成时间：2026-12-03（Asia/Jakarta WIB）
+
+## 1. 生产代码指纹
+
+| 文件 | 实测字节数 | 实测 SHA256 | 与第四轮固定值 |
+|---|---:|---|---|
+| `D:\iT\dsh-im-bridge\index.js` | 978,578 | `865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A` | 一致 |
+| `D:\iT\dsh-im-bridge\console.html` | 615,903 | `EA10BDF243B4FBA75C8C563F95CE625BF5887B993D4FF4DFBF949032887A6126` | 一致 |
+| `D:\iT\dsh-im-bridge\life-memory.js` | 55,843 | `17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA` | 一致 |
+| `D:\iT\dsh-im-bridge\life-execution.js` | 24,124 | `7E14075A9DC8A244A07E20F54F470A84B387B8886A9563E09DAC076BBAC03CFB` | 一致 |
+| `D:\iT\dsh-home\im-bridge\settings.json` | 12,868 | `1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B` | 一致 |
+
+## 2. 生产目录近期写入
+
+以 2026-12-03 10:30 为界，只检查文件元数据，不读取内容：
+
+| 目录 | 近期写入文件数 | 判断 |
+|---|---:|---|
+| `D:\iT\dsh-im-bridge` | 0 | 生产代码目录无写入 |
+| `D:\iT\dsh-home\im-bridge` | 6 | 运行时数据/日志写入：`bridge.log`、`features.json`、`life-execution.json`、`messages.json`、`phone-endpoint.json`、一个 `calendar-memory` 数据文件；由正在运行的生产服务产生，不是本轮脚本写入，未读取其内容 |
+
+说明：本轮没有启动、停止或重启任何生产服务；`settings.json` 哈希未变。生产目录的运行时数据变化不等同于本轮修改，但本报告不把“整个生产目录零变化”作为结论。
+
+## 3. 六个开关
+
+`settings.json` 的 `toggles` 是空对象；以下六个键均不存在，按默认行为有效 false：
+
+- `agentIsolation`
+- `handoffMemo`
+- `soulDistill`
+- `importanceIndex`
+- `importanceFilter`
+- `unhandledGuard`
+
+## 4. 敏感模式扫描
+
+扫描范围：`D:\iT\dsh-recall-readonly-round5-patch-20261203` 全部文件。
+
+扫描模式：
+
+- `sk-...` 长 token
+- `ghp_...` GitHub token
+- `AKIA...` AWS access key
+- `BEGIN ... PRIVATE KEY`
+- `Bearer ...` 长 token
+- `api_key=...` / `secret=...` / `password=...` 长值
+
+结果：
+
+- 无真实 token、私钥、云访问密钥命中；
+- 唯一命中为 `console.html` 既有的 `apiKey:imagegenTypedKeys.runninghub||''` 字段名/空值传递，不是凭证值；
+- 未发现 `.env`、证书、真实账号密码文件；
+- 所有第五轮文件均在 `D:\iT\` 内，`OUTSIDE_COUNT=0`。
+
+## 5. 真实记忆与数据边界
+
+- 未读取 `features.json`、`life-execution.json`、`messages.json`、`calendar-memory` 内容；
+- 未修改真实记忆；
+- 未读取 `D:\iT\dsh-home\im-bridge\settings.json` 之外的运行时数据正文；
+- 未访问生产记忆 API；
+- 未部署、未替换生产 `index.js`/`console.html`；
+- 所有测试均为本地离线测试或源码抽取测试。
+
+## 6. 结论
+
+本轮只改第五轮沙盒内的 `index.js` 与 `console.html`，并原样复制两份只读生活场景源码作为证据。生产代码与设置哈希未变；生产运行时的数据写入不是本轮操作。六个开关保持默认 false。

@@ -1,0 +1,5 @@
+id,name,kind,result,detail
+"R7-18","计划场景 actual:false：即使有 outfit，也不写盘","extracted-real-mock","PASS","source=schedule；saveCalls=0"
+"R7-19","actual:true 但只是 running 活动：仍不写盘","extracted-real-mock","PASS","actual 仅表示已开始，不是完成证据；saveCalls=0"
+"R7-20","源码证据：plannedScene 标记 actual:false，lifeScene 可回退 planned","structural","PASS","plannedScene 返回计划标记；lifeScene 在无运行 activity 时 return planned"
+"R7-21","源码证据：ensurePhotoScene 可由模型补全 slot.outfit，不是实际穿着证据","structural","PASS","模型补全 prompt + 写回 slot 证据存在"

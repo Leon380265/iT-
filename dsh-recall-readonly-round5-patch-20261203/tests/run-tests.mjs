@@ -1,0 +1,536 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const indexPath = path.join(root, 'index.js');
+const consolePath = path.join(root, 'console.html');
+const sourceIndex = fs.readFileSync(indexPath, 'utf8');
+const sourceConsole = fs.readFileSync(consolePath, 'utf8');
+const sourceLifeMemory = fs.readFileSync(path.join(root, 'evidence', 'life-memory.js'), 'utf8');
+const sourceLifeExecution = fs.readFileSync(path.join(root, 'evidence', 'life-execution.js'), 'utf8');
+const { sharedPersonaOutfit, personaStateId } = await import(pathToFileURL(path.join(root, 'evidence', 'local-persona-state.js')).href);
+
+const DAY = '2026-12-03';
+
+function sha256File(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').toUpperCase();
+}
+
+function extractFunction(text, name, startAt = 0) {
+  const marker = name.startsWith('async ')
+    ? `async function ${name.slice(6)}`
+    : `function ${name}`;
+  const start = text.indexOf(marker, startAt);
+  if (start < 0) throw new Error(`missing ${name}`);
+  const signature = text.slice(start).match(/\)\s*\{/);
+  if (!signature) throw new Error(`missing body ${name}`);
+  const braceStart = start + signature.index + signature[0].lastIndexOf('{');
+  let depth = 1;
+  let quote = '';
+  let lineComment = false;
+  let blockComment = false;
+  for (let i = braceStart + 1; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (lineComment) {
+      if (ch === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (ch === '*' && next === '/') { blockComment = false; i++; }
+      continue;
+    }
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
+    if (ch === '{') depth++;
+    if (ch === '}') {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  throw new Error(`unclosed function ${name}`);
+}
+
+function makeWithFunction(scope, source) {
+  return new Function('scope', `with(scope){ return (${source}); }`)(scope);
+}
+
+const indexFunctionText = extractFunction(sourceIndex, 'localCurrentPersonaState');
+const bindStart = sourceConsole.indexOf('function bindSharedMemory()');
+if (bindStart < 0) throw new Error('missing bindSharedMemory');
+const consoleActText = extractFunction(sourceConsole, 'async act', bindStart);
+const consoleLoadText = extractFunction(sourceConsole, 'load');
+const consoleMarkupText = extractFunction(sourceConsole, 'sharedMemoryMarkup');
+
+const results = [];
+function record(id, suite, name, kind, pass, detail) {
+  results.push({ id, suite, name, kind, pass: !!pass, detail });
+}
+function pass(id, suite, name, kind, detail) {
+  record(id, suite, name, kind, true, detail);
+}
+function fail(id, suite, name, kind, error) {
+  record(id, suite, name, kind, false, error instanceof Error ? error.message : String(error));
+}
+
+function basePersona() {
+  return { id: 'p1', prompt: '', preset: '' };
+}
+function baseChat(overrides = {}) {
+  return { key: 'private:10001', kind: 'private', isOwner: true, ...overrides };
+}
+
+function createIndexHarness({ storedExists = false, stored, scene = {}, agentKey = null, saveOk = true, chat = baseChat() } = {}) {
+  const persona = basePersona();
+  const id = personaStateId('acct1', persona);
+  const stateMap = {};
+  if (storedExists) stateMap[id] = stored;
+  let saveCalls = 0;
+  const logs = [];
+  const scope = {
+    settings: { activeAccountId: 'acct1' },
+    featureState: { localPersonaState: stateMap },
+    messages: [],
+    activePersona: () => persona,
+    personaStateId,
+    calendarNow: () => ({ day: DAY }),
+    parseAgentKey: () => agentKey,
+    lifeMemory: { lifeScene: () => scene },
+    calendarRole: () => ({ meta: {} }),
+    sharedPersonaOutfit,
+    saveFeatures: () => { saveCalls++; return saveOk; },
+    log: (message) => logs.push(String(message))
+  };
+  const fn = makeWithFunction(scope, indexFunctionText);
+  return {
+    persona, id, scope, chat, logs,
+    get stateMap() { return scope.featureState.localPersonaState; },
+    get saveCalls() { return saveCalls; },
+    call(request, options = {}) {
+      return fn(chat, request, { persist: options.persist ?? true });
+    }
+  };
+}
+
+function createConsoleHarness({ snapshotFail = false, featureFail = false, knownChats = ['private:10001'], newHubKey = 'private:10001' } = {}) {
+  const oldHub = { available: true, meta: { key: 'private:10001' }, facts: [{ id: 'old', text: '旧事实不可出现' }] };
+  const newHub = { available: true, meta: { key: newHubKey }, facts: [{ id: 'new', text: '新事实可见' }] };
+  let loadCalls = 0;
+  let failSnapshot = snapshotFail;
+  let lastMarkup = '';
+  const renders = [];
+  const toasts = [];
+  const scope = {
+    data: null, login: null, monitor: null, models: null, presets: [],
+    thoughts: null, storage: null, featureData: { memoryHub: oldHub, knownChats },
+    deviceProfileData: null, hubSelection: newHubKey, hubPreview: oldHub,
+    hubSearchResult: '旧搜索结果', lastSnapshotAt: 0,
+    hubSnapshotState: 'ready',
+    mobileUiPolicy: () => {}, initNavigation: () => {},
+    renderPill: () => {}, renderPane: () => { lastMarkup = scope.sharedMemoryMarkup(); renders.push(lastMarkup); },
+    toast: (message) => toasts.push(String(message)),
+    $: () => null,
+    esc: (value) => String(value ?? ''),
+    notesLabel: (key) => String(key),
+    api: async (method, endpoint, payload = {}) => {
+      if (method === 'GET') {
+        if (endpoint === '/im-bridge/settings') return {};
+        if (endpoint === '/im-bridge/login') return {};
+        if (endpoint === '/im-bridge/messages') return {};
+        if (endpoint === '/im-bridge/models') return {};
+        if (endpoint === '/im-bridge/presets') return { presets: [] };
+        if (endpoint === '/im-bridge/thoughts') return {};
+        if (endpoint === '/im-bridge/storage') return {};
+        if (endpoint === '/im-bridge/features') {
+          if (featureFail) throw new Error('features unavailable');
+          return { memoryHub: oldHub, knownChats };
+        }
+        if (endpoint === '/im-bridge/device-profiles') return {};
+        throw new Error('unexpected GET ' + endpoint);
+      }
+      if (method === 'POST' && endpoint === '/im-bridge/features/memory-hub') {
+        if (payload.action === 'search') return { result: { text: '找到' } };
+        if (payload.action === 'snapshot') {
+          if (failSnapshot) throw new Error('snapshot unavailable');
+          return { memoryHub: newHub };
+        }
+        return { ok: true, result: { changed: true } };
+      }
+      throw new Error('unexpected API ' + method + ' ' + endpoint);
+    }
+  };
+  scope.sharedMemoryMarkup = makeWithFunction(scope, consoleMarkupText);
+  const actualLoad = makeWithFunction(scope, consoleLoadText);
+  scope.load = async () => { loadCalls++; return actualLoad(); };
+  const act = makeWithFunction(scope, consoleActText);
+  return {
+    scope, act, oldHub, newHub, renders, toasts,
+    get loadCalls() { return loadCalls; },
+    get lastMarkup() { return lastMarkup; },
+    setSnapshotFail(value) { failSnapshot = !!value; }
+  };
+}
+
+async function testR6() {
+  try {
+    const h = createConsoleHarness();
+    const before = h.scope.hubPreview;
+    await h.act('search', { query: 'x' });
+    assert.equal(h.scope.hubPreview, before);
+    assert.equal(h.scope.hubSearchResult, '找到');
+    pass('R6-01', 'R6_frontend', 'search 成功：更新搜索结果，不覆盖 snapshot', 'extracted-real-mock', 'hubPreview 保持原对象；hubSearchResult=找到');
+  } catch (e) { fail('R6-01', 'R6_frontend', 'search 成功：更新搜索结果，不覆盖 snapshot', 'extracted-real-mock', e); }
+
+  try {
+    const h = createConsoleHarness();
+    await h.act('snapshot');
+    assert.equal(h.scope.hubPreview, h.newHub);
+    pass('R6-02', 'R6_frontend', 'snapshot 成功：更新 hubPreview', 'extracted-real-mock', 'hubPreview 指向新 snapshot');
+  } catch (e) { fail('R6-02', 'R6_frontend', 'snapshot 成功：更新 hubPreview', 'extracted-real-mock', e); }
+
+  for (const [id, action, label] of [
+    ['R6-03', 'forget', 'forget 成功：触发 load'],
+    ['R6-04', 'clear', 'clear 成功：触发 load'],
+    ['R6-05', 'consolidate', 'consolidate 成功：触发 load']
+  ]) {
+    try {
+      const h = createConsoleHarness();
+      await h.act(action, { id: 'fact-1' });
+      assert.equal(h.loadCalls, 1);
+      assert.equal(h.scope.hubPreview, h.newHub);
+      pass(id, 'R6_frontend', label, 'extracted-real-mock', `load 调用=${h.loadCalls}；hubPreview 更新`);
+    } catch (e) { fail(id, 'R6_frontend', label, 'extracted-real-mock', e); }
+  }
+
+  try {
+    const h = createConsoleHarness();
+    await h.act('forget', { id: 'fact-1' });
+    assert.equal(h.scope.featureData.memoryHub, h.oldHub);
+    assert.equal(h.scope.hubPreview, h.newHub);
+    assert.equal(h.scope.hubSearchResult, '');
+    pass('R6-06', 'R6_frontend', 'load 后使用最新 snapshot，不继续使用旧 facts', 'extracted-real-mock', 'featureData 旧快照仍在，但渲染用 hubPreview 新快照');
+  } catch (e) { fail('R6-06', 'R6_frontend', 'load 后使用最新 snapshot，不继续使用旧 facts', 'extracted-real-mock', e); }
+
+  try {
+    const h = createConsoleHarness({ snapshotFail: true });
+    await h.act('forget', { id: 'fact-1' });
+    assert.equal(h.scope.hubSnapshotState, 'error');
+    assert.equal(h.scope.hubPreview, null);
+    assert.match(h.lastMarkup, /最新记忆快照读取失败，请重试/);
+    assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+    pass('R6-07', 'R6_frontend', 'snapshot 刷新失败时，不得静默把旧快照当作最新结果', 'extracted-real-mock', '最终渲染为 error；hubPreview=null；旧事实不出现');
+  } catch (e) { fail('R6-07', 'R6_frontend', 'snapshot 刷新失败时，不得静默把旧快照当作最新结果', 'extracted-real-mock', e); }
+}
+
+async function testR6FinalRender() {
+  try {
+    const h = createConsoleHarness();
+    await h.act('snapshot');
+    assert.equal(h.scope.hubSnapshotState, 'ready');
+    assert.match(h.lastMarkup, /新事实可见/);
+    assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+    pass('R6-08', 'R6_frontend', 'snapshot 成功：最终渲染只显示最新 facts', 'extracted-real-mock', 'ready；新事实出现，旧事实不出现');
+  } catch (e) { fail('R6-08', 'R6_frontend', 'snapshot 成功：最终渲染只显示最新 facts', 'extracted-real-mock', e); }
+
+  try {
+    const h = createConsoleHarness({ snapshotFail: true });
+    await h.scope.load();
+    assert.equal(h.scope.hubSnapshotState, 'error');
+    assert.match(h.lastMarkup, /最新记忆快照读取失败，请重试/);
+    assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+    pass('R6-09', 'R6_frontend', '普通页面加载 snapshot 失败：最终渲染显示明确 error，不显示旧 facts', 'extracted-real-mock', 'load 后 error；旧事实不出现');
+  } catch (e) { fail('R6-09', 'R6_frontend', 'snapshot 失败：最终渲染显示明确 error，不显示旧 facts', 'extracted-real-mock', e); }
+
+  try {
+    const h = createConsoleHarness({ snapshotFail: true });
+    await assert.rejects(() => h.act('snapshot'), /snapshot unavailable/);
+    h.scope.hubPreview = h.oldHub;
+    h.scope.featureData.memoryHub = h.oldHub;
+    assert.match(h.lastMarkup, /最新记忆快照读取失败，请重试/);
+    assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+    pass('R6-10', 'R6_frontend', 'error 状态即使内存仍有旧 preview，也不得回退旧 featureData.memoryHub', 'extracted-real-mock', '旧 preview 与旧 featureData 均存在，但最终渲染仍不显示旧事实');
+  } catch (e) { fail('R6-10', 'R6_frontend', 'error 状态即使内存仍有旧 preview，也不得回退旧 featureData.memoryHub', 'extracted-real-mock', e); }
+
+  for (const [id, action, label] of [
+    ['R6-11', 'forget', 'forget 失败：最终渲染 error，不显示旧 facts'],
+    ['R6-12', 'clear', 'clear 失败：最终渲染 error，不显示旧 facts'],
+    ['R6-13', 'consolidate', 'consolidate 失败：最终渲染 error，不显示旧 facts']
+  ]) {
+    try {
+      const h = createConsoleHarness({ snapshotFail: true });
+      await h.act(action, { id: 'fact-1' });
+      assert.equal(h.scope.hubSnapshotState, 'error');
+      assert.match(h.lastMarkup, /最新记忆快照读取失败，请重试/);
+      assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+      pass(id, 'R6_frontend', label, 'extracted-real-mock', '最终渲染 error；旧事实不出现');
+    } catch (e) { fail(id, 'R6_frontend', label, 'extracted-real-mock', e); }
+  }
+
+  try {
+    const h = createConsoleHarness({ snapshotFail: true });
+    await assert.rejects(() => h.act('snapshot'), /snapshot unavailable/);
+    assert.match(h.lastMarkup, /最新记忆快照读取失败，请重试/);
+    h.setSnapshotFail(false);
+    await h.act('snapshot');
+    assert.equal(h.scope.hubSnapshotState, 'ready');
+    assert.match(h.lastMarkup, /新事实可见/);
+    assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+    pass('R6-14', 'R6_frontend', '失败后再次刷新成功：从 error 恢复 ready，并显示新 facts', 'extracted-real-mock', 'error→ready；旧事实不出现');
+  } catch (e) { fail('R6-14', 'R6_frontend', '失败后再次刷新成功：从 error 恢复 ready，并显示新 facts', 'extracted-real-mock', e); }
+
+  try {
+    const h = createConsoleHarness({ knownChats: ['private:10001', 'group:20001'], newHubKey: 'group:20001' });
+    h.scope.hubSelection = 'private:10001';
+    h.scope.hubPreview = h.oldHub;
+    h.scope.hubSnapshotState = 'ready';
+    h.scope.hubSelection = 'group:20001';
+    await h.act('snapshot');
+    assert.equal(h.scope.hubSnapshotState, 'ready');
+    assert.match(h.lastMarkup, /新事实可见/);
+    assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+    pass('R6-15', 'R6_frontend', '切换对话：最终渲染使用新对话 snapshot，不串旧 facts', 'extracted-real-mock', '新事实出现；旧对话事实不出现');
+  } catch (e) { fail('R6-15', 'R6_frontend', '切换对话：最终渲染使用新对话 snapshot，不串旧 facts', 'extracted-real-mock', e); }
+
+  try {
+    const h = createConsoleHarness({ featureFail: true });
+    h.scope.data = { status: {} };
+    await h.scope.load();
+    assert.equal(h.scope.hubSnapshotState, 'error');
+    assert.match(h.lastMarkup, /最新记忆快照读取失败，请重试/);
+    assert.doesNotMatch(h.lastMarkup, /旧事实不可出现/);
+    pass('R6-16', 'R6_frontend', '普通页面整体加载失败：最终渲染 error，不回退旧 facts', 'extracted-real-mock', 'features 请求失败后 error；旧事实不出现');
+  } catch (e) { fail('R6-16', 'R6_frontend', '普通页面整体加载失败：最终渲染 error，不回退旧 facts', 'extracted-real-mock', e); }
+}
+
+
+function testR7() {
+  const cases = [
+    {
+      id: 'R7-01', name: '“今天穿什么” + stored=null：不写盘',
+      request: '今天穿什么', storedExists: false,
+      check: (v, h) => { assert.equal(h.saveCalls, 0); assert.equal(v.source, 'unknown'); }
+    },
+    {
+      id: 'R7-02', name: '“我今天买了红衣服” + stored=null：不写盘',
+      request: '我今天买了红衣服', storedExists: false,
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-03', name: '普通聊天：不写盘',
+      request: '你好，今天过得怎么样', storedExists: false,
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-04', name: '模型出站回复中有红色衣服：不得建立持久化状态',
+      request: '今天穿什么', storedExists: false,
+      messages: [{ chat: 'private:10001', accountId: 'acct1', personaId: 'p1', time: DAY, dir: 'out', delivery: 'sent', text: '我今天穿红色衣服' }],
+      check: (v, h) => { assert.equal(h.saveCalls, 0); assert.notEqual(v.source, 'recent-confirmed-reply'); }
+    },
+    {
+      id: 'R7-05', name: '号主明确“换上红色衣服”：允许写盘',
+      request: '换上红色衣服', storedExists: false,
+      check: (v, h) => { assert.equal(h.saveCalls, 1); assert.equal(v.source, 'owner-request'); assert.equal(h.stateMap[h.id].outfit, '红色衣服'); }
+    },
+    {
+      id: 'R7-06', name: '号主明确“换成蓝色连衣裙”：允许写盘',
+      request: '换成蓝色连衣裙', storedExists: false,
+      check: (v, h) => { assert.equal(h.saveCalls, 1); assert.equal(v.source, 'owner-request'); assert.equal(h.stateMap[h.id].outfit, '蓝色连衣裙'); }
+    },
+    {
+      id: 'R7-07', name: '可靠 schedule 服装：只读上下文，不写盘',
+      request: '今天穿什么', storedExists: false,
+      scene: { date: DAY, phase: 'day', start: 9, requestId: 'schedule-1', outfit: '深蓝色衬衫' },
+      check: (v, h) => { assert.equal(h.saveCalls, 0); assert.equal(v.source, 'schedule'); assert.equal(Object.prototype.hasOwnProperty.call(h.stateMap, h.id), false); }
+    },
+    {
+      id: 'R7-08', name: '不可靠 schedule 服装：不写盘',
+      request: '今天穿什么', storedExists: false,
+      scene: { date: DAY, phase: 'day', outfit: '沿用昨天的黑色外套' },
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-09', name: 'outfit 为空：不写盘',
+      request: '今天穿什么', storedExists: false,
+      scene: { date: DAY, phase: 'day' },
+      check: (v, h) => { assert.equal(h.saveCalls, 0); assert.equal(v.outfit, ''); }
+    },
+    {
+      id: 'R7-10', name: '子 Agent：不写盘',
+      request: '换上红色衣服', storedExists: false, agentKey: 'agent:sub',
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-11', name: '群聊：不写盘',
+      request: '换上红色衣服', storedExists: false, chat: baseChat({ key: 'group:20001', kind: 'group', isOwner: true }),
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-12', name: '非号主私聊：不写盘',
+      request: '换上红色衣服', storedExists: false, chat: baseChat({ key: 'private:10002', isOwner: false }),
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-13', name: '状态值未变化：不写盘',
+      request: '换上红色衣服', storedExists: true,
+      stored: { day: DAY, outfit: '红色衣服', source: 'owner-request' },
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-14', name: '属性排列顺序不同但语义相同：不写盘',
+      request: '换上红色衣服', storedExists: true,
+      stored: { source: 'owner-request', outfit: '红色衣服', day: DAY },
+      check: (v, h) => { assert.equal(h.saveCalls, 0); }
+    },
+    {
+      id: 'R7-15', name: 'saveFeatures 成功：保留新状态',
+      request: '换上红色衣服', storedExists: true,
+      stored: { day: DAY, outfit: '蓝色衣服', source: 'owner-request' },
+      check: (v, h) => { assert.equal(h.saveCalls, 1); assert.equal(h.stateMap[h.id].outfit, '红色衣服'); }
+    },
+    {
+      id: 'R7-16', name: 'saveFeatures 失败：恢复原状态',
+      request: '换上红色衣服', storedExists: true, saveOk: false,
+      stored: { day: DAY, outfit: '蓝色衣服', source: 'owner-request' },
+      check: (v, h) => { assert.equal(h.saveCalls, 1); assert.deepEqual(h.stateMap[h.id], { day: DAY, outfit: '蓝色衣服', source: 'owner-request' }); assert.match(h.logs.join('\n'), /memory state restored/); }
+    },
+    {
+      id: 'R7-17', name: '原本无记录且保存失败：删除临时新记录',
+      request: '换上红色衣服', storedExists: false, saveOk: false,
+      check: (v, h) => { assert.equal(h.saveCalls, 1); assert.equal(Object.prototype.hasOwnProperty.call(h.stateMap, h.id), false); }
+    }
+  ];
+  for (const c of cases) {
+    try {
+      const h = createIndexHarness(c);
+      const value = h.call(c.request);
+      c.check(value, h);
+      pass(c.id, 'R7_outfit', c.name, 'extracted-real-mock', `source=${value?.source ?? ''}, outfit=${value?.outfit ?? ''}, saveCalls=${h.saveCalls}`);
+    } catch (e) { fail(c.id, 'R7_outfit', c.name, 'extracted-real-mock', e); }
+  }
+
+  try {
+    const h = createIndexHarness({ scene: { date: DAY, phase: 'day', start: 9, outfit: '模型计划中的深蓝衬衫', actual: false, planned: true, simulated: true, requestId: 'planned-1' } });
+    const v = h.call('今天穿什么');
+    assert.equal(h.saveCalls, 0);
+    assert.equal(v.source, 'schedule');
+    pass('R7-18', 'R7_schedule_provenance', '计划场景 actual:false：即使有 outfit，也不写盘', 'extracted-real-mock', 'source=schedule；saveCalls=0');
+  } catch (e) { fail('R7-18', 'R7_schedule_provenance', '计划场景 actual:false：即使有 outfit，也不写盘', 'extracted-real-mock', e); }
+
+  try {
+    const h = createIndexHarness({ scene: { date: DAY, phase: 'day', start: 9, outfit: '运行中的活动服装', actual: true, planned: false, simulated: true, state: 'running' } });
+    const v = h.call('今天穿什么');
+    assert.equal(h.saveCalls, 0);
+    assert.equal(v.source, 'schedule');
+    pass('R7-19', 'R7_schedule_provenance', 'actual:true 但只是 running 活动：仍不写盘', 'extracted-real-mock', 'actual 仅表示已开始，不是完成证据；saveCalls=0');
+  } catch (e) { fail('R7-19', 'R7_schedule_provenance', 'actual:true 但只是 running 活动：仍不写盘', 'extracted-real-mock', e); }
+
+  try {
+    assert.match(sourceLifeMemory, /simulated:true,planned:true,actual:false/);
+    assert.match(sourceLifeMemory, /return planned;/);
+    assert.match(sourceLifeMemory, /没有用户新请求打扰/);
+    pass('R7-20', 'R7_schedule_provenance', '源码证据：plannedScene 标记 actual:false，lifeScene 可回退 planned', 'structural', 'plannedScene 返回计划标记；lifeScene 在无运行 activity 时 return planned');
+  } catch (e) { fail('R7-20', 'R7_schedule_provenance', '源码证据：plannedScene 标记 actual:false，lifeScene 可回退 planned', 'structural', e); }
+
+  try {
+    assert.match(sourceLifeMemory, /依据已有模拟日程补全/);
+    assert.match(sourceLifeMemory, /slot\.outfit=outfit/);
+    pass('R7-21', 'R7_schedule_provenance', '源码证据：ensurePhotoScene 可由模型补全 slot.outfit，不是实际穿着证据', 'structural', '模型补全 prompt + 写回 slot 证据存在');
+  } catch (e) { fail('R7-21', 'R7_schedule_provenance', '源码证据：ensurePhotoScene 可由模型补全 slot.outfit，不是实际穿着证据', 'structural', e); }
+
+  try {
+    const history = [{ chat: 'private:10001', accountId: 'acct1', personaId: 'p1', time: 1, dir: 'out', delivery: 'sent', text: '我今天穿红色衣服', request: '今天穿什么衣服' }];
+    const withHistory = sharedPersonaOutfit({ stored: null, day: DAY, scene: {}, history, request: '今天穿什么衣服', owner: true, baseline: '' });
+    const withoutHistory = sharedPersonaOutfit({ stored: null, day: DAY, scene: {}, history: [], request: '今天穿什么衣服', owner: true, baseline: '' });
+    assert.equal(withHistory.source, 'recent-confirmed-reply');
+    assert.equal(withoutHistory.source, 'unknown');
+    pass('PURE-01', 'R7_outfit', '纯函数：出站回复可被旧 history 读取，空 history 不读取', 'pure-real', `withHistory=${withHistory.source}; withoutHistory=${withoutHistory.source}`);
+  } catch (e) { fail('PURE-01', 'R7_outfit', '纯函数：出站回复可被旧 history 读取，空 history 不读取', 'pure-real', e); }
+
+  try {
+    const owner = sharedPersonaOutfit({ stored: null, day: DAY, scene: {}, history: [], request: '换上红色衣服', owner: true, baseline: '' });
+    const schedule = sharedPersonaOutfit({ stored: null, day: DAY, scene: { date: DAY, phase: 'day', start: 9, requestId: 's1', outfit: '深蓝色衬衫' }, history: [], request: '今天穿什么', owner: true, baseline: '' });
+    assert.equal(owner.source, 'owner-request');
+    assert.equal(schedule.source, 'schedule');
+    pass('PURE-02', 'R7_outfit', '纯函数：owner-request 与 schedule 来源仍可识别', 'pure-real', 'owner=owner-request; schedule=schedule');
+  } catch (e) { fail('PURE-02', 'R7_outfit', '纯函数：owner-request 与 schedule 来源仍可识别', 'pure-real', e); }
+
+  try {
+    const v = sharedPersonaOutfit({ stored: { day: DAY, outfit: '红色衣服', headwear: '红发夹', source: 'owner-request', sceneKey: 'k1' }, day: DAY, scene: {}, history: [], request: '今天穿什么衣服', owner: false, baseline: '' });
+    assert.ok(Object.prototype.hasOwnProperty.call(v, 'day'));
+    assert.ok(Object.prototype.hasOwnProperty.call(v, 'outfit'));
+    assert.ok(Object.prototype.hasOwnProperty.call(v, 'source'));
+    assert.ok(Object.prototype.hasOwnProperty.call(v, 'headwear'));
+    assert.ok(Object.prototype.hasOwnProperty.call(v, 'sceneKey'));
+    pass('PURE-03', 'R7_outfit', '纯函数：返回状态字段 day/outfit/source/headwear/sceneKey 可序列化', 'pure-real', JSON.stringify(v));
+  } catch (e) { fail('PURE-03', 'R7_outfit', '纯函数：返回状态字段 day/outfit/source/headwear/sceneKey 可序列化', 'pure-real', e); }
+}
+
+function testRegression() {
+  try {
+    const h = createIndexHarness({ request: '换上红色衣服', storedExists: false, agentKey: 'agent:sub' });
+    const v = h.call('换上红色衣服');
+    assert.equal(h.saveCalls, 0);
+    pass('REG-01', 'regression', '子 Agent 仍无条件只读', 'extracted-real-mock', `source=${v.source}, saveCalls=0`);
+  } catch (e) { fail('REG-01', 'regression', '子 Agent 仍无条件只读', 'extracted-real-mock', e); }
+
+  try {
+    const h = createIndexHarness({ request: '换上红色衣服', storedExists: false });
+    const v = h.call('换上红色衣服');
+    assert.equal(h.saveCalls, 1);
+    assert.equal(v.source, 'owner-request');
+    pass('REG-02', 'regression', '号主明确换装仍可写入', 'extracted-real-mock', `source=${v.source}, saveCalls=1`);
+  } catch (e) { fail('REG-02', 'regression', '号主明确换装仍可写入', 'extracted-real-mock', e); }
+
+  try {
+    const h = createIndexHarness({ request: '今天穿什么', storedExists: false, scene: { date: DAY, phase: 'day', outfit: '深蓝色衬衫' } });
+    const v = h.call('今天穿什么');
+    assert.equal(h.saveCalls, 0);
+    assert.equal(v.source, 'schedule');
+    pass('REG-03', 'regression', '可靠日程服装只作为只读上下文，不再写盘', 'extracted-real-mock', `source=${v.source}, saveCalls=0`);
+  } catch (e) { fail('REG-03', 'regression', '可靠日程服装只作为只读上下文，不再写盘', 'extracted-real-mock', e); }
+
+  try {
+    execFileSync(process.execPath, ['--check', indexPath], { stdio: 'pipe' });
+    execFileSync(process.execPath, ['--check', path.join(root, 'evidence', 'local-persona-state.js')], { stdio: 'pipe' });
+    pass('REG-04', 'regression', 'index.js 与纯函数源码 node --check 通过', 'structural', '两个 exit 0');
+  } catch (e) { fail('REG-04', 'regression', 'index.js 与纯函数源码 node --check 通过', 'structural', e); }
+
+  try {
+    const productionIndex = 'D:/iT/dsh-im-bridge/index.js';
+    const productionHash = sha256File(productionIndex);
+    assert.equal(productionHash, '865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A');
+    pass('REG-05', 'regression', '生产 index.js 未被本轮修改', 'structural', '生产 hash 与第三轮固定记录一致');
+  } catch (e) { fail('REG-05', 'regression', '生产 index.js 未被本轮修改', 'structural', e); }
+}
+
+await testR6();
+await testR6FinalRender();
+testR7();
+testRegression();
+
+const passed = results.filter(r => r.pass).length;
+const failed = results.filter(r => !r.pass).length;
+const summary = {
+  total: results.length,
+  passed,
+  failed,
+  generatedAt: new Date().toISOString(),
+  indexSHA256: sha256File(indexPath),
+  consoleSHA256: sha256File(consolePath),
+  results
+};
+fs.writeFileSync(path.join(root, 'tests', 'results.json'), JSON.stringify(summary, null, 2), 'utf8');
+const csv = ['id,suite,name,kind,pass,detail', ...results.map(r => [r.id, r.suite, r.name, r.kind, r.pass ? 'PASS' : 'FAIL', r.detail].map(v => '"' + String(v).replaceAll('"', '""') + '"').join(','))].join('\n') + '\n';
+fs.writeFileSync(path.join(root, 'tests', 'results.csv'), csv, 'utf8');
+console.log(JSON.stringify({ total: summary.total, passed: summary.passed, failed: summary.failed, indexSHA256: summary.indexSHA256, consoleSHA256: summary.consoleSHA256 }, null, 2));
+if (failed) process.exitCode = 1;
