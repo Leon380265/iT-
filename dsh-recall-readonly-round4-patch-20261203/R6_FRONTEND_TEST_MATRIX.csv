@@ -1,0 +1,8 @@
+id,name,kind,result,detail
+"R6-01","search 成功：更新搜索结果，不覆盖 snapshot","extracted-real-mock","PASS","hubPreview 保持原对象；hubSearchResult=找到"
+"R6-02","snapshot 成功：更新 hubPreview","extracted-real-mock","PASS","hubPreview 指向新 snapshot"
+"R6-03","forget 成功：触发 load","extracted-real-mock","PASS","load 调用=1；hubPreview 更新"
+"R6-04","clear 成功：触发 load","extracted-real-mock","PASS","load 调用=1；hubPreview 更新"
+"R6-05","consolidate 成功：触发 load","extracted-real-mock","PASS","load 调用=1；hubPreview 更新"
+"R6-06","load 后使用最新 snapshot，不继续使用旧 facts","extracted-real-mock","PASS","featureData 旧快照仍在，但渲染用 hubPreview 新快照"
+"R6-07","snapshot 刷新失败时，不得静默把旧快照当作最新结果","extracted-real-mock","PASS","act 抛错；hubPreview=null，不静默展示旧快照"

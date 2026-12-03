@@ -1,0 +1,64 @@
+# 第四轮沙盒安全扫描
+
+## 生产边界
+
+| 检查 | 结果 |
+|---|---|
+| 生产 `D:\iT\dsh-im-bridge\index.js` | 978,578 B；`865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A`；未写入 |
+| 生产 `D:\iT\dsh-im-bridge\console.html` | 615,903 B；`EA10BDF243B4FBA75C8C563F95CE625BF5887B993D4FF4DFBF949032887A6126`；未写入 |
+| 生产 `D:\iT\dsh-home\im-bridge\settings.json` | 12,868 B；`1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B`；未写入 |
+| `app.asar` | 209,083,008 B；`5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69`；只读 |
+| 2026-12-03 10:30 后生产目录修改文件数 | `D:\iT\dsh-im-bridge` = 0；`D:\iT\dsh-home\im-bridge` = 0 |
+| DSH / launcher / bridge / NapCat / 8777 | 本轮未启动、未停止、未重启 |
+| 部署 | 未部署 |
+| 真实 memory-hub / 记忆正文 / 记忆索引 / 人格数据 | 未访问、未写入 |
+| 真实 `features.json` | 未读取、未写入；测试只用内存对象和 `saveFeatures` stub |
+
+## 六个开关
+
+`settings.json` 中 `toggles` 为空对象；以下六个键均不存在：
+
+- `agentIsolation`
+- `handoffMemo`
+- `soulDistill`
+- `importanceIndex`
+- `importanceFilter`
+- `unhandledGuard`
+
+按当前设置的默认行为，六个开关均为有效 false。本轮没有写入 `settings.json`。
+
+## 敏感信息扫描
+
+扫描范围：审查包内 `.md`、`.js`、`.mjs`、`.py`、`.csv`、`.txt` 文件。
+
+扫描模式：
+
+- `ghp_...`
+- `github_pat_...`
+- `sk-...`
+- RSA/OpenSSH/EC 私钥头
+- `xox[baprs]-...`
+- 高置信 `api_key`、`secret`、`password` 赋值
+
+结果：`SECRET_SCAN_MATCHES=0`
+
+## 生产路径引用
+
+审查包内出现的生产路径分为三类：
+
+1. 第四轮源码副本中原本就存在的 `dsh-im-bridge`、`settings.json`、`app.asar` 字符串和受控白名单，不是本轮新增，也没有被测试执行成写入；
+2. `README.md`、`PATCH_IMPLEMENTATION_REPORT.md` 中的“未修改生产”声明；
+3. `tests/run-tests.mjs` 的 REG-05 仅读取生产 `index.js` 计算 SHA256，属于只读回归断言。
+
+没有发现测试脚本对 `D:\iT\dsh-im-bridge`、`D:\iT\dsh-home\im-bridge`、真实 `features.json` 或 memory-hub 的写入路径。
+
+## 网络与外部副作用
+
+- 测试只使用 Node 内置模块、临时内存对象和本地文件；
+- 没有 HTTP 请求、Cookie 认证、WebSocket、NapCat、QQ 或 8777 调用；
+- 没有上传真实记忆正文或人格数据；
+- 没有创建或修改生产定时任务。
+
+## 结论
+
+本轮未触碰生产文件、生产服务、生产记忆与六个开关。离线测试的 `saveFeatures`、API、`lifeMemory`、`calendarNow` 等均为 stub，不代表真实宿主行为。

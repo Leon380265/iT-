@@ -1,0 +1,266 @@
+{
+  "total": 32,
+  "passed": 32,
+  "failed": 0,
+  "generatedAt": "2026-12-03T03:46:18.499Z",
+  "indexSHA256": "2C3CDA496D44B507B2EA51CF83CCB994E58ECD98F46AC77927C6636C097ABDA3",
+  "consoleSHA256": "C1ADF06BBA09468E0D8617E8B87A7E93E263A6D635C07789A5E99A2E79FE7F3A",
+  "results": [
+    {
+      "id": "R6-01",
+      "suite": "R6_frontend",
+      "name": "search 成功：更新搜索结果，不覆盖 snapshot",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "hubPreview 保持原对象；hubSearchResult=找到"
+    },
+    {
+      "id": "R6-02",
+      "suite": "R6_frontend",
+      "name": "snapshot 成功：更新 hubPreview",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "hubPreview 指向新 snapshot"
+    },
+    {
+      "id": "R6-03",
+      "suite": "R6_frontend",
+      "name": "forget 成功：触发 load",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "load 调用=1；hubPreview 更新"
+    },
+    {
+      "id": "R6-04",
+      "suite": "R6_frontend",
+      "name": "clear 成功：触发 load",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "load 调用=1；hubPreview 更新"
+    },
+    {
+      "id": "R6-05",
+      "suite": "R6_frontend",
+      "name": "consolidate 成功：触发 load",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "load 调用=1；hubPreview 更新"
+    },
+    {
+      "id": "R6-06",
+      "suite": "R6_frontend",
+      "name": "load 后使用最新 snapshot，不继续使用旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "featureData 旧快照仍在，但渲染用 hubPreview 新快照"
+    },
+    {
+      "id": "R6-07",
+      "suite": "R6_frontend",
+      "name": "snapshot 刷新失败时，不得静默把旧快照当作最新结果",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "act 抛错；hubPreview=null，不静默展示旧快照"
+    },
+    {
+      "id": "R7-01",
+      "suite": "R7_outfit",
+      "name": "“今天穿什么” + stored=null：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-02",
+      "suite": "R7_outfit",
+      "name": "“我今天买了红衣服” + stored=null：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-03",
+      "suite": "R7_outfit",
+      "name": "普通聊天：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-04",
+      "suite": "R7_outfit",
+      "name": "模型出站回复中有红色衣服：不得建立持久化状态",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-05",
+      "suite": "R7_outfit",
+      "name": "号主明确“换上红色衣服”：允许写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "R7-06",
+      "suite": "R7_outfit",
+      "name": "号主明确“换成蓝色连衣裙”：允许写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=蓝色连衣裙, saveCalls=1"
+    },
+    {
+      "id": "R7-07",
+      "suite": "R7_outfit",
+      "name": "可靠 schedule 服装：允许写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=schedule, outfit=深蓝色衬衫, saveCalls=1"
+    },
+    {
+      "id": "R7-08",
+      "suite": "R7_outfit",
+      "name": "不可靠 schedule 服装：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-09",
+      "suite": "R7_outfit",
+      "name": "outfit 为空：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-10",
+      "suite": "R7_outfit",
+      "name": "子 Agent：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-11",
+      "suite": "R7_outfit",
+      "name": "群聊：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-12",
+      "suite": "R7_outfit",
+      "name": "非号主私聊：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-13",
+      "suite": "R7_outfit",
+      "name": "状态值未变化：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=0"
+    },
+    {
+      "id": "R7-14",
+      "suite": "R7_outfit",
+      "name": "属性排列顺序不同但语义相同：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=0"
+    },
+    {
+      "id": "R7-15",
+      "suite": "R7_outfit",
+      "name": "saveFeatures 成功：保留新状态",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "R7-16",
+      "suite": "R7_outfit",
+      "name": "saveFeatures 失败：恢复原状态",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "R7-17",
+      "suite": "R7_outfit",
+      "name": "原本无记录且保存失败：删除临时新记录",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "PURE-01",
+      "suite": "R7_outfit",
+      "name": "纯函数：出站回复可被旧 history 读取，空 history 不读取",
+      "kind": "pure-real",
+      "pass": true,
+      "detail": "withHistory=recent-confirmed-reply; withoutHistory=unknown"
+    },
+    {
+      "id": "PURE-02",
+      "suite": "R7_outfit",
+      "name": "纯函数：owner-request 与 schedule 来源仍可识别",
+      "kind": "pure-real",
+      "pass": true,
+      "detail": "owner=owner-request; schedule=schedule"
+    },
+    {
+      "id": "PURE-03",
+      "suite": "R7_outfit",
+      "name": "纯函数：返回状态字段 day/outfit/source/headwear/sceneKey 可序列化",
+      "kind": "pure-real",
+      "pass": true,
+      "detail": "{\"day\":\"2026-12-03\",\"outfit\":\"红色衣服\",\"headwear\":\"红发夹\",\"source\":\"owner-request\",\"sceneKey\":\"k1\"}"
+    },
+    {
+      "id": "REG-01",
+      "suite": "regression",
+      "name": "子 Agent 仍无条件只读",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=undefined, saveCalls=0"
+    },
+    {
+      "id": "REG-02",
+      "suite": "regression",
+      "name": "号主明确换装仍可写入",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, saveCalls=1"
+    },
+    {
+      "id": "REG-03",
+      "suite": "regression",
+      "name": "可靠日程服装仍可更新",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=schedule, saveCalls=1"
+    },
+    {
+      "id": "REG-04",
+      "suite": "regression",
+      "name": "index.js 与纯函数源码 node --check 通过",
+      "kind": "structural",
+      "pass": true,
+      "detail": "两个 exit 0"
+    },
+    {
+      "id": "REG-05",
+      "suite": "regression",
+      "name": "生产 index.js 未被本轮修改",
+      "kind": "structural",
+      "pass": true,
+      "detail": "生产 hash 与第三轮固定记录一致"
+    }
+  ]
+}
