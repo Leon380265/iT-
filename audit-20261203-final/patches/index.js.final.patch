@@ -1,0 +1,150 @@
+diff --git a/src/index.js.bak-20261203-before-final2 b/src/index.js
+index 4a5b2dc..bb5bdcc 100644
+--- a/src/index.js.bak-20261203-before-final2
++++ b/src/index.js
+@@ -128,17 +128,17 @@ import {watchSegment,playerPosition} from './watch-live.js';
+  * - The WebSocket client is implemented on `node:net` + `node:crypto` on
+  *   purpose: a profile-installed bundle must not depend on packages that only
+  *   exist inside the DSH installation (`ws`), and global `WebSocket` is not
+  *   guaranteed in every Electron main process.
+  * - Owner sessions use DSH's native tools and permission presets. Ordinary
+  *   contacts and autonomous turns do not inherit that owner authority.
+  */
+ 
+-import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
++import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, watch, writeFileSync } from 'node:fs';
+ import { dirname, join,resolve,basename } from 'node:path';
+ import { homedir } from 'node:os';
+ import { createHash, randomBytes, randomUUID } from 'node:crypto';
+ import { connect } from 'node:net';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ import { spawn, spawnSync } from 'node:child_process';
+ 
+ import { chatKeyValid, segmentsOf, extractIncoming, readSharedLink, describeSharedCard, describeSharedLink, normalizeMemory, memoryText, memoryOverview, extractionEvidence, normalizeProfile, textHash, safeBackup, validateBackup, safeAssetName } from './bridge-features.js';
+@@ -1164,22 +1164,27 @@ export function apply(ctx, rawConfig) {
+   }
+   // 整改：原生工具边界不再依赖提示词/宿主兜底，这里做实质检查。
+   // 返回 string=拒绝原因；返回 undefined=放行。只依据会话事实（agent key / owner 身份 / 工具名），
+   // 不依据模型是否"听话"。子 Agent 的写类原生工具一律硬拒。
+   const NATIVE_WRITE_TOOLS = new Set([
+     'bash', 'write_file', 'edit_file', 'delete_file', 'shell', 'exec', 'powershell',
+     'workspace-write', 'apply_patch', 'move_file', 'mkdir', 'rm', 'cp',
+   ]);
++  const AGENT_SAFE_TOOLS = new Set(['bridge_context', 'bridge_memory_submit', 'bridge_memory_candidates']);
+   function currentOwnerToolDenial(chat, exec) {
+     const key = String(chat?.key || ''), name = String(exec?.name || '').trim().toLowerCase();
+     const agent = /^agent:/i.test(key) || !!chat?.agentId || !!exec?.meta?.agentId;
+     if (agent && (NATIVE_WRITE_TOOLS.has(name) || /\b(write|edit|delete|shell|exec|sudo)\b/i.test(name))) {
+       return 'AGENT_DENIED: 子 Agent 禁止原生写工具 ' + name;
+     }
++    // 特权 bridge_ 工具对子 Agent 一律硬拒；只保留 bridge_context / memory 提交读通道。
++    if (agent && /^bridge_/.test(name) && !AGENT_SAFE_TOOLS.has(name)) {
++      return 'AGENT_DENIED: 子 Agent 禁止特权工具 ' + name;
++    }
+     // 号主私聊才允许设备类写操作；群聊与非号主会话一律拒绝原生写工具。
+     const isOwnerPrivate = /^private:\d{5,20}$/.test(key) && chat?.isOwner === true;
+     if (NATIVE_WRITE_TOOLS.has(name) && !isOwnerPrivate) {
+       return 'AGENT_DENIED: 当前会话不是号主私聊，禁止原生写工具 ' + name;
+     }
+     return undefined;
+   }
+ 
+@@ -7748,17 +7753,40 @@ async function zzzSleepyPing(key) {
+   }
+   function observeOwnMessage(payload){
+     if(payload.post_type!=='message_sent')return;const kind=payload.message_type,target=String(kind==='group'?payload.group_id:payload.target_id||payload.peer_id||payload.user_id||'');
+     for(const job of featureState.outbox){if(job.accountId!==(settings.activeAccountId||'')||job.personaId!==activePersona(job.chat).id||!recordsAllowed(job.chat)||job.kind!==kind||job.chatId!==target||String(job.messageId)!==String(payload.message_id))continue;
+       if(job.verification?.state==='observed')continue;const match=compareDeliveryMessage(job,payload,{selfId:String(lastSelfId||''),historyScoped:true});if(!match.matched)continue;
+       job.verification={...job.verification,state:'pending',sendEventAt:Date.now(),nextCheckAt:Date.now()+300,recipient:'unknown',read:'unknown'};saveFeatures();armDeliveryVerification();}
+   }
+ 
+-  function writeAtomic(file, value) { mkdirSync(dirname(file), { recursive: true }); const temp = file + '.tmp'; writeFileSync(temp, JSON.stringify(value, null, 2)); renameSync(temp, file); }
++  function sleepSync(ms) { const cell = new Int32Array(new SharedArrayBuffer(4)); Atomics.wait(cell, 0, 0, ms); }
++  function withFileLock(file, fn, timeoutMs = 8000) {
++    const lock = file + '.lock', started = Date.now();
++    mkdirSync(dirname(file), { recursive: true });
++    while (true) {
++      try {
++        const fd = openSync(lock, 'wx');
++        try { writeFileSync(fd, String(process.pid)); } finally { closeSync(fd); }
++        break;
++      } catch (error) {
++        if (error.code !== 'EEXIST') throw error;
++        try { const st = statSync(lock); if (Date.now() - st.mtimeMs > timeoutMs) { unlinkSync(lock); continue; } } catch {}
++        if (Date.now() - started > timeoutMs) { const timeout = Error('SOUL_LOCK_TIMEOUT: 等待 soul 写入锁超时'); timeout.code = 'SOUL_LOCK_TIMEOUT'; throw timeout; }
++        sleepSync(20);
++      }
++    }
++    try { return fn(); } finally { try { unlinkSync(lock); } catch {} }
++  }
++  function writeAtomic(file, value) {
++    mkdirSync(dirname(file), { recursive: true });
++    const temp = `${file}.tmp.${process.pid}.${Date.now()}.${randomUUID()}`;
++    try { writeFileSync(temp, JSON.stringify(value, null, 2)); renameSync(temp, file); }
++    finally { try { if (existsSync(temp)) unlinkSync(temp); } catch {} }
++  }
+   function saveFeatures() {
+     const active = featureState.outbox.filter(j => ['queued','sending'].includes(j.status));
+     featureState.outbox = [...featureState.outbox.filter(j => recordsAllowed(j.chat) && !['queued','sending'].includes(j.status)).slice(-300), ...active];
+     featureState.inbox = [...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status === 'admitted').slice(-1000), ...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status !== 'admitted').slice(-200)];
+     featureState.conversation=Object.fromEntries(Object.entries(featureState.conversation||{}).filter(([key])=>recordsAllowed(key)));
+     featureState.companionSoul=Object.fromEntries(Object.entries(featureState.companionSoul||{}).filter(([key])=>recordsAllowed(key)));
+     featureState.audits = featureState.audits.filter(j=>recordsAllowed(j.chat)).slice(-300);
+     featureState.mediaTasks=(featureState.mediaTasks||[]).filter(j=>recordsAllowed(j.chat)).slice(-240);
+@@ -11037,17 +11065,17 @@ async function zzzSleepyPing(key) {
+   ctx.effect(()=>()=>personaGrowth?.close());
+   // 整改：分级记忆清理实例（facts+索引级联；人格/习惯默认保留）。
+   try{
+     importanceIndex=createImportanceIndex({path:join(dirname(hubDir()),'importance-index.json'),log:m=>log('importance: '+m)});
+     memoryLifecycle=createMemoryLifecycle({fs:{readFileSync,writeFileSync,renameSync,unlinkSync,existsSync},hub:{clear:m=>memoryHub?.clear(m),snapshot:(m,o)=>memoryHub?.snapshot(m,o)},importance:importanceIndex,soulDir:growthDir(),growthDir:growthDir(),log:m=>log('lifecycle: '+m)});
+   }catch(error){log('memory lifecycle init failed: '+String(error?.message||error));}
+   // 人格自动提炼（soul）：独立于普通成长，文件为 growthDir/soul-<hash>.json，level='soul'，开关默认关。
+   soulStore=createSoulStore({
+-    storage:{read:f=>JSON.parse(readFileSync(join(growthDir(),f),'utf8')),write:(f,d)=>writeAtomic(join(growthDir(),f),d),list:()=>existsSync(growthDir())?readdirSync(growthDir()):[]},
++    storage:{read:f=>JSON.parse(readFileSync(join(growthDir(),f),'utf8')),write:(f,d)=>writeAtomic(join(growthDir(),f),d),stat:f=>statSync(join(growthDir(),f)),withLock:(f,fn)=>withFileLock(join(growthDir(),f),fn),list:()=>existsSync(growthDir())?readdirSync(growthDir()):[]},
+     config:()=>soulConfig(settings.soulDistill),
+     now:()=>Date.now(),
+     allowed:meta=>!stopped&&!accountPaused&&meta.accountId===(settings.activeAccountId||''),
+     personas:()=>{const seen=new Map();for(const m of lifeMemory?.scopes()||[]){if(m.kind!=='chat'||m.accountId!==(settings.activeAccountId||'')||!recordsAllowed(m.key))continue;const p=settings.personae.find(x=>x.id===m.personaId);if(!seen.has(m.personaId))seen.set(m.personaId,{accountId:m.accountId||'',personaId:m.personaId,personaName:p?.name||m.personaId});}return [...seen.values()];},
+     collectEvents:(meta)=>{const out=[];const owners=(settings.owners||[]).map(String);for(const s of lifeMemory?.scopes()||[]){if(s.kind!=='chat'||s.personaId!==meta.personaId||(s.accountId||'')!==(meta.accountId||'')||!recordsAllowed(s.key))continue;const doc=lifeMemory.snapshot(s);const chatSpeaker=s.key.startsWith('private:')?s.key.slice(8):'';for(const r of doc.days||[])for(const e of r.events||[]){const role=e.role==='assistant'?'assistant':(owners.includes(String(e.speakerId||chatSpeaker||''))?'owner':'other');out.push({id:String(r.id)+':'+String(e.id),at:Number(e.at)||Date.parse(String(r.start||'')+'T12:00:00+08:00')||0,speaker:calendarSafeText(e.speakerName||'').slice(0,60),text:calendarSafeText(e.text||''),role});}}out.sort((a,b)=>a.at-b.at);return out;},
+     basePersonaSeed:()=>settings.basePersona||DEFAULT_BASE_PERSONA,
+     ask:(system,input,tokens,meta)=>askModel(system,input,tokens,effectiveModel(meta.key),60000,true),
+     log:msg=>log('soul: '+msg),
+@@ -11099,17 +11127,17 @@ async function zzzSleepyPing(key) {
+       if(!raw)return false;
+       const roots=[cacheRoot,voiceDir,personaImageDir,join(dirname(memoryFile),'singing'),settings.imagegen?.saveDir||'']
+         .filter(Boolean).map(p=>String(resolve(p)).replace(/\\/g,'/').toLowerCase());
+       return roots.some(root=>root!==''&&raw.includes(root));
+     })();
+     return {ownArtifact,loginGranted:settings.loginTrusted===true,fullTrust:settings.fullTrust===true||settings.permanentTrust===true,url:value.url||'',label:element?.label||value.label||'',observationId:args.ref||'',windowId:value.windowId||'',password:value.password===true||element?.sensitive===true,containsCredentials:value.containsCredentials===true||element?.loginControl==='submit',loginPage:element?.loginPage===true,loginControl:element?.loginControl||'',oauthConsent:element?.oauthConsent===true};
+   }
+   operationPolicy=createOperationPolicy({now:()=>Date.now(),storage:{read:()=>JSON.parse(readFileSync(join(cfg.dataDir,'operation-decisions.json'),'utf8')),write:d=>writeAtomic(join(cfg.dataDir,'operation-decisions.json'),d)},isMainSession:(key)=>Object.prototype.hasOwnProperty.call(state.chats,String(key||''))});
+-  executionRuntime=createExecutionRuntime({now:()=>Date.now(),policy:operationPolicy,metaFor:operationMeta,trustedFor:operationTrusted,getLife:()=>lifeExecution,getConfig:()=>settings.reliability||{},getDelivery:id=>featureState.outbox.find(j=>j.id===id),journal:row=>{appendActionEvidence({kind:'tool',...row});featureState.operations=Array.isArray(featureState.operations)?featureState.operations:[];const old=featureState.operations.find(x=>x.id===row.id);if(old)Object.assign(old,row);else featureState.operations.push(row);featureState.operations=featureState.operations.slice(-600);saveFeatures();}});
++  executionRuntime=createExecutionRuntime({now:()=>Date.now(),policy:operationPolicy,hostDenial:(exec,context)=>currentOwnerToolDenial(context?.chat||chats.get(String(exec.agent?.id||'')),exec),metaFor:operationMeta,trustedFor:operationTrusted,getLife:()=>lifeExecution,getConfig:()=>settings.reliability||{},getDelivery:id=>featureState.outbox.find(j=>j.id===id),journal:row=>{appendActionEvidence({kind:'tool',...row});featureState.operations=Array.isArray(featureState.operations)?featureState.operations:[];const old=featureState.operations.find(x=>x.id===row.id);if(old)Object.assign(old,row);else featureState.operations.push(row);featureState.operations=featureState.operations.slice(-600);saveFeatures();}});
+   function answerOperation(id,decisionMeta,answer){const result=operationPolicy.answer(id,decisionMeta,answer,{questionId:id,source:'user'});if(result.ok){const m=calendarMeta('',decisionMeta.personaId,decisionMeta.accountId);if(result.status==='approved')lifeExecution?.wake(m,{minutes:15,reason:'本人批准当前待办操作'});const waiting=lifeExecution?.snapshot(m).waiting||[];for(const j of waiting)if(j.question?.details?.operationDecisionId===id)lifeExecution.answer(j.question.id,m,answer);}return result;}
+   {const server=ctx.get('webServer');if(server)ctx.effect(()=>server.register({kind:'exact',path:'/im-bridge/operations',handler:(req,res)=>{const owner=settings.owners.find(id=>recordsAllowed('private:'+id)),meta={accountId:settings.activeAccountId||'',personaId:activePersona(owner?'private:'+owner:'').id,ownerId:owner||'',chat:owner?'private:'+owner:''};if(!owner)return jsonResponse(res,403,{error:'没有当前号主'});if(req.method==='GET')return jsonResponse(res,200,{...operationPolicy.snapshot(meta),recentOperations:(featureState.operations||[]).filter(o=>o.accountId===meta.accountId&&o.personaId===meta.personaId).slice(-80).reverse()});if(req.method!=='POST')return jsonResponse(res,405,{error:'请使用POST'});if(req.headers?.origin){try{if(new URL(req.headers.origin).host!==req.headers.host)return jsonResponse(res,403,{error:'拒绝跨站操作决定'});}catch{return jsonResponse(res,403,{error:'无效来源'});}}let raw='';req.on('data',b=>{raw+=b;if(raw.length>8000)req.destroy();});req.on('end',()=>{try{const a=JSON.parse(raw||'{}');if(a.action!=='answer')throw Error('未知操作');const result=answerOperation(String(a.id||''),meta,String(a.answer||''));jsonResponse(res,200,{...result,...operationPolicy.snapshot(meta)});}catch(e){log("life run failed: "+String(e?.stack||e?.message||e).slice(0,600));jsonResponse(res,400,{error:String(e.message)});}});}}));}
+   // Registry-owned hooks cover direct native tools as well as bridge_native.
+   // The synchronous guard checks first; this waterfall consumes only immediately
+   // before dispatch, while result notification records the actual outcome.
+   const ECHO_TOOL_NAMES=new Set(['glob','read','grep','pwsh','bash','shell','ls','cat','find']);
+   const HOST_TOOL_TIMEOUT_MS=180_000;
+   const SHELL_TOOL_NAMES=new Set(['pwsh','bash','shell','powershell','cmd']);
+@@ -11164,17 +11192,17 @@ ctx.on('tools/execute',async(exec,next)=>{
+     const chat=chats.get(String(exec.agent?.id||''));
+     if(!chat){ try{ recordInvocation({id:randomUUID(),tool:exec.name,kind:invocationKind(exec.name,exec.arguments),arguments:exec.arguments,status:'missing_chat',error:'tools/execute: chat not found by exec.agent.id'},invocationScope('','')); }catch{} return next(); }
+     const id=randomUUID(),scope={...invocationScope(chat.key,chat.turns?.get(exec.turn)?.meta?.auditId||''),backend:'api'};recordInvocation({id,tool:exec.name,kind:invocationKind(exec.name,exec.arguments),arguments:exec.arguments,status:'started'},scope);
+     const echoTool=ECHO_TOOL_NAMES.has(exec.name);const cap=echoToolCapSettings();const turnRec=chat.turns?.get(exec.turn);if(turnRec){try{turnRec.__toolAt=Date.now();}catch(e){}}try{chat.__toolAt=Date.now();}catch(e){}
+     if(turnRec&&turnRec.__toolBreaker&&turnRec.__toolBreaker.tripped){const __tbt=turnRec.__toolBreaker.tripped,__vn=(turnRec.__toolBreaker.veto=(turnRec.__toolBreaker.veto||0)+1);recordInvocation({id,status:'failed',error:'熔断：'+__tbt.tool+' 连续超时'},scope);log('[guard] breaker veto tool='+String(exec.name)+' veto#'+__vn+' trippedBy='+__tbt.tool);if(__vn>=3){try{ctx.sessionController.cancel({sessionId:chat.sessionId});}catch(e){}setTimeout(()=>{try{const __now=new Date(),__hh=String(__now.getHours()).padStart(2,'0'),__mm=String(__now.getMinutes()).padStart(2,'0'),__cue='（现在是 '+__hh+':'+__mm+'）刚才「'+__tbt.tool+'」连续超时两次、工具已被禁用。立刻用文字跟号主说明：卡在哪、原本要做什么、为什么可能卡、下一步怎么办，不要调用任何工具。',__content=[{type:'text',text:recipientIdentity(chat.key,settings)},{type:'text',text:__cue}];promptBudget.pack(__content,{nativePersona:installAgentContext(chat.sessionId),identityText:recipientIdentity(chat.key,settings)});ctx.sessionController.prompt({requestId:randomUUID(),sessionId:chat.sessionId,mode:'queue',content:__content,clientTimeZone:timeZone},new AbortController().signal);log('[guard] breaker forced explain');}catch(e){log('[guard] breaker explain failed: '+String(e&&e.message||e));}},1500);}return{isError:true,content:[{type:'text',text:'【已熔断】「'+__tbt.tool+'」本轮已连续超时 2 次，所有工具调用已被禁止。现在立刻停止调用任何工具，直接用文字向号主说明：①卡在哪个工具、最后那条命令是什么 ②你原本要完成什么任务 ③你认为为什么卡住 ④接下来建议怎么办。'}],value:{ok:false,coverage:'工具已熔断'}};}
+     if(echoTool&&turnRec){turnRec.echoCallCount=(turnRec.echoCallCount||0)+1;if(turnRec.echoCallCount>=cap.echoCallMax){recordInvocation({id,status:'failed',error:'本轮回显类读取已达上限'},scope);return{isError:true,content:[{type:'text',text:'本轮回显类读取已达上限，请基于已有信息作答；确需继续请先向主人说明'}],value:{ok:false,coverage:'本轮回显类读取已达上限，请基于已有信息作答；确需继续请先向主人说明'}};}}
+     let context, __activeToolId = null;
+     try {
+-      if(chat.backendRetired||settings.localChat?.enabled&&(!settings.localChat.apiComplement||!chat.apiComplement))throw Error('当前模式已停止旧的宿主 API 会话工具');const denial=currentOwnerToolDenial(chat,exec);if(denial)throw Error(denial);context=['bridge_qq_read','bridge_qq_api','bridge_context','bridge_video','bridge_capabilities','bridge_life_qq','bridge_life_share'].includes(exec.name)?{...qqReadScope(chat.key),sessionId:chat.sessionId,chat,meta:[...chat.turns.values()].at(-1)?.meta,signal:exec.signal}:agencyContext(exec);if(!['bridge_qq_read','bridge_qq_api','bridge_context','bridge_video','bridge_capabilities','bridge_life_qq','bridge_life_share'].includes(exec.name))executionRuntime.beginHost(exec,context);
++      if(chat.backendRetired||settings.localChat?.enabled&&(!settings.localChat.apiComplement||!chat.apiComplement))throw Error('当前模式已停止旧的宿主 API 会话工具');const denial=currentOwnerToolDenial(chat,exec);if(denial){const error=Error(denial);error.code='AGENT_DENIED';error.tool=String(exec.name||'');throw error;}context=['bridge_qq_read','bridge_qq_api','bridge_context','bridge_video','bridge_capabilities','bridge_life_qq','bridge_life_share'].includes(exec.name)?{...qqReadScope(chat.key),sessionId:chat.sessionId,chat,meta:[...chat.turns.values()].at(-1)?.meta,signal:exec.signal}:agencyContext(exec);if(!['bridge_qq_read','bridge_qq_api','bridge_context','bridge_video','bridge_capabilities','bridge_life_qq','bridge_life_share'].includes(exec.name))executionRuntime.beginHost(exec,context);
+ const __activeToolStartedAt = Date.now();
+ __activeToolId = randomUUID();
+ activeToolExecutions.set(__activeToolId, {
+   key: String(chat.key),
+   turn: String(exec.turn ?? ''),
+   tool: String(exec.name || ''),
+   startedAt: __activeToolStartedAt,
+   signal: exec.signal || context?.signal || null,

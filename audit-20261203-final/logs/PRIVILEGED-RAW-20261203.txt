@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: 子 Agent 调 bridge_life_qq：preview 返回 AGENT_DENIED
+ok 1 - 子 Agent 调 bridge_life_qq：preview 返回 AGENT_DENIED
+  ---
+  duration_ms: 1.8053
+  type: 'test'
+  ...
+# Subtest: 子 Agent 调 bridge_life_qq：beginHost 抛 code=AGENT_DENIED
+ok 2 - 子 Agent 调 bridge_life_qq：beginHost 抛 code=AGENT_DENIED
+  ---
+  duration_ms: 0.4049
+  type: 'test'
+  ...
+# Subtest: 子 Agent 调 ADMIN bridge_recharge：preview 被拦
+ok 3 - 子 Agent 调 ADMIN bridge_recharge：preview 被拦
+  ---
+  duration_ms: 0.6487
+  type: 'test'
+  ...
+# Subtest: 子 Agent 调 ADMIN bridge_recharge：beginHost 被拦
+ok 4 - 子 Agent 调 ADMIN bridge_recharge：beginHost 被拦
+  ---
+  duration_ms: 0.2266
+  type: 'test'
+  ...
+# Subtest: 子 Agent 只读 bridge_context(list) 仍放行
+ok 5 - 子 Agent 只读 bridge_context(list) 仍放行
+  ---
+  duration_ms: 1.6315
+  type: 'test'
+  ...
+# Subtest: 号主私聊 bridge_life_qq 正常放行
+ok 6 - 号主私聊 bridge_life_qq 正常放行
+  ---
+  duration_ms: 1.4047
+  type: 'test'
+  ...
+# Subtest: hostDenial 对普通工具入口先执行
+ok 7 - hostDenial 对普通工具入口先执行
+  ---
+  duration_ms: 0.1832
+  type: 'test'
+  ...
+# Subtest: 源码顺序：preview/beginHost 的 privilegeGate 在 nativeDesktopDelegation 之前
+ok 8 - 源码顺序：preview/beginHost 的 privilegeGate 在 nativeDesktopDelegation 之前
+  ---
+  duration_ms: 0.2184
+  type: 'test'
+  ...
+# Subtest: index currentOwnerToolDenial 对子 Agent 的 bridge_ 特权工具有硬编码拒绝
+ok 9 - index currentOwnerToolDenial 对子 Agent 的 bridge_ 特权工具有硬编码拒绝
+  ---
+  duration_ms: 3.3579
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110.335
