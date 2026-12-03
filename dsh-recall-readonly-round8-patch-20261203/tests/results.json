@@ -1,0 +1,730 @@
+{
+  "total": 90,
+  "passed": 90,
+  "failed": 0,
+  "generatedAt": "2026-12-03T07:13:08.755Z",
+  "indexSHA256": "AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862",
+  "consoleSHA256": "0DE011A27C38242D214A05B179FB70B264F802291F507EC8B237F1C2A8140DB2",
+  "results": [
+    {
+      "id": "R6-01",
+      "suite": "R6_frontend",
+      "name": "search 成功：更新搜索结果，不覆盖 snapshot",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "hubPreview 保持原对象；hubSearchResult=找到"
+    },
+    {
+      "id": "R6-02",
+      "suite": "R6_frontend",
+      "name": "snapshot 成功：更新 hubPreview",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "hubPreview 指向新 snapshot"
+    },
+    {
+      "id": "R6-03",
+      "suite": "R6_frontend",
+      "name": "forget 成功：触发 load",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "load 调用=1；hubPreview 更新"
+    },
+    {
+      "id": "R6-04",
+      "suite": "R6_frontend",
+      "name": "clear 成功：触发 load",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "load 调用=1；hubPreview 更新"
+    },
+    {
+      "id": "R6-05",
+      "suite": "R6_frontend",
+      "name": "consolidate 成功：触发 load",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "load 调用=1；hubPreview 更新"
+    },
+    {
+      "id": "R6-06",
+      "suite": "R6_frontend",
+      "name": "load 后使用最新 snapshot，不继续使用旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "featureData 旧快照仍在，但渲染用 hubPreview 新快照"
+    },
+    {
+      "id": "R6-07",
+      "suite": "R6_frontend",
+      "name": "snapshot 刷新失败时，不得静默把旧快照当作最新结果",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "最终渲染为 error；hubPreview=null；旧事实不出现"
+    },
+    {
+      "id": "R6-08",
+      "suite": "R6_frontend",
+      "name": "snapshot 成功：最终渲染只显示最新 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "ready；新事实出现，旧事实不出现"
+    },
+    {
+      "id": "R6-09",
+      "suite": "R6_frontend",
+      "name": "普通页面加载 snapshot 失败：最终渲染显示明确 error，不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "load 后 error；旧事实不出现"
+    },
+    {
+      "id": "R6-10",
+      "suite": "R6_frontend",
+      "name": "error 状态即使内存仍有旧 preview，也不得回退旧 featureData.memoryHub",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "旧 preview 与旧 featureData 均存在，但最终渲染仍不显示旧事实"
+    },
+    {
+      "id": "R6-11",
+      "suite": "R6_frontend",
+      "name": "forget 失败：最终渲染 error，不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "最终渲染 error；旧事实不出现"
+    },
+    {
+      "id": "R6-12",
+      "suite": "R6_frontend",
+      "name": "clear 失败：最终渲染 error，不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "最终渲染 error；旧事实不出现"
+    },
+    {
+      "id": "R6-13",
+      "suite": "R6_frontend",
+      "name": "consolidate 失败：最终渲染 error，不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "最终渲染 error；旧事实不出现"
+    },
+    {
+      "id": "R6-14",
+      "suite": "R6_frontend",
+      "name": "失败后再次刷新成功：从 error 恢复 ready，并显示新 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error→ready；旧事实不出现"
+    },
+    {
+      "id": "R6-15",
+      "suite": "R6_frontend",
+      "name": "切换对话：最终渲染使用新对话 snapshot，不串旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "新事实出现；旧对话事实不出现"
+    },
+    {
+      "id": "R6-16",
+      "suite": "R6_frontend",
+      "name": "普通页面 features 接口失败：error + 重试，不显示空列表",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "features 失败后 error；重试按钮存在；不回退旧 facts"
+    },
+    {
+      "id": "R6-17",
+      "suite": "R6_frontend",
+      "name": "初始空 selection 且无有效 key：渲染空状态，不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "空状态；旧 facts 不出现"
+    },
+    {
+      "id": "R6-18",
+      "suite": "R6_frontend",
+      "name": "初始空 selection 且有有效 key：选首个 key，先 loading，再显式 snapshot",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "loading→ready；未继承旧 facts"
+    },
+    {
+      "id": "R6-19",
+      "suite": "R6_frontend",
+      "name": "初始 snapshot 失败：error，且不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error；旧 facts 不出现"
+    },
+    {
+      "id": "R6-20",
+      "suite": "R6_frontend",
+      "name": "featureData.memoryHub 不再作为 facts 显示来源",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "旧 featureData 存在，但渲染只进入 loading"
+    },
+    {
+      "id": "R6-21",
+      "suite": "R6_frontend",
+      "name": "error 下 selection 失效：改选新 key、清 preview、loading、显式 snapshot，不重置 idle",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error→loading→ready；未回 idle"
+    },
+    {
+      "id": "R6-22",
+      "suite": "R6_frontend",
+      "name": "knownChats 为空：显示空状态，不渲染旧 preview",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "空状态；旧 preview 不显示"
+    },
+    {
+      "id": "R6-23",
+      "suite": "R6_frontend",
+      "name": "A→B 切换：最终只渲染 B 的 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "B facts 出现；A/旧 facts 不出现"
+    },
+    {
+      "id": "R6-24",
+      "suite": "R6_frontend",
+      "name": "A 慢响应晚于 B：旧响应不得覆盖 B 结果",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "最终仍为 B；A 晚到被序号/key 校验丢弃"
+    },
+    {
+      "id": "R6-25",
+      "suite": "R6_frontend",
+      "name": "B 失败：error 且不显示 A 或旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error；A/旧 facts 不出现"
+    },
+    {
+      "id": "R6-26",
+      "suite": "R6_frontend",
+      "name": "B 失败后重试成功：error→ready，显示新 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "重试针对当前有效 selection"
+    },
+    {
+      "id": "R6-27",
+      "suite": "R6_frontend",
+      "name": "forget/clear/consolidate 后刷新失败：均 error，不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "三种写操作刷新失败均 fail-closed"
+    },
+    {
+      "id": "R6-28",
+      "suite": "R6_frontend",
+      "name": "无有效 key：空状态优先于 error，不显示旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "空状态；旧 facts 不出现"
+    },
+    {
+      "id": "R6-29",
+      "suite": "R6_frontend",
+      "name": "forget 成功但 snapshot 失败：不得显示成功提示",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "toast=最新记忆快照读取失败，请重试; markup=error+retry"
+    },
+    {
+      "id": "R6-30",
+      "suite": "R6_frontend",
+      "name": "clear 成功但 snapshot 失败：不得显示成功提示",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "toast=最新记忆快照读取失败，请重试; markup=error+retry"
+    },
+    {
+      "id": "R6-31",
+      "suite": "R6_frontend",
+      "name": "consolidate 成功但 snapshot 失败：不得显示成功提示",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "toast=最新记忆快照读取失败，请重试; markup=error+retry"
+    },
+    {
+      "id": "R6-32",
+      "suite": "R6_frontend",
+      "name": "forget/clear/consolidate 刷新成功：均提示成功",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "三种操作均 ready 且出现对应成功 toast"
+    },
+    {
+      "id": "R6-33",
+      "suite": "R6_frontend",
+      "name": "快速切换 key 后旧写操作不影响新 key 状态和提示",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "B 保持 ready；无 A 的成功提示"
+    },
+    {
+      "id": "R6-34",
+      "suite": "R6_frontend",
+      "name": "knownChats 为空：空状态且不误报快照成功",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "空状态；无成功提示"
+    },
+    {
+      "id": "R6-35",
+      "suite": "R6_frontend",
+      "name": "snapshot 失败后点击重试成功：恢复 ready",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error→retry→ready；旧 facts 不出现"
+    },
+    {
+      "id": "R8-01",
+      "suite": "R8_features_fail_closed",
+      "name": "features GET 失败：普通页面 error + 重试按钮",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "state=error；preview=null；渲染失败文案与重试按钮"
+    },
+    {
+      "id": "R8-02",
+      "suite": "R8_features_fail_closed",
+      "name": "features GET 失败：不显示空列表",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "空列表文案不出现；旧 facts 不出现"
+    },
+    {
+      "id": "R8-03",
+      "suite": "R8_features_fail_closed",
+      "name": "forget 成功但 features GET 失败：error 且不提示成功",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试"
+    },
+    {
+      "id": "R8-04",
+      "suite": "R8_features_fail_closed",
+      "name": "clear 成功但 features GET 失败：error 且不提示成功",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试"
+    },
+    {
+      "id": "R8-05",
+      "suite": "R8_features_fail_closed",
+      "name": "consolidate 成功但 features GET 失败：error 且不提示成功",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试"
+    },
+    {
+      "id": "R8-06",
+      "suite": "R8_features_fail_closed",
+      "name": "features 恢复后重试：重新 load + snapshot，进入 ready",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "loadCalls=2; snapshotCalls=1; state=ready"
+    },
+    {
+      "id": "R8-07",
+      "suite": "R8_features_fail_closed",
+      "name": "features 恢复但 knownChats 为空：idle 空状态，不误报成功",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "idle；空状态；无成功 toast"
+    },
+    {
+      "id": "R8-08",
+      "suite": "R8_features_fail_closed",
+      "name": "真实有效空列表：正常空状态，不显示读取故障",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "state=idle；无错误重试入口"
+    },
+    {
+      "id": "R8-09",
+      "suite": "R8_features_fail_closed",
+      "name": "featureData=null：绝不出现旧 facts",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "featureData=null；preview=null；旧 facts 不出现"
+    },
+    {
+      "id": "R8-10",
+      "suite": "R8_features_fail_closed",
+      "name": "快速切换 key 后重试：按新 key 恢复，不串旧 key",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "features 恢复；B ready；A facts 不出现"
+    },
+    {
+      "id": "R8-11",
+      "suite": "R8_features_fail_closed",
+      "name": "快速切换 key 后旧写操作：不覆盖新 key 状态和提示",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "B 保持 ready；无 A 成功提示"
+    },
+    {
+      "id": "R8-12",
+      "suite": "R8_features_fail_closed",
+      "name": "重试时 features 仍失败：保持 error 和重试按钮",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "error 保持；未进入 idle"
+    },
+    {
+      "id": "R7-01",
+      "suite": "R7_outfit",
+      "name": "“今天穿什么” + stored=null：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-02",
+      "suite": "R7_outfit",
+      "name": "“我今天买了红衣服” + stored=null：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-03",
+      "suite": "R7_outfit",
+      "name": "普通聊天：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-04",
+      "suite": "R7_outfit",
+      "name": "模型出站回复中有红色衣服：不得建立持久化状态",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-05",
+      "suite": "R7_outfit",
+      "name": "号主明确“换上红色衣服”：允许写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "R7-06",
+      "suite": "R7_outfit",
+      "name": "号主明确“换成蓝色连衣裙”：允许写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=蓝色连衣裙, saveCalls=1"
+    },
+    {
+      "id": "R7-07",
+      "suite": "R7_outfit",
+      "name": "可靠 schedule 服装：只读上下文，不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=schedule, outfit=深蓝色衬衫, saveCalls=0"
+    },
+    {
+      "id": "R7-08",
+      "suite": "R7_outfit",
+      "name": "不可靠 schedule 服装：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-09",
+      "suite": "R7_outfit",
+      "name": "outfit 为空：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-10",
+      "suite": "R7_outfit",
+      "name": "子 Agent：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-11",
+      "suite": "R7_outfit",
+      "name": "群聊：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-12",
+      "suite": "R7_outfit",
+      "name": "非号主私聊：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=unknown, outfit=, saveCalls=0"
+    },
+    {
+      "id": "R7-13",
+      "suite": "R7_outfit",
+      "name": "状态值未变化：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=0"
+    },
+    {
+      "id": "R7-14",
+      "suite": "R7_outfit",
+      "name": "属性排列顺序不同但语义相同：不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=0"
+    },
+    {
+      "id": "R7-15",
+      "suite": "R7_outfit",
+      "name": "saveFeatures 成功：保留新状态",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "R7-16",
+      "suite": "R7_outfit",
+      "name": "saveFeatures 失败：恢复原状态",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "R7-17",
+      "suite": "R7_outfit",
+      "name": "原本无记录且保存失败：删除临时新记录",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, outfit=红色衣服, saveCalls=1"
+    },
+    {
+      "id": "R7-18",
+      "suite": "R7_schedule_provenance",
+      "name": "计划场景 actual:false：即使有 outfit，也不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=schedule；saveCalls=0"
+    },
+    {
+      "id": "R7-19",
+      "suite": "R7_schedule_provenance",
+      "name": "actual:true 但只是 running 活动：仍不写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "actual 仅表示已开始，不是完成证据；saveCalls=0"
+    },
+    {
+      "id": "R7-20",
+      "suite": "R7_schedule_provenance",
+      "name": "源码证据：plannedScene 标记 actual:false，lifeScene 可回退 planned",
+      "kind": "structural",
+      "pass": true,
+      "detail": "plannedScene 返回计划标记；lifeScene 在无运行 activity 时 return planned"
+    },
+    {
+      "id": "R7-21",
+      "suite": "R7_schedule_provenance",
+      "name": "源码证据：ensurePhotoScene 可由模型补全 slot.outfit，不是实际穿着证据",
+      "kind": "structural",
+      "pass": true,
+      "detail": "模型补全 prompt + 写回 slot 证据存在"
+    },
+    {
+      "id": "PURE-01",
+      "suite": "R7_outfit",
+      "name": "纯函数：出站回复可被旧 history 读取，空 history 不读取",
+      "kind": "pure-real",
+      "pass": true,
+      "detail": "withHistory=recent-confirmed-reply; withoutHistory=unknown"
+    },
+    {
+      "id": "PURE-02",
+      "suite": "R7_outfit",
+      "name": "纯函数：owner-request 与 schedule 来源仍可识别",
+      "kind": "pure-real",
+      "pass": true,
+      "detail": "owner=owner-request; schedule=schedule"
+    },
+    {
+      "id": "PURE-03",
+      "suite": "R7_outfit",
+      "name": "纯函数：返回状态字段 day/outfit/source/headwear/sceneKey 可序列化",
+      "kind": "pure-real",
+      "pass": true,
+      "detail": "{\"day\":\"2026-12-03\",\"outfit\":\"红色衣服\",\"headwear\":\"红发夹\",\"source\":\"owner-request\",\"sceneKey\":\"k1\"}"
+    },
+    {
+      "id": "R7-25",
+      "suite": "R7_owner_request",
+      "name": "明确换装命令可写盘：换上红色连衣裙",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=owner-request; saveCalls=1"
+    },
+    {
+      "id": "R7-26",
+      "suite": "R7_owner_request",
+      "name": "明确换装命令可写盘：换成蓝色衣服",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=owner-request; saveCalls=1"
+    },
+    {
+      "id": "R7-27",
+      "suite": "R7_owner_request",
+      "name": "明确换装命令可写盘：请穿上白色衬衫",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=owner-request; saveCalls=1"
+    },
+    {
+      "id": "R7-28",
+      "suite": "R7_owner_request",
+      "name": "疑问句不得写盘：你穿红色衣服吗？",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-29",
+      "suite": "R7_owner_request",
+      "name": "评价疑问不得写盘：你穿红色衣服好看吗？",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-30",
+      "suite": "R7_owner_request",
+      "name": "评价不得写盘：红色衣服你觉得怎么样？",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-31",
+      "suite": "R7_owner_request",
+      "name": "偏好不得写盘：我喜欢你穿红色衣服。",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-32",
+      "suite": "R7_owner_request",
+      "name": "假设不得写盘：如果你穿红色衣服会怎样？",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-33",
+      "suite": "R7_owner_request",
+      "name": "否定不得写盘：不要穿红色衣服。",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-34",
+      "suite": "R7_owner_request",
+      "name": "否定不得写盘：别换成红色衣服。",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-35",
+      "suite": "R7_owner_request",
+      "name": "观看请求不得写盘：我想看你穿红色衣服。",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-36",
+      "suite": "R7_owner_request",
+      "name": "适合性疑问不得写盘：这套红色衣服适合我吗？",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-37",
+      "suite": "R7_owner_request",
+      "name": "评价疑问不得写盘：你穿红色衣服是不是更好看？",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "R7-38",
+      "suite": "R7_owner_request",
+      "name": "假设不得写盘：假设你换成蓝色衣服呢？",
+      "kind": "extracted-real-context-path",
+      "pass": true,
+      "detail": "topics=outfit; source=unknown; saveCalls=0"
+    },
+    {
+      "id": "REG-01",
+      "suite": "regression",
+      "name": "子 Agent 仍无条件只读",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=undefined, saveCalls=0"
+    },
+    {
+      "id": "REG-02",
+      "suite": "regression",
+      "name": "号主明确换装仍可写入",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=owner-request, saveCalls=1"
+    },
+    {
+      "id": "REG-03",
+      "suite": "regression",
+      "name": "可靠日程服装只作为只读上下文，不再写盘",
+      "kind": "extracted-real-mock",
+      "pass": true,
+      "detail": "source=schedule, saveCalls=0"
+    },
+    {
+      "id": "REG-04",
+      "suite": "regression",
+      "name": "index.js 与纯函数源码 node --check 通过",
+      "kind": "structural",
+      "pass": true,
+      "detail": "两个 exit 0"
+    },
+    {
+      "id": "REG-05",
+      "suite": "regression",
+      "name": "生产 index.js 未被本轮修改",
+      "kind": "structural",
+      "pass": true,
+      "detail": "生产 hash 与第三轮固定记录一致"
+    }
+  ]
+}
