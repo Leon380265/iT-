@@ -1,0 +1,70 @@
+﻿NOW=2026-12-03T16:25:54.6700089+08:00
+WHOAMI_USER:
+USER INFORMATION
+----------------
+
+User Name                     SID                                        
+============================= ===========================================
+sk-20260803jbvi\administrator S-1-5-21-713698160-787917150-4291567767-500
+WHOAMI_GROUPS:
+"Group Name","Type","SID","Attributes"
+"Everyone","Well-known group","S-1-1-0","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\本地帐户和管理员组成员","Well-known group","S-1-5-114","Mandatory group, Enabled by default, Enabled group"
+"BUILTIN\Administrators","Alias","S-1-5-32-544","Mandatory group, Enabled by default, Enabled group, Group owner"
+"BUILTIN\Users","Alias","S-1-5-32-545","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\INTERACTIVE","Well-known group","S-1-5-4","Mandatory group, Enabled by default, Enabled group"
+"CONSOLE LOGON","Well-known group","S-1-2-1","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\Authenticated Users","Well-known group","S-1-5-11","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\This Organization","Well-known group","S-1-5-15","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\本地帐户","Well-known group","S-1-5-113","Mandatory group, Enabled by default, Enabled group"
+"LOCAL","Well-known group","S-1-2-0","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\NTLM Authentication","Well-known group","S-1-5-64-10","Mandatory group, Enabled by default, Enabled group"
+"Mandatory Label\High Mandatory Level","Label","S-1-16-12288",""
+--- ACL D:\iT ---
+Owner=BUILTIN\Administrators
+Group=SK-20260803JBVI\None
+Sddl=O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+ACE|Identity=BUILTIN\Administrators|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=BUILTIN\Administrators|Type=Allow|Rights=268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|Identity=NT AUTHORITY\SYSTEM|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\SYSTEM|Type=Allow|Rights=268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|Identity=NT AUTHORITY\Authenticated Users|Type=Allow|Rights=Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\Authenticated Users|Type=Allow|Rights=-536805376|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|Identity=BUILTIN\Users|Type=Allow|Rights=ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=BUILTIN\Users|Type=Allow|Rights=-1610612736|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+--- ACL D:\iT\dsh-im-bridge ---
+Owner=BUILTIN\Administrators
+Group=SK-20260803JBVI\None
+Sddl=O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+ACE|Identity=BUILTIN\Administrators|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=BUILTIN\Administrators|Type=Allow|Rights=268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|Identity=NT AUTHORITY\SYSTEM|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\SYSTEM|Type=Allow|Rights=268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|Identity=NT AUTHORITY\Authenticated Users|Type=Allow|Rights=Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\Authenticated Users|Type=Allow|Rights=-536805376|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|Identity=BUILTIN\Users|Type=Allow|Rights=ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=BUILTIN\Users|Type=Allow|Rights=-1610612736|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+--- ACL D:\iT\dsh-im-bridge\index.js ---
+Owner=BUILTIN\Administrators
+Group=SK-20260803JBVI\None
+Sddl=O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1301bf;;;AU)(A;ID;0x1200a9;;;BU)
+ACE|Identity=BUILTIN\Administrators|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\SYSTEM|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\Authenticated Users|Type=Allow|Rights=Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=BUILTIN\Users|Type=Allow|Rights=ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+--- ACL D:\iT\dsh-im-bridge\console.html ---
+Owner=BUILTIN\Administrators
+Group=SK-20260803JBVI\None
+Sddl=O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1301bf;;;AU)(A;ID;0x1200a9;;;BU)
+ACE|Identity=BUILTIN\Administrators|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\SYSTEM|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\Authenticated Users|Type=Allow|Rights=Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=BUILTIN\Users|Type=Allow|Rights=ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+--- ACL D:\iT\dsh-im-bridge\local-persona-state.js ---
+Owner=BUILTIN\Administrators
+Group=SK-20260803JBVI\None
+Sddl=O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1301bf;;;AU)(A;ID;0x1200a9;;;BU)
+ACE|Identity=BUILTIN\Administrators|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\SYSTEM|Type=Allow|Rights=FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=NT AUTHORITY\Authenticated Users|Type=Allow|Rights=Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|Identity=BUILTIN\Users|Type=Allow|Rights=ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None

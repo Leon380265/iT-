@@ -1,0 +1,7 @@
+"path","owner","group","ace_total","direct_ace","inherited_ace","deny_ace","authenticated_users_modify"
+"D:\","NT AUTHORITY\SYSTEM","NT AUTHORITY\SYSTEM","8","8","0","0","True"
+"D:\iT","BUILTIN\Administrators","SK-20260803JBVI\None","8","0","8","0","True"
+"D:\iT\dsh-im-bridge","BUILTIN\Administrators","SK-20260803JBVI\None","8","0","8","0","True"
+"D:\iT\dsh-im-bridge\index.js","BUILTIN\Administrators","SK-20260803JBVI\None","4","0","4","0","True"
+"D:\iT\dsh-im-bridge\console.html","BUILTIN\Administrators","SK-20260803JBVI\None","4","0","4","0","True"
+"D:\iT\dsh-im-bridge\local-persona-state.js","BUILTIN\Administrators","SK-20260803JBVI\None","4","0","4","0","True"

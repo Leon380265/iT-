@@ -1,0 +1,36 @@
+﻿--- D:\ ---
+Owner=NT AUTHORITY\SYSTEM
+Group=NT AUTHORITY\SYSTEM
+Sddl=O:SYG:SYD:(A;OICIIO;SDGXGWGR;;;AU)(A;;0x1301bf;;;AU)(A;;FA;;;SY)(A;OICIIO;GA;;;SY)(A;OICIIO;GA;;;BA)(A;;FA;;;BA)(A;;0x1200a9;;;BU)(A;OICIIO;GXGR;;;BU)
+ACE|NT AUTHORITY\Authenticated Users|Allow|-536805376|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|NT AUTHORITY\Authenticated Users|Allow|Modify, Synchronize|Inherited=False|Inheritance=None|Propagation=None
+ACE|NT AUTHORITY\SYSTEM|Allow|FullControl|Inherited=False|Inheritance=None|Propagation=None
+ACE|NT AUTHORITY\SYSTEM|Allow|268435456|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|BUILTIN\Administrators|Allow|268435456|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|BUILTIN\Administrators|Allow|FullControl|Inherited=False|Inheritance=None|Propagation=None
+ACE|BUILTIN\Users|Allow|ReadAndExecute, Synchronize|Inherited=False|Inheritance=None|Propagation=None
+ACE|BUILTIN\Users|Allow|-1610612736|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+--- D:\iT ---
+Owner=BUILTIN\Administrators
+Group=SK-20260803JBVI\None
+Sddl=O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+ACE|BUILTIN\Administrators|Allow|FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|BUILTIN\Administrators|Allow|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|NT AUTHORITY\SYSTEM|Allow|FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|NT AUTHORITY\SYSTEM|Allow|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|NT AUTHORITY\Authenticated Users|Allow|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|NT AUTHORITY\Authenticated Users|Allow|-536805376|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|BUILTIN\Users|Allow|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|BUILTIN\Users|Allow|-1610612736|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+--- D:\iT\dsh-im-bridge ---
+Owner=BUILTIN\Administrators
+Group=SK-20260803JBVI\None
+Sddl=O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+ACE|BUILTIN\Administrators|Allow|FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|BUILTIN\Administrators|Allow|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|NT AUTHORITY\SYSTEM|Allow|FullControl|Inherited=True|Inheritance=None|Propagation=None
+ACE|NT AUTHORITY\SYSTEM|Allow|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|NT AUTHORITY\Authenticated Users|Allow|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|NT AUTHORITY\Authenticated Users|Allow|-536805376|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+ACE|BUILTIN\Users|Allow|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+ACE|BUILTIN\Users|Allow|-1610612736|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly

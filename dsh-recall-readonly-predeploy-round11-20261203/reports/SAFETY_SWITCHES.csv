@@ -1,0 +1,7 @@
+switch,raw_path,raw_value,effective,source
+agentIsolation,agentIsolation.enabled,<absent>,False,default_false
+handoffMemo,handoffMemo.enabled,<absent>,False,default_false
+soulDistill,soulDistill.enabled,<absent>,False,default_false
+importanceIndex,memory.importanceIndex,<absent>,False,parse_default_false
+importanceFilter,memory.importanceFilter,<absent>,False,parse_default_false
+unhandledGuard,reliability.unhandledGuard,<absent>,False,runtime_check_default_false
