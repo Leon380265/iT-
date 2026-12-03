@@ -1,0 +1,16 @@
+ROUND12_LOCAL_INVENTORY
+timestamp=2026-12-03T22:31:57.0290070+08:00
+directory=D:\iT\dsh-recall-readonly-round12-review-20261203
+total_files=75
+official_files=38
+raw_tmp_files=37
+
+[CATEGORY_COUNTS]
+diffs=3
+evidence=18
+reports=8
+root=5
+tests=4
+
+[RAW_TMP_NOTE]
+tests/raw_tmp 的 37 个文件均与同路径官方文件字节和 SHA256 一致；它是第十二阶段 Raw 下载临时目录，不进入官方 38 文件清单，也不属于 GitHub d85e214 目录。

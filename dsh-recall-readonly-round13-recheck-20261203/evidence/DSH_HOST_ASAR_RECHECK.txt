@@ -1,0 +1,33 @@
+DSH_HOST_ASAR_RECHECK
+timestamp=
+2026-12-03T22:28:29.1600094+08:00
+path=C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar
+bytes=209083008
+sha256=5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69
+
+[469036_469049]
+469036		/** Apply the Host/Origin fence and require an authenticated live Peer. */
+469037		requestRejection(request) {
+469038			const admission = this.admit(request);
+469039			return "rejection" in admission ? admission.rejection : void 0;
+469040		}
+469041		/** Browser requests share an owner Peer; API HTTP does not depend on an attached socket. */
+469042		admit(request) {
+469043			if (!this.isTrusted(request)) return { rejection: 403 };
+469044			if (this.disposed) return { rejection: 401 };
+469045			const secure = this.owner.get("webServer")?.protocol === "https:";
+469046			if (this.browserAuth.isAuthenticated(request, secure)) return { peer: this.browserPeer };
+469047			const id = this.browserAuth.authenticateApi(request, secure);
+469048			const record = id === void 0 ? void 0 : this.peers.get(id);
+469049			return record === void 0 ? { rejection: 401 } : { peer: record.peer };
+[469077_469079]
+469077		isTrusted(request) {
+469078			const carrier = this.owner.get("webServer");
+469079			return isTrustedApiRequest(request, this.trustedHosts, carrier?.host, carrier?.protocol ?? "http:");
+[331313_331318]
+331313	/**
+331314	* Root and child dependency containers for Cordis plugins.
+331315	*
+331316	* A context is a proxy: normal property reads go through the service resolver,
+331317	* while `extend()`, `isolate()`, and `intercept()` create scoped child
+331318	* contexts without mutating their parent.

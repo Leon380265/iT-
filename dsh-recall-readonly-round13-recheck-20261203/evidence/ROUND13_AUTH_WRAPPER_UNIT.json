@@ -1,0 +1,73 @@
+{
+  "candidate": "D:/iT/dsh-recall-readonly-round9-patch-20261203/index.js",
+  "sha256": "AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862",
+  "functionStartLine": 9099,
+  "functionText": "function rejectFeatureRequest(req, res) {\r\n    const connection = ctx.connection;\r\n    if (!connection || typeof connection.requestRejection !== 'function') {\r\n      req.resume?.();\r\n      jsonResponse(res, 503, {\r\n        error: '认证服务不可用，已拒绝访问'\r\n      });\r\n      return true;\r\n    }\r\n    let rejection;\r\n    try {\r\n      rejection = connection.requestRejection(req);\r\n    } catch (error) {\r\n      log('feature authentication failed closed: ' +\r\n        String(error?.message || error).slice(0, 180));\r\n      rejection = 403;\r\n    }\r\n    if (rejection !== undefined) {\r\n      const status = rejection === 401 ? 401 : 403;\r\n      req.resume?.();\r\n      jsonResponse(res, status, {\r\n        error: status === 401\r\n          ? '需要通过已登录的桌面端访问'\r\n          : '当前请求未获授权'\r\n      });\r\n      return true;\r\n    }\r\n    return false;\r\n  }",
+  "cases": [
+    {
+      "id": "MISSING_CONNECTION",
+      "status": 503,
+      "handled": true,
+      "resumed": 1,
+      "error": "认证服务不可用，已拒绝访问",
+      "logs": [],
+      "pass": true,
+      "note": "connection 缺失 -> 503 fail-closed"
+    },
+    {
+      "id": "THROW",
+      "status": 403,
+      "handled": true,
+      "resumed": 1,
+      "error": "当前请求未获授权",
+      "logs": [
+        "feature authentication failed closed: boom"
+      ],
+      "pass": true,
+      "note": "requestRejection 抛异常 -> 403 fail-closed"
+    },
+    {
+      "id": "RETURN_401",
+      "status": 401,
+      "handled": true,
+      "resumed": 1,
+      "error": "需要通过已登录的桌面端访问",
+      "logs": [],
+      "pass": true,
+      "note": "401 原样映射"
+    },
+    {
+      "id": "RETURN_403",
+      "status": 403,
+      "handled": true,
+      "resumed": 1,
+      "error": "当前请求未获授权",
+      "logs": [],
+      "pass": true,
+      "note": "403 原样映射"
+    },
+    {
+      "id": "RETURN_UNDEFINED",
+      "status": 0,
+      "handled": false,
+      "resumed": 0,
+      "error": "",
+      "logs": [],
+      "pass": true,
+      "note": "undefined -> 放行，交给路由"
+    },
+    {
+      "id": "RETURN_PROMISE",
+      "status": 403,
+      "handled": true,
+      "resumed": 1,
+      "error": "当前请求未获授权",
+      "logs": [],
+      "pass": true,
+      "note": "Promise 被当作非 undefined -> 403；静态契约 caveat"
+    }
+  ],
+  "total": 6,
+  "passed": 6,
+  "failed": 0
+}

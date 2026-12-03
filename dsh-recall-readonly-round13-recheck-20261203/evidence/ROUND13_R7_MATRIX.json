@@ -1,0 +1,86 @@
+{
+  "candidate_local": "D:\\iT\\dsh-recall-readonly-round9-patch-20261203\\evidence\\local-persona-state.js",
+  "sha256": "D92A76866DAE624AF5585A997A18990935BF0C90F1D8B3976F0E46B35E7BCD43",
+  "rows": [
+    {
+      "id": "EXPLICIT",
+      "text": "换上红色连衣裙。",
+      "expect_owner": true,
+      "direct_result": "红色连衣裙",
+      "shared_source": "owner-request",
+      "shared_outfit": "红色连衣裙",
+      "actual_owner": true,
+      "pass": true
+    },
+    {
+      "id": "QUESTION",
+      "text": "要不要换上红色连衣裙？",
+      "expect_owner": false,
+      "direct_result": "",
+      "shared_source": "unknown",
+      "shared_outfit": "",
+      "actual_owner": false,
+      "pass": true
+    },
+    {
+      "id": "NEGATION",
+      "text": "不要换上红色连衣裙。",
+      "expect_owner": false,
+      "direct_result": "",
+      "shared_source": "unknown",
+      "shared_outfit": "",
+      "actual_owner": false,
+      "pass": true
+    },
+    {
+      "id": "PREFERENCE",
+      "text": "我喜欢红色连衣裙。",
+      "expect_owner": false,
+      "direct_result": "",
+      "shared_source": "unknown",
+      "shared_outfit": "",
+      "actual_owner": false,
+      "pass": true
+    },
+    {
+      "id": "WATCH",
+      "text": "给我看看红色连衣裙。",
+      "expect_owner": false,
+      "direct_result": "",
+      "shared_source": "unknown",
+      "shared_outfit": "",
+      "actual_owner": false,
+      "pass": true
+    },
+    {
+      "id": "HYPOTHESIS",
+      "text": "如果换上红色连衣裙会怎样？",
+      "expect_owner": false,
+      "direct_result": "",
+      "shared_source": "unknown",
+      "shared_outfit": "",
+      "actual_owner": false,
+      "pass": true
+    },
+    {
+      "id": "STATE",
+      "text": "我现在穿着红色连衣裙。",
+      "expect_owner": false,
+      "direct_result": "",
+      "shared_source": "unknown",
+      "shared_outfit": "",
+      "actual_owner": false,
+      "pass": true
+    },
+    {
+      "id": "EVALUATION",
+      "text": "红色连衣裙很好看。",
+      "expect_owner": false,
+      "direct_result": "",
+      "shared_source": "unknown",
+      "shared_outfit": "",
+      "actual_owner": false,
+      "pass": true
+    }
+  ]
+}

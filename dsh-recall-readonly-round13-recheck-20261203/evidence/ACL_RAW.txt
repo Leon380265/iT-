@@ -1,0 +1,89 @@
+timestamp=2026-12-03T22:24:02.8518535+08:00
+
+[PATH] D:\
+Owner=NT AUTHORITY\SYSTEM Group=NT AUTHORITY\SYSTEM
+Allow|NT AUTHORITY\Authenticated Users|-536805376|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|NT AUTHORITY\Authenticated Users|Modify, Synchronize|Inherited=False|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|FullControl|Inherited=False|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|268435456|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|BUILTIN\Administrators|268435456|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|BUILTIN\Administrators|FullControl|Inherited=False|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|ReadAndExecute, Synchronize|Inherited=False|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|-1610612736|Inherited=False|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+
+[PATH] D:\iT
+Owner=BUILTIN\Administrators Group=SK-20260803JBVI\None
+Allow|BUILTIN\Administrators|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Administrators|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|NT AUTHORITY\SYSTEM|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|NT AUTHORITY\Authenticated Users|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\Authenticated Users|-536805376|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|BUILTIN\Users|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|-1610612736|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+
+[PATH] D:\iT\dsh-im-bridge
+Owner=BUILTIN\Administrators Group=SK-20260803JBVI\None
+Allow|BUILTIN\Administrators|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Administrators|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|NT AUTHORITY\SYSTEM|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|268435456|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|NT AUTHORITY\Authenticated Users|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\Authenticated Users|-536805376|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+Allow|BUILTIN\Users|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|-1610612736|Inherited=True|Inheritance=ContainerInherit, ObjectInherit|Propagation=InheritOnly
+
+[PATH] D:\iT\dsh-im-bridge\index.js
+Owner=BUILTIN\Administrators Group=SK-20260803JBVI\None
+Allow|BUILTIN\Administrators|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\Authenticated Users|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+
+[PATH] D:\iT\dsh-im-bridge\console.html
+Owner=BUILTIN\Administrators Group=SK-20260803JBVI\None
+Allow|BUILTIN\Administrators|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\Authenticated Users|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+
+[PATH] D:\iT\dsh-im-bridge\local-persona-state.js
+Owner=BUILTIN\Administrators Group=SK-20260803JBVI\None
+Allow|BUILTIN\Administrators|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\Authenticated Users|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+
+[PATH] D:\iT\dsh-home\im-bridge\settings.json
+Owner=BUILTIN\Administrators Group=SK-20260803JBVI\None
+Allow|BUILTIN\Administrators|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\SYSTEM|FullControl|Inherited=True|Inheritance=None|Propagation=None
+Allow|NT AUTHORITY\Authenticated Users|Modify, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+Allow|BUILTIN\Users|ReadAndExecute, Synchronize|Inherited=True|Inheritance=None|Propagation=None
+
+[WHOAMI]
+
+USER INFORMATION
+----------------
+
+User Name                     SID                                        
+============================= ===========================================
+sk-20260803jbvi\administrator S-1-5-21-713698160-787917150-4291567767-500
+
+GROUP INFORMATION
+-----------------
+
+Group Name                           Type             SID          Attributes                                                     
+==================================== ================ ============ ===============================================================
+Everyone                             Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\本地帐户和管理员组成员  Well-known group S-1-5-114    Mandatory group, Enabled by default, Enabled group             
+BUILTIN\Administrators               Alias            S-1-5-32-544 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                        Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\INTERACTIVE             Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group             
+CONSOLE LOGON                        Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users     Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\This Organization       Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\本地帐户                Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group             
+LOCAL                                Well-known group S-1-2-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\NTLM Authentication     Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group             
+Mandatory Label\High Mandatory Level Label            S-1-16-12288                                                                

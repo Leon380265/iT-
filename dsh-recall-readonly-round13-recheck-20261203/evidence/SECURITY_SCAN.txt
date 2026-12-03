@@ -1,0 +1,26 @@
+SECURITY_SCAN（第十三阶段官方上传集）
+timestamp=2026-12-03T22:35:01.6766943+08:00
+scan_root=D:\iT\dsh-recall-readonly-round13-recheck-20261203
+files_scanned=41
+excluded=raw_tmp/ and this report itself
+
+PRIVATE_KEY_BLOCK=0
+GITHUB_CLASSIC_TOKEN=0
+GITHUB_FINE_GRAINED=0
+AWS_ACCESS_KEY=0
+SLACK_TOKEN=0
+OPENAI_STYLE_KEY=0
+BEARER_LONG=0
+COOKIE_HEADER=0
+PASSWORD_ASSIGN=0
+APIKEY_ASSIGN=0
+SECRET_ASSIGN=0
+TOKEN_ASSIGN=0
+
+TOTAL_CRITICAL_HITS=0
+
+[SETTINGS_COPY_CHECK]
+settings_json_copies=0
+
+[NOTE]
+本扫描只覆盖将上传的官方文件；raw_tmp 为本机临时副本，不进入上传集。
