@@ -1,0 +1,38 @@
+name: Upload R6+R7 review package
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'upload-trigger.txt'
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch package
+        env:
+          PACKAGE_URL: https://aka.doubaocdn.com/s/UbQ65mhF3o
+          PACKAGE_SHA256: 19D05FF0717FC7CD69A3C3A66A0C0897E2FDBBB1B90C9C04FA7216865A58FD45
+        run: |
+          curl -fsSL "$PACKAGE_URL" -o /tmp/review.zip
+          echo "$PACKAGE_SHA256  /tmp/review.zip" | sha256sum -c -
+          mkdir -p /tmp/review
+          unzip -q /tmp/review.zip -d /tmp/review
+      - name: Commit package
+        run: |
+          test -f /tmp/review/README.md
+          mkdir -p dsh-recall-readonly-round3-patch-20261203
+          cp -a /tmp/review/. dsh-recall-readonly-round3-patch-20261203/
+          git config user.name "Doubao Agent"
+          git config user.email "agent@local"
+          git add dsh-recall-readonly-round3-patch-20261203
+          if git diff --cached --quiet; then
+            echo "package already present"
+            exit 0
+          fi
+          git commit -m "Add R6+R7 third-round patch review package 20261203"
+          git push
