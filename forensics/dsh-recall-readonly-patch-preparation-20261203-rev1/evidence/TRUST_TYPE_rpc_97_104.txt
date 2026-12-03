@@ -1,0 +1,8 @@
+L97: /** HTTP request facts consumed by browser trust and authentication. */
+L98: export interface ConnectionTrustRequest {
+L99:   /** Request headers supplied by either the Fetch or node:http representation. */
+L100:   readonly headers: Headers | Readonly<Record<string, string | readonly string[] | undefined>>
+L101: }
+L102: 
+L103: /** HTTP status returned before dispatch, or undefined when the request may proceed. */
+L104: export type ConnectionRequestRejection = 401 | 403 | undefined

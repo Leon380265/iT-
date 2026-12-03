@@ -1,0 +1,17 @@
+L6150:   function localPersonaReferenceDiagnostics(chat,plan,reference){
+L6151:     let entry=null;try{if(typeof personaImageInfo==='function')entry=personaImageInfo(activePersona(chat.key).id);}catch{}
+L6152:     const required=!!reference?.dataUrl||!!entry&&plan?.ownPortrait===true;
+L6153:     return {personaId:activePersona(chat.key).id,configured:!!entry,referenceFile:entry?.file||'',plannedOwnPortrait:plan?.ownPortrait===true,required,selectionPolicy:required?'persona-required':!plan||plan.subjectResolution?.ambiguous?'subject-unresolved':'scene-or-other',subjectResolution:plan?.subjectResolution||null,prepared:!!reference?.dataUrl,reason:reference?.dataUrl?'reference_prepared':plan?.subjectResolution?.ambiguous?'subject_needs_clarification':!plan?'no_image_plan':!entry?'no_saved_reference':!plan.ownPortrait?'not_selected_by_subject_check':'reference_preparation_failed'};
+L6154:   }
+L6155: 
+L6156:   let localForegroundAt=0,localInitiative=null;
+L6157:   function prioritizeLocalQq(){
+L6158:     if(!settings.localChat?.enabled)return;
+L6159:     localForegroundAt=Date.now();
+L6160:     localInitiative?.cancel();
+L6161:     let cancelled=false;for(const job of featureState.outbox||[])if(job.status==='queued'&&String(job.deliveryKey||'').startsWith('local:initiative:')){job.status='cancelled';job.error='QQ 新消息优先，取消尚未发送的主动开口';cancelled=true;}if(cancelled)saveFeatures();
+L6162:     const base=String(settings.localChat.baseUrl||'http://127.0.0.1:8777').replace(/\/+$/,'');
+L6163:     if(!isLoopbackUrl(base))return;
+L6164:     void requestLocalJson(base+'/v1/local/priority',{method:'POST',body:{origin:'qq'},signal:AbortSignal.timeout(2500)}).catch(()=>{});
+L6165:   }
+L6166:   function localInitiativeContext(){

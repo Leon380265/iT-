@@ -1,0 +1,13 @@
+"area","file_name","origin","source_kind","bytes","lines","sha256","scope","notes"
+"R6/R7","index.js","dsh-recall-readonly-round2-audit-20261203/source/index.js","fixed_commit","978507","12294","FD3059005FC7FDEFDD30240F16B41068E48D4E04E06F63509A347FF55BF000D7","full file L1-L12294","fixed commit 3b81457377f9c8e61c0829c21dc3894cc0660b13; used for all line numbers"
+"R6","memory-hub.js","dsh-recall-readonly-round2-audit-20261203/source/memory-hub.js","fixed_commit","39066","311","F194C5D860870958C1429AD038A449F1124DBDC1CF8A7CE7D9BD3ED4CFA06887","recall L128-L158; snapshot L304-L307","recall default readOnly=false; lastRecall write L156"
+"R7","local-persona-state.js","deepseek-sandbox-review-20261202/source-code/src/local-persona-state.js","fixed_commit","5223","53","DAE3CCA8AE6BC414D8F60E97728EE5CEF6BAF7CF1A5DCC89C6C6CAC033A1EA67","sharedPersonaOutfit L24-L40","pure function; no changed return"
+"R6","dsh-client-connection.src.rpc-host.ts","app.asar runtime source","runtime-app-asar","15605","412","55CD4AAF34103ABA890146A8168EC88BA45C0373E55367A74D4F547ED579BCF7","requestRejection L122-L126; admit L129-L137; isTrusted L164-L167","not in fixed commit"
+"R6","dsh-client-connection.src.api-request-trust.ts","app.asar runtime source","runtime-app-asar","8787","176","879A4F497AD41355771303A5956851DA04661BE24B08435FE7BF13D42E1E3B9B","isTrustedApiRequest L121-L151","Host/Origin/Sec-Fetch-Site fence"
+"R6","dsh-client-connection.src.browser-auth.ts","app.asar runtime source","runtime-app-asar","16185","394","F1EBDB9FA8706414852420393D9F34B2D604A128928A2F5852D4832CE38B45F7","isAuthenticated L356-L358; authenticateApi L366-L369","cookie and API session"
+"R6","rpc.ts","app.asar runtime source","runtime-app-asar","13015","328","74BA5632FEA441A4C76DE677DDEB840DE51A775B42514C0908A3EF207339D94B","ConnectionTrustRequest L97-L101; Handle L205-L240","ConnectionTrustRequest only requires headers"
+"R6","mobile-endpoint.js","D:/iT/dsh-im-bridge/mobile-endpoint.js","production-source","2134","21","4DA455321548E2BD7B6D5D17701566902069AC13E6219C5341E06691CD23E1E0","full file L1-L21","independent loopback IPC; random Bearer token"
+"R6","desktop profile package.json","D:/iT/dsh-home/profiles/desktop/package.json","runtime-profile","598","n/a","1EF3E6DB2C39B34DFB407E6D6860A52FECC0FAABBB16928B6DC1A3FED4DB1777","bundle order","web-app before dsh-im-bridge; deployment evidence, not inject guarantee"
+"R6","web profile package.json","D:/iT/dsh-home/profiles/web/package.json","runtime-profile","283","n/a","F415E458970D8BBD77DB0386757D3B04A9A74BDCF76160EB51B28E5AD25DF93A","bundle order","web-app before dsh-im-bridge; deployment evidence, not inject guarantee"
+
+

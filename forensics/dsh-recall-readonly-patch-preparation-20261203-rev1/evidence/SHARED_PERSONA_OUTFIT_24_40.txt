@@ -1,0 +1,17 @@
+L24: export function sharedPersonaOutfit({stored,day,scene={},history=[],request='',owner=false,baseline=''}={}){
+L25:  let next=stored?.day===day&&stored.outfit?{...stored}:null;
+L26:  const outfit=String(scene.outfit||'').trim().slice(0,200),reliable=outfit&&!/^(?:沿用|保持|同前|同上|不变|未定|待定|未知|默认|当前角色形象)/.test(outfit);
+L27:  const sceneKey=reliable?createHash('sha256').update(JSON.stringify([scene.date||day,scene.phase||'',scene.start??'',scene.requestId||'',outfit])).digest('hex'):'';
+L28:  // Bind old records once; a later schedule slot or wardrobe edit can replace
+L29:  // the shared state, while unchanged scenes do not overwrite confirmed replies.
+L30:  if(next&&sceneKey&&(next.sceneKey&&next.sceneKey!==sceneKey||!next.sceneKey&&next.source==='schedule'&&next.outfit!==outfit))next={day,outfit,source:'schedule'};
+L31:  const explicit=owner&&/(?:换上|换成|穿上|改穿|穿)/.test(request)&&!/(?:不要|别|不想|不许).{0,5}(?:穿|换)|(?:如果|假如|假设|要是)/.test(request)?String(request).match(new RegExp(colorPattern+'.{0,12}'+garmentPattern))?.[0]:'';
+L32:  if(explicit)next={day,outfit:explicit,source:'owner-request'};
+L33:  if(!next){
+L34:   const recent=[...history].sort((a,b)=>Number(String(b.chat).startsWith('private:'))-Number(String(a.chat).startsWith('private:'))||b.time-a.time).find(r=>r.dir==='out'&&(!r.delivery||r.delivery==='sent')&&asksOutfit(r.request||'')&&clothingColors(r.text,{bare:true}).length);
+L35:   if(recent)next={day,outfit:clothingColors(recent.text,{bare:true})[0].color+'的衣服',source:'recent-confirmed-reply'};
+L36:   else if(reliable)next={day,outfit,source:'schedule'};
+L37:   else if(outfitColor(baseline))next={day,outfit:outfitColor(baseline)+'的衣服',source:'persona'};
+L38:  }
+L39:  if(next&&sceneKey)next.sceneKey=sceneKey;
+L40:  return next||{day,outfit:'',source:'unknown'};

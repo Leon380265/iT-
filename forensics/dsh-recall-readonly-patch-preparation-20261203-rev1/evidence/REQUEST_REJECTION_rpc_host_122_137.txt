@@ -1,0 +1,16 @@
+L122:   /** Apply the Host/Origin fence and require an authenticated live Peer. */
+L123:   requestRejection(request: ConnectionTrustRequest): ConnectionRequestRejection {
+L124:     const admission = this.admit(request)
+L125:     return 'rejection' in admission ? admission.rejection : undefined
+L126:   }
+L127: 
+L128:   /** Browser requests share an owner Peer; API HTTP does not depend on an attached socket. */
+L129:   admit(request: ConnectionTrustRequest): PeerAdmission {
+L130:     if (!this.isTrusted(request)) return { rejection: 403 }
+L131:     if (this.disposed) return { rejection: 401 }
+L132:     const secure = this.owner.get('webServer')?.protocol === 'https:'
+L133:     if (this.browserAuth.isAuthenticated(request, secure)) return { peer: this.browserPeer }
+L134:     const id = this.browserAuth.authenticateApi(request, secure)
+L135:     const record = id === undefined ? undefined : this.peers.get(id)
+L136:     return record === undefined ? { rejection: 401 } : { peer: record.peer }
+L137:   }

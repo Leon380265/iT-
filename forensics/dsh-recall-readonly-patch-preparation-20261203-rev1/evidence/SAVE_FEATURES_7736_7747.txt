@@ -1,0 +1,12 @@
+L7736:   function writeAtomic(file, value) { mkdirSync(dirname(file), { recursive: true }); const temp = file + '.tmp'; writeFileSync(temp, JSON.stringify(value, null, 2)); renameSync(temp, file); }
+L7737:   function saveFeatures() {
+L7738:     const active = featureState.outbox.filter(j => ['queued','sending'].includes(j.status));
+L7739:     featureState.outbox = [...featureState.outbox.filter(j => recordsAllowed(j.chat) && !['queued','sending'].includes(j.status)).slice(-300), ...active];
+L7740:     featureState.inbox = [...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status === 'admitted').slice(-1000), ...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status !== 'admitted').slice(-200)];
+L7741:     featureState.conversation=Object.fromEntries(Object.entries(featureState.conversation||{}).filter(([key])=>recordsAllowed(key)));
+L7742:     featureState.companionSoul=Object.fromEntries(Object.entries(featureState.companionSoul||{}).filter(([key])=>recordsAllowed(key)));
+L7743:     featureState.audits = featureState.audits.filter(j=>recordsAllowed(j.chat)).slice(-300);
+L7744:     featureState.mediaTasks=(featureState.mediaTasks||[]).filter(j=>recordsAllowed(j.chat)).slice(-240);
+L7745:     featureState.qqActions=(featureState.qqActions||[]).slice(-600);
+L7746:     try { writeAtomic(featureFile, { ...featureState, outbox:featureState.outbox.filter(j=>recordsAllowed(j.chat)), inbox:featureState.inbox.filter(j=>recordsAllowed(j.key)), audits:featureState.audits.filter(j=>recordsAllowed(j.chat)) });return true; } catch (error) { log('feature state save failed: ' + error.message);return false; }
+L7747:   }

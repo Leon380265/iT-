@@ -1,0 +1,10 @@
+L11271:       const privateOwner=chat.kind==='private'&&chat.isOwner===true&&!recallAgent;
+L11272:       // 终审口径：隔离开关开启时才启用只读判定；子 Agent 或非号主私聊一律只读。
+L11273:       const recallReadOnly=Boolean(recallAgent?.agentId)||!privateOwner;
+L11274:       const meta=calendarRole(activePersona(chat.key).id).meta,sections={},sourceIds={};
+L11275:       for(const topic of topics) {
+L11276:         valid();
+L11277:         if(topic==='outfit') {
+L11278:           // Only the genuine current human message may update the shared wardrobe.
+L11279:           const value=localCurrentPersonaState(chat,String(options.trustedWords||''));
+L11280:           sections.outfit={outfit:value.outfit||'',headwear:value.headwear||'',day:value.day,coverage:value.outfit?'当前共享人设服装；私聊、群聊与自拍共用此状态':'当前服装未知，不从旧对话猜测'};

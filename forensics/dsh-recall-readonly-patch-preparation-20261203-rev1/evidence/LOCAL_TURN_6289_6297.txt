@@ -1,0 +1,9 @@
+L6289:     await prepareCalendarContext(chat,payload,shared,text,{local:true,signal:controller.signal,current:()=>localScopeCurrent(scope)});
+L6290:     if(controller.signal.aborted||!localScopeCurrent(scope))return true;
+L6291:     const wantsOutfit=contextTopicsFor(String(payload._bridgeMemoryUserText||text),{history:history.slice(-2).map(r=>({text:r.content}))}).includes('outfit');
+L6292:     let personaState=wantsOutfit?localCurrentPersonaState(chat,String(payload._bridgeMemoryUserText||text)):undefined;
+L6293:     const packed=localSharedContext(shared);
+L6294:     const currentMood=soulFor(chat.key).mood,delivery=moodDelivery(currentMood,{config:settings.mood});
+L6295:     const imagePlan=localImagePlan(chat,text),personaImage=localPersonaReference(chat,text,imagePlan);
+L6296:     if(imagePlan?.ownPortrait&&!personaState)personaState=localCurrentPersonaState(chat,String(payload._bridgeMemoryUserText||text));
+L6297:     if(imagePlan?.ownPortrait&&personaState?.outfit&&!imagePlan.lifeContext?.override?.outfit)imagePlan.lifeContext={...imagePlan.lifeContext,outfit:personaState.outfit};

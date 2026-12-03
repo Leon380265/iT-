@@ -1,0 +1,9 @@
+L8968:     if(route==='memory-hub'){
+L8969:       const key=String(body.key||panelOperationKey(''));if(!chatKeyValid(key)||!recordsAllowed(key))throw Error('该对话不在允许范围');const m=hubMeta(key);let result;
+L8970:       if(body.action==='search')result=await memoryHub.recall(m,String(body.query||''),{maxChars:4500});
+L8971:       else if(body.action==='consolidate')result=await memoryHub.maintain(m,{force:true});
+L8972:       else if(body.action==='forget'){result=memoryHub.forget(m,String(body.id||''));clearHandoff(key);}
+L8973:       else if(body.action==='clear'){result=memoryHub.clear(m);clearHandoff(key);}
+L8974:       else if(body.action&&body.action!=='snapshot')throw Error('未知共享记忆操作');
+L8975:       return {ok:true,result,memoryHub:memoryHub.snapshot(m)};
+L8976:     }

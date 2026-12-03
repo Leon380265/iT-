@@ -1,0 +1,36 @@
+L205: /** Host `ctx.connection` members consumed by transport-independent adapters. */
+L206: export interface HostConnectionHandle {
+L207:   /** Generic RPC channel registry. */
+L208:   readonly rpc: HostConnectionRpc
+L209:   /** Exact Fetch routes for streaming or browser-native responses. */
+L210:   readonly fetch: HostConnectionFetch
+L211:   /** The owner Peer every authenticated browser connection shares. */
+L212:   readonly browserPeer: PeerScope
+L213: 
+L214:   /**
+L215:    * Whether this deployment accepts authorities beyond loopback: true only
+L216:    * when a validated `trustedHosts` entry names a non-loopback hostname.
+L217:    */
+L218:   readonly allowsRemoteAuthorities: boolean
+L219: 
+L220:   /**
+L221:    * Compose exact Fetch routes and the shared-channel RPC interceptor.
+L222:    * @param channel - shared channel mounted by Connection.
+L223:    * @returns Fetch handler for trusted, authenticated requests.
+L224:    */
+L225:   createSharedFetchHandler(channel: '/api'): ConnectionFetchHandler
+L226: 
+L227:   /**
+L228:    * Apply Connection's Host/Origin checks and browser authentication to
+L229:    * another Web route.
+L230:    * @param request - request headers from the HTTP or upgrade request.
+L231:    * @returns rejection status, or undefined when the route may accept the request.
+L232:    */
+L233:   requestRejection(request: ConnectionTrustRequest): ConnectionRequestRejection
+L234: 
+L235:   /**
+L236:    * Admit an HTTP request against its signed browser or API credential and live Peer.
+L237:    * @param request - request headers from the HTTP or upgrade request.
+L238:    * @returns the credential's Peer, or the rejection status.
+L239:    */
+L240:   admit(request: ConnectionTrustRequest): PeerAdmission

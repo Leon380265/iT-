@@ -1,0 +1,14 @@
+L6191:   function localCurrentPersonaState(chat,request=''){
+L6192:     const p=activePersona(chat.key),id=personaStateId(settings.activeAccountId,p),day=calendarNow(Date.now(),'Asia/Shanghai').day;
+L6193:     // 子 Agent 会话禁止写共享服装状态：只回读已存值，绝不落盘（写点自我保护，不依赖上层拦截）。
+L6194:     if(settings.agentIsolation?.enabled===true&&parseAgentKey(chat.key)){
+L6195:       const stored=featureState.localPersonaState?.[id];
+L6196:       if(stored&&stored.day===day)return {outfit:stored.outfit||'',headwear:stored.headwear||'',day:stored.day};
+L6197:       return {outfit:'',headwear:'',day};
+L6198:     }
+L6199:     featureState.localPersonaState||={};
+L6200:     let scene={};try{scene=lifeMemory?.lifeScene(calendarRole(p.id).meta)||{};}catch{}
+L6201:     const recent=messages.filter(r=>(r.accountId||'')===(settings.activeAccountId||'')&&r.personaId===p.id&&calendarNow(r.time,'Asia/Shanghai').day===day).map((r,i,rows)=>({...r,request:r.dir==='out'?[...rows.slice(0,i)].reverse().find(v=>v.chat===r.chat&&v.dir==='in')?.text||'':''}));
+L6202:     const value=sharedPersonaOutfit({stored:featureState.localPersonaState[id],day,scene,history:recent,request,owner:chat.isOwner===true,baseline:p.prompt||''});
+L6203:     featureState.localPersonaState[id]=value;saveFeatures();return value;
+L6204:   }

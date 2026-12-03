@@ -1,0 +1,4 @@
+L3499:       || /^(?:我|自己)(?:在|穿|坐|站|的手|的脸|的照片)/.test(subject));
+L3500:     if(ownPortrait&&lifeContext&&!lifeContext.override?.outfit) {
+L3501:       const wardrobe=localCurrentPersonaState(chat,audit?humanRequest:'');
+L3502:       if(wardrobe.outfit)lifeContext={...lifeContext,outfit:wardrobe.outfit};

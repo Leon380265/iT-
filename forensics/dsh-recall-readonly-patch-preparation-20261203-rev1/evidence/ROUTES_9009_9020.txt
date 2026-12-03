@@ -1,0 +1,12 @@
+L9009:   function registerFeatureRoutes(server) {
+L9010:     function rememberEndpoint(){}
+L9011:     ctx.effect(()=>{let disposed=false,close=null;void createMobileEndpoint({dataDir:cfg.dataDir,act:body=>featureAction('phone',body),status:()=>({version:PLUGIN_VERSION,edition:isDesktop?'desktop':'mobile',requiresComputer:false,connected:socket?.ready===true,paused:accountPaused,modelConfigured:!!effectiveModel(),phoneBackend:'dshbox-pilot',records:messages.length,personae:settings.personae.length})}).then(stop=>{if(disposed)stop();else close=stop;}).catch(()=>log('手机本地客户端服务启动失败'));return()=>{disposed=true;close?.();};});
+L9012:     ctx.effect(()=>server.register({kind:'exact',path:'/im-bridge/features',handler:(req,res)=>{rememberEndpoint(req);jsonResponse(res,200,featureSnapshot());}}));
+L9013:     for(const route of ['delivery-check','qzone','bilibili','companion','singing','music','memory-hub','phone','persona-growth','sharing','learning','wallet','calendar','companion-state','memory','profile','reliability','retry','inbox-retry','withdraw','regenerate','correction','backup-export','backup-preview','backup-restore'])ctx.effect(()=>server.register({kind:'exact',path:'/im-bridge/features/'+route,handler:(req,res)=>{
+L9014:       if(req.method!=='POST')return jsonResponse(res,405,{error:'需要 POST 请求'});
+L9015:       const origin=req.headers?.origin;if(origin){try{if(new URL(origin).host!==req.headers.host)return jsonResponse(res,403,{error:'请求来源不匹配'})}catch{return jsonResponse(res,403,{error:'请求来源无效'})}}
+L9016:       rememberEndpoint(req);
+L9017:       let body='';let tooLarge=false;req.on('data',chunk=>{if(tooLarge)return;body+=chunk;if(Buffer.byteLength(body)>(route.startsWith('backup-')?48*1024*1024:route==='bilibili'?48*1024*1024:64*1024)){tooLarge=true;jsonResponse(res,413,{error:'请求内容过大'});req.destroy?.();}});
+L9018:       req.on('end',()=>{if(tooLarge)return;void(async()=>{try{const result=await featureAction(route,JSON.parse(body||'{}'));jsonResponse(res,200,result)}catch(error){jsonResponse(res,400,{error:String(error.message||error).slice(0,500)})}})();});
+L9019:     }}));
+L9020:   }

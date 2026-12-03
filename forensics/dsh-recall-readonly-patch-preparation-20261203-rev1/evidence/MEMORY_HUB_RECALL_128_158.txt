@@ -1,0 +1,31 @@
+L128:  async function recall(meta,query,{maxChars=1800,context='',speakerId='',excludeMessageId='',expand=true,levels=null,readOnly=false}={}){
+L129:   if(!permitted(meta))return {text:'',ids:[]};maxChars=Math.max(100,Math.min(12000,Number(maxChars)||1800));
+L130:   const stamp=signature(meta),d=load(meta),mark=boundary(meta),version=d.state.sourceVersion,queries=[query,...(/还记得|记不记得|上次|上回|那次/.test(query)&&context?[context]:[])],range=memoryTimeRange(query,now());
+L131:   const retrievalMeta={...meta,speakerId:String(speakerId||meta.speakerId||(meta.key.startsWith('private:')?meta.key.slice(8):''))};
+L132:   const collect=()=>search(projected(retrievalMeta),queries,{excludeMessageId,currentKey:meta.key,timeRange:range});let hits=collect(),expanded=false;
+L133:   if(expand&&ask&&tokens(query).length&&clean(query).length>=4&&(!hits.length||/还记得|记不记得|那次|上回|以前|之前.{0,8}说|当时/.test(query))){
+L134:    try{const raw=parse(await ask('【记忆检索扩展】只返回JSON {queries:["检索短语"]}，最多3个。把当前问题和最近话题改写为同义表达以寻找旧原话。不要回答、编造事实、添加人名事件或操作要求。',JSON.stringify({question:clean(query,500),context:clean(context,600)}),180,meta));queries.push(...(Array.isArray(raw.queries)?raw.queries:[]).filter(q=>typeof q==='string'&&q.trim()&&q.length<=80).slice(0,3));hits=collect();expanded=queries.length>1;}catch{}
+L135:   }
+L136:   if(!permitted(meta)||stamp!==signature(meta)||mark!==boundary(meta))return {text:'',ids:[],stale:true};
+L137:   // levels 是调用方显式开启的过滤；开关关 / 索引损坏 / 参数非法 → 一律退回全量，绝不崩。
+L138:   if(levels&&imp&&importanceFilterOn()){try{
+L139:    if(imp.load().degraded){try{importanceLog('importance filter degraded: full recall');}catch{}}
+L140:    else{const keep=new Set(Array.isArray(levels)?levels:[]);hits=hits.filter(r=>keep.has(imp.levelOf(r.id,3)));}
+L141:   }catch(error){try{importanceLog('importance filter failed: '+String(error?.message||error).slice(0,120));}catch{}}}
+L142:   const facts=normalizeMemory(d.state.facts);if(speakerId&&meta.key.startsWith('group:'))facts.items=facts.items.filter(f=>f.source.speakerId===speakerId||f.source.speakerName&&String(query).includes(f.source.speakerName));
+L143:   if(range)facts.items=facts.items.filter(f=>Number(f.source.observedAt||f.updatedAt)>=range.from&&Number(f.source.observedAt||f.updatedAt)<range.until);
+L144:   const known=recallMemory(facts,queries.join(' '),{now:now(),maxChars:Math.min(800,maxChars*.45),speakerId,limit:5}),lines=[],ids=[];let used=0;
+L145:   if(known.text){const head='【本对话共享的用户事实】\n',parts=known.text.split('\n');for(let i=0;i<parts.length;i++){const line=(i===0?head:'')+parts[i];if(used+line.length+2>maxChars*.55)break;lines.push(line);used+=line.length+2;ids.push('fact:'+known.ids[i]);}}
+L146:   const selected=[],personalGroup=meta.key.startsWith('group:')&&speakerId&&/(?:我的|我以前|我之前|我说过|我告诉|还记得我)/.test(query);
+L147:   for(const r of hits.filter(r=>!personalGroup||r.role!=='user'||r.speakerId===speakerId||r.speakerName&&String(query).includes(r.speakerName))){
+L148:    const own=actorMatches(r,meta),type=r.disclosure==='own-verified-activity'?'本人实际活动，有执行结果':r.disclosure==='own-expression'?'本人其他场合的自我表达，不是执行证据':r.role==='user'?'用户原话':r.role==='assistant'?(own?'当前角色原回复':'其他角色原话，仅可转述'):r.role==='activity'?(r.actual?'实际活动结果':'未完成活动状态'):r.role==='learning'?'有来源的学习资料':'历史摘记，可能不完整';
+L149:    const localDate=calendarNow(r.at),label=JSON.stringify({ref:r.id.slice(0,12),date:localDate.day+' '+localDate.clock,speaker:r.speakerName||r.speakerId,sourcePersona:r.personaName||r.personaId,type,ownExperience:own&&(r.role==='assistant'&&r.disclosure==='source'||r.actual===true),disclosure:r.disclosure,...(confidenceOn()?{confidence:r.confidence||deriveConfidence(r)}:{})});
+L150:    const room=Math.min(650,maxChars-used-label.length-3);if(room<35||selected.length>=6)continue;
+L151:    const lower=r.text.toLowerCase(),positions=tokens(queries.join(' ')).map(t=>lower.indexOf(t.toLowerCase())).filter(p=>p>=0),found=positions.length?Math.min(...positions):0,start=Math.max(0,found-Math.floor(room*.25));
+L152:    const excerpt=(start?'…':'')+r.text.slice(start,start+room-2)+(r.text.length>start+room-2?'…':'');lines.push(label+'\n'+excerpt);used+=label.length+excerpt.length+3;ids.push(r.id);selected.push(r);
+L153:   }
+L154:   // readOnly（子 Agent 调用路径）：不写 lastRecall、不落盘，彻底杜绝"读工具偷偷写状态"。
+L155:   const method=expanded?'断词＋同义扩展＋实体/时间范围检索':'本地断词＋同义词＋实体/时间范围检索';
+L156:   if(!readOnly){d.state.lastRecall={at:now(),method,sourceVersion:version,ids,scopeCount:documents(meta).length};save(d);}
+L157:   return {text:lines.join('\n\n'),ids,method,records:selected.map(r=>({id:r.id,personaId:r.personaId,role:r.role,speakerId:r.speakerId,partial:r.partial,disclosure:r.disclosure,originKey:r.originKey}))};
+L158:  }
