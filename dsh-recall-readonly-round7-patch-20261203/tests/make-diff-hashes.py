@@ -18,6 +18,7 @@ before = [
     ('evidence/life-memory.js', 55843, '17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA', '第六轮固定'),
     ('evidence/life-execution.js', 24124, '7E14075A9DC8A244A07E20F54F470A84B387B8886A9563E09DAC076BBAC03CFB', '第六轮固定'),
     ('evidence/context-demand.js', 6339, '55623D516D76F53FA8A2128711025FE94A4622AB9940E3C41C88596D7BAE3A24', '第六轮固定'),
+    ('tests/run-tests.mjs', 43207, '1063DE524FF2D4CED869AA1AC148E68D2C84D39970932B4C8073016CE58211AD', '第六轮固定'),
 ]
 with (r7 / 'SOURCE_HASHES_BEFORE.csv').open('w', encoding='utf-8-sig', newline='') as f:
     w = csv.writer(f); w.writerow(['path', 'bytes', 'sha256', 'source']); w.writerows(before)
