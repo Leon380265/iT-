@@ -1,0 +1,40 @@
+name: publish-round4-20261203
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-round4-20261203.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download review package
+        run: curl -fsSL 'https://aka.doubaocdn.com/s/T3QwGxGhUF' -o /tmp/round4.zip
+
+      - name: Verify zip hash
+        run: echo '6517CA09829940FA23A9FB83FB0C0965CC0B13ED865387ACA1E1499C761A93C5  /tmp/round4.zip' | sha256sum -c -
+
+      - name: Unpack and verify contents
+        run: |
+          rm -rf /tmp/round4
+          mkdir -p /tmp/round4
+          unzip -q /tmp/round4.zip -d /tmp/round4
+          cd /tmp/round4
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Commit review package
+        run: |
+          mkdir -p dsh-recall-readonly-round4-patch-20261203
+          cp -a /tmp/round4/. dsh-recall-readonly-round4-patch-20261203/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dsh-recall-readonly-round4-patch-20261203
+          git commit -m 'Add R6+R7 round4 review package'
+          git push
