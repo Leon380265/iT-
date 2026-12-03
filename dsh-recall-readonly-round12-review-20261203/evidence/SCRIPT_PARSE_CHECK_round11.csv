@@ -1,0 +1,3 @@
+script,parse_errors,first_error
+DEPLOY.ps1,0,
+ROLLBACK.ps1,0,

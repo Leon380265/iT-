@@ -1,0 +1,11 @@
+﻿scope,path,bytes,sha256,exists,link_type,target
+candidate,"D:\iT\dsh-recall-readonly-round9-patch-20261203\index.js",981561,AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862,True,"",""
+candidate,"D:\iT\dsh-recall-readonly-round9-patch-20261203\console.html",630095,25175210BE548DB24E816E3DAEB9A54436BA208A4CCC5CC3B39AD6B949001B88,True,"",""
+candidate,"D:\iT\dsh-recall-readonly-round9-patch-20261203\evidence\local-persona-state.js",6246,D92A76866DAE624AF5585A997A18990935BF0C90F1D8B3976F0E46B35E7BCD43,True,"",""
+production,"D:\iT\dsh-im-bridge\index.js",978578,865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A,True,"",""
+production,"D:\iT\dsh-im-bridge\console.html",615903,EA10BDF243B4FBA75C8C563F95CE625BF5887B993D4FF4DFBF949032887A6126,True,"",""
+production,"D:\iT\dsh-im-bridge\local-persona-state.js",5223,DAE3CCA8AE6BC414D8F60E97728EE5CEF6BAF7CF1A5DCC89C6C6CAC033A1EA67,True,"",""
+production,"D:\iT\dsh-home\im-bridge\settings.json",12868,1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B,True,"",""
+round11-candidate-copy,"D:\iT\dsh-recall-readonly-predeploy-round11-20261203\candidate\index.js",981561,AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862,True,"",""
+round11-candidate-copy,"D:\iT\dsh-recall-readonly-predeploy-round11-20261203\candidate\console.html",630095,25175210BE548DB24E816E3DAEB9A54436BA208A4CCC5CC3B39AD6B949001B88,True,"",""
+round11-candidate-copy,"D:\iT\dsh-recall-readonly-predeploy-round11-20261203\candidate\local-persona-state.js",6246,D92A76866DAE624AF5585A997A18990935BF0C90F1D8B3976F0E46B35E7BCD43,True,"",""

@@ -1,0 +1,14 @@
+﻿version,file,line,symbol,usage,direction
+production,index.js,20,"personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply","import from ./local-persona-state.js",import
+production,index.js,6192,personaStateId,call,local module
+production,index.js,6202,sharedPersonaOutfit,call,local module
+production,index.js,6302,personaStateHint,call,local module
+production,index.js,6350,alignOutfitReply,call,local module
+candidate,index.js,20,"personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply","import from ./local-persona-state.js",import
+candidate,index.js,6195,personaStateId,call,local module
+candidate,index.js,6216,sharedPersonaOutfit,call,local module
+candidate,index.js,6360,personaStateHint,call,local module
+candidate,index.js,6408,alignOutfitReply,call,local module
+candidate,local-persona-state.js,1,createHash,"import from node:crypto",external built-in
+candidate,local-persona-state.js,45,explicitOutfitRequest,call from sharedPersonaOutfit,internal
+candidate,local-persona-state.js,46,explicitOutfitRequest,result used to set owner-request state,internal

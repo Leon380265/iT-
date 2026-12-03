@@ -1,0 +1,14 @@
+﻿TIME=2026-12-03T20:52:02.6093508+08:00
+DSH_HOST_PID=31476
+DSH_HOST_PPID=30288
+DSH_HOST_CMD="C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe" --expose-internals "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\index.js" "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh" D:\iT\dsh-home\profiles\desktop "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\runtime\primary-runtime" "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\pnpm\bin\pnpm.mjs" "C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\resources\runtime\bin"
+PORT=127.0.0.1:55003|PID=31476
+PORT=127.0.0.1:54998|PID=31476
+PORT=127.0.0.1:19483|PID=31476
+PORT=127.0.0.1:8787|PID=43824
+DSH_VERSION=0.2.2-rc.5|0.2.2.0
+PLUGIN_LINK=SymbolicLink|..\..\..\..\dsh-im-bridge
+PLUGIN_FILE=index.js|978578|865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+PLUGIN_FILE=console.html|615903|EA10BDF243B4FBA75C8C563F95CE625BF5887B993D4FF4DFBF949032887A6126
+PLUGIN_FILE=local-persona-state.js|5223|DAE3CCA8AE6BC414D8F60E97728EE5CEF6BAF7CF1A5DCC89C6C6CAC033A1EA67
+PLUGIN_FILE=package.json|9666|5C119DAF70F1C9A07C96F58CBD67C53BCBA97E64633D4E8CC8824DC0C8E52EEA

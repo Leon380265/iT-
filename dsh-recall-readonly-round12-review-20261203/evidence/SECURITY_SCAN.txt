@@ -1,0 +1,18 @@
+﻿SECURITY_SCAN
+TIME=2026-12-03T21:09:20.5409907+08:00
+ROOT=D:\iT\dsh-recall-readonly-round12-review-20261203
+FILES=33
+PATTERN=BEGIN .*PRIVATE KEY|HITS=0
+PATTERN=ghp_[A-Za-z0-9]{20,}|HITS=0
+PATTERN=github_pat_[A-Za-z0-9_]{20,}|HITS=0
+PATTERN=AKIA[0-9A-Z]{16}|HITS=0
+PATTERN=xox[baprs]-[A-Za-z0-9-]{10,}|HITS=0
+PATTERN=Authorization: Bearer|HITS=0
+PATTERN=Set-Cookie:|HITS=0
+PATTERN=Cookie:|HITS=0
+PATTERN=password\s*=|HITS=0
+PATTERN=api[_-]?key\s*[:=]|HITS=0
+PATTERN=secret\s*[:=]|HITS=0
+PATTERN=sk-[A-Za-z0-9]{20,}|HITS=0
+PATTERN=token\s*[:=]|HITS=0
+SETTINGS_JSON_COPIED=0

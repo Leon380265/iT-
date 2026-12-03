@@ -1,0 +1,9 @@
+﻿id,text,expect_owner,direct_result,shared_source,shared_outfit,actual_owner,pass
+EXPLICIT,"换上红色连衣裙。",True,"红色连衣裙",owner-request,"红色连衣裙",True,True
+QUESTION,"要不要换上红色连衣裙？",False,"",unknown,"",False,True
+NEGATION,"不要换上红色连衣裙。",False,"",unknown,"",False,True
+PREFERENCE,"我喜欢红色连衣裙。",False,"",unknown,"",False,True
+WATCH,"给我看看红色连衣裙。",False,"",unknown,"",False,True
+HYPOTHESIS,"如果换上红色连衣裙会怎样？",False,"",unknown,"",False,True
+STATE,"我现在穿着红色连衣裙。",False,"",unknown,"",False,True
+EVALUATION,"红色连衣裙很好看。",False,"",unknown,"",False,True

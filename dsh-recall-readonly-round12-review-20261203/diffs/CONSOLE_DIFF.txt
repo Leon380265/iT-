@@ -1,0 +1,281 @@
+diff --git "a/D:\\iT\\dsh-im-bridge\\console.html" "b/D:\\iT\\dsh-recall-readonly-round9-patch-20261203\\console.html"
+index 119d2bc..441170e 100644
+--- "a/D:\\iT\\dsh-im-bridge\\console.html"
++++ "b/D:\\iT\\dsh-recall-readonly-round9-patch-20261203\\console.html"
+@@ -780,6 +780,23 @@ html[data-skin="purple"] .tab.on{background:var(--accent-weak)!important;color:v
+     });
+   }
+ 
++  function getValidHubKeys(value) {
++    if (
++      value === null ||
++      typeof value !== 'object' ||
++      Array.isArray(value) ||
++      !Array.isArray(value.knownChats) ||
++      !value.knownChats.every(function (key) {
++        return typeof key === 'string';
++      })
++    ) {
++      return null;
++    }
++    return value.knownChats.filter(function (key) {
++      return /^(private|group):\d+$/.test(key);
++    });
++  }
++
+   function load() {
+     return Promise.all([
+       api('GET', '/im-bridge/settings'),
+@@ -797,11 +814,30 @@ html[data-skin="purple"] .tab.on{background:var(--accent-weak)!important;color:v
+       thoughts = r[5];
+       storage = r[6];
+       featureData = r[7]; deviceProfileData = r[8]; mobileUiPolicy(); initNavigation();
+-      hubPreview=null;hubSearchResult='';if(hubSelection)try{hubPreview=(await api('POST','/im-bridge/features/memory-hub',{key:hubSelection,action:'snapshot'})).memoryHub;}catch{};
++      hubPreview=null;hubSearchResult='';hubSnapshotReadyKey='';hubSnapshotRequestKey='';
++      var loadKeys=getValidHubKeys(featureData);
++      if(loadKeys===null){
++        hubSnapshotState='error';
++        hubPreview=null;
++        hubSnapshotReadyKey='';
++        hubSnapshotRequestKey='';
++      }else{
++        if(!loadKeys.includes(hubSelection))hubSelection=loadKeys[0]||'';
++        if(hubSelection){
++          var loadOk=await requestHubSnapshot(hubSelection);
++          if(!loadOk)hubSnapshotState='error';
++        }else{
++          hubSnapshotState='idle';
++          hubPreview=null;
++          hubSnapshotReadyKey='';
++          hubSnapshotRequestKey='';
++        }
++      }
+       lastSnapshotAt = Date.now();
+       renderPill(); renderPane();
+     }).catch(function (e) {
+       toast('读取失败：' + e.message);
++      if (data && hubSelection) { hubSnapshotState='error'; hubPreview=null; renderPane(); }
+       if (!data) {
+         $('pane').innerHTML = '<div class="loading-state"><h1>暂时无法加载控制台</h1><p>' + esc(e.message) + '</p><button class="primary" id="retryLoad">重新加载</button></div>';
+         $('retryLoad').onclick = load;
+@@ -2826,7 +2862,7 @@ html[data-skin="purple"] .tab.on{background:var(--accent-weak)!important;color:v
+     if($('careSave'))$('careSave').onclick=async function(){if(featureData?.expressionRevision!=='20261025-expression-v1')return toast('请完整退出并重新打开DSH后再保存表达设置');var button=this;button.disabled=true;try{await api('POST','/im-bridge/settings',{companion:{enabled:$('careEnabled').checked,continuity:$('careContinuity').checked,respectPauses:$('carePauses').checked,waitMode:$('careWait').value,expressionMode:$('careExpression').value,casualInitiative:$('careCasual').checked,maxBubbles:Number($('careBubbles').value),maxReplyChars:Number($('careChars').value)||0,allowRepetition:$('careRepeat').checked}});await load();toast('相处方式已保存，下一轮生效');}catch(error){toast('保存失败：'+error.message);}finally{if(button.isConnected)button.disabled=false;}};
+   }
+ 
+-  var lifePersona='',calendarSelection='',hubSelection='',hubPreview=null,hubSearchResult='';
++  var lifePersona='',calendarSelection='',hubSelection='',hubPreview=null,hubSearchResult='',hubSnapshotState='idle',hubSnapshotReadyKey='',hubSnapshotRequestKey='',hubSnapshotSeq=0;
+   function personaLabel(id){var p=(data.settings.personae||[]).filter(p=>p.id===id)[0];return p?.name||({whale:'大米鲸鱼娘',legacy:'旧记录（人设未标记）',config:'自我（空卡）'}[id]||id);}
+   function calendarReady(){return ['20261025-calendar-v1','20261025-calendar-v2'].includes(featureData?.calendar?.revision);}
+   function minuteLabel(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+@@ -2906,11 +2942,76 @@ html[data-skin="purple"] .tab.on{background:var(--accent-weak)!important;color:v
+     if($('wRefresh'))$('wRefresh').onclick=async function(){this.disabled=true;try{await api('POST','/im-bridge/features/wallet',{});await load();toast('余额已刷新');}catch(e){toast(e.message);if(this.isConnected)this.disabled=false;}};
+     if($('wSave'))$('wSave').onclick=async function(){try{await api('POST','/im-bridge/settings',{wallet:{enabled:$('wEnabled').checked,reactions:$('wReactions').checked,lowMoney:Number($('wMoney').value),lowCoins:Number($('wCoins').value)}});await load();toast('余额感知设置已保存');}catch(e){toast(e.message);}};
+   }
++  async function requestHubSnapshot(key){
++    key=String(key||'');
++    if(!key)return false;
++    var seq=++hubSnapshotSeq;
++    hubSnapshotRequestKey=key;
++    hubSnapshotReadyKey='';
++    hubSnapshotState='loading';
++    hubPreview=null;
++    renderPane();
++    try{
++      // 请求前必须确认当前 features 响应结构有效，
++      // 并确认请求的 key 仍属于有效对话列表。
++      var initialKeys=getValidHubKeys(featureData);
++      if(initialKeys===null||!initialKeys.includes(key)){
++        throw Error('invalid features response or conversation key');
++      }
++      var r=await api(
++        'POST',
++        '/im-bridge/features/memory-hub',
++        {key:key,action:'snapshot'}
++      );
++      // 旧请求不能覆盖新 key 或新请求的状态。
++      if(seq!==hubSnapshotSeq||key!==hubSelection)return false;
++      // snapshot 返回后，再次验证当前 features 结构和 key。
++      var currentKeys=getValidHubKeys(featureData);
++      if(currentKeys===null||!currentKeys.includes(key)){
++        throw Error('features response invalidated during snapshot');
++      }
++      if(!r?.memoryHub){
++        throw Error('empty memory-hub snapshot');
++      }
++      hubPreview=r.memoryHub;
++      hubSnapshotReadyKey=key;
++      hubSnapshotRequestKey='';
++      hubSnapshotState='ready';
++    }catch(e){
++      if(seq===hubSnapshotSeq&&key===hubSelection){
++        hubPreview=null;
++        hubSnapshotReadyKey='';
++        hubSnapshotRequestKey='';
++        hubSnapshotState='error';
++        renderPane();
++      }
++      return false;
++    }
++    renderPane();
++    return true;
++  }
+   function sharedMemoryMarkup(){
+-    var keys=(featureData?.knownChats||[]).filter(k=>/^(private|group):\d+$/.test(k));
+-    if(!keys.includes(hubSelection)){hubSelection=keys.includes(featureData?.memoryHub?.meta?.key)?featureData.memoryHub.meta.key:keys[0]||'';hubPreview=null;}
+-    var m=hubPreview||featureData?.memoryHub;
++    var keys=getValidHubKeys(featureData);
++    if(keys===null){
++      hubPreview=null;hubSnapshotReadyKey='';hubSnapshotRequestKey='';
++      if(hubSnapshotState==='loading')return '<div class="card"><h2>共享经历与个人记忆</h2><p class="muted">同一 QQ 账号、同一对话的用户事实和历史资料可跨人设查阅，原话保留说话者与来源角色。每个人设的主观反思、关系称呼和未完事项分别保存；换人设仍会新建聊天上下文。同一人设的核心性格、自身实际经历与通用知识跨场合连续；私人原文和关系细节按来源保留。</p><p class="muted">正在重新读取对话列表…</p></div>';
++      hubSnapshotState='error';
++      return '<div class="card"><h2>共享经历与个人记忆</h2><p class="muted">同一 QQ 账号、同一对话的用户事实和历史资料可跨人设查阅，原话保留说话者与来源角色。每个人设的主观反思、关系称呼和未完事项分别保存；换人设仍会新建聊天上下文。同一人设的核心性格、自身实际经历与通用知识跨场合连续；私人原文和关系细节按来源保留。</p><p class="muted">对话记忆列表读取失败，请重试</p><div class="btnrow"><button id="hubFeaturesRetry">重试读取</button></div></div>';
++    }
++    if(!keys.includes(hubSelection)){
++      hubSelection=keys[0]||'';
++      hubPreview=null;
++      hubSnapshotReadyKey='';
++      hubSnapshotRequestKey='';
++      if(!keys.length){if(hubSnapshotState!=='error')hubSnapshotState='idle';}
++      else hubSnapshotState='loading';
++    }
++    if(hubSnapshotState==='ready'&&hubSnapshotReadyKey!==hubSelection){hubPreview=null;hubSnapshotReadyKey='';hubSnapshotRequestKey='';hubSnapshotState='loading';}
++    var m=hubSnapshotState==='ready'?hubPreview:null;
+     var out='<div class="card"><h2>共享经历与个人记忆</h2><p class="muted">同一 QQ 账号、同一对话的用户事实和历史资料可跨人设查阅，原话保留说话者与来源角色。每个人设的主观反思、关系称呼和未完事项分别保存；换人设仍会新建聊天上下文。同一人设的核心性格、自身实际经历与通用知识跨场合连续；私人原文和关系细节按来源保留。</p><label class="field">查看对话<select id="hubScope">'+keys.map(k=>'<option value="'+esc(k)+'"'+(k===hubSelection?' selected':'')+'>'+esc(notesLabel(k))+'</option>').join('')+'</select></label>';
++    if(!keys.length)return out+'<p class="muted">暂无可查看的对话记忆。</p></div>';
++    if(hubSnapshotState==='loading')return out+'<p class="muted">正在读取最新记忆快照…</p></div>';
++    if(hubSnapshotState==='error')return out+'<p class="muted">最新记忆快照读取失败，请重试</p><div class="btnrow"><button id="hubSnapshotRetry">重试</button></div></div>';
+     if(!m?.available)return out+'<p class="muted">开启记忆并选中已允许的对话后，可查看本地记忆。</p></div>';
+     out+='<p class="muted">原始记录 '+Number(m.sources||0)+' 条 · 已确认事实 '+(m.facts||[]).length+' 条 · 当前人设摘记 '+(m.diaries||[]).length+' 篇</p><p class="muted">'+esc(m.retrieval)+'</p>';
+     if(m.ownReflection)out+='<details><summary>当前人设的主观反思</summary><p>'+esc(m.ownReflection.text)+'</p><small>这是角色理解，不是用户事实。</small></details>';
+@@ -2919,12 +3020,129 @@ html[data-skin="purple"] .tab.on{background:var(--accent-weak)!important;color:v
+     out+='<label class="field">试查记忆<input id="hubQuery" placeholder="例如：以前聊过的画册"></label><div class="btnrow"><button id="hubSearch">检索来源</button><button id="hubConsolidate" class="small">整理当前人设记忆</button><button id="hubClear" class="danger small">停止召回本对话的已有记忆</button></div><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto">'+esc(hubSearchResult)+'</pre><p class="muted">整理结果和来源记录保存在本地，不向 QQ 发送维护回执。停止召回会在同步时保留标记，原始记录留作查证。</p></div>';return out;
+   }
+   function bindSharedMemory(){
+-    async function act(action,extra){var r=await api('POST','/im-bridge/features/memory-hub',Object.assign({action,key:hubSelection},extra||{}));hubPreview=r.memoryHub;if(action==='search')hubSearchResult=r.result?.text||'未找到相关来源';renderPane();}
++    async function act(action,extra){
++      if(action==='snapshot'){
++        var ok=await requestHubSnapshot(hubSelection);
++        if(!ok)throw new Error('最新记忆快照读取失败，请重试');
++        return;
++      }
++      var operationKey=hubSelection;
++      var r;
++      try{
++        r=await api(
++          'POST',
++          '/im-bridge/features/memory-hub',
++          Object.assign({action,key:operationKey},extra||{})
++        );
++      }catch(e){
++        throw e;
++      }
++      if(action==='search'){
++        // 搜索只更新搜索结果，不覆盖当前记忆快照。
++        hubSearchResult=r.result?.text||'未找到相关来源';
++        renderPane();
++        return;
++      }
++      if(['forget','clear','consolidate'].includes(action)){
++        // 写操作成功后先进入 loading，再重新读取 features 与显式 memory-hub snapshot。
++        // operationKey 在 API 调用前已固定；切换对话后旧操作不得影响新 key。
++        if(hubSelection!==operationKey)return false;
++        hubSnapshotState='loading';
++        hubPreview=null;
++        hubSnapshotReadyKey='';
++        renderPane();
++        var loaded=await load();
++        if(hubSelection!==operationKey)return false;
++        var operationKeys=getValidHubKeys(featureData);
++        if(operationKeys===null){
++          hubSnapshotState='error';
++          hubPreview=null;
++          hubSnapshotReadyKey='';
++          hubSnapshotRequestKey='';
++          renderPane();
++          throw new Error('最新记忆快照读取失败，请重试');
++        }
++        if(!operationKeys.length||!hubSelection){
++          hubSnapshotState='idle';
++          hubPreview=null;
++          hubSnapshotReadyKey='';
++          hubSnapshotRequestKey='';
++          renderPane();
++          throw new Error('暂无可查看的对话记忆');
++        }
++        // load() 只负责整体加载；这里单独确认当前 key 的显式 snapshot 已成功，
++        // 不改变 load() 对其他页面的返回语义。
++        if(loaded===false||hubSnapshotState!=='ready'||hubSnapshotReadyKey!==operationKey||!hubPreview){
++          hubSnapshotState='error';
++          hubPreview=null;
++          hubSnapshotReadyKey='';
++          hubSnapshotRequestKey='';
++          renderPane();
++          throw new Error('最新记忆快照读取失败，请重试');
++        }
++        toast(action==='forget'?'已停止召回这条记忆':action==='clear'?'已停止召回本对话的已有记忆':'整理结束，可查看反思与来源');
++        return true;
++      }
++      hubPreview=r.memoryHub;
++      renderPane();
++    }
++    async function retrySharedMemory(){
++      ++hubSnapshotSeq;
++      hubSnapshotState='loading';
++      hubPreview=null;
++      hubSnapshotReadyKey='';
++      hubSnapshotRequestKey='';
++      renderPane();
++      var loaded=await load();
++      if(loaded===false){
++        hubSnapshotState='error';
++        hubPreview=null;
++        hubSnapshotReadyKey='';
++        hubSnapshotRequestKey='';
++        renderPane();
++        throw new Error('最新记忆快照读取失败，请重试');
++      }
++      var keys=getValidHubKeys(featureData);
++      if(keys===null){
++        hubSnapshotState='error';
++        hubPreview=null;
++        hubSnapshotReadyKey='';
++        hubSnapshotRequestKey='';
++        renderPane();
++        throw new Error('对话记忆列表读取失败，请重试');
++      }
++      if(!keys.length){
++        hubSelection='';
++        hubSnapshotState='idle';
++        hubPreview=null;
++        hubSnapshotReadyKey='';
++        hubSnapshotRequestKey='';
++        renderPane();
++        return true;
++      }
++      if(!keys.includes(hubSelection))hubSelection=keys[0];
++      if(hubSnapshotState!=='ready'||hubSnapshotReadyKey!==hubSelection||!hubPreview){
++        var ok=await requestHubSnapshot(hubSelection);
++        if(!ok||hubSnapshotState!=='ready'||hubSnapshotReadyKey!==hubSelection||!hubPreview){
++          hubSnapshotState='error';
++          hubPreview=null;
++          hubSnapshotReadyKey='';
++          hubSnapshotRequestKey='';
++          renderPane();
++          throw new Error('最新记忆快照读取失败，请重试');
++        }
++      }
++      renderPane();
++      return true;
++    }
+     if($('hubScope'))$('hubScope').onchange=function(){hubSelection=this.value;hubSearchResult='';act('snapshot').catch(e=>toast(e.message));};
+     if($('hubSearch'))$('hubSearch').onclick=()=>act('search',{query:$('hubQuery').value}).catch(e=>toast(e.message));
+-    if($('hubConsolidate'))$('hubConsolidate').onclick=async function(){this.disabled=true;try{await act('consolidate');toast('整理结束，可查看反思与来源');}catch(e){toast(e.message);if(this.isConnected)this.disabled=false;}};
++    if($('hubConsolidate'))$('hubConsolidate').onclick=async function(){this.disabled=true;try{await act('consolidate');}catch(e){toast(e.message);if(this.isConnected)this.disabled=false;}};
+     if($('hubClear'))$('hubClear').onclick=async()=>{if(await askConfirm('停止召回此账号、此对话所有人设的已有共享记忆与个人摘记？原始记录保留，新消息将重新积累；其他联系人不受影响。'))act('clear').catch(e=>toast(e.message));};
+     document.querySelectorAll('[data-hub-forget]').forEach(b=>{b.onclick=()=>act('forget',{id:b.dataset.hubForget}).catch(e=>toast(e.message));});
++    if($('hubSnapshotRetry'))$('hubSnapshotRetry').onclick=()=>act('snapshot').catch(e=>toast(e.message));
++    if($('hubFeaturesRetry'))$('hubFeaturesRetry').onclick=()=>retrySharedMemory().catch(e=>toast(e.message));
++    if(hubSelection&&hubSnapshotState==='loading'&&hubSnapshotReadyKey!==hubSelection&&hubSnapshotRequestKey!==hubSelection)requestHubSnapshot(hubSelection).catch(function(){});
+   }
+   function viewMemoryBasic(){
+     var mem=data.settings.memory||{};
