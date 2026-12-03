@@ -1,0 +1,33 @@
+=== SAFETY SCAN (PRE-UPLOAD) ===
+timestamp=2026-12-03T23:17:10.5432165+08:00
+root=D:\iT\dsh-recall-readonly-round14-review-20261203
+files_scanned=26
+settings_json_files=0
+raw_tmp_included=0
+
+pattern,matches,paths
+PEM_PRIVATE_KEY,0,
+GITHUB_PAT,0,
+GITHUB_GHP,0,
+AWS_AKIA,0,
+AWS_ASIA,0,
+SLACK_TOKEN,0,
+OPENAI_STYLE_SK,0,
+BEARER_LONG,0,
+COOKIE_HEADER,0,
+PASSWORD_ASSIGN,0,
+APIKEY_ASSIGN,0,
+SECRET_ASSIGN,0,
+QQ_NUMBER_LONG,0,
+TOTAL_HIGH_SIGNAL_MATCHES=0
+
+=== FILE TYPE CHECK ===
+settings_body_copies=0
+raw_candidate_copies_in_official=0
+
+=== VERDICT ===
+PASS_PRE_UPLOAD_NO_HIGH_SIGNAL_SECRET_PATTERN; NO_SETTINGS_BODY_FILE_INCLUDED
+NOTE=This scan is high-signal only; manual review still required. settings.json content was never read or copied.
+security_scan_file_excluded=True
+=== END ===
+

@@ -1,0 +1,238 @@
+=== 启动iT.vbs (full) ===
+  1: Set sh = CreateObject("Shell.Application")
+  2: Set fs = CreateObject("Scripting.FileSystemObject")
+  3: base = fs.GetParentFolderName(WScript.ScriptFullName)
+  4: ps1 = base & "\launcher.ps1"
+  5: psExe = fs.GetSpecialFolder(0) & "\System32\WindowsPowerShell\v1.0\powershell.exe"
+  6: args = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & ps1 & """"
+  7: ' runas 触发 UAC 弹窗（黑框隐藏由 -WindowStyle Hidden 控制；UAC 是独立安全桌面，必定弹出）
+  8: sh.ShellExecute psExe, args, base, "runas", 0
+
+=== launcher.ps1 111-210 ===
+ 111: function Invoke-SuperSweep {
+ 112:     $list = @('NapCatWinBootMain', 'NapCat', 'NapCatQQ', 'NapCatShell')
+ 113:     foreach ($n in $list) {
+ 114:         Get-Process -Name $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+ 115:     }
+ 116:     # 防误杀：只杀 iT 目录下的 QQ，绝不碰系统/个人 QQ
+ 117:     Get-CimInstance Win32_Process -Filter "Name='QQ.exe' OR Name='QQNT.exe'" |
+ 118:       Where-Object { $_.ExecutablePath -and $_.ExecutablePath -like 'D:\iT\*' } |
+ 119:       ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force } catch {} }
+ 120:     Remove-StaleByPort ([int[]]@(6099, 3000, 3001, 8787, 5173, 8777))
+ 121:     Start-Sleep -Seconds 1
+ 122: }
+ 123: 
+ 124: # ---------- 抢锁 ----------
+ 125: New-Item -ItemType Directory -Path (Split-Path $cfg.logFile) -Force | Out-Null
+ 126: $createdNew = $false
+ 127: $mutex = $null
+ 128: for ($try = 0; $try -lt 3; $try++) {
+ 129:     $mutex = New-Object System.Threading.Mutex($true, $cfg.mutexName, [ref]$createdNew)
+ 130:     if ($createdNew) { break }
+ 131:     $stale = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*launcher.ps1*' -and $_.ProcessId -ne $PID })
+ 132:     foreach ($p in $stale) {
+ 133:         try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch {}
+ 134:     }
+ 135:     Start-Sleep -Seconds 1
+ 136:     try { $mutex.ReleaseMutex() } catch {}
+ 137:     try { $mutex.Dispose() } catch {}
+ 138:     $mutex = $null
+ 139: }
+ 140: if (-not $createdNew) { Show-AdminHint; exit 0 }
+ 141: Invoke-SuperSweep
+ 142: 
+ 143: # ★ 双击=重启：把还活着的 DSH 老大连同整串跟班一起清掉
+ 144: # （只杀老大不够，后端 --expose-internals 会变孤儿继续占锁）
+ 145: try {
+ 146:     $script:existingDsh = @()
+ 147:     try {
+ 148:         $script:existingDsh = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction Stop |
+ 149:             Where-Object {
+ 150:                 $_.CommandLine -and
+ 151:                 ($_.CommandLine -notmatch $cfg.dsh.mainExcludePattern) -and
+ 152:                 ($_.CommandLine -like ('*' + $cfg.dsh.workDir + '*'))
+ 153:             })
+ 154:     } catch {
+ 155:         Write-Log ('[警告] 检测既有 DSH 失败：{0}' -f $_.Exception.Message)
+ 156:     }
+ 157: 
+ 158:     if ($script:existingDsh.Count -gt 0) {
+ 159:         Write-Log ('检测到 iT 已在运行（DSH 主进程 {0} 个）→ 按"双击=重启"清场' -f $script:existingDsh.Count)
+ 160: 
+ 161:         foreach ($e in $script:existingDsh) {
+ 162:             $ep = [int]$e.ProcessId
+ 163:             Write-Log ('  结束 DSH 进程树 pid={0}（含全部子进程）' -f $ep)
+ 164:             try {
+ 165:                 $tk = Start-Process -FilePath "$env:SystemRoot\System32\taskkill.exe" -ArgumentList ('/PID {0} /T /F' -f $ep) -NoNewWindow -Wait -PassThru
+ 166:                 Write-Log ('    taskkill 退出码={0}' -f $tk.ExitCode)
+ 167:             } catch {
+ 168:                 Write-Log ('    taskkill 失败，退回单杀：{0}' -f $_.Exception.Message)
+ 169:                 try { Stop-Process -Id $ep -Force -ErrorAction Stop } catch { }
+ 170:             }
+ 171:         }
+ 172: 
+ 173:         $sw2 = [Diagnostics.Stopwatch]::StartNew()
+ 174:         while ($sw2.Elapsed.TotalSeconds -lt 20) {
+ 175:             $left = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction SilentlyContinue |
+ 176:                 Where-Object { $_.CommandLine -and ($_.CommandLine -like ('*' + $cfg.dsh.workDir + '*')) })
+ 177:             if ($left.Count -eq 0) { break }
+ 178:             foreach ($r in $left) {
+ 179:                 try {
+ 180:                     Write-Log ('  强杀残留 pid={0}' -f $r.ProcessId)
+ 181:                     Stop-Process -Id ([int]$r.ProcessId) -Force -ErrorAction Stop
+ 182:                 } catch { }
+ 183:             }
+ 184:             Start-Sleep -Milliseconds 500
+ 185:         }
+ 186: 
+ 187:         $final = @()
+ 188:         for ($i = 0; $i -lt 10; $i++) {
+ 189:             $final = @(Get-CimInstance Win32_Process -Filter ("Name='{0}.exe'" -f $cfg.dsh.processName) -ErrorAction SilentlyContinue |
+ 190:                 Where-Object {
+ 191:                     $_.CommandLine -and
+ 192:                     ($_.CommandLine -notmatch $cfg.dsh.mainExcludePattern) -and
+ 193:                     ($_.CommandLine -like ('*' + $cfg.dsh.workDir + '*'))
+ 194:                 })
+ 195:             if ($final.Count -eq 0) { break }
+ 196:             Start-Sleep -Milliseconds 500
+ 197:         }
+ 198: 
+ 199:         if ($final.Count -gt 0) {
+ 200:             Write-Log ('[错误] 旧 DSH 主进程没退干净（{0} 个：{1}）：请手动重启电脑后再启动。' -f $final.Count, (($final | ForEach-Object { $_.ProcessId }) -join ','))
+ 201:             exit 2
+ 202:         }
+ 203: 
+ 204:         Write-Log '旧实例已清空，继续正常启动'
+ 205:         Start-Sleep -Milliseconds 800
+ 206:     }
+ 207: } catch {
+ 208:     Write-Log ('[警告] 双击重启清场环节异常，按原流程继续：{0}' -f $_.Exception.Message)
+ 209: }
+ 210: # ★ 双击=重启 补丁结束
+
+=== launcher.ps1 337-390 ===
+ 337: try {
+ 338:     Write-Log '===== Launcher 启动 ====='
+ 339: 
+ 340:     # ① 建 Job（KILL_ON_JOB_CLOSE：launcher 一退出，内核清空整窝）
+ 341:     $script:job = New-JobObject
+ 342:     Write-Log 'Job Object 已创建（KILL_ON_JOB_CLOSE）'
+ 343: 
+ 344:     # ② 启动前清残留：8787 与 5173 都要清
+ 345:     Remove-StaleByPort ([int[]]$cfg.portsToCleanOnStart)
+ 346:     Start-Sleep -Seconds 1
+ 347: 
+ 348:     # ③ 拉起 NapCat
+ 349:     $nap = Start-Member $cfg.napcat.exe $cfg.napcat.args $cfg.napcat.workDir 'Minimized'
+ 350:     Write-Log ('NapCat 已启动 pid={0}' -f $nap.Id)
+ 351:     foreach ($p in $cfg.napcat.readyPorts) {
+ 352:         if (-not (Wait-PortReady ([int]$p) ([int]$cfg.timing.portReadyTimeoutSec))) {
+ 353:             Write-Log ('[警告] NapCat 端口 {0} 等待超时，继续' -f $p)
+ 354:         }
+ 355:     }
+ 356: 
+ 357:     # ④ 正确托管 bat
+ 358:     $batArg = '/d /s /c ""' + $cfg.panel.bat + '""'
+ 359:     $sp = @{
+ 360:         FilePath = $env:ComSpec
+ 361:         ArgumentList = $batArg
+ 362:         WorkingDirectory = $cfg.panel.workDir
+ 363:         WindowStyle = 'Hidden'
+ 364:         PassThru = $true
+ 365:         RedirectStandardOutput = $cfg.panel.stdoutLog
+ 366:         RedirectStandardError = $cfg.panel.stderrLog
+ 367:     }
+ 368:     $panel = Start-Process @sp
+ 369:     Add-ToJob $panel
+ 370:     $script:procs += $panel
+ 371:     Write-Log ('面板 bat 已托管 pid={0}' -f $panel.Id)
+ 372: 
+ 373:     # 等 8787 真正就绪
+ 374:     $sw = [Diagnostics.Stopwatch]::StartNew()
+ 375:     $bridgeReady = $false
+ 376:     while ($sw.Elapsed.TotalSeconds -lt ([int]$cfg.timing.portReadyTimeoutSec)) {
+ 377:         if ((Get-PortOwners 8787).Count -gt 0) {
+ 378:             try {
+ 379:                 $r = Invoke-WebRequest -Uri $cfg.panel.healthUrl -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+ 380:                 if ($r.StatusCode -eq 200) { $bridgeReady = $true; break }
+ 381:             } catch { }
+ 382:         }
+ 383:         Start-Sleep -Milliseconds $cfg.timing.pollMs
+ 384:     }
+ 385:     if (-not $bridgeReady) { Write-Log '[警告] 8787 健康检查超时，仍继续启动 DSH' }
+ 386: 
+ 387:     # ⑤ 最后拉起 DSH
+ 388:     $dsh = Start-Member $cfg.dsh.exe '' $cfg.dsh.workDir 'Normal'
+ 389:     Write-Log ('DSH 已启动 pid={0}' -f $dsh.Id)
+ 390:     Start-Sleep -Seconds ([int]$cfg.dsh.startupGraceSec)
+
+=== launcher.ps1 409-477 ===
+ 409:     while ($true) {
+ 410:         $mains = $null
+ 411:         $state = 'RUNNING'
+ 412:         $msg   = ''
+ 413:         $motherExited = $false
+ 414:         try { $motherExited = $watchProc.WaitForExit(0) } catch { $state = 'PROC_ERR'; $msg = '母进程句柄读取失败，按未退出处理' }
+ 415: 
+ 416:         if ($motherExited -and $null -eq $exitAnchor) {
+ 417:             $exitAnchor = Get-Date
+ 418:             $sleepMs    = 1000
+ 419:             $state      = 'ANCHOR'
+ 420:             $msg        = ('母进程 pid={0} 已 signaled → 启动 {1}s 幽灵兜底（孤儿进程无法取消）' -f $watchPid, $zombieGuardSec)
+ 421:         }
+ 422: 
+ 423:         try   { $mains = @(Get-DshTrackedMains $bootBase) }
+ 424:         catch { $mains = $null; $state = 'WMI_ERR'; $msg = ('主进程查询失败，状态不重置: {0}' -f $_.Exception.Message) }
+ 425: 
+ 426:         if ($motherExited -and $mains -and -not $handoffUsed) {
+ 427:             $cand = @($mains | Where-Object { ([int]$_.ProcessId -ne $watchPid) -and ($knownPids -notcontains [int]$_.ProcessId) })
+ 428:             if ($cand.Count -gt 0) {
+ 429:                 try {
+ 430:                     $newPid      = [int]$cand[0].ProcessId
+ 431:                     $watchProc   = [Diagnostics.Process]::GetProcessById($newPid)
+ 432:                     $watchPid    = $newPid
+ 433:                     $knownPids  += $newPid
+ 434:                     $handoffUsed = $true
+ 435:                     $exitAnchor  = $null; $absentSince = $null; $emptyStreak = 0
+ 436:                     $sleepMs     = [int]$cfg.timing.pollMs
+ 437:                     $state       = 'TAKEOVER'
+ 438:                     $msg         = ('DSH 真重启：接管新主进程 pid={0}，重新守护（接管仅此一次）' -f $newPid)
+ 439:                 } catch { }
+ 440:             }
+ 441:         }
+ 442: 
+ 443:         if ($state -ne 'TAKEOVER' -and $state -ne 'WMI_ERR' -and $state -ne 'PROC_ERR') {
+ 444:             if (-not $motherExited) { $absentSince = $null; $emptyStreak = 0 }
+ 445:             else {
+ 446:                 if ($null -eq $absentSince) { $absentSince = Get-Date; $msg = ('已无有效活主进程，进入 {0}s 同关确认窗口' -f $confirmSec) }
+ 447:                 $state = 'CONFIRM'
+ 448:                 $emptyStreak++
+ 449:                 $goneSec = ((Get-Date) - $absentSince).TotalSeconds
+ 450:             }
+ 451:         }
+ 452: 
+ 453:         if ($state -ne $lastState -and $msg) { Write-Log $msg; $lastState = $state }
+ 454: 
+ 455:         if ($state -ne 'WMI_ERR' -and $motherExited -and $null -ne $absentSince -and
+ 456:             $goneSec -ge $confirmSec -and $emptyStreak -ge 3) {
+ 457:             Write-Log ('DSH 已确认退出（{0}s 空窗）→ 开始同关清理' -f [int]$goneSec); break
+ 458:         }
+ 459:         if ($null -ne $exitAnchor -and (((Get-Date) - $exitAnchor).TotalSeconds -ge $zombieGuardSec)) {
+ 460:             Write-Log ('[兜底] 母进程 pid={0} 已 signaled 满 {1}s，强制同关清理' -f $watchPid, $zombieGuardSec); break
+ 461:         }
+ 462:         Start-Sleep -Milliseconds $sleepMs
+ 463:     }
+ 464: 
+ 465:     # ⑦ 优雅期
+ 466:     Start-Sleep -Seconds ([int]$cfg.timing.graceSec)
+ 467: 
+ 468:     # ⑧ 精确兜底
+ 469:     Remove-StaleByPort ([int[]]@(8787, 5173, 6099, 3000, 3001))
+ 470:     foreach ($n in $cfg.napcat.processNames) {
+ 471:         Get-Process -Name $n -ErrorAction SilentlyContinue | ForEach-Object {
+ 472:             Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+ 473:         }
+ 474:     }
+ 475: } catch {
+ 476:     Write-Log ('[异常] {0}' -f $_.Exception.Message)
+ 477: } finally {

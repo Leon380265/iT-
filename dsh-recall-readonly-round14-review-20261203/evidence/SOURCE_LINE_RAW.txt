@@ -1,0 +1,40 @@
+SOURCE_LINE_RAW
+timestamp=2026-12-03T23:05:43.4205798+08:00
+file=D:\iT\dsh-recall-readonly-round14-review-20261203\raw_tmp\index_ac9ef2d.js
+bytes=981561
+sha256=AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862
+line_count_GetContent=12432
+
+=== localCurrentPersonaState ===
+3503`t      const wardrobe=localCurrentPersonaState(chat,audit?humanRequest:'');
+6193`t  function localCurrentPersonaState(chat,request='',{persist=false}={}){
+6337`t      ?localCurrentPersonaState(
+6351`t    if(imagePlan?.ownPortrait&&!personaState)personaState=localCurrentPersonaState(
+11408`t          const value=localCurrentPersonaState(
+=== personaStateId ===
+20`timport {personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply} from './local-persona-state.js';
+6195`t    const id=personaStateId(settings.activeAccountId,p);
+=== sharedPersonaOutfit ===
+20`timport {personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply} from './local-persona-state.js';
+6216`t    const value=sharedPersonaOutfit({
+=== persistableSource ===
+6229`t    const persistableSource = value?.source==='owner-request';
+6230`t    if(!persistableSource||!String(value?.outfit||'').trim())
+=== personaStateHint ===
+20`timport {personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply} from './local-persona-state.js';
+6360`t    if(personaState)requestMessages.push({role:'system',_localContextKind:'instruction',content:personaStateHint(personaState)});
+=== alignOutfitReply ===
+20`timport {personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply} from './local-persona-state.js';
+6408`t      let replyText=prepareLocalReply(alignOutfitReply(stripLocalDuplicatePassages(expression.text,String(text||'')),String(payload._bridgeMemoryUserText||text),personaState),{request:text});
+=== rejectFeatureRequest ===
+9099`t  function rejectFeatureRequest(req, res) {
+9136`t        if (rejectFeatureRequest(req, res)) return;
+9142`t      if (rejectFeatureRequest(req, res)) return;
+=== ctx.connection ===
+9100`t    const connection = ctx.connection;
+=== requestRejection(req) ===
+9110`t      rejection = connection.requestRejection(req);
+=== path:'/im-bridge/features' ===
+9134`t      path:'/im-bridge/features',
+=== for(const route of ===
+9141`t    for(const route of ['delivery-check','qzone','bilibili','companion','singing','music','memory-hub','phone','persona-growth','sharing','learning','wallet','calendar','companion-state','memory','profile','reliability','retry','inbox-retry','withdraw','regenerate','correction','backup-export','backup-preview','backup-restore'])ctx.effect(()=>server.register({kind:'exact',path:'/im-bridge/features/'+route,handler:(req,res)=>{

@@ -1,0 +1,149 @@
+=== D:\iT\dsh-recall-readonly-predeploy-round11-20261203\scripts\DEPLOY.ps1 ===
+Bytes=9058 SHA256=C4ED47549F1D951F123F9E5EC73A84358A37109BE7B2581D0654DBECFB5101DB
+--- Copy-Item (8) ---
+ 114: Copy-Item -LiteralPath $source -Destination $dest -Force
+ 136: Copy-Item -LiteralPath $backup -Destination $item.Target -Force
+ 156: Copy-Item -LiteralPath $candLocalPersona -Destination (Join-Path $stageDir 'local-persona-state.js') -Force
+ 157: Copy-Item -LiteralPath $candIndex -Destination (Join-Path $stageDir 'index.js') -Force
+ 158: Copy-Item -LiteralPath $candConsole -Destination (Join-Path $stageDir 'console.html') -Force
+ 164: Copy-Item -LiteralPath (Join-Path $stageDir 'local-persona-state.js') -Destination $prodLocalPersona -Force
+ 168: Copy-Item -LiteralPath (Join-Path $stageDir 'index.js') -Destination $prodIndex -Force
+ 172: Copy-Item -LiteralPath (Join-Path $stageDir 'console.html') -Destination $prodConsole -Force
+--- SHA256 (7) ---
+  11: function Get-Sha256([string]$path) {
+  12: return (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToUpper()
+  19: $actual = Get-Sha256 $path
+ 110: $backupRows.Add('file_name,source_path,backup_path,source_bytes,source_sha256,backup_sha256,readonly')
+ 116: $sourceHash = Get-Sha256 $source
+ 117: $backupHash = Get-Sha256 $dest
+ 137: $restored = Get-Sha256 $item.Target
+--- backup (23) ---
+  97: $backupDir = Join-Path $root "deployment-backup-$timestamp"
+ 100: New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
+ 109: $backupRows = New-Object System.Collections.Generic.List[string]
+ 110: $backupRows.Add('file_name,source_path,backup_path,source_bytes,source_sha256,backup_sha256,readonly')
+ 112: function Backup-And-Verify([string]$source, [string]$name, [string]$expectedHash) {
+ 113: $dest = Join-Path $backupDir $name
+ 117: $backupHash = Get-Sha256 $dest
+ 118: if ($sourceHash -ne $expectedHash.ToUpper() -or $backupHash -ne $expectedHash.ToUpper()) {
+ 119: throw "备份校验失败：$name`n  source=$sourceHash`n  backup=$backupHash`n  expect=$expectedHash"
+ 122: $backupRows.Add("$name,$source,$dest,$size,$sourceHash,$backupHash,True")
+ 126: function Restore-FromBackup {
+ 134: $backup = Join-Path $backupDir $item.Name
+ 135: if (Test-Path -LiteralPath $backup -PathType Leaf) {
+ 136: Copy-Item -LiteralPath $backup -Destination $item.Target -Force
+ 143: throw "缺少备份文件：$backup"
+ 150: Backup-And-Verify $prodLocalPersona 'local-persona-state.js' $expectedProdLocalPersona
+ 151: Backup-And-Verify $prodIndex 'index.js' $expectedProdIndex
+ 152: Backup-And-Verify $prodConsole 'console.html' $expectedProdConsole
+ 153: $backupManifest = Join-Path $backupDir 'BACKUP_MANIFEST.csv'
+ 154: Set-Content -LiteralPath $backupManifest -Value ($backupRows -join "`r`n") -Encoding UTF8
+ 178: Write-Log "[INFO] 部署前备份：$backupDir"
+ 184: Restore-FromBackup
+ 188: Write-Log "[ERROR] 保留现场：$backupDir"
+--- Backup (23) ---
+  97: $backupDir = Join-Path $root "deployment-backup-$timestamp"
+ 100: New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
+ 109: $backupRows = New-Object System.Collections.Generic.List[string]
+ 110: $backupRows.Add('file_name,source_path,backup_path,source_bytes,source_sha256,backup_sha256,readonly')
+ 112: function Backup-And-Verify([string]$source, [string]$name, [string]$expectedHash) {
+ 113: $dest = Join-Path $backupDir $name
+ 117: $backupHash = Get-Sha256 $dest
+ 118: if ($sourceHash -ne $expectedHash.ToUpper() -or $backupHash -ne $expectedHash.ToUpper()) {
+ 119: throw "备份校验失败：$name`n  source=$sourceHash`n  backup=$backupHash`n  expect=$expectedHash"
+ 122: $backupRows.Add("$name,$source,$dest,$size,$sourceHash,$backupHash,True")
+ 126: function Restore-FromBackup {
+ 134: $backup = Join-Path $backupDir $item.Name
+ 135: if (Test-Path -LiteralPath $backup -PathType Leaf) {
+ 136: Copy-Item -LiteralPath $backup -Destination $item.Target -Force
+ 143: throw "缺少备份文件：$backup"
+ 150: Backup-And-Verify $prodLocalPersona 'local-persona-state.js' $expectedProdLocalPersona
+ 151: Backup-And-Verify $prodIndex 'index.js' $expectedProdIndex
+ 152: Backup-And-Verify $prodConsole 'console.html' $expectedProdConsole
+ 153: $backupManifest = Join-Path $backupDir 'BACKUP_MANIFEST.csv'
+ 154: Set-Content -LiteralPath $backupManifest -Value ($backupRows -join "`r`n") -Encoding UTF8
+ 178: Write-Log "[INFO] 部署前备份：$backupDir"
+ 184: Restore-FromBackup
+ 188: Write-Log "[ERROR] 保留现场：$backupDir"
+
+=== D:\iT\dsh-recall-readonly-predeploy-round11-20261203\scripts\ROLLBACK.ps1 ===
+Bytes=5666 SHA256=7F16E853BACA8CDB528D519E2C72A513462DA2E44F8C58EF9EF2955428D64FCE
+--- Copy-Item (3) ---
+ 117: Copy-Item -LiteralPath $backupLocalPersona -Destination $prodLocalPersona -Force
+ 120: Copy-Item -LiteralPath $backupIndex -Destination $prodIndex -Force
+ 123: Copy-Item -LiteralPath $backupConsole -Destination $prodConsole -Force
+--- SHA256 (6) ---
+  12: function Get-Sha256([string]$path) {
+  13: return (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToUpper()
+  20: $actual = Get-Sha256 $path
+  97: $currentIndex = Get-Sha256 $prodIndex
+  98: $currentConsole = Get-Sha256 $prodConsole
+  99: $currentLocalPersona = Get-Sha256 $prodLocalPersona
+--- backup (17) ---
+   7: [string]$BackupDir = ''
+  73: if ([string]::IsNullOrWhiteSpace($BackupDir)) {
+  75: Where-Object { $_.Name -like 'deployment-backup-*' } |
+  79: throw '未找到 deployment-backup-* 部署前备份；拒绝回滚。'
+  81: $BackupDir = $latest.FullName
+  83: if (-not (Test-Path -LiteralPath $BackupDir -PathType Container)) {
+  84: throw "备份目录不存在：$BackupDir"
+  86: Write-Host "[INFO] 使用备份目录：$BackupDir"
+  88: $backupIndex = Join-Path $BackupDir 'index.js'
+  89: $backupConsole = Join-Path $BackupDir 'console.html'
+  90: $backupLocalPersona = Join-Path $BackupDir 'local-persona-state.js'
+  92: Assert-FileHash $backupLocalPersona $expectedProdLocalPersona '备份 local-persona-state.js' | Out-Null
+  93: Assert-FileHash $backupIndex $expectedProdIndex '备份 index.js' | Out-Null
+  94: Assert-FileHash $backupConsole $expectedProdConsole '备份 console.html' | Out-Null
+ 117: Copy-Item -LiteralPath $backupLocalPersona -Destination $prodLocalPersona -Force
+ 120: Copy-Item -LiteralPath $backupIndex -Destination $prodIndex -Force
+ 123: Copy-Item -LiteralPath $backupConsole -Destination $prodConsole -Force
+--- Backup (17) ---
+   7: [string]$BackupDir = ''
+  73: if ([string]::IsNullOrWhiteSpace($BackupDir)) {
+  75: Where-Object { $_.Name -like 'deployment-backup-*' } |
+  79: throw '未找到 deployment-backup-* 部署前备份；拒绝回滚。'
+  81: $BackupDir = $latest.FullName
+  83: if (-not (Test-Path -LiteralPath $BackupDir -PathType Container)) {
+  84: throw "备份目录不存在：$BackupDir"
+  86: Write-Host "[INFO] 使用备份目录：$BackupDir"
+  88: $backupIndex = Join-Path $BackupDir 'index.js'
+  89: $backupConsole = Join-Path $BackupDir 'console.html'
+  90: $backupLocalPersona = Join-Path $BackupDir 'local-persona-state.js'
+  92: Assert-FileHash $backupLocalPersona $expectedProdLocalPersona '备份 local-persona-state.js' | Out-Null
+  93: Assert-FileHash $backupIndex $expectedProdIndex '备份 index.js' | Out-Null
+  94: Assert-FileHash $backupConsole $expectedProdConsole '备份 console.html' | Out-Null
+ 117: Copy-Item -LiteralPath $backupLocalPersona -Destination $prodLocalPersona -Force
+ 120: Copy-Item -LiteralPath $backupIndex -Destination $prodIndex -Force
+ 123: Copy-Item -LiteralPath $backupConsole -Destination $prodConsole -Force
+
+=== PowerShell Parser ===
+D:\iT\dsh-recall-readonly-predeploy-round11-20261203\scripts\DEPLOY.ps1 ParseErrors=0
+D:\iT\dsh-recall-readonly-predeploy-round11-20261203\scripts\ROLLBACK.ps1 ParseErrors=0
+=== END ===
+
+=== ABSENT / PRESENT SUMMARY ===
+DEPLOY.ps1	ReplaceFileW	0
+DEPLOY.ps1	MoveFileEx	0
+DEPLOY.ps1	FileStream	0
+DEPLOY.ps1	WriteThrough	0
+DEPLOY.ps1	Flush(	0
+DEPLOY.ps1	Flush(true)	0
+DEPLOY.ps1	Transaction	0
+DEPLOY.ps1	Journal	0
+DEPLOY.ps1	journal	0
+DEPLOY.ps1	fsync	0
+DEPLOY.ps1	backup_manifest	1
+DEPLOY.ps1	BACKUP_MANIFEST	1
+ROLLBACK.ps1	ReplaceFileW	0
+ROLLBACK.ps1	MoveFileEx	0
+ROLLBACK.ps1	FileStream	0
+ROLLBACK.ps1	WriteThrough	0
+ROLLBACK.ps1	Flush(	0
+ROLLBACK.ps1	Flush(true)	0
+ROLLBACK.ps1	Transaction	0
+ROLLBACK.ps1	Journal	0
+ROLLBACK.ps1	journal	0
+ROLLBACK.ps1	fsync	0
+ROLLBACK.ps1	backup_manifest	0
+ROLLBACK.ps1	BACKUP_MANIFEST	0
+NOTE=CURRENT_SCRIPTS_USE_DIRECT_COPY_ITEM_AND_CATCH_RESTORE; NO_PERSISTENT_TXN_JOURNAL_OR_REPLACE_FILE_ATOMIC_PATH_OBSERVED

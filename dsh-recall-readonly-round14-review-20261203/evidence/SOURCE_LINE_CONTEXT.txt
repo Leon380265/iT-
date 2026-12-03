@@ -1,0 +1,187 @@
+SOURCE_LINE_CONTEXT
+file=D:\iT\dsh-recall-readonly-round14-review-20261203\raw_tmp\index_ac9ef2d.js
+=== lines 18-22 ===
+   18: import {initiativePolicy,selectInitiative,noteInitiative,sharingExpression,INITIATIVE_CREATIVE_RULES} from './api-initiative.js';
+   19: import {apiOnlySettings,apiOnlyServices,mobileApiMessage} from './mobile-api-policy.js';
+   20: import {personaStateId,sharedPersonaOutfit,personaStateHint,alignOutfitReply} from './local-persona-state.js';
+   21: import {localGroupAttentionInput} from './local-group-attention.js';
+   22: import {createLocalInitiative} from './local-initiative.js';
+=== lines 6189-6249 ===
+ 6189:       record:event=>recordInvocation(event,{accountId:event.accountId,personaId:event.personaId,chat:event.chat,backend:'local'}),
+ 6190:     });
+ 6191:     return localInitiative.tick();
+ 6192:   }
+ 6193:   function localCurrentPersonaState(chat,request='',{persist=false}={}){
+ 6194:     const p=activePersona(chat.key);
+ 6195:     const id=personaStateId(settings.activeAccountId,p);
+ 6196:     const day=calendarNow(Date.now(),'Asia/Shanghai').day;
+ 6197:     const stored=featureState.localPersonaState?.[id];
+ 6198:     // 所有子 Agent 会话都只读，不允许更新共享服装状态。
+ 6199:     if(parseAgentKey(chat.key)){
+ 6200:       if(stored&&stored.day===day){
+ 6201:         return {
+ 6202:           outfit:stored.outfit||'',
+ 6203:           headwear:stored.headwear||'',
+ 6204:           day:stored.day
+ 6205:         };
+ 6206:       }
+ 6207:       return {outfit:'',headwear:'',day};
+ 6208:     }
+ 6209:     let scene={};
+ 6210:     try{
+ 6211:       scene=lifeMemory?.lifeScene(calendarRole(p.id).meta)||{};
+ 6212:     }catch{}
+ 6213:     // 服装状态不再从聊天历史推断，避免模型自己的出站回复成为持久化事实。
+ 6214:     const privateOwner=
+ 6215:       chat.kind==='private'&&chat.isOwner===true;
+ 6216:     const value=sharedPersonaOutfit({
+ 6217:       stored,
+ 6218:       day,
+ 6219:       scene,
+ 6220:       history:[],
+ 6221:       request,
+ 6222:       owner:privateOwner,
+ 6223:       baseline:p.prompt||''
+ 6224:     });
+ 6225:     // 默认只计算、不写盘。
+ 6226:     if(!persist||!privateOwner)return value;
+ 6227:     // 第四轮已确认 schedule 来源可能只是模型计划/补全，不能作为事实持久化；
+ 6228:     // 本轮仅保留号主明确换装的写盘资格，schedule 只作为只读上下文。
+ 6229:     const persistableSource = value?.source==='owner-request';
+ 6230:     if(!persistableSource||!String(value?.outfit||'').trim())
+ 6231:       return value;
+ 6232:     // 只有五个语义字段全部一致，才判定值未变化。
+ 6233:     const samePersonaState=(a,b)=>['day','outfit','headwear','source','sceneKey']
+ 6234:       .every(key=>Object.is(a?.[key],b?.[key]));
+ 6235:     if(samePersonaState(stored,value))
+ 6236:       return value;
+ 6237:     const stateMap=featureState.localPersonaState||={};
+ 6238:     const hadPrevious=Object.prototype.hasOwnProperty.call(stateMap,id);
+ 6239:     const previous=stateMap[id];
+ 6240:     stateMap[id]=value;
+ 6241:     if(!saveFeatures()){
+ 6242:       if(hadPrevious)stateMap[id]=previous;
+ 6243:       else delete stateMap[id];
+ 6244:       log('local persona outfit state persistence failed; memory state restored');
+ 6245:     }
+ 6246:     return value;
+ 6247:   }
+ 6248:   async function askConversationAnalysis(system,input,tokens,meta,timeoutMs=45000){
+ 6249:     const key=String(meta?.key||(settings.localChat?.enabled&&settings.owners[0]?'private:'+settings.owners[0]:''));
+=== lines 6355-6412 ===
+ 6355:     if(imagePlan?.ownPortrait&&personaState?.outfit&&!imagePlan.lifeContext?.override?.outfit)imagePlan.lifeContext={...imagePlan.lifeContext,outfit:personaState.outfit};
+ 6356:     const turnContext={groupSpeaker:chat.kind==='group'?{id:String(payload.user_id||chat.userId||''),name:String(payload.sender?.card||payload.sender?.nickname||'')}:null,personaState,mediaHistory:localMediaHistory(chat),recordScope:{accountId:scope.accountId,personaId:scope.personaId,chat:chat.key,auditId:''},toolsEnabled:payload._bridgeModelCapabilities?.features?.tools?.supported!==false,judgeMood:shouldJudgeMood(currentMood,payload._bridgeMemoryUserText||text,settings.mood),mood:{score:currentMood.score,dims:currentMood.dims},moodConfig:{enabled:settings.mood?.enabled,confidence:settings.mood?.confidence},voiceEmotion:delivery.emotion,features:packed.counts,waitStyle:personaWaitStyle(preset),recentWaitNotices:localWaitHistory(scope),imagePlan,personaImage};
+ 6357:     turnContext.personaReferenceDiagnostics=localPersonaReferenceDiagnostics(chat,turnContext.imagePlan,turnContext.personaImage);
+ 6358:     const requestMessages=[{role:'system',content:system,_localContextKind:'persona'}];
+ 6359:     requestMessages.push(...packed.messages);
+ 6360:     if(personaState)requestMessages.push({role:'system',_localContextKind:'instruction',content:personaStateHint(personaState)});
+ 6361:     if(chat.kind==='group')requestMessages.push({role:'system',_localContextKind:'instruction',content:speakerIdentity(String(payload.user_id||chat.userId),settings)+'\n'+groupTurnHint(chat.groupPlan)+'\n当前是群聊，区分不同说话者，不向群内透露私聊资料。想看历史图片时使用bridge_qq_read action=history读取本群真实记录和原图；其他QQ能力先用bridge_qq_api action=catalog查看，不能把目录当成已执行。'+groupTranscriptLines(chat.key,payload._bridgeReceivedIds||[payload.message_id]).slice(-1400)});
+ 6362:     requestMessages.push(...history,{role:'user',content:user});
+ 6363:     audit=auditForTurn(chat,text,payload,Object.assign(shared,{modelContextChars:packed.chars}));audit.model='local:'+String(settings.localChat.backend||'comfyui');audit.local=true;turnContext.recordScope.auditId=audit.id;
+ 6364:     const gatewayDeadline=localTurnSignals(controller.signal,AbortSignal.timeout(900000));
+ 6365:     try{
+ 6366:       const baseUrl=String(settings.localChat?.baseUrl||'http://127.0.0.1:8777').replace(/\/+$/,'');
+ 6367:       active.phase='waiting_gateway';
+ 6368:       let bufferLinkShare=/(?:链接|网址|搜一|搜索|分享|推荐|视频|B站|网页)/.test(String(text||''));
+ 6369:       const onEvent=event=>{
+ 6370:         if(controller.signal.aborted||!localScopeCurrent(scope))return;
+ 6371:         if(event.event==='invocation'||event.type==='invocation'){if(/search|read|watch|bilibili|share/.test(String(event.record?.tool||'')))bufferLinkShare=true;recordInvocation(event.record,{accountId:scope.accountId,personaId:scope.personaId,chat:chat.key,auditId:audit?.id||'',backend:'local'});return;}
+ 6372:         const notice=event.event==='notice'||event.type==='notice';
+ 6373:         if(notice){if(noticeSent)return;const text=cleanWaitNotice(event.text);if(!text)return;const id=queueOutgoing({...chat,deliveryKey:deliveryKey+':wait',turnKind:'user',expectedAccountId:scope.accountId,expectedPersonaVersion:scope.personaVersion},[{type:'text',data:{text}}]);if(id){noticeSent=true;rememberLocalWait(scope,text);}return;}
+ 6374:         if(event.event!=='text'&&event.type!=='text')return;
+ 6375:         if(event.index!==streamed.length||typeof event.text!=='string'||!event.text.trim()||event.text.length>2000)return;
+ 6376:         const text=event.text.trim();if(bufferLinkShare||/https?:\/\/|^(?:标题|作者|摘要|来源)[:：]/m.test(text)){bufferLinkShare=true;return;}const id=queueOutgoing({...chat,auditId:audit.id,deliveryKey:deliveryKey+':stream:'+event.index,turnKind:'user',expectedAccountId:scope.accountId,expectedPersonaVersion:scope.personaVersion},[{type:'text',data:{text}}]);
+ 6377:         if(!id)throw Error('流式回复未能进入发送队列');streamed.push(text);audit.answer=streamed.join('\n');saveFeatures();
+ 6378:       };
+ 6379:       let response;
+ 6380:       const routedMedia={...(typeof serviceConnections!=='undefined'&&serviceConnections?routedHostMediaTools(chat):{}),...localQqTools(chat,active)};
+ 6381:       if(chat.kind==='private'&&chat.isOwner===true&&settings.agency?.enabled&&agencyTools?.localTools||Object.keys(routedMedia).length){
+ 6382:         const localContext={localTurn:true,capabilities:{tools:payload._bridgeModelCapabilities?.features?.tools?.supported===true},localTurnId:deliveryKey,sessionId:'local:'+deliveryKey,scope:JSON.stringify([scope.accountId,chat.key,scope.personaId,featureState.revisions[chat.key]||0]),generation:featureState.generation||0,accountId:scope.accountId,personaId:scope.personaId,key:chat.key,chat,meta:{kind:'user',auditId:audit.id,speakerId:String(payload.user_id||chat.userId||''),userWords:payload._bridgeMemoryUserText??String(text),allowSideEffects:!payload._bridgePoke||!!payload._bridgeMemoryUserText},signal:gatewayDeadline.signal};
+ 6383:         active.localContext=localContext;
+ 6384:         localContext.workspaceLease=workspaceLeases.resolve(localContext);
+ 6385:         response=await runWithHostTools({baseUrl,messages:requestMessages,turnContext,onEvent,tools:{...(chat.kind==='private'&&chat.isOwner===true&&settings.agency?.enabled&&agencyTools?.localTools?agencyTools.localTools(localContext):{}),...routedMedia},signal:gatewayDeadline.signal});
+ 6386:       }else response=await requestLocalJson(baseUrl+'/v1/local/turn',{method:'POST',body:{messages:requestMessages,turnContext,origin:'qq',stream:true},onEvent,signal:gatewayDeadline.signal});
+ 6387:       const result=response.body;
+ 6388:       log('local gateway completed in '+(Date.now()-active.startedAt)+'ms');
+ 6389:       for(const row of result?.invocations||[])recordInvocation(row,{accountId:scope.accountId,personaId:scope.personaId,chat:chat.key,auditId:audit?.id||'',backend:'local'});
+ 6390:       if(!response.ok)throw Error(result?.error?.message||result?.error||('本地网关 HTTP '+response.status));
+ 6391:       if(controller.signal.aborted||!localScopeCurrent(scope))return true;
+ 6392:       const failedReceipts=unresolvedLocalReceipts(result.receipts||[]);
+ 6393:       for(const row of failedReceipts)reportBridgeIssue({id:row.invocationId?'local:'+row.invocationId:deliveryKey+':'+row.tool,kind:row.tool,message:row.error},{...invocationScope(chat.key,audit?.id),backend:'local'});
+ 6394:       if(result.error)reportBridgeIssue({id:'local:partial:'+(audit?.id||''),kind:'chat',message:result.error},{...invocationScope(chat.key,audit?.id),backend:'local'});
+ 6395:       const segments=[];const attachmentErrors=[];
+ 6396:       if(result.context?.reset){
+ 6397:         const contextKey=textHash(JSON.stringify([scope.accountId,scope.personaId,scope.personaVersion,scope.key]));
+ 6398:         featureState.localContextFloors||={};featureState.localContextFloors[contextKey]=(Number(payload._bridgeReceivedAt)||active.startedAt)-1;saveFeatures();
+ 6399:       }
+ 6400:       for(const attachment of (Array.isArray(result.attachments)?result.attachments:[]).slice(0,3)){
+ 6401:         try{
+ 6402:           const valid=validateLocalAttachment(attachment);
+ 6403:           const type=valid.kind==='speech'?'record':valid.kind;
+ 6404:           segments.push({type,data:{file:pathToFileURL(valid.file).href}});
+ 6405:         }catch(error){attachmentErrors.push(String(error?.message||error).slice(0,120));}
+ 6406:       }
+ 6407:       const expression=extractExpressionTag(failedReceipts.length||result.error?'':String(result.text||''));
+ 6408:       let replyText=prepareLocalReply(alignOutfitReply(stripLocalDuplicatePassages(expression.text,String(text||'')),String(payload._bridgeMemoryUserText||text),personaState),{request:text});
+ 6409:       if(/https?:\/\//.test(replyText))replyText=await naturalizeLinkForChat(replyText,chat.key,{request:String(text||''),sharing:chat.turnKind==='proactive'});
+ 6410:       if(replyText==='[skip]')replyText='';
+ 6411:       const streamedTail=removeStreamedPrefix(replyText,streamed);
+ 6412:       for(const part of splitBursts(streamedTail.tail,replyCharLimit(),{shareLinks:true,maxBubbles:0,automaticBreaks:false}))segments.push({type:'text',data:{text:part}});
+=== lines 9094-9150 ===
+ 9094:     if(route==='backup-export')return backupExport(body);
+ 9095:     if(route==='backup-preview')return backupPreview(body);
+ 9096:     if(route==='backup-restore')return backupRestore(body);
+ 9097:     throw new Error('不支持的功能操作');
+ 9098:   }
+ 9099:   function rejectFeatureRequest(req, res) {
+ 9100:     const connection = ctx.connection;
+ 9101:     if (!connection || typeof connection.requestRejection !== 'function') {
+ 9102:       req.resume?.();
+ 9103:       jsonResponse(res, 503, {
+ 9104:         error: '认证服务不可用，已拒绝访问'
+ 9105:       });
+ 9106:       return true;
+ 9107:     }
+ 9108:     let rejection;
+ 9109:     try {
+ 9110:       rejection = connection.requestRejection(req);
+ 9111:     } catch (error) {
+ 9112:       log('feature authentication failed closed: ' +
+ 9113:         String(error?.message || error).slice(0, 180));
+ 9114:       rejection = 403;
+ 9115:     }
+ 9116:     if (rejection !== undefined) {
+ 9117:       const status = rejection === 401 ? 401 : 403;
+ 9118:       req.resume?.();
+ 9119:       jsonResponse(res, status, {
+ 9120:         error: status === 401
+ 9121:           ? '需要通过已登录的桌面端访问'
+ 9122:           : '当前请求未获授权'
+ 9123:       });
+ 9124:       return true;
+ 9125:     }
+ 9126:     return false;
+ 9127:   }
+ 9128: 
+ 9129:   function registerFeatureRoutes(server) {
+ 9130:     function rememberEndpoint(){}
+ 9131:     ctx.effect(()=>{let disposed=false,close=null;void createMobileEndpoint({dataDir:cfg.dataDir,act:body=>featureAction('phone',body),status:()=>({version:PLUGIN_VERSION,edition:isDesktop?'desktop':'mobile',requiresComputer:false,connected:socket?.ready===true,paused:accountPaused,modelConfigured:!!effectiveModel(),phoneBackend:'dshbox-pilot',records:messages.length,personae:settings.personae.length})}).then(stop=>{if(disposed)stop();else close=stop;}).catch(()=>log('手机本地客户端服务启动失败'));return()=>{disposed=true;close?.();};});
+ 9132:     ctx.effect(()=>server.register({
+ 9133:       kind:'exact',
+ 9134:       path:'/im-bridge/features',
+ 9135:       handler:(req,res)=>{
+ 9136:         if (rejectFeatureRequest(req, res)) return;
+ 9137:         rememberEndpoint(req);
+ 9138:         jsonResponse(res,200,featureSnapshot());
+ 9139:       }
+ 9140:     }));
+ 9141:     for(const route of ['delivery-check','qzone','bilibili','companion','singing','music','memory-hub','phone','persona-growth','sharing','learning','wallet','calendar','companion-state','memory','profile','reliability','retry','inbox-retry','withdraw','regenerate','correction','backup-export','backup-preview','backup-restore'])ctx.effect(()=>server.register({kind:'exact',path:'/im-bridge/features/'+route,handler:(req,res)=>{
+ 9142:       if (rejectFeatureRequest(req, res)) return;
+ 9143:       if(req.method!=='POST')return jsonResponse(res,405,{error:'需要 POST 请求'});
+ 9144:       const origin=req.headers?.origin;if(origin){try{if(new URL(origin).host!==req.headers.host)return jsonResponse(res,403,{error:'请求来源不匹配'})}catch{return jsonResponse(res,403,{error:'请求来源无效'})}}
+ 9145:       rememberEndpoint(req);
+ 9146:       let body='';let tooLarge=false;req.on('data',chunk=>{if(tooLarge)return;body+=chunk;if(Buffer.byteLength(body)>(route.startsWith('backup-')?48*1024*1024:route==='bilibili'?48*1024*1024:64*1024)){tooLarge=true;jsonResponse(res,413,{error:'请求内容过大'});req.destroy?.();}});
+ 9147:       req.on('end',()=>{if(tooLarge)return;void(async()=>{try{const result=await featureAction(route,JSON.parse(body||'{}'));jsonResponse(res,200,result)}catch(error){jsonResponse(res,400,{error:String(error.message||error).slice(0,500)})}})();});
+ 9148:     }}));
+ 9149:   }
+ 9150:   ctx.effect(()=>()=>{clearTimeout(outboxWakeTimer);outboxWakeTimer=null;clearTimeout(deliveryVerificationTimer);deliveryHistoryCache.clear();clearTimeout(socialReadbackTimer);socialReadbacks.clear();for(const timer of inboxTimers.values())clearTimeout(timer);for(const waiter of outboundWaiters){clearTimeout(waiter.timer);waiter.resolve()}saveFeatures();});
