@@ -1,0 +1,46 @@
+POST_STAGE16_SNAPSHOT
+Generated: 2026-12-04 01:00:01 +08:00
+Purpose: prove production/candidate/settings/launcher/ACL/service state unchanged after stage16 read-only review.
+
+== IDENTITY ==
+User: SK-20260803JBVI\Administrator
+IsAdminRole: True
+
+== KEY FILE HASHES ==
+D:\iT\dsh-im-bridge\index.js|978578|865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+D:\iT\dsh-im-bridge\console.html|615903|EA10BDF243B4FBA75C8C563F95CE625BF5887B993D4FF4DFBF949032887A6126
+D:\iT\dsh-im-bridge\local-persona-state.js|5223|DAE3CCA8AE6BC414D8F60E97728EE5CEF6BAF7CF1A5DCC89C6C6CAC033A1EA67
+D:\iT\dsh-im-bridge\package.json|9666|5C119DAF70F1C9A07C96F58CBD67C53BCBA97E64633D4E8CC8824DC0C8E52EEA
+D:\iT\dsh-home\im-bridge\settings.json|12868|1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B
+D:\iT\launcher\launcher.ps1|22127|E71EFFCFCAACC7E07293E9D6884F78AD9CD9870B994D90D9691CD1FCED7F3882
+D:\iT\launcher\launcher.json|1279|E0369098691030D708AE3B5AAD2776D06D3BA2B0B5D3AADFB0EE0E3839ABFE79
+D:\iT\launcher\启动iT.vbs|510|0FB0BEFBBD48BA37549F4C152E888F16640005C02B2E411C53D8DFFFA7FADB76
+D:\iT\dsh-recall-readonly-predeploy-round11-20261203\candidate\index.js|981561|AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862
+D:\iT\dsh-recall-readonly-round9-patch-20261203\evidence\local-persona-state.js|6246|D92A76866DAE624AF5585A997A18990935BF0C90F1D8B3976F0E46B35E7BCD43
+
+== ACL SUMMARY (read-only) ==
+D:\iT|Owner=BUILTIN\Administrators|Protected=False|Explicit=0|Inherited=8
+D:\iT\dsh-im-bridge|Owner=BUILTIN\Administrators|Protected=False|Explicit=0|Inherited=8
+D:\iT\dsh-im-bridge\index.js|Owner=BUILTIN\Administrators|Protected=False|Explicit=0|Inherited=4
+D:\iT\dsh-home\im-bridge\settings.json|Owner=BUILTIN\Administrators|Protected=False|Explicit=0|Inherited=4
+D:\iT\launcher|Owner=BUILTIN\Administrators|Protected=False|Explicit=0|Inherited=8
+D:\iT\launcher\launcher.ps1|Owner=BUILTIN\Administrators|Protected=False|Explicit=0|Inherited=4
+
+== SERVICE/PORTS ==
+DSH_PROCESS|NONE
+PORT_8787|NOT_LISTENING
+PORT_5173|NOT_LISTENING
+PORT_55003|NOT_LISTENING
+PORT_54998|NOT_LISTENING
+PORT_19483|NOT_LISTENING
+
+== TRANSACTION DIR ==
+D:\iT\dsh-deploy-state|ABSENT
+
+== STAGE16 PACKAGE ==
+RootFiles=17
+EvidenceFiles=18
+RootPath=D:\iT\dsh-recall-readonly-round16-review-20261204
+
+== CONCLUSION ==
+READ_ONLY_SNAPSHOT: production/candidate/settings/launcher checks above are the after-state; no write/deploy/rollback/service start-stop was performed in this stage.
