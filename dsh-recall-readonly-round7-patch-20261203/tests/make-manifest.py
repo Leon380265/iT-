@@ -18,7 +18,7 @@ roles = {
     'SOURCE_HASHES_BEFORE.csv': 'hashes before',
     'SOURCE_HASHES_AFTER.csv': 'hashes after',
 }
-files = sorted(p for p in root.rglob('*') if p.is_file() and p.name not in {'MANIFEST.csv', 'SHA256SUMS.txt'})
+files = sorted(p for p in root.rglob('*') if p.is_file() and p.name not in {'MANIFEST.csv', 'SHA256SUMS.txt', 'RAW_READBACK.csv'})
 with (root / 'MANIFEST.csv').open('w', encoding='utf-8-sig', newline='') as f:
     w = csv.writer(f); w.writerow(['path', 'bytes', 'sha256', 'role'])
     for p in files:
@@ -30,7 +30,7 @@ with (root / 'MANIFEST.csv').open('w', encoding='utf-8-sig', newline='') as f:
             else: role = 'supporting file'
         w.writerow([rel, p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest().upper(), role])
 
-sum_files = sorted(p for p in root.rglob('*') if p.is_file() and p.name != 'SHA256SUMS.txt')
+sum_files = sorted(p for p in root.rglob('*') if p.is_file() and p.name not in {'SHA256SUMS.txt', 'RAW_READBACK.csv'})
 with (root / 'SHA256SUMS.txt').open('w', encoding='utf-8', newline='') as f:
     for p in sum_files:
         f.write(f"{hashlib.sha256(p.read_bytes()).hexdigest().upper()}  {p.relative_to(root).as_posix()}\n")
