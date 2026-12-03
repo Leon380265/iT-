@@ -1,0 +1,16 @@
+REPO_STATE before stage15 upload
+Generated: 2026-12-04 00:04:47 +08:00
+Repo: D:\iT\_github_predeploy_20261203
+HEAD: 7e4869ee86707f8682da66d035c2710d5daa3151
+Branch: main
+Status:
+## main...origin/main
+Remotes:
+origin	https://github.com/Leon380265/iT-.git (fetch)
+origin	https://github.com/Leon380265/iT-.git (push)
+Recent commits:
+7e4869e Stage 14 round14 review: add raw readback record
+ea875ba Stage 14 round14 review: source line recheck, transaction recovery, ACL and startup recovery design
+060cce3 Add round13 GitHub raw readback report
+f125e8d Add round13 independent recheck of round12 review package
+d85e214 Add round12 GitHub raw readback report

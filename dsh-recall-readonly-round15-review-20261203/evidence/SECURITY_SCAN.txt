@@ -1,0 +1,15 @@
+SECURITY_SCAN before GitHub upload
+Generated: 2026-12-04 00:09:46 +08:00
+Root: D:\iT\dsh-recall-readonly-round15-review-20261203
+Files scanned: 31
+Patterns: PEM_PRIVATE_KEY, AWS_ACCESS_KEY, GITHUB_TOKEN, GITHUB_PAT, SLACK_TOKEN, OPENAI_KEY_SHAPE, BEARER_VALUE, PASSWORD_ASSIGN, TOKEN_ASSIGN, SETTINGS_APIKEY, COOKIE_ASSIGN
+
+RESULT: PASS (0 high-risk secret-shaped matches)
+
+Sensitive file checks:
+- settings.json body copied into stage15: NO (settings.json is only referenced as path/hash)
+- real memory/session content copied: NO
+- Cookie/Token/private key/password values copied: NO (pattern scan above)
+- binary/archive files: 0
+
+Note: hash strings and ACL SDDL are intentionally present; they are not secrets. Helper manifests are derived only from local file hashes.

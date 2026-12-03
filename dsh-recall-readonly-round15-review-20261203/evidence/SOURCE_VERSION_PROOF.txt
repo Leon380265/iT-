@@ -1,0 +1,14 @@
+SOURCE_VERSION_PROOF
+Generated: 2026-12-04 00:04:47 +08:00
+Repo: D:\iT\_github_predeploy_20261203
+Repo HEAD: 7e4869ee86707f8682da66d035c2710d5daa3151
+Fixed commit: ac9ef2dde2f287d9b9dbcea66eae02bbd5a2760a
+Fixed path: dsh-recall-readonly-predeploy-round11-20261203/candidate/index.js
+Git tree blob: 4cfceedd3f7bbea7961449b2d6ee48f3c75e3c8e
+Git tree size: 981561
+Local candidate: D:\iT\dsh-recall-readonly-predeploy-round11-20261203\candidate\index.js
+Local bytes: 981561
+Local SHA256: AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862
+Local git hash-object: 4cfceedd3f7bbea7961449b2d6ee48f3c75e3c8e
+
+Conclusion: local candidate bytes/SHA256/git blob match fixed commit.

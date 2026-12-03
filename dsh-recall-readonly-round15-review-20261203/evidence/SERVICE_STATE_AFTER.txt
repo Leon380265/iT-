@@ -1,0 +1,25 @@
+SERVICE_STATE_AFTER
+Generated: 2026-12-04 00:07:27 +08:00
+Whoami: sk-20260803jbvi\administrator
+
+Processes matching node/dsh/napcat/panel:
+
+ProcessName    Id Path
+-----------    -- ----
+node        25532 C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-6\node.exe
+node        27752 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8d…
+node        28472 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8d…
+node        35364 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8d…
+node        36376 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8d…
+node        47372 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8d…
+
+Ports:
+55003 NOT_LISTENING
+54998 NOT_LISTENING
+19483 NOT_LISTENING
+8787 NOT_LISTENING
+5173 NOT_LISTENING
+8777 NOT_LISTENING
+6099 NOT_LISTENING
+3000 NOT_LISTENING
+3001 NOT_LISTENING

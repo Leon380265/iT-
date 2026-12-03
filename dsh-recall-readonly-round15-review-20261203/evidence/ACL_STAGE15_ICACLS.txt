@@ -1,0 +1,97 @@
+=== D:\ ===
+D:\ BUILTIN\Administrators:(F)
+    BUILTIN\Administrators:(OI)(CI)(IO)(F)
+    NT AUTHORITY\SYSTEM:(F)
+    NT AUTHORITY\SYSTEM:(OI)(CI)(IO)(F)
+    NT AUTHORITY\Authenticated Users:(M)
+    NT AUTHORITY\Authenticated Users:(OI)(CI)(IO)(M)
+    BUILTIN\Users:(RX)
+    BUILTIN\Users:(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT ===
+D:\iT BUILTIN\Administrators:(I)(F)
+      BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+      NT AUTHORITY\SYSTEM:(I)(F)
+      NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+      NT AUTHORITY\Authenticated Users:(I)(M)
+      NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+      BUILTIN\Users:(I)(RX)
+      BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\dsh-im-bridge ===
+D:\iT\dsh-im-bridge BUILTIN\Administrators:(I)(F)
+                    BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                    NT AUTHORITY\SYSTEM:(I)(F)
+                    NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                    NT AUTHORITY\Authenticated Users:(I)(M)
+                    NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                    BUILTIN\Users:(I)(RX)
+                    BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\dsh-home ===
+D:\iT\dsh-home BUILTIN\Administrators:(I)(F)
+               BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+               NT AUTHORITY\SYSTEM:(I)(F)
+               NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+               NT AUTHORITY\Authenticated Users:(I)(M)
+               NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+               BUILTIN\Users:(I)(RX)
+               BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\dsh-home\im-bridge ===
+D:\iT\dsh-home\im-bridge BUILTIN\Administrators:(I)(F)
+                         BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                         NT AUTHORITY\SYSTEM:(I)(F)
+                         NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                         NT AUTHORITY\Authenticated Users:(I)(M)
+                         NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                         BUILTIN\Users:(I)(RX)
+                         BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\dsh-home\im-bridge\settings.json ===
+D:\iT\dsh-home\im-bridge\settings.json BUILTIN\Administrators:(I)(F)
+                                       NT AUTHORITY\SYSTEM:(I)(F)
+                                       NT AUTHORITY\Authenticated Users:(I)(M)
+                                       BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\launcher ===
+D:\iT\launcher BUILTIN\Administrators:(I)(F)
+               BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+               NT AUTHORITY\SYSTEM:(I)(F)
+               NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+               NT AUTHORITY\Authenticated Users:(I)(M)
+               NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+               BUILTIN\Users:(I)(RX)
+               BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\dsh-home\profiles\desktop\node_modules ===
+D:\iT\dsh-home\profiles\desktop\node_modules BUILTIN\Administrators:(I)(F)
+                                             BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                             NT AUTHORITY\SYSTEM:(I)(F)
+                                             NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                             NT AUTHORITY\Authenticated Users:(I)(M)
+                                             NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                             BUILTIN\Users:(I)(RX)
+                                             BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge ===
+D:\iT\dsh-home\profiles\desktop\node_modules\dsh-im-bridge BUILTIN\Administrators:(I)(F)
+                                                           BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                                           NT AUTHORITY\SYSTEM:(I)(F)
+                                                           NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                                           NT AUTHORITY\Authenticated Users:(I)(M)
+                                                           NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                                           BUILTIN\Users:(I)(RX)
+                                                           BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+=== D:\iT\dsh-deploy-state ===
+PATH_MISSING

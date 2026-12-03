@@ -1,0 +1,14 @@
+TRANSACTION_DIR_ABSENCE
+Path: D:\iT\dsh-deploy-state
+Test-Path: False
+Observed at: 2026-12-04 00:03:45 +08:00
+
+Parent D:\iT SDDL:
+O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+Parent D:\iT AreAccessRulesProtected: False
+
+Inheritance proxy (newly created child D:\iT\dsh-recall-readonly-round14-review-20261203):
+Protected: False
+SDDL: O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+
+Inference: A directory created normally under D:\iT would inherit AU Modify. Actual dsh-deploy-state inheritance NOT VERIFIED because directory was not created.
