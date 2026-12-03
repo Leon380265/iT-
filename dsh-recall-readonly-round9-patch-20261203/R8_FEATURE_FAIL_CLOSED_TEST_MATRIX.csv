@@ -1,0 +1,13 @@
+﻿id,class,scenario,expected,actual,toast,pass,detail
+R8-01,features GET 失败：普通页面 error + 重试按钮,features GET 失败：普通页面 error + 重试按钮,featureData=null 与有效空列表严格区分,state=error；preview=null；渲染失败文案与重试按钮,(无成功提示),PASS,state=error；preview=null；渲染失败文案与重试按钮
+R8-02,features GET 失败：不显示空列表,features GET 失败：不显示空列表,featureData=null 与有效空列表严格区分,空列表文案不出现；旧 facts 不出现,(无成功提示),PASS,空列表文案不出现；旧 facts 不出现
+R8-03,forget 成功但 features GET 失败：error 且不提示成功,forget 成功但 features GET 失败：error 且不提示成功,featureData=null 与有效空列表严格区分,error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试,最新记忆快照读取失败，请重试,PASS,error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试
+R8-04,clear 成功但 features GET 失败：error 且不提示成功,clear 成功但 features GET 失败：error 且不提示成功,featureData=null 与有效空列表严格区分,error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试,最新记忆快照读取失败，请重试,PASS,error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试
+R8-05,consolidate 成功但 features GET 失败：error 且不提示成功,consolidate 成功但 features GET 失败：error 且不提示成功,featureData=null 与有效空列表严格区分,error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试,最新记忆快照读取失败，请重试,PASS,error=最新记忆快照读取失败，请重试; toast=最新记忆快照读取失败，请重试
+R8-06,features 恢复后重试：load + snapshot → ready,features 恢复后重试：重新 load + snapshot，进入 ready,featureData=null 与有效空列表严格区分,loadCalls=2; snapshotCalls=1; state=ready,(retry 成功，无写操作成功提示),PASS,loadCalls=2; snapshotCalls=1; state=ready
+R8-07,features 恢复但 knownChats 为空：idle 空状态,features 恢复但 knownChats 为空：idle 空状态，不误报成功,featureData=null 与有效空列表严格区分,idle；空状态；无成功 toast,(无成功提示；retry 返回 idle),PASS,idle；空状态；无成功 toast
+R8-08,真实有效空列表：正常空状态，不显示读取故障,真实有效空列表：正常空状态，不显示读取故障,featureData=null 与有效空列表严格区分,state=idle；无错误重试入口,(无成功提示),PASS,state=idle；无错误重试入口
+R8-09,featureData=null：绝不出现旧 facts,featureData=null：绝不出现旧 facts,featureData=null 与有效空列表严格区分,featureData=null；preview=null；旧 facts 不出现,(无成功提示),PASS,featureData=null；preview=null；旧 facts 不出现
+R8-10,快速切换 key 后重试：按新 key 恢复,快速切换 key 后重试：按新 key 恢复，不串旧 key,featureData=null 与有效空列表严格区分,features 恢复；B ready；A facts 不出现,(retry 成功，无写操作成功提示),PASS,features 恢复；B ready；A facts 不出现
+R8-11,快速切换 key 后旧写操作：不覆盖新 key,快速切换 key 后旧写操作：不覆盖新 key 状态和提示,featureData=null 与有效空列表严格区分,B 保持 ready；无 A 成功提示,(无成功提示),PASS,B 保持 ready；无 A 成功提示
+R8-12,重试时 features 仍失败：保持 error 和重试按钮,重试时 features 仍失败：保持 error 和重试按钮,featureData=null 与有效空列表严格区分,error 保持；未进入 idle,(抛错，无成功提示),PASS,error 保持；未进入 idle

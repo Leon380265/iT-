@@ -1,0 +1,36 @@
+﻿id,class,scenario,expected,actual,toast,pass,detail
+R6-01,第六轮保留：search 不覆盖 snapshot,search 成功：更新搜索结果，不覆盖 snapshot,只按当前 key 的显式 snapshot 成功判定,hubPreview 保持原对象；hubSearchResult=找到,,PASS,hubPreview 保持原对象；hubSearchResult=找到
+R6-02,第六轮保留：snapshot 成功更新 preview,snapshot 成功：更新 hubPreview,只按当前 key 的显式 snapshot 成功判定,hubPreview 指向新 snapshot,,PASS,hubPreview 指向新 snapshot
+R6-03,第六轮保留：forget 后刷新,forget 成功：触发 load,只按当前 key 的显式 snapshot 成功判定,load 调用=1；hubPreview 更新,,PASS,load 调用=1；hubPreview 更新
+R6-04,第六轮保留：clear 后刷新,clear 成功：触发 load,只按当前 key 的显式 snapshot 成功判定,load 调用=1；hubPreview 更新,,PASS,load 调用=1；hubPreview 更新
+R6-05,第六轮保留：consolidate 后刷新,consolidate 成功：触发 load,只按当前 key 的显式 snapshot 成功判定,load 调用=1；hubPreview 更新,,PASS,load 调用=1；hubPreview 更新
+R6-06,第六轮保留：刷新后不用旧 facts,load 后使用最新 snapshot，不继续使用旧 facts,只按当前 key 的显式 snapshot 成功判定,featureData 旧快照仍在，但渲染用 hubPreview 新快照,,PASS,featureData 旧快照仍在，但渲染用 hubPreview 新快照
+R6-07,第六轮保留：刷新失败 fail-closed（断言已适配抛错）,snapshot 刷新失败时，不得静默把旧快照当作最新结果,只按当前 key 的显式 snapshot 成功判定,最终渲染为 error；hubPreview=null；旧事实不出现,,PASS,最终渲染为 error；hubPreview=null；旧事实不出现
+R6-08,第六轮保留：最终渲染只显示最新 facts,snapshot 成功：最终渲染只显示最新 facts,只按当前 key 的显式 snapshot 成功判定,ready；新事实出现，旧事实不出现,,PASS,ready；新事实出现，旧事实不出现
+R6-09,第六轮保留：普通加载 snapshot 失败,普通页面加载 snapshot 失败：最终渲染显示明确 error，不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,load 后 error；旧事实不出现,,PASS,load 后 error；旧事实不出现
+R6-10,第六轮保留：error 不因旧 preview 回退,error 状态即使内存仍有旧 preview，也不得回退旧 featureData.memoryHub,只按当前 key 的显式 snapshot 成功判定,旧 preview 与旧 featureData 均存在，但最终渲染仍不显示旧事实,,PASS,旧 preview 与旧 featureData 均存在，但最终渲染仍不显示旧事实
+R6-11,第六轮保留：forget 失败 error（断言已适配抛错）,forget 失败：最终渲染 error，不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,最终渲染 error；旧事实不出现,,PASS,最终渲染 error；旧事实不出现
+R6-12,第六轮保留：clear 失败 error（断言已适配抛错）,clear 失败：最终渲染 error，不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,最终渲染 error；旧事实不出现,,PASS,最终渲染 error；旧事实不出现
+R6-13,第六轮保留：consolidate 失败 error（断言已适配抛错）,consolidate 失败：最终渲染 error，不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,最终渲染 error；旧事实不出现,,PASS,最终渲染 error；旧事实不出现
+R6-14,第六轮保留：失败后重试成功,失败后再次刷新成功：从 error 恢复 ready，并显示新 facts,只按当前 key 的显式 snapshot 成功判定,error→ready；旧事实不出现,,PASS,error→ready；旧事实不出现
+R6-15,第六轮保留：切换对话不串 facts,切换对话：最终渲染使用新对话 snapshot，不串旧 facts,只按当前 key 的显式 snapshot 成功判定,新事实出现；旧对话事实不出现,,PASS,新事实出现；旧对话事实不出现
+R6-16,第八轮修订：features 接口失败必须 error+重试，不得空状态,普通页面 features 接口失败：error + 重试，不显示空列表,只按当前 key 的显式 snapshot 成功判定,features 失败后 error；重试按钮存在；不回退旧 facts,对话记忆列表读取失败，请重试,PASS,features 失败后 error；重试按钮存在；不回退旧 facts
+R6-17,第六轮保留：初始空 selection 无有效 key 空状态,初始空 selection 且无有效 key：渲染空状态，不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,空状态；旧 facts 不出现,,PASS,空状态；旧 facts 不出现
+R6-18,第六轮保留：初始空 selection 有有效 key 显式 snapshot,初始空 selection 且有有效 key：选首个 key，先 loading，再显式 snapshot,只按当前 key 的显式 snapshot 成功判定,loading→ready；未继承旧 facts,,PASS,loading→ready；未继承旧 facts
+R6-19,第六轮保留：初始 snapshot 失败 error,初始 snapshot 失败：error，且不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,error；旧 facts 不出现,,PASS,error；旧 facts 不出现
+R6-20,第六轮保留：旧 featureData.memoryHub 不作为 facts 来源,featureData.memoryHub 不再作为 facts 显示来源,只按当前 key 的显式 snapshot 成功判定,旧 featureData 存在，但渲染只进入 loading,,PASS,旧 featureData 存在，但渲染只进入 loading
+R6-21,第六轮保留：error 下 selection 失效改选新 key,error 下 selection 失效：改选新 key、清 preview、loading、显式 snapshot，不重置 idle,只按当前 key 的显式 snapshot 成功判定,error→loading→ready；未回 idle,,PASS,error→loading→ready；未回 idle
+R6-22,第六轮保留：knownChats 为空空状态,knownChats 为空：显示空状态，不渲染旧 preview,只按当前 key 的显式 snapshot 成功判定,空状态；旧 preview 不显示,,PASS,空状态；旧 preview 不显示
+R6-23,第六轮保留：A→B 只显示 B,A→B 切换：最终只渲染 B 的 facts,只按当前 key 的显式 snapshot 成功判定,B facts 出现；A/旧 facts 不出现,,PASS,B facts 出现；A/旧 facts 不出现
+R6-24,第六轮保留：A 慢响应不覆盖 B,A 慢响应晚于 B：旧响应不得覆盖 B 结果,只按当前 key 的显式 snapshot 成功判定,最终仍为 B；A 晚到被序号/key 校验丢弃,,PASS,最终仍为 B；A 晚到被序号/key 校验丢弃
+R6-25,第六轮保留：B 失败不串 A,B 失败：error 且不显示 A 或旧 facts,只按当前 key 的显式 snapshot 成功判定,error；A/旧 facts 不出现,,PASS,error；A/旧 facts 不出现
+R6-26,第六轮保留：B 重试成功,B 失败后重试成功：error→ready，显示新 facts,只按当前 key 的显式 snapshot 成功判定,重试针对当前有效 selection,,PASS,重试针对当前有效 selection
+R6-27,第六轮保留：三种写操作刷新失败 fail-closed（断言已适配抛错）,forget/clear/consolidate 后刷新失败：均 error，不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,三种写操作刷新失败均 fail-closed,,PASS,三种写操作刷新失败均 fail-closed
+R6-28,第六轮保留：无有效 key 空状态优先,无有效 key：空状态优先于 error，不显示旧 facts,只按当前 key 的显式 snapshot 成功判定,空状态；旧 facts 不出现,,PASS,空状态；旧 facts 不出现
+R6-29,第七轮保留：forget 成功但 snapshot 失败不提示成功,forget 成功但 snapshot 失败：不得显示成功提示,只按当前 key 的显式 snapshot 成功判定,toast=最新记忆快照读取失败，请重试; markup=error+retry,最新记忆快照读取失败，请重试,PASS,toast=最新记忆快照读取失败，请重试; markup=error+retry
+R6-30,第七轮保留：clear 成功但 snapshot 失败不提示成功,clear 成功但 snapshot 失败：不得显示成功提示,只按当前 key 的显式 snapshot 成功判定,toast=最新记忆快照读取失败，请重试; markup=error+retry,最新记忆快照读取失败，请重试,PASS,toast=最新记忆快照读取失败，请重试; markup=error+retry
+R6-31,第七轮保留：consolidate 成功但 snapshot 失败不提示成功,consolidate 成功但 snapshot 失败：不得显示成功提示,只按当前 key 的显式 snapshot 成功判定,toast=最新记忆快照读取失败，请重试; markup=error+retry,最新记忆快照读取失败，请重试,PASS,toast=最新记忆快照读取失败，请重试; markup=error+retry
+R6-32,第七轮保留：三种写操作刷新成功均提示成功,forget/clear/consolidate 刷新成功：均提示成功,只按当前 key 的显式 snapshot 成功判定,三种操作均 ready 且出现对应成功 toast,forget=已停止召回这条记忆；clear=已停止召回本对话的已有记忆；consolidate=整理结束，可查看反思与来源,PASS,三种操作均 ready 且出现对应成功 toast
+R6-33,第七轮保留：快速切换 key 后旧写操作不影响新 key,快速切换 key 后旧写操作不影响新 key 状态和提示,只按当前 key 的显式 snapshot 成功判定,B 保持 ready；无 A 的成功提示,(无成功提示),PASS,B 保持 ready；无 A 的成功提示
+R6-34,第七轮保留：knownChats 为空空状态且不误报成功,knownChats 为空：空状态且不误报快照成功,只按当前 key 的显式 snapshot 成功判定,空状态；无成功提示,暂无可查看的对话记忆,PASS,空状态；无成功提示
+R6-35,第七轮保留：snapshot 失败后点击重试恢复 ready,snapshot 失败后点击重试成功：恢复 ready,只按当前 key 的显式 snapshot 成功判定,error→retry→ready；旧 facts 不出现,(snapshot 重试成功；无写操作成功提示),PASS,error→retry→ready；旧 facts 不出现

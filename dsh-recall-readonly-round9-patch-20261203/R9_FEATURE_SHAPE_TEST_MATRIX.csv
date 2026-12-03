@@ -1,0 +1,14 @@
+﻿id,class,scenario,expected,actual,toast,pass,detail
+R9-01,结构异常：knownChats 缺失,knownChats 缺失,无效结构必须 error；有效空数组才 idle,结构无效；state=error；不显示空列表和旧 facts,(无成功提示),PASS,结构无效；state=error；不显示空列表和旧 facts
+R9-02,结构异常：knownChats 为 null,knownChats 为 null,无效结构必须 error；有效空数组才 idle,结构无效；state=error；不显示空列表和旧 facts,(无成功提示),PASS,结构无效；state=error；不显示空列表和旧 facts
+R9-03,结构异常：knownChats 为字符串,knownChats 为字符串,无效结构必须 error；有效空数组才 idle,结构无效；state=error；不显示空列表和旧 facts,(无成功提示),PASS,结构无效；state=error；不显示空列表和旧 facts
+R9-04,结构异常：features 顶层返回数组,features 顶层返回数组,无效结构必须 error；有效空数组才 idle,结构无效；state=error；不显示空列表和旧 facts,(无成功提示),PASS,结构无效；state=error；不显示空列表和旧 facts
+R9-05,结构异常：knownChats 含非字符串成员,knownChats 包含非字符串成员,无效结构必须 error；有效空数组才 idle,结构无效；state=error；不显示空列表和旧 facts,(无成功提示),PASS,结构无效；state=error；不显示空列表和旧 facts
+R9-06,forget 后 features 结构异常：不得提示成功,forget 后 features 结构异常：不得提示成功,无效结构必须 error；有效空数组才 idle,knownChats 缺失；error；无成功 toast,最新记忆快照读取失败，请重试,PASS,knownChats 缺失；error；无成功 toast
+R9-07,clear 后 features 结构异常：不得提示成功,clear 后 features 结构异常：不得提示成功,无效结构必须 error；有效空数组才 idle,knownChats 为 null；error；无成功 toast,最新记忆快照读取失败，请重试,PASS,knownChats 为 null；error；无成功 toast
+R9-08,consolidate 后 features 结构异常：不得提示成功,consolidate 后 features 结构异常：不得提示成功,无效结构必须 error；有效空数组才 idle,knownChats 类型错误；error；无成功 toast,最新记忆快照读取失败，请重试,PASS,knownChats 类型错误；error；无成功 toast
+R9-09,consolidate 后有效空数组：idle，不提示整理成功,consolidate 后有效空数组：进入 idle，不提示整理成功,无效结构必须 error；有效空数组才 idle,有效空数组；idle；无成功 toast,(无成功提示；写入后进入 idle),PASS,有效空数组；idle；无成功 toast
+R9-10,knownChats 有效空数组：正常空状态,knownChats 有效空数组：正常空状态,无效结构必须 error；有效空数组才 idle,有效数组；idle；没有错误重试入口,(无成功提示),PASS,有效数组；idle；没有错误重试入口
+R9-11,结构异常后恢复有效数组：重试重新 load 和 snapshot,结构异常后恢复有效数组：重试重新 load 和 snapshot,无效结构必须 error；有效空数组才 idle,error→load→snapshot→ready,(retry 成功，无写操作成功提示),PASS,error→load→snapshot→ready
+R9-12,重试后仍返回异常结构：继续 error 并保留重试入口,重试后仍返回异常结构：继续 error 并保留重试入口,无效结构必须 error；有效空数组才 idle,error 持续；无空列表误判,(抛错，无成功提示),PASS,error 持续；无空列表误判
+R9-13,旧 snapshot 晚到但 features 结构已无效：不得进入 ready,旧 snapshot 晚到但 features 结构已无效：不得进入 ready,无效结构必须 error；有效空数组才 idle,旧响应被拒绝；error 保持,(旧 snapshot 被拒绝，无成功提示),PASS,旧响应被拒绝；error 保持

@@ -1,0 +1,27 @@
+第九轮生产文件未变化证明
+日期：2026-12-03
+基线：第八轮固定提交 61476a6e48226917f5a1b0ddcc8be8cd6fb215b2
+
+| 文件 | 字节 | SHA256 | 第八轮基线 | 第九轮实测 | 结论 |
+|---|---:|---|---|---|---|
+| D:\iT\dsh-im-bridge\index.js | 978578 | 865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A | 同值 | 同值 | 未变 |
+| D:\iT\dsh-im-bridge\console.html | 615903 | EA10BDF243B4FBA75C8C563F95CE625BF5887B993D4FF4DFBF949032887A6126 | 同值 | 同值 | 未变 |
+| D:\iT\dsh-im-bridge\life-memory.js | 55843 | 17242E2F5397E49378A9A8947ACAF6CE06CF0F1A035925AFF82679A200FFDFAA | 同值 | 同值 | 未变 |
+| D:\iT\dsh-im-bridge\life-execution.js | 24124 | 7E14075A9DC8A244A07E20F54F470A84B387B8886A9563E09DAC076BBAC03CFB | 同值 | 同值 | 未变 |
+| D:\iT\dsh-im-bridge\context-demand.js | 6339 | 55623D516D76F53FA8A2128711025FE94A4622AB9940E3C41C88596D7BAE3A24 | 同值 | 同值 | 未变 |
+| D:\iT\dsh-home\im-bridge\settings.json | 12868 | 1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B | 同值 | 同值 | 未变 |
+
+六开关核对（toggles 中均不存在，按代码默认有效 false）：
+- agentIsolation: 不存在 / 有效 false
+- handoffMemo: 不存在 / 有效 false
+- soulDistill: 不存在 / 有效 false
+- importanceIndex: 不存在 / 有效 false
+- importanceFilter: 不存在 / 有效 false
+- unhandledGuard: 不存在 / 有效 false
+
+执行边界：
+- 未部署
+- 未启动、停止或重启生产服务
+- 未写生产 console.html / index.js
+- 未读写真实 features.json、memory-hub、人格数据
+- 第九轮只修改 D:\iT\dsh-recall-readonly-round9-patch-20261203\console.html
