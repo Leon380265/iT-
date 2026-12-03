@@ -1,0 +1,7 @@
+case_id,scenario,expected,actual,result,evidence
+"MEM-01","search 必须传 readOnly:true","通过","通过","PASS","tests/results.json"
+"MEM-02","search 返回值不得包含 memoryHub snapshot","通过","通过","PASS","tests/results.json"
+"MEM-03","snapshot 必须显式 action=snapshot","通过","通过","PASS","tests/results.json"
+"MEM-04","forget 和 clear 不返回 facts/diaries","通过","通过","PASS","tests/results.json"
+"MEM-05","search 不得改变 lastRecall","通过","通过","PASS","tests/results.json"
+"MEM-06","已认证 snapshot 保持原有必要字段","通过","通过","PASS","tests/results.json"

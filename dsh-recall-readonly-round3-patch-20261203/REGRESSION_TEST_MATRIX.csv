@@ -1,0 +1,6 @@
+case_id,scenario,expected,actual,result,evidence
+"REG-01","25 个 feature 子路由名称保持","通过","通过","PASS","tests/results.json"
+"REG-02","inject 仍为桌面 connection / 手机 sessionController","通过","通过","PASS","tests/results.json"
+"REG-03","readConversationContext 原有 recallReadOnly 与 rememberContextUsage 门控仍在","通过","通过","PASS","tests/results.json"
+"REG-04","local-persona-state.js 仍是纯函数且无文件写入","通过","通过","PASS","tests/results.json"
+"REG-05","未新增 verifyBrowserRequest 或第二套认证","通过","通过","PASS","tests/results.json"

@@ -1,0 +1,340 @@
+{
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-01",
+      "name": "没有 connection 服务：503 拒绝",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-02",
+      "name": "requestRejection 抛异常：403 拒绝并记录日志",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-03",
+      "name": "requestRejection 返回 401：401 拒绝",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-04",
+      "name": "requestRejection 返回 403：403 拒绝",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-05",
+      "name": "requestRejection 返回 undefined：允许",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-06",
+      "name": "/im-bridge/features 未认证时 featureSnapshot 调用次数为 0",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-07",
+      "name": "子路由未认证时 body data/end 监听器未注册",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-08",
+      "name": "子路由未认证时 featureAction 调用次数为 0",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-09",
+      "name": "已认证 POST 可以进入原有 body 解析流程",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-10",
+      "name": "已认证 GET 仍然返回 405",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-11",
+      "name": "25 个子路由全部经过认证",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_AUTH",
+      "id": "AUTH-12",
+      "name": "手机 Bearer endpoint 不受 Web 路由认证修改影响",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_MEMORY",
+      "id": "MEM-01",
+      "name": "search 必须传 readOnly:true",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_MEMORY",
+      "id": "MEM-02",
+      "name": "search 返回值不得包含 memoryHub snapshot",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_MEMORY",
+      "id": "MEM-03",
+      "name": "snapshot 必须显式 action=snapshot",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_MEMORY",
+      "id": "MEM-04",
+      "name": "forget 和 clear 不返回 facts/diaries",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_MEMORY",
+      "id": "MEM-05",
+      "name": "search 不得改变 lastRecall",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R6_MEMORY",
+      "id": "MEM-06",
+      "name": "已认证 snapshot 保持原有必要字段",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-01",
+      "name": "bridge_context outfit 读取不写盘",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-02",
+      "name": "群聊 outfit 读取不写盘",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-03",
+      "name": "非号主私聊读取不写盘",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-04",
+      "name": "子 Agent 读取不写盘",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-05",
+      "name": "号主真实私聊明确换装可以更新",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-06",
+      "name": "号主真实私聊可靠日程服装变化可以更新",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-07",
+      "name": "自拍读取可以得到当前服装",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-08",
+      "name": "图片准备读取不写盘",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-09",
+      "name": "群聊不会使用私聊历史推断服装",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-10",
+      "name": "私聊不会使用其他私聊历史推断服装",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-11",
+      "name": "值未变化不调用 saveFeatures",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-12",
+      "name": "saveFeatures 返回 false 时必须留下错误日志",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-13",
+      "name": "headwear 原有回读不回归",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "R7",
+      "id": "R7-14",
+      "name": "号主明确换装的 owner-request 识别逻辑不回归",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "REGRESSION",
+      "id": "REG-01",
+      "name": "25 个 feature 子路由名称保持",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "REGRESSION",
+      "id": "REG-02",
+      "name": "inject 仍为桌面 connection / 手机 sessionController",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "REGRESSION",
+      "id": "REG-03",
+      "name": "readConversationContext 原有 recallReadOnly 与 rememberContextUsage 门控仍在",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "REGRESSION",
+      "id": "REG-04",
+      "name": "local-persona-state.js 仍是纯函数且无文件写入",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "group": "REGRESSION",
+      "id": "REG-05",
+      "name": "未新增 verifyBrowserRequest 或第二套认证",
+      "expected": "通过",
+      "actual": "通过",
+      "pass": true,
+      "note": ""
+    }
+  ]
+}

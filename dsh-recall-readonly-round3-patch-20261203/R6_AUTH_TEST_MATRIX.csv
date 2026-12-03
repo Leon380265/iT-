@@ -1,0 +1,13 @@
+case_id,scenario,expected,actual,result,evidence
+"AUTH-01","没有 connection 服务：503 拒绝","通过","通过","PASS","tests/results.json"
+"AUTH-02","requestRejection 抛异常：403 拒绝并记录日志","通过","通过","PASS","tests/results.json"
+"AUTH-03","requestRejection 返回 401：401 拒绝","通过","通过","PASS","tests/results.json"
+"AUTH-04","requestRejection 返回 403：403 拒绝","通过","通过","PASS","tests/results.json"
+"AUTH-05","requestRejection 返回 undefined：允许","通过","通过","PASS","tests/results.json"
+"AUTH-06","/im-bridge/features 未认证时 featureSnapshot 调用次数为 0","通过","通过","PASS","tests/results.json"
+"AUTH-07","子路由未认证时 body data/end 监听器未注册","通过","通过","PASS","tests/results.json"
+"AUTH-08","子路由未认证时 featureAction 调用次数为 0","通过","通过","PASS","tests/results.json"
+"AUTH-09","已认证 POST 可以进入原有 body 解析流程","通过","通过","PASS","tests/results.json"
+"AUTH-10","已认证 GET 仍然返回 405","通过","通过","PASS","tests/results.json"
+"AUTH-11","25 个子路由全部经过认证","通过","通过","PASS","tests/results.json"
+"AUTH-12","手机 Bearer endpoint 不受 Web 路由认证修改影响","通过","通过","PASS","tests/results.json"

@@ -1,0 +1,38 @@
+PASS AUTH-01 没有 connection 服务：503 拒绝
+PASS AUTH-02 requestRejection 抛异常：403 拒绝并记录日志
+PASS AUTH-03 requestRejection 返回 401：401 拒绝
+PASS AUTH-04 requestRejection 返回 403：403 拒绝
+PASS AUTH-05 requestRejection 返回 undefined：允许
+PASS AUTH-06 /im-bridge/features 未认证时 featureSnapshot 调用次数为 0
+PASS AUTH-07 子路由未认证时 body data/end 监听器未注册
+PASS AUTH-08 子路由未认证时 featureAction 调用次数为 0
+PASS AUTH-09 已认证 POST 可以进入原有 body 解析流程
+PASS AUTH-10 已认证 GET 仍然返回 405
+PASS AUTH-11 25 个子路由全部经过认证
+PASS AUTH-12 手机 Bearer endpoint 不受 Web 路由认证修改影响
+PASS MEM-01 search 必须传 readOnly:true
+PASS MEM-02 search 返回值不得包含 memoryHub snapshot
+PASS MEM-03 snapshot 必须显式 action=snapshot
+PASS MEM-04 forget 和 clear 不返回 facts/diaries
+PASS MEM-05 search 不得改变 lastRecall
+PASS MEM-06 已认证 snapshot 保持原有必要字段
+PASS R7-01 bridge_context outfit 读取不写盘
+PASS R7-02 群聊 outfit 读取不写盘
+PASS R7-03 非号主私聊读取不写盘
+PASS R7-04 子 Agent 读取不写盘
+PASS R7-05 号主真实私聊明确换装可以更新
+PASS R7-06 号主真实私聊可靠日程服装变化可以更新
+PASS R7-07 自拍读取可以得到当前服装
+PASS R7-08 图片准备读取不写盘
+PASS R7-09 群聊不会使用私聊历史推断服装
+PASS R7-10 私聊不会使用其他私聊历史推断服装
+PASS R7-11 值未变化不调用 saveFeatures
+PASS R7-12 saveFeatures 返回 false 时必须留下错误日志
+PASS R7-13 headwear 原有回读不回归
+PASS R7-14 号主明确换装的 owner-request 识别逻辑不回归
+PASS REG-01 25 个 feature 子路由名称保持
+PASS REG-02 inject 仍为桌面 connection / 手机 sessionController
+PASS REG-03 readConversationContext 原有 recallReadOnly 与 rememberContextUsage 门控仍在
+PASS REG-04 local-persona-state.js 仍是纯函数且无文件写入
+PASS REG-05 未新增 verifyBrowserRequest 或第二套认证
+TOTAL=37 PASS=37 FAIL=0

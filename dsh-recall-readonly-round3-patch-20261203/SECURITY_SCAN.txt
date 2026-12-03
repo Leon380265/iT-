@@ -1,0 +1,73 @@
+# SECURITY_SCAN
+
+**审查包：** `D:\iT\dsh-recall-readonly-round3-patch-20261203\github-review-package`
+**扫描时间：** 2026-12-03（本机 +08）
+**性质：** 只读静态扫描；未启动服务，未调用真实面板 HTTP，未读取真实记忆正文。
+
+## 1. 生产边界
+
+| 检查 | 结果 |
+|---|---|
+| 生产 `D:\iT\dsh-im-bridge\index.js` | 978,578 B；`865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A`；未写入 |
+| 生产 `D:\iT\dsh-home\im-bridge\settings.json` | 12,868 B；`1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B`；未写入 |
+| `app.asar` | 209,083,008 B；`5EC8ACD9E72B93B6680C953C1BE44A729FD3A5170E472E8025690A1713D20F69`；只读哈希 |
+| 生产两目录 10:30 后修改文件数 | 0（`D:\iT\dsh-im-bridge` + `D:\iT\dsh-home\im-bridge`） |
+| 六个生产开关 | `agentIsolation`、`handoffMemo`、`soulDistill`、`importanceIndex`、`importanceFilter`、`unhandledGuard` 全部有效 false |
+
+## 2. 服务/数据边界
+
+- 未启动或重启 DSH、launcher、bridge、NapCat、8777。
+- 未部署，未写 `install-journal`。
+- 未读取真实 memory-hub 记忆正文、索引、人格数据；未写 `features.json`。
+- 未调用真实面板 HTTP；未发 QQ 消息；未调用真实模型。
+- 未修改 `console.html` 或任何 UI/插件；`frontend/console.html` 只是只读副本。
+- 未把补丁写入生产。
+
+## 3. 敏感信息扫描
+
+对审查包全部文件扫描高置信模式：
+
+- `AKIA[0-9A-Z]{16}`
+- `ghp_[A-Za-z0-9]{36}`
+- `github_pat_[A-Za-z0-9_]{20,}`
+- `-----BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY-----`
+- `sk-[A-Za-z0-9]{20,}`
+- `password|passwd|secret|api[_-]?key|access[_-]?token` 后跟 8 位以上引号值
+- `Bearer` 后跟 20 位以上 token
+
+**结果：高置信凭据命中 0。**
+
+说明：
+
+- `index.js`、`console.html` 可能包含代码中的字段名、接口路径和示例字符串，但没有真实 token/密码/私钥值。
+- 包内没有 `settings.json`、`features.json`、聊天记录、记忆正文、人格资料、QQ 号清单。
+- `runtime/` 是 app.asar 内的公开运行时源码；不是凭据文件。
+- `tests/` 只使用内存桩；没有连接真实服务。
+
+## 4. 文件类别
+
+| 类别 | 文件 |
+|---|---|
+| 源码 | `index.js`、`evidence/local-persona-state.js`、`evidence/memory-hub.js` |
+| 基线 | `evidence/index.before.js`、`evidence/local-persona-state.js`、`evidence/memory-hub.js` |
+| 运行时证据 | `runtime/*.ts`、`runtime/*.yml`、`runtime/*.json`、`runtime/context-demand.js` |
+| 前端证据 | `frontend/console.html` |
+| 测试 | `tests/*` |
+| 文档/清单 | `README.md`、`SOURCE_VERIFICATION.md`、`SUPPLEMENTAL_EVIDENCE.md`、`TEST_SCOPE_AND_LIMITATIONS.md`、`TEST_CASE_MATRIX.csv`、`MANIFEST.csv`、`SHA256SUMS.txt`、`PATCH_*`、`FRONTEND_COMPATIBILITY.md`、四份测试矩阵 |
+
+## 5. 代码/测试副作用
+
+- `tests/run-tests.mjs` 只写 `tests/results.json`、`tests/results.csv`，位于沙盒。
+- 测试使用内存 mock；`saveFeatures` 不写盘。
+- `memoryHub` mock 不读写真实记忆目录。
+- 无 `fetch`、`http.request`、`https.request`、WebSocket、QQ API 调用。
+- 无 `child_process`、服务启停命令。
+- 源文件修改只来自既有 9 个替换点；`PATCH_DIFF.md` 为完整差异。
+
+## 6. 残余风险
+
+- 真实 `connection.requestRejection` 语义未在宿主中验证，只验证桥接层 fail-closed 契约。
+- 前端 `forget`/`clear`/`consolidate` 刷新缺口未修；见 `FRONTEND_COMPATIBILITY.md` 和 `SUPPLEMENTAL_EVIDENCE.md` B 节。
+- 普通服装提问写空状态、模型出站回复影响状态、`saveFeatures()` 失败不回传调用方、JSON 去重非规范化、无真实并发写盘，均见 `SUPPLEMENTAL_EVIDENCE.md` C 节。
+- 生产 `index.js` 978,578 B 与本轮基线 978,507 B 不同，说明生产含其他历史改动；本轮没有把沙盒补丁写入生产，也没有声称生产等于基线。
+- 本轮未做真实浏览器/面板回归；前端兼容性缺口需在获授权后单独修 UI 并复测。
