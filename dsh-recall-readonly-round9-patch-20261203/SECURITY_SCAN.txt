@@ -1,6 +1,6 @@
 第九轮安全与敏感扫描
 日期：2026-12-03
-扫描文件数：38
+扫描文件数：39
 扫描范围：除 MANIFEST.csv / SHA256SUMS.txt / RAW_READBACK.csv
 
 结果：未发现 GitHub token、密码/secret 赋值、Bearer token、私钥块。
