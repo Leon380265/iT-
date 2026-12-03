@@ -1,0 +1,3 @@
+order,file_name,production_path,candidate_path,expected_production_sha256,candidate_sha256,candidate_bytes,deployment_action,restart_scope,backup_before_write,blocking
+1,index.js,D:\iT\dsh-im-bridge\index.js,D:\iT\dsh-recall-readonly-round9-patch-20261203\index.js,865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A,AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862,981561,REPLACE,DSH_RESTART_REQUIRED,YES,BLK-01
+2,console.html,D:\iT\dsh-im-bridge\console.html,D:\iT\dsh-recall-readonly-round9-patch-20261203\console.html,EA10BDF243B4FBA75C8C563F95CE625BF5887B993D4FF4DFBF949032887A6126,25175210BE548DB24E816E3DAEB9A54436BA208A4CCC5CC3B39AD6B949001B88,630095,REPLACE,DSH_RESTART_REQUIRED,YES,BLK-01

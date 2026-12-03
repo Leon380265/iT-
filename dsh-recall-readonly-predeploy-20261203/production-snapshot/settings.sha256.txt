@@ -1,0 +1,10 @@
+file=settings.json
+source=D:\iT\dsh-home\im-bridge\settings.json
+bytes=12868
+last_write_time=2026-11-27T19:47:40.7600224+08:00
+sha256=1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B
+snapshot=D:\iT\dsh-recall-readonly-predeploy-20261203\production-snapshot\settings.json
+snapshot_readonly=True
+raw_content_packaged=False
+raw_content_uploaded=False
+note=settings 可能含敏感配置，交付包只保留哈希，不包含原文。
