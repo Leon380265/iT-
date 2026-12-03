@@ -37,6 +37,7 @@
 - 依赖审计：`reports/DEPENDENCY_AUDIT.csv`
 - 备份核验：`reports/BACKUP_VERIFICATION.csv`
 - 文件哈希：`SHA256SUMS.txt`
+- GitHub 审查目录：`https://github.com/Leon380265/iT-/tree/main/dsh-recall-readonly-predeploy-round11-20261203`
 
 ## 明确不做
 

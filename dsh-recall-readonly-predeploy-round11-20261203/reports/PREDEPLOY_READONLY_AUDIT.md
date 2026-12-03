@@ -277,7 +277,8 @@ local-persona-state.js -> index.js -> console.html
 - 未部署、未回滚、未运行 `DEPLOY.ps1` / `ROLLBACK.ps1`。
 - 未启停 DSH、launcher、panel、digital-life-core bridge、8787。
 - 未读写真实消息、记忆、人格、会话、生活数据；只读取源码行、哈希、大小、时间、ACL 元数据和服务进程/端口。
-- 未提交 GitHub、未上传 Raw；待本报告定稿后执行。
+- GitHub 独立目录已提交到 `Leon380265/iT-` 的 `main` 分支；逐文件 Raw 回读 37/37 匹配，记录见 `RAW_READBACK.csv`。
+- 交付包 zip 已生成；字节数与 SHA256 记录在本机 `ZIP_SHA256.txt`（zip 内含本报告，故不在报告内重复固定值）。
 
 证据文件：
 
@@ -293,6 +294,8 @@ local-persona-state.js -> index.js -> console.html
 - 脚本语法：`reports/SCRIPT_PARSE_CHECK.csv`
 - 服务状态：`tests/SERVICE_RAW.txt`
 - 六开关：`reports/SAFETY_SWITCHES.csv`
+- GitHub Raw 回读：`RAW_READBACK.csv`（37/37 match）
+- zip 哈希：`ZIP_SHA256.txt`
 
 ## 14. 大白话总结
 
