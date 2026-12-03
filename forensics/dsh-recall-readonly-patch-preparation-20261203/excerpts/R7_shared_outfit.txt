@@ -1,0 +1,28 @@
+/* R7 personaStateId and sharedPersonaOutfit
+SOURCE: D:\iT\dsh-recall-readonly-patch-preparation-20261203\source\local-persona-state.js
+RANGES: 20-41 */
+
+/* ---- L20-L41 ---- */
+}
+export function outfitColor(text=''){return clothingColors(text)[0]?.color||'';}
+export function asksOutfit(text=''){return clothes.test(text)&&/(?:什么|啥|哪|颜色|色的|色呀|色啊|色呢|穿着)/.test(text)&&!/(?:帮我|给我|为我).{0,6}(?:买|挑|选)|你觉得我|我的衣服|昨天|前天|上次|以前|之前穿/.test(text);}
+export function personaStateId(account,persona){return createHash('sha256').update(JSON.stringify([account||'',persona.id||'',persona.prompt||'',persona.preset||''])).digest('hex');}
+export function sharedPersonaOutfit({stored,day,scene={},history=[],request='',owner=false,baseline=''}={}){
+ let next=stored?.day===day&&stored.outfit?{...stored}:null;
+ const outfit=String(scene.outfit||'').trim().slice(0,200),reliable=outfit&&!/^(?:沿用|保持|同前|同上|不变|未定|待定|未知|默认|当前角色形象)/.test(outfit);
+ const sceneKey=reliable?createHash('sha256').update(JSON.stringify([scene.date||day,scene.phase||'',scene.start??'',scene.requestId||'',outfit])).digest('hex'):'';
+ // Bind old records once; a later schedule slot or wardrobe edit can replace
+ // the shared state, while unchanged scenes do not overwrite confirmed replies.
+ if(next&&sceneKey&&(next.sceneKey&&next.sceneKey!==sceneKey||!next.sceneKey&&next.source==='schedule'&&next.outfit!==outfit))next={day,outfit,source:'schedule'};
+ const explicit=owner&&/(?:换上|换成|穿上|改穿|穿)/.test(request)&&!/(?:不要|别|不想|不许).{0,5}(?:穿|换)|(?:如果|假如|假设|要是)/.test(request)?String(request).match(new RegExp(colorPattern+'.{0,12}'+garmentPattern))?.[0]:'';
+ if(explicit)next={day,outfit:explicit,source:'owner-request'};
+ if(!next){
+  const recent=[...history].sort((a,b)=>Number(String(b.chat).startsWith('private:'))-Number(String(a.chat).startsWith('private:'))||b.time-a.time).find(r=>r.dir==='out'&&(!r.delivery||r.delivery==='sent')&&asksOutfit(r.request||'')&&clothingColors(r.text,{bare:true}).length);
+  if(recent)next={day,outfit:clothingColors(recent.text,{bare:true})[0].color+'的衣服',source:'recent-confirmed-reply'};
+  else if(reliable)next={day,outfit,source:'schedule'};
+  else if(outfitColor(baseline))next={day,outfit:outfitColor(baseline)+'的衣服',source:'persona'};
+ }
+ if(next&&sceneKey)next.sceneKey=sceneKey;
+ return next||{day,outfit:'',source:'unknown'};
+}
+

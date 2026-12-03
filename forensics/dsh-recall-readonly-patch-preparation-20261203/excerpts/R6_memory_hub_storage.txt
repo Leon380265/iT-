@@ -1,0 +1,10 @@
+/* R6 memoryHub storage injection and hubDir
+SOURCE: source/index.js
+RANGES: L10995, L11717 */
+
+/* ---- L10995-L10995 ---- */
+  const hubDir=()=>join(dirname(memoryFile),'memory-hub');
+
+/* ---- L11717-L11717 ---- */
+  memoryHub=createMemoryHub({persona:m=>personaPromptText(activePersona(m.key)),extraScope:m=>acceptsLive2dScope(m)||settings.agentIsolation?.enabled===true&&parseAgentKey(m)?.agentId,identity:(meta,rows)=>{const people=new Map();for(const row of rows){const id=row.role==='user'?row.speakerId||/^private:(\d+)$/.exec(row.conversationKey||'')?.[1]:/^private:(\d+)$/.exec(row.conversationKey||'')?.[1];const p=personIdentity(id,settings,row.speakerName);if(p)people.set(p.id,p);}return [...people.values()];},storage:{read:f=>JSON.parse(readFileSync(join(hubDir(),f),'utf8')),write:(f,d)=>writeAtomic(join(hubDir(),f),d),list:()=>existsSync(hubDir())?readdirSync(hubDir()):[]},allowed:m=>!stopped&&settings.memory.enabled!==false&&m.accountId===(settings.activeAccountId||'')&&(recordsAllowed(m.key)||acceptsLive2dScope(m.key)),signature:m=>JSON.stringify([settings.activeAccountId,settings.memory,settings.userNotes,settings.owners,personaContextIdentity(m.key),featureState.generation||0]),confidence:()=>settings.memory?.confidence===true,importancePath:join(dirname(hubDir()),'importance-index.json'),importanceIndexEnabled:()=>settings.memory?.importanceIndex===true,importanceFilterEnabled:()=>settings.memory?.importanceFilter===true,importanceLog:m=>log(m),agentIsolation:()=>settings.agentIsolation?.enabled===true,agentOwner:()=>settings.owners||[],agentLog:m=>log(m),ask:(system,input,tokens,m)=>askConversationAnalysis(system,input,tokens,m,20000),now:()=>Date.now()});
+

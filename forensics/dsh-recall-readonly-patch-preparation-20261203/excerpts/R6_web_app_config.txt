@@ -1,0 +1,21 @@
+/* R6 dsh-web-app webServer config segment
+SOURCE: D:\iT\dsh-recall-readonly-patch-preparation-20261203\runtime\dsh-web-app.cordis.patch.yml
+RANGES: 178-192 */
+
+/* ---- L178-L192 ---- */
+    # webStartup provider, with these deployment fallbacks. The dist is served
+    # by the web-runtime row below through the fallback seat. Routing and
+    # browser-facing asset paths do not depend on the advertised URL, which the
+    # web-runtime row owns; Connection reads trust authorities from webStartup.
+    # This row rejects wildcard binds.
+    - id: webserver
+      name: '@deepseek-ai/dsh-host-webserver'
+      inject: [webStartup]
+      config:
+        host: !!js ctx.webStartup.host ?? '127.0.0.1'
+        port: !!js ctx.webStartup.port ?? 3080
+        tls: !!js ctx.webStartup.tls
+        compression: gzip
+        compressionLevel: 1
+        compressionThresholdBytes: 1024
+

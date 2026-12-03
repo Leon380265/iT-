@@ -1,0 +1,47 @@
+/* R6 desktop webServer launch and URL
+SOURCE: D:\iT\dsh-recall-readonly-patch-preparation-20261203\runtime\dsh-desktop-host.lib.index.js
+RANGES: 355-375, 505-522 */
+
+/* ---- L355-L375 ---- */
+	reportSkippedBundles("dsh", profile);
+	const application = runProfile({
+		environment: loadLayeredEnv("dsh"),
+		profile: "desktop",
+		resolvedProfile: {
+			profile,
+			installAnchor
+		},
+		patchFiles: [],
+		args: [
+			"--no-open",
+			"--host",
+			"127.0.0.1",
+			"--port",
+			"0"
+		],
+		...process.argv[5] === void 0 ? {} : { packageManager: {
+			command: process.execPath,
+			args: ["--expose-internals", process.argv[5]],
+			env: {
+				ELECTRON_RUN_AS_NODE: "1",
+
+/* ---- L505-L522 ---- */
+		record
+	}), 32, runId);
+	control.updateTasks = installDesktopUpdateTaskControl(ctx);
+	control.quitInspection = installDesktopQuitInspection(ctx);
+	installPlatformSessionPublisher(ctx, (session) => {
+		if (process.connected) process.send?.({
+			type: "platform-session",
+			session
+		});
+	});
+	const url = ctx.connection.authenticatedUrl(`${ctx.webServer.protocol}//127.0.0.1:${String(ctx.webServer.port)}`);
+	if (process.connected) process.send?.({
+		type: "ready",
+		url,
+		injections: ctx.webServer.collectIndexInjections(ctx.connection.browserPeer)
+	}, (error) => {
+		if (error !== null) console.error(error);
+	});
+

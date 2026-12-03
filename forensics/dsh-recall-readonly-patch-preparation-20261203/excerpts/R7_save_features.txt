@@ -1,0 +1,22 @@
+/* R7 featureFile, writeAtomic, saveFeatures
+SOURCE: D:\iT\dsh-recall-readonly-patch-preparation-20261203\source\index.js
+RANGES: 7644-7645, 7736-7747 */
+
+/* ---- L7644-L7645 ---- */
+  const featureFile = join(cfg.dataDir, 'features.json');
+  const featureState = (() => {
+
+/* ---- L7736-L7747 ---- */
+  function writeAtomic(file, value) { mkdirSync(dirname(file), { recursive: true }); const temp = file + '.tmp'; writeFileSync(temp, JSON.stringify(value, null, 2)); renameSync(temp, file); }
+  function saveFeatures() {
+    const active = featureState.outbox.filter(j => ['queued','sending'].includes(j.status));
+    featureState.outbox = [...featureState.outbox.filter(j => recordsAllowed(j.chat) && !['queued','sending'].includes(j.status)).slice(-300), ...active];
+    featureState.inbox = [...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status === 'admitted').slice(-1000), ...featureState.inbox.filter(j => recordsAllowed(j.key) && j.status !== 'admitted').slice(-200)];
+    featureState.conversation=Object.fromEntries(Object.entries(featureState.conversation||{}).filter(([key])=>recordsAllowed(key)));
+    featureState.companionSoul=Object.fromEntries(Object.entries(featureState.companionSoul||{}).filter(([key])=>recordsAllowed(key)));
+    featureState.audits = featureState.audits.filter(j=>recordsAllowed(j.chat)).slice(-300);
+    featureState.mediaTasks=(featureState.mediaTasks||[]).filter(j=>recordsAllowed(j.chat)).slice(-240);
+    featureState.qqActions=(featureState.qqActions||[]).slice(-600);
+    try { writeAtomic(featureFile, { ...featureState, outbox:featureState.outbox.filter(j=>recordsAllowed(j.chat)), inbox:featureState.inbox.filter(j=>recordsAllowed(j.key)), audits:featureState.audits.filter(j=>recordsAllowed(j.chat)) });return true; } catch (error) { log('feature state save failed: ' + error.message);return false; }
+  }
+
