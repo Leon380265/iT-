@@ -1,0 +1,13 @@
+verdict PASS 11/11
+PASS 六开关全部开启 | {"importanceIndex":true,"importanceFilter":true,"handoffMemo":true,"soulDistill"
+PASS 闲聊噪音全部 Lv4 | levels=4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+PASS 兴趣探索全部 L2 加分 | []
+PASS 复杂任务全部建 pending 计划 | plans=12/12
+PASS 高压期主动发送全被拦截 | 高压窗探测 3 次，拦截 3 次
+PASS 恢复后主动发送放行 | allows=7
+PASS 备忘录生成（50 轮跨 20 触发点） | handoffCount=5
+PASS soul 产出带证据 | [{"personaId":"fake-persona","hasText":true,"evidence":2,"lastAt":1796229076600,
+PASS 零 ERROR | errors=0
+PASS 模型调用无意外暴涨 | {"calls":10,"inChars":17389,"outChars":1755,"byKind":{"soul":5,"handoff":5,"mock
+PASS 计划/兴趣/分级三库互不污染 | {"plans":12,"topics":12,"imp":50}
+---usage--- {"calls":10,"inChars":17389,"outChars":1755,"byKind":{"soul":5,"handoff":5,"mock":0},"estTokens":4786,"perCall":1914}

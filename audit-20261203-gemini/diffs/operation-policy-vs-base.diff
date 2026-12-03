@@ -1,0 +1,31 @@
+diff --git a/base/operation-policy.js b/src/operation-policy.js
+index 1e1e787..28a7276 100644
+--- a/base/operation-policy.js
++++ b/src/operation-policy.js
+@@ -94,11 +94,24 @@ export function createOperationPolicy({storage,now=()=>Date.now(),ttlMs=10*60_00
+   if(!isPaymentDecision(item))throw Error('这份旧许可不再适用于付款');
+   item.status=verdict==='approve'?'approved':'denied';item.answeredAt=now();event(item.status,item);return {ok:true,id:item.id,status:item.status};
+  }
++ // 整改：与提示词无关的原生写工具硬名单。无论 isMainSession 是否注入，
++ // 子 Agent 碰这些工具名一律 AGENT_DENIED —— 不靠模型自觉，不靠宿主兜底。
++ const NATIVE_DENY = /^(?:bash|write_file|edit_file|delete_file|shell|exec|powershell|workspace-write|apply_patch|move_file|mkdir|rm|cp)$/i;
+  function check(meta,args,trusted={},options={}){
++  const chatKey=String(meta?.chatKey||meta?.chat||'');
++  const agentByKey=/^agent:/i.test(chatKey);
++  const agentById=!!meta?.agentId||!!args?.meta?.agentId;
++  const toolName=String(args?.toolName||args?.name||'').trim();
++  // 硬隔离：子 Agent + 原生写工具 → 直接抛，完全不看 isMainSession / 提示词。
++  if((agentByKey||agentById)&&NATIVE_DENY.test(toolName)){
++   const err=Error('AGENT_DENIED: 子 Agent 禁止原生写工具 '+toolName);
++   err.code='AGENT_DENIED';err.agentId=String(meta?.agentId||'');err.tool=toolName;
++   event('agent-denied',null,{agentId:err.agentId,tool:toolName,chat:chatKey});
++   throw err;
++  }
+   // 会话白名单：已登记主控会话放行；未登记（含子 Agent）按白名单工具/动作拦截。
+   // 未注入 isMainSession 时回退旧口径：带 agentId 才按子 Agent 判定。
+-  const chatKey=String(meta?.chatKey||meta?.chat||'');
+-  const isMain=typeof isMainSession==='function'?isMainSession(chatKey):!(meta&&meta.agentId);
++  const isMain=typeof isMainSession==='function'?isMainSession(chatKey):!(agentByKey||agentById);
+   if(!isMain){
+    const v=agentWriteVerdict(meta,args,{isMainSession});
+    if(!v.allow){const err=Error('子 Agent 无此操作权限：'+v.reason);err.code='AGENT_DENIED';throw err;}

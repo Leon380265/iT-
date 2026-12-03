@@ -1,0 +1,99 @@
+diff --git a/base/index.js b/src/index.js
+index 519837a..4a5b2dc 100644
+--- a/base/index.js
++++ b/src/index.js
+@@ -143,6 +143,9 @@ import { spawn, spawnSync } from 'node:child_process';
+ 
+ import { chatKeyValid, segmentsOf, extractIncoming, readSharedLink, describeSharedCard, describeSharedLink, normalizeMemory, memoryText, memoryOverview, extractionEvidence, normalizeProfile, textHash, safeBackup, validateBackup, safeAssetName } from './bridge-features.js';
+ import { parseAgentKey, createAgentWorkspaces } from './agent-isolation.js';
++// 整改：分级记忆清理（沙盒专属模块）
++import {createImportanceIndex} from './importance-index.js';
++import {createMemoryLifecycle} from './sandbox-memory-lifecycle.js';
+ import { HANDOFF_MEMO_PROMPT, normalizeHandoffMemo, validHandoffMemo, buildHandoffInput, createHandoffMemoStore, memoToHandoff, shouldTriggerHandoffMemo } from './handoff-memo.js';
+ 
+ import { parseRunningHubExample, createImageStudio, parseRunningHubTarget, modelImagePrompt, normalizePromptLanguage, studioClean } from './image-studio.js';
+@@ -942,6 +945,7 @@ export function apply(ctx, rawConfig) {
+   const turnOwner = new Map();          // 新增：turnId 到目标 chat 的锁定
+   const panelChats = new Map(); // DSH 面板会话 -> 面板号主上下文（不进入 QQ 消息路由）
+   let lifeMemory=null,lifeExecution=null,expressionLearning=null,memoryHub=null,lifeSchedulePending=null;
++  let memoryLifecycle=null,importanceIndex=null;
+   let memeStudy=null;
+   let operationPolicy=null,executionRuntime=null;
+   let personaGrowth=null,phoneController=null;
+@@ -1158,8 +1162,24 @@ export function apply(ctx, rawConfig) {
+     const target=resolveShareRecipient(exec.arguments.target,context);
+     return target?{ok:true,target}:{ok:false,denial:'发送对象不明确或未允许当前角色联系；省略target可回复当前对话，其他对象先查询targets并使用完整key'};
+   }
++  // 整改：原生工具边界不再依赖提示词/宿主兜底，这里做实质检查。
++  // 返回 string=拒绝原因；返回 undefined=放行。只依据会话事实（agent key / owner 身份 / 工具名），
++  // 不依据模型是否"听话"。子 Agent 的写类原生工具一律硬拒。
++  const NATIVE_WRITE_TOOLS = new Set([
++    'bash', 'write_file', 'edit_file', 'delete_file', 'shell', 'exec', 'powershell',
++    'workspace-write', 'apply_patch', 'move_file', 'mkdir', 'rm', 'cp',
++  ]);
+   function currentOwnerToolDenial(chat, exec) {
+-    // 不拦截：越界操作交由 DSH 的 workspace-write 预设兜底报错，由模型自己决定如何应对
++    const key = String(chat?.key || ''), name = String(exec?.name || '').trim().toLowerCase();
++    const agent = /^agent:/i.test(key) || !!chat?.agentId || !!exec?.meta?.agentId;
++    if (agent && (NATIVE_WRITE_TOOLS.has(name) || /\b(write|edit|delete|shell|exec|sudo)\b/i.test(name))) {
++      return 'AGENT_DENIED: 子 Agent 禁止原生写工具 ' + name;
++    }
++    // 号主私聊才允许设备类写操作；群聊与非号主会话一律拒绝原生写工具。
++    const isOwnerPrivate = /^private:\d{5,20}$/.test(key) && chat?.isOwner === true;
++    if (NATIVE_WRITE_TOOLS.has(name) && !isOwnerPrivate) {
++      return 'AGENT_DENIED: 当前会话不是号主私聊，禁止原生写工具 ' + name;
++    }
+     return undefined;
+   }
+ 
+@@ -7882,12 +7902,18 @@ async function zzzSleepyPing(key) {
+     if(!recordsAllowed(key))throw Error('该对话没有记忆权限');
+     if(!memoryHub||!lifeMemory)throw Error('记忆服务尚未就绪，请稍后再试');
+     invalidateChat(key);
+-    memoryHub.clear(hubMeta(key));
++    // 整改：分级清理——facts 清、importance 级联对应 ID、人格与习惯默认保留。
++    const m=hubMeta(key);
++    const impIds=importanceIndex?.listIdsForScope?.(m) || [];
++    let lifecycleResult=null;
++    if(memoryLifecycle)lifecycleResult=memoryLifecycle.clearScoped(m,{ids:impIds});
++    else memoryHub.clear(m);
++    log('clearChatMemory lifecycle: '+JSON.stringify(lifecycleResult?.trace||{fallback:'memoryHub.clear'}));
+     // 遗忘/清除记忆时一并删掉备忘录，防止绕过遗忘携带旧上下文。
+     clearHandoff(key);
+     const meta=calendarMeta(key);
+     lifeMemory.edit(meta,{action:'clear'});
+-    personaGrowth?.clear(meta);
++    // 整改：不再 personaGrowth?.clear(meta) —— 人格与习惯默认保留，需单独审批。
+     delete memories[key];
+     featureState.floors[key]=Date.now();
+     if(state.turns)delete state.turns[key];
+@@ -11009,6 +11035,11 @@ async function zzzSleepyPing(key) {
+   }
+   personaGrowth=createPersonaGrowth({storage:{read:f=>JSON.parse(readFileSync(join(growthDir(),f),'utf8')),write:(f,d)=>writeAtomic(join(growthDir(),f),d),list:()=>existsSync(growthDir())?readdirSync(growthDir()):[]},config:()=>settings.personaGrowth,now:()=>Date.now(),allowed:meta=>!stopped&&!accountPaused&&meta.accountId===(settings.activeAccountId||'')&&(!meta.key||recordsAllowed(meta.key)),sources:()=>lifeMemory?.scopes().map(meta=>lifeMemory.snapshot(meta))||[],basePersona:meta=>{const p=settings.personae.find(x=>x.id===meta.personaId);const cardText=p?.prompt||settings.presetPrompts[meta.personaId]||readPresetPrompt(p?.preset||meta.personaId);const selfText=soulSelfLayer(meta.personaId)||settings.basePersona||DEFAULT_BASE_PERSONA;return calendarSafeText([selfText,cardText].filter(Boolean).join('\n\n'));},signature:meta=>JSON.stringify([settings.activeAccountId,settings.personaGrowth,settings.personae,settings.presetPrompts,featureState.generation||0,featureState.revisions[meta.key]||0]),ask:(system,input,tokens,meta)=>askModel(system,input,tokens,effectiveModel(meta.key),60000,true)});
+   ctx.effect(()=>()=>personaGrowth?.close());
++  // 整改：分级记忆清理实例（facts+索引级联；人格/习惯默认保留）。
++  try{
++    importanceIndex=createImportanceIndex({path:join(dirname(hubDir()),'importance-index.json'),log:m=>log('importance: '+m)});
++    memoryLifecycle=createMemoryLifecycle({fs:{readFileSync,writeFileSync,renameSync,unlinkSync,existsSync},hub:{clear:m=>memoryHub?.clear(m),snapshot:(m,o)=>memoryHub?.snapshot(m,o)},importance:importanceIndex,soulDir:growthDir(),growthDir:growthDir(),log:m=>log('lifecycle: '+m)});
++  }catch(error){log('memory lifecycle init failed: '+String(error?.message||error));}
+   // 人格自动提炼（soul）：独立于普通成长，文件为 growthDir/soul-<hash>.json，level='soul'，开关默认关。
+   soulStore=createSoulStore({
+     storage:{read:f=>JSON.parse(readFileSync(join(growthDir(),f),'utf8')),write:(f,d)=>writeAtomic(join(growthDir(),f),d),list:()=>existsSync(growthDir())?readdirSync(growthDir()):[]},
+@@ -11419,7 +11450,7 @@ if(error?.code==='TOOL_TIMEOUT'){
+   var writeTicketSeq = 0;
+   var writeToolRegistered = false;
+   var writeToolAttempt = 0;
+-  var WRITE_TOOL_WHITELIST = ['D:\\iT\\dsh-home\\im-bridge\\settings.json'];
++  var WRITE_TOOL_WHITELIST = ['D:\\iT\\dsh-test-lab\\data\\settings.json'];
+ 
+   function registerWriteFileTool() {
+     if (writeToolRegistered) return true;
+@@ -11430,7 +11461,7 @@ if(error?.code==='TOOL_TIMEOUT'){
+     }
+     var stop = tools.register({
+       name: 'bridge_write_file',
+-      description: '受控写入本机允许清单内的文件（当前仅 D:\\iT\\dsh-home\\im-bridge\\settings.json）。改 settings.json 必须用这个工具，不要用宿主 edit。先读取原文件全文，提交完整新内容 content，不做补丁或正则替换。调用后会给号主QQ发审批：号主回复「允许 A1」才写入，回复「拒绝 A1」或150秒内未回复则不写入。返回 ok/written/code/md5/backup。',
++      description: '受控写入本机允许清单内的文件（当前仅 D:\\iT\\dsh-test-lab\\data\\settings.json）。改 settings.json 必须用这个工具，不要用宿主 edit。先读取原文件全文，提交完整新内容 content，不做补丁或正则替换。调用后会给号主QQ发审批：号主回复「允许 A1」才写入，回复「拒绝 A1」或150秒内未回复则不写入。返回 ok/written/code/md5/backup。',
+       parameters: { type: 'object', additionalProperties: false, properties: { path: { type: 'string', description: '目标文件绝对路径，必须在白名单内' }, content: { type: 'string', description: '文件完整新内容' }, reason: { type: 'string', description: '一句话说明改动原因，会展示给号主' } }, required: ['path', 'content'] },
+       timeoutMs: 180000,
+       output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v) => [{ type: 'text', text: String(v?.text || '') }] },
