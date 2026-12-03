@@ -1,0 +1,1089 @@
+[
+  {
+    "Path": "D:\\",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Hidden, System, Directory",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "NT AUTHORITY\\SYSTEM",
+    "Group": "NT AUTHORITY\\SYSTEM",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:SYG:SYD:(A;OICIIO;SDGXGWGR;;;AU)(A;;0x1301bf;;;AU)(A;;FA;;;SY)(A;OICIIO;GA;;;SY)(A;OICIIO;GA;;;BA)(A;;FA;;;BA)(A;;0x1200a9;;;BU)(A;OICIIO;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": false,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-im-bridge",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory, NotContentIndexed",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-home",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory, NotContentIndexed",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-home\\agents",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory, NotContentIndexed",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-home\\profiles",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-home\\im-bridge",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory, NotContentIndexed",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-home\\im-bridge\\settings.json",
+    "Exists": true,
+    "ItemType": "File",
+    "Attributes": "Archive, NotContentIndexed",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1301bf;;;AU)(A;ID;0x1200a9;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\launcher",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\launcher\\launcher.ps1",
+    "Exists": true,
+    "ItemType": "File",
+    "Attributes": "Archive",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1301bf;;;AU)(A;ID;0x1200a9;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-home\\profiles\\desktop\\node_modules",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  },
+  {
+    "Path": "D:\\iT\\dsh-home\\profiles\\desktop\\node_modules\\dsh-im-bridge",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory, ReparsePoint",
+    "LinkType": "SymbolicLink",
+    "Target": "..\\..\\..\\..\\dsh-im-bridge",
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": "ReparsePoint: Get-Acl may follow target; link-object DACL NOT VERIFIED"
+  },
+  {
+    "Path": "D:\\iT\\dsh-deploy-state",
+    "Exists": false,
+    "ItemType": null,
+    "Attributes": null,
+    "LinkType": null,
+    "Target": null,
+    "Owner": null,
+    "Group": null,
+    "AreAccessRulesProtected": null,
+    "AreAccessRulesCanonical": null,
+    "Sddl": null,
+    "Aces": [],
+    "AclReadNote": "MISSING"
+  },
+  {
+    "Path": "D:\\iT\\dsh-recall-readonly-round16-review-20261204",
+    "Exists": true,
+    "ItemType": "Directory",
+    "Attributes": "Directory",
+    "LinkType": null,
+    "Target": null,
+    "Owner": "BUILTIN\\Administrators",
+    "Group": "SK-20260803JBVI\\None",
+    "AreAccessRulesProtected": false,
+    "AreAccessRulesCanonical": true,
+    "Sddl": "O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+    "Aces": [
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Administrators",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "FullControl",
+        "RightsValue": 2032127,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\SYSTEM",
+        "Rights": "268435456",
+        "RightsValue": 268435456,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "Modify, Synchronize",
+        "RightsValue": 1245631,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "NT AUTHORITY\\Authenticated Users",
+        "Rights": "-536805376",
+        "RightsValue": -536805376,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "ReadAndExecute, Synchronize",
+        "RightsValue": 1179817,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "None",
+        "PropagationFlags": "None"
+      },
+      {
+        "Identity": "BUILTIN\\Users",
+        "Rights": "-1610612736",
+        "RightsValue": -1610612736,
+        "AccessControlType": "Allow",
+        "IsInherited": true,
+        "InheritanceFlags": "ContainerInherit, ObjectInherit",
+        "PropagationFlags": "InheritOnly"
+      }
+    ],
+    "AclReadNote": null
+  }
+]

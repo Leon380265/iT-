@@ -1,0 +1,25 @@
+TRANSACTION_DIR_ABSENCE
+Generated: 2026-12-04 00:37:56 +08:00
+Path: D:\iT\dsh-deploy-state
+Test-Path: False
+Parent: D:\iT
+Parent Owner: BUILTIN\Administrators
+Parent Protected: False
+Parent SDDL: O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+Parent ACEs:
+  [1] BUILTIN\Administrators | FullControl | inherited=True | inherit=None | prop=None
+  [2] BUILTIN\Administrators | 268435456 | inherited=True | inherit=ContainerInherit, ObjectInherit | prop=InheritOnly
+  [3] NT AUTHORITY\SYSTEM | FullControl | inherited=True | inherit=None | prop=None
+  [4] NT AUTHORITY\SYSTEM | 268435456 | inherited=True | inherit=ContainerInherit, ObjectInherit | prop=InheritOnly
+  [5] NT AUTHORITY\Authenticated Users | Modify, Synchronize | inherited=True | inherit=None | prop=None
+  [6] NT AUTHORITY\Authenticated Users | -536805376 | inherited=True | inherit=ContainerInherit, ObjectInherit | prop=InheritOnly
+  [7] BUILTIN\Users | ReadAndExecute, Synchronize | inherited=True | inherit=None | prop=None
+  [8] BUILTIN\Users | -1610612736 | inherited=True | inherit=ContainerInherit, ObjectInherit | prop=InheritOnly
+
+Sibling default-inheritance proof:
+  Path: D:\iT\dsh-recall-readonly-round16-review-20261204
+  Owner: BUILTIN\Administrators
+  Protected: False
+  SDDL: O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+
+Conclusion: D:\iT\dsh-deploy-state does not exist; if created without explicit ACL, it would inherit the same AU Modify ACEs shown above. Actual future inheritance is NOT VERIFIED.

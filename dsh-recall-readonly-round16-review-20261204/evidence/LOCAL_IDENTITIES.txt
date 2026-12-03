@@ -1,0 +1,83 @@
+LOCAL_IDENTITIES
+Generated: 
+2026-12-04 00:43:31 +08:00
+
+Current identity: SK-20260803JBVI\Administrator
+Current user SID: S-1-5-21-713698160-787917150-4291567767-500
+AuthenticationType: NTLM
+IsSystem: False
+
+Local users:
+
+Name               Enabled LastLogon           PasswordRequired PrincipalSource
+----               ------- ---------           ---------------- ---------------
+Administrator         True 2026/11/29 14:10:17             True           Local
+DefaultAccount       False                                False           Local
+Guest                 True 2026/11/4 15:24:44             False           Local
+WDAGUtilityAccount   False                                 True           Local
+
+Administrators group:
+
+Name                          ObjectClass PrincipalSource
+----                          ----------- ---------------
+SK-20260803JBVI\Administrator 用户                  Local
+
+Users group:
+
+Name                             ObjectClass PrincipalSource
+----                             ----------- ---------------
+NT AUTHORITY\Authenticated Users 组                  Unknown
+NT AUTHORITY\INTERACTIVE         组                  Unknown
+
+Current process token groups:
+
+GROUP INFORMATION
+-----------------
+
+Group Name                           Type             SID          Attributes                                                     
+==================================== ================ ============ ===============================================================
+Everyone                             Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\本地帐户和管理员组成员  Well-known group S-1-5-114    Mandatory group, Enabled by default, Enabled group             
+BUILTIN\Administrators               Alias            S-1-5-32-544 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                        Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\INTERACTIVE             Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group             
+CONSOLE LOGON                        Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users     Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\This Organization       Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\本地帐户                Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group             
+LOCAL                                Well-known group S-1-2-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\NTLM Authentication     Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group             
+Mandatory Label\High Mandatory Level Label            S-1-16-12288
+
+Current process privileges:
+
+PRIVILEGES INFORMATION
+----------------------
+
+Privilege Name                            Description                                                        State   
+========================================= ================================================================== ========
+SeLockMemoryPrivilege                     Lock pages in memory                                               Disabled
+SeIncreaseQuotaPrivilege                  Adjust memory quotas for a process                                 Disabled
+SeSecurityPrivilege                       Manage auditing and security log                                   Disabled
+SeTakeOwnershipPrivilege                  Take ownership of files or other objects                           Disabled
+SeLoadDriverPrivilege                     Load and unload device drivers                                     Disabled
+SeSystemProfilePrivilege                  Profile system performance                                         Disabled
+SeSystemtimePrivilege                     Change the system time                                             Disabled
+SeProfileSingleProcessPrivilege           Profile single process                                             Disabled
+SeIncreaseBasePriorityPrivilege           Increase scheduling priority                                       Disabled
+SeCreatePagefilePrivilege                 Create a pagefile                                                  Disabled
+SeBackupPrivilege                         Back up files and directories                                      Disabled
+SeRestorePrivilege                        Restore files and directories                                      Disabled
+SeShutdownPrivilege                       Shut down the system                                               Disabled
+SeDebugPrivilege                          Debug programs                                                     Enabled 
+SeSystemEnvironmentPrivilege              Modify firmware environment values                                 Disabled
+SeChangeNotifyPrivilege                   Bypass traverse checking                                           Enabled 
+SeRemoteShutdownPrivilege                 Force shutdown from a remote system                                Disabled
+SeUndockPrivilege                         Remove computer from docking station                               Disabled
+SeManageVolumePrivilege                   Perform volume maintenance tasks                                   Disabled
+SeImpersonatePrivilege                    Impersonate a client after authentication                          Enabled 
+SeCreateGlobalPrivilege                   Create global objects                                              Enabled 
+SeIncreaseWorkingSetPrivilege             Increase a process working set                                     Disabled
+SeTimeZonePrivilege                       Change the time zone                                               Disabled
+SeCreateSymbolicLinkPrivilege             Create symbolic links                                              Disabled
+SeDelegateSessionUserImpersonatePrivilege Obtain an impersonation token for another user in the same session Disabled

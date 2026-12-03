@@ -1,0 +1,27 @@
+D_IT_ACL_SUMMARY
+Generated: 
+2026-12-04 00:48:47 +08:00
+Path: D:\iT
+Owner: 
+BUILTIN\Administrators
+Protected: 
+False
+ExplicitAceCount: 
+0
+InheritedAceCount: 
+8
+SDDL: 
+O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)
+
+[1] BUILTIN\Administrators | FullControl | inherited=True | inherit=None | propagation=None
+[2] BUILTIN\Administrators | 268435456 | inherited=True | inherit=ContainerInherit, ObjectInherit | propagation=InheritOnly
+[3] NT AUTHORITY\SYSTEM | FullControl | inherited=True | inherit=None | propagation=None
+[4] NT AUTHORITY\SYSTEM | 268435456 | inherited=True | inherit=ContainerInherit, ObjectInherit | propagation=InheritOnly
+[5] NT AUTHORITY\Authenticated Users | Modify, Synchronize | inherited=True | inherit=None | propagation=None
+[6] NT AUTHORITY\Authenticated Users | -536805376 | inherited=True | inherit=ContainerInherit, ObjectInherit | propagation=InheritOnly
+[7] BUILTIN\Users | ReadAndExecute, Synchronize | inherited=True | inherit=None | propagation=None
+[8] BUILTIN\Users | -1610612736 | inherited=True | inherit=ContainerInherit, ObjectInherit | propagation=InheritOnly
+
+Finding: D:\iT has zero explicit ACEs; every ACE is inherited from D:\ or its ancestors.
+The inherited AU "Modify, Synchronize" ACE has InheritanceFlags=None, so it applies to the D:\iT directory object itself and includes DELETE.
+Therefore adding a narrower explicit AU Allow cannot remove the inherited AU Modify; the stage15 narrow-fix premise is false unless D:\iT is protected or a Deny is used.

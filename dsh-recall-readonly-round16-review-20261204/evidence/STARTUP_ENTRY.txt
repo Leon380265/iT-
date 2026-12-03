@@ -1,0 +1,20 @@
+STARTUP_ENTRY
+Generated: 
+2026-12-04 00:43:20 +08:00
+
+Desktop shortcut: C:\Users\Administrator\Desktop\一键启动iT.lnk
+  TargetPath: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  Arguments: -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "D:\iT\launcher\launcher.ps1"
+  WorkingDirectory: D:\iT\launcher
+
+VBS entry: D:\iT\launcher\启动iT.vbs
+  Exists: True
+  Bytes: 510
+  SHA256: 0FB0BEFBBD48BA37549F4C152E888F16640005C02B2E411C53D8DFFFA7FADB76
+
+Launcher ACL:
+  Owner: BUILTIN\Administrators
+  Protected: False
+  SDDL: O:BAG:S-1-5-21-713698160-787917150-4291567767-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1301bf;;;AU)(A;ID;0x1200a9;;;BU)
+
+Conclusion: the one-click shortcut starts powershell.exe with launcher.ps1 directly; launcher.ps1 is AU-Modify writable and self-elevates via RunAs. This is a pre-existing privilege-escalation surface, not introduced by stage16.

@@ -1,0 +1,22 @@
+SOURCE_VERSION_PROOF
+Generated: 
+2026-12-04 00:42:58 +08:00
+Repo: D:\iT\_github_predeploy_20261203
+
+HEAD: fbaf36a726ae7ab3f3ce2a257db67a072b43e153
+Branch: main
+Commit: ac9ef2dde2f287d9b9dbcea66eae02bbd5a2760a
+Commit subject: ac9ef2dde2f287d9b9dbcea66eae02bbd5a2760a Refresh round11 report and checksums after GitHub readback
+Remote: origin	https://github.com/Leon380265/iT-.git (fetch) | origin	https://github.com/Leon380265/iT-.git (push)
+Worktree status:
+CLEAN
+
+Candidate object at fixed commit:
+  Path: dsh-recall-readonly-predeploy-round11-20261203/candidate/index.js
+  Bytes (git cat-file -s): 981561
+  Git blob: 4cfceedd3f7bbea7961449b2d6ee48f3c75e3c8e
+  Local file: D:\iT\dsh-recall-readonly-predeploy-round11-20261203\candidate\index.js
+  Local bytes: 981561
+  Local SHA256: AFF1C5E667310243AD1F5335F8C42E55C8D364E305162FC135E27B7DD050C862
+
+Note: fixed commit is the source anchor; local candidate is a checked-out/copy artifact and its bytes/SHA256 are separately verified.

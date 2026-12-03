@@ -1,0 +1,30 @@
+SENSITIVE_SCAN_R16
+Generated: 
+2026-12-04 00:57:23 +08:00
+Root: 
+D:\iT\dsh-recall-readonly-round16-review-20261204
+Files scanned: 
+31
+
+PATTERN OpenAI-style key: 0 hits
+
+PATTERN GitHub token: 0 hits
+
+PATTERN AWS key: 0 hits
+
+PATTERN Private key block: 0 hits
+
+PATTERN Bearer token: 0 hits
+
+PATTERN Cookie header: 0 hits
+
+PATTERN Authorization header: 0 hits
+
+PATTERN Password assignment: 0 hits
+
+PATTERN Long base64: 1 hits
+D:\iT\dsh-recall-readonly-round16-review-20261204\STARTUP_RECOVERY_IDENTITY_DESIGN.md:145: | `TokenPrivileges` | 只有 `SeChangeNotifyPrivilege`（最多） | 无 SeDebug/SeImpersonate/SeAssignPrimaryToken/SeTakeOwnership/SeBackup/SeRestore/SeSecurity | `GATE_DSH_TOKEN_PRIVILEGE` |
+
+Manual review note: hits must be classified as conceptual text, path mention, or real secret. Do not upload real secrets.
+
+MANUAL_CONCLUSION: PASS - 0 real secret forms. The single long-base64 hit is a Windows privilege/rights string in STARTUP_RECOVERY_IDENTITY_DESIGN.md, not a credential. No settings body, memory/session content, Cookie/Token/private key was read or written.

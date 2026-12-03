@@ -1,0 +1,47 @@
+SERVICE_STATE
+Generated: 
+2026-12-04 00:38:02 +08:00
+Whoami: 
+sk-20260803jbvi\administrator
+
+DSH processes (DeepSeek Harness.exe):
+NONE (DSH not running)
+
+Node processes:
+
+ProcessId ParentProcessId ExecutablePath
+--------- --------------- --------------                                                                                
+    25532           27052 C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-6\node.exe
+    47372           51088 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c
+                          80a9a8db5212c2\node\node.exe
+    36376           36796 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c
+                          80a9a8db5212c2\node\node.exe
+    35364           36376 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c
+                          80a9a8db5212c2\node\node.exe
+    27752           35500 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c
+                          80a9a8db5212c2\node\node.exe
+    28472           27752 C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c
+                          80a9a8db5212c2\node\node.exe
+
+Ports:
+55003 NOT_LISTENING
+54998 NOT_LISTENING
+19483 NOT_LISTENING
+8787 NOT_LISTENING
+5173 NOT_LISTENING
+8777 NOT_LISTENING
+6099 NOT_LISTENING
+3000 NOT_LISTENING
+3001 NOT_LISTENING
+
+Historical DSH starts from launcher.log:
+[2026-11-28 18:18:58.625] DSH 已启动 pid=31628
+[2026-11-28 19:30:32.829] DSH 已确认退出（5s 空窗）→ 开始同关清理
+[2026-11-30 12:09:34.611] ===== Launcher 启动 =====
+[2026-11-30 12:09:43.568] DSH 已启动 pid=27376
+[2026-11-30 14:05:46.792] ===== Launcher 启动 =====
+[2026-11-30 14:05:53.094] DSH 已启动 pid=37940
+[2026-12-02 15:12:51.084] ===== Launcher 启动 =====
+[2026-12-02 15:12:58.790] DSH 已启动 pid=43432
+[2026-12-03 12:02:16.885] ===== Launcher 启动 =====
+[2026-12-03 12:04:22.052] DSH 已启动 pid=30288
