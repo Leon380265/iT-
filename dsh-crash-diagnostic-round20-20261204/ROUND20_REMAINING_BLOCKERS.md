@@ -5,7 +5,8 @@
 第二十阶段是**准备阶段**，不是修复/部署阶段。
 
 - 已完成：宿主只读预检、资源监控脚本与离线测试、WER/ProcDump/Node/Crashpad/事件/一键编排/风险审查设计；
-- 未完成：真实宿主验证、WER 配置、ProcDump 获取、Crashpad 身份确认、一键包装器实现、GitHub 上传/回读、SHA/manifest、生产未变文件；
+- 已完成：资源监控离线测试、19 份顶层交付、SHA256SUMS/34 行 manifest、生产未变文件、GitHub 上传与 18/18 Raw 回读；
+- 未完成：真实宿主验证、WER 配置、ProcDump 获取、Crashpad 身份确认、一键包装器实现；
 - 当前 DSH 未运行；8777/8787 无监听；未启停任何生产服务；未改生产文件/注册表/ACL/launcher/Crashpad。
 
 ## 2. 按任务项状态
@@ -20,12 +21,12 @@
 | F | 一键编排 | **完成（设计）** | 未创建包装器；未改旧入口 |
 | G | 风险审查 | **完成** | 22 项风险；红线明确 |
 | H | 剩余阻塞项 | **本文件** | — |
-| I | 证据索引 | **待完成** | 附后 |
-| J | Raw 回读 | **待完成** | 依赖 GitHub 上传 |
-| K | SHA256SUMS | **待完成** | 依赖最终文件集 |
-| L | manifest | **待完成** | 依赖最终文件集 |
-| — | 生产未变核验 | **哈希已核，文件待写** | 9 个生产对象 + DSH exe |
-| — | GitHub 上传/commit/Raw 回读 | **未执行** | README 已过早声明，必须修正 |
+| I | 证据索引 | **完成** | `EVIDENCE_INDEX.md` |
+| J | Raw 回读 | **完成** | 18/18 MATCH；RAW 自身 SELF_REFERENTIAL；15 份 evidence LOCAL_ONLY |
+| K | SHA256SUMS | **完成** | 31 个内容文件，校验 31/31 |
+| L | manifest | **完成** | 34 行；哈希校验 0 BAD |
+| — | 生产未变核验 | **完成** | 9 个生产对象 + DSH exe，10/10 MATCH；见 `PRODUCTION_UNCHANGED.txt` |
+| — | GitHub 上传/commit/Raw 回读 | **完成** | 19 文件；目录固定到 main；逐文件 commit 见 `RAW_READBACK.csv`；18/18 MATCH |
 
 ## 3. 阻塞项
 
@@ -40,8 +41,8 @@
 | BLK-07 | 真实宿主监控未测 | 当前 DSH 0 进程 | 下一阶段受控启动时测；不能现在造假 | Ctrl+C/真实退出/长跑未验证 |
 | BLK-08 | 一键包装器未实现 | 本阶段不改 launcher | 批准后新增独立 `启动iT-诊断.vbs`，先无 DSH 干跑 | 仍只能手动准备 |
 | BLK-09 | 系统无独立 PowerShell 7 | 旧 VBS 用 5.1 | 已把监控脚本改为 5.1/7 兼容；一键用系统 5.1 | 已缓解，未真实双击 |
-| BLK-10 | GitHub 上传/回读未做 | 需外部写入确认 | 批准后用绑定 GitHub 通道上传，逐文件 Raw 回读 | 交付不可审计 |
-| BLK-11 | README 过早声明 | 当前写“上传/回读完成” | 交付前改为“待上传/待回读”，上传后改回 | 文档不实 |
+| BLK-10 | GitHub 上传/回读 | **已完成** | `https://github.com/Leon380265/iT-/tree/main/dsh-crash-diagnostic-round20-20261204`；逐文件 commit 见 `RAW_READBACK.csv` | — |
+| BLK-11 | README 过早声明 | **已修复** | README 与实际状态一致 | — |
 | BLK-12 | Node/Electron 仅设计 | 无生产监听/无 diagnostic report | 沙盒验证 listener/参数；不改生产 | 仍可能无 JS 栈 |
 
 ## 4. 下一阶段最小顺序
@@ -54,7 +55,7 @@
 6. **受控生产启动**：监控先起，原一键入口启动；只启动一次；记录 PID/端口/时间。
 7. **崩溃后保全**：先复制 dump/CSV/事件到只读目录，再分析。
 8. **回滚**：删 WER 子键、停监控、恢复 ACL/服务状态。
-9. **上传与回读**：脱敏摘要 + 文档 + 哈希；逐文件 Raw 回读。
+9. **上传与回读**：已完成；文档 19 件、18/18 Raw MATCH；原始 evidence 保持本地。
 10. **生产未变核验**：对比 9 个生产对象哈希与 DSH exe 哈希。
 
 ## 5. 需要用户明确批准的事项
@@ -69,7 +70,7 @@
 | 开启 4688/4689 | **未批准** |
 | 建 `DumpFolder`/改 ACL | **未批准** |
 | 新增一键诊断包装器 | **未批准**；设计已给 |
-| GitHub 上传 | **未批准**；上传前先脱敏扫描 |
+| GitHub 上传 | **已完成**；未上传原始 evidence |
 
 ## 6. 结论
 
@@ -81,6 +82,8 @@
 - WER/ProcDump/Crashpad：只有设计，未配置、未获取、未 attach；
 - 事件：默认事件可读，进程级事件不可补；
 - 一键编排：只有设计，未实现；
-- GitHub/Raw/SHA/manifest：未完成。
+- GitHub/Raw/SHA/manifest：已完成；19 文件、18/18 MATCH、RAW 自身自引用。
 
 下一步必须先批准变更窗口，再做沙盒，不要直接上生产。
+
+
