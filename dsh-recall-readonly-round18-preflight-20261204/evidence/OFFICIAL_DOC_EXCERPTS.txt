@@ -1,0 +1,40 @@
+OFFICIAL_DOC_EXCERPTS
+Generated: 2026-12-04
+1) CreateRestrictedToken
+URL: https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken
+Key: "Disabling a SID turns on SE_GROUP_USE_FOR_DENY_ONLY and turns off SE_GROUP_ENABLED and SE_GROUP_ENABLED_BY_DEFAULT. All other attributes are ignored."
+Key: "The function ignores the Attributes member of the SID_AND_ATTRIBUTES structure."
+
+2) Restricted Tokens
+URL: https://learn.microsoft.com/en-us/windows/win32/secauthz/restricted-tokens
+Key: "Applications that use restricted tokens should run the restricted application on desktops other than the default desktop. This is necessary to prevent an attack by a restricted application, using SendMessage or PostMessage, to unrestricted applications on the default desktop."
+Key: two access checks: enabled SIDs and restricting SIDs.
+
+3) SID Attributes in an Access Token
+URL: https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token
+Key: deny-only SID checks deny ACEs but ignores allow ACEs; if set, SE_GROUP_ENABLED is not set and SID cannot be reenabled.
+
+4) CheckTokenMembership
+URL: https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-checktokenmembership
+Key: "If the SID is present and has the SE_GROUP_ENABLED attribute, IsMember returns TRUE; otherwise, it returns FALSE."
+Key: for restricted token, also checks whether SID is present in restricting SIDs.
+
+5) TOKEN_GROUPS
+URL: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_groups
+Key: SE_GROUP_USE_FOR_DENY_ONLY 0x00000010L; SE_GROUP_ENABLED 0x00000004L; SE_GROUP_ENABLED_BY_DEFAULT 0x00000002L.
+
+6) Window Stations
+URL: https://learn.microsoft.com/en-us/windows/win32/winstation/window-stations
+Key: a window station contains a clipboard, an atom table, and one or more desktops; only the interactive window station WinSta0 can display UI or receive user input.
+
+7) Desktops
+URL: https://learn.microsoft.com/en-us/windows/win32/winstation/desktops
+Key: only one Winsta0 desktop at a time is active/input; SendMessage/PostMessage only between processes on the same desktop.
+
+8) SwitchDesktop
+URL: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-switchdesktop
+Key: desktop must be associated with current window station; makes desktop visible and able to receive input.
+
+9) UIPI
+URL: https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/bb625963(v=msdn.10)
+Key: UIPI does not interfere with messaging between applications at the same integrity level; clipboard shared across integrity levels; Explorer shell is a standard-user process.

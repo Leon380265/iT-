@@ -1,0 +1,84 @@
+SYSTEMINFO_HYPERV_CHECK
+Generated: 
+2026-12-04 12:04:16 +08:00
+
+
+Host Name:                     SK-20260803JBVI
+OS Name:                       Microsoft Windows 11 专业版
+OS Version:                    10.0.26100 N/A Build 26100
+OS Manufacturer:               Microsoft Corporation
+OS Configuration:              Standalone Workstation
+OS Build Type:                 Multiprocessor Free
+Registered Owner:              
+Registered Organization:       
+Product ID:                    00330-80000-00000-AA390
+Original Install Date:         2026/8/3, 13:44:40
+System Boot Time:              2026/11/28, 16:08:24
+System Manufacturer:           ASUS
+System Model:                  System Product Name
+System Type:                   x64-based PC
+Processor(s):                  1 Processor(s) Installed.
+                               [01]: AMD64 Family 25 Model 33 Stepping 2 AuthenticAMD ~3501 Mhz
+BIOS Version:                  American Megatrends Inc. 3621, 2025/1/13
+Windows Directory:             C:\Windows
+System Directory:              C:\Windows\system32
+Boot Device:                   \Device\HarddiskVolume1
+System Locale:                 zh-cn;Chinese (China)
+Input Locale:                  zh-cn;Chinese (China)
+Time Zone:                     (UTC+08:00) Beijing, Chongqing, Hong Kong, Urumqi
+Total Physical Memory:         16,294 MB
+Available Physical Memory:     7,695 MB
+Virtual Memory: Max Size:      31,654 MB
+Virtual Memory: Available:     16,832 MB
+Virtual Memory: In Use:        14,822 MB
+Page File Location(s):         C:\pagefile.sys
+Domain:                        WorkGroup
+Logon Server:                  \\SK-20260803JBVI
+Hotfix(s):                     3 Hotfix(s) Installed.
+                               [01]: KB5049622
+                               [02]: KB5055523
+                               [03]: KB5058538
+Network Card(s):               1 NIC(s) Installed.
+                               [01]: Realtek PCIe GbE Family Controller
+                                     Connection Name: 以太网
+                                     DHCP Enabled:    Yes
+                                     DHCP Server:     192.168.1.1
+                                     IP address(es)
+                                     [01]: 192.168.1.4
+                                     [02]: fe80::93b1:a1a4:8c93:5db6
+                                     [03]: 2409:8a55:ec90:dc70:f4d2:da06:6083:dfc3
+                                     [04]: 2409:8a55:ec90:dc70:69a8:b046:1584:810e
+                                     [05]: 2409:8a55:ec90:dc70:5c16:dffd:96c2:102a
+                                     [06]: 2409:8a55:ec90:dc70:28e4:de9f:2bef:f6f
+                                     [07]: 2409:8a55:ec90:dc70:1cf9:e20d:3e39:4513
+                                     [08]: 2409:8a55:ec90:dc70:b375:f202:c0ea:7749
+Virtualization-based security: Status: Not enabled
+                               App Control for Business policy: Enforced
+                               App Control for Business user mode policy: Audit
+                               Security Features Enabled:
+Hyper-V Requirements:          VM Monitor Mode Extensions: Yes
+                               Virtualization Enabled In Firmware: No
+                               Second Level Address Translation: Yes
+                               Data Execution Prevention Available: Yes
+
+--- bcdedit hypervisorlaunchtype ---
+
+Windows Boot Loader
+-------------------
+identifier              {current}
+device                  partition=C:
+path                    \Windows\system32\winload.efi
+description             Windows 11
+locale                  zh-CN
+inherit                 {bootloadersettings}
+recoverysequence        {92258c90-8efd-11f1-ae1c-ec492c9a5490}
+displaymessageoverride  Recovery
+recoveryenabled         Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                partition=C:
+systemroot              \Windows
+resumeobject            {92258c8e-8efd-11f1-ae1c-ec492c9a5490}
+nx                      OptIn
+bootmenupolicy          Standard
+

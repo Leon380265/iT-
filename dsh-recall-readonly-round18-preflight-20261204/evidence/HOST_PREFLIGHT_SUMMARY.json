@@ -1,0 +1,38 @@
+{
+  "generated": "2026-12-04 12:07:18 +08:00",
+  "os_caption": "Microsoft Windows 11 专业版",
+  "os_version": "10.0.26100",
+  "os_build": "26100",
+  "hyperv_all_state": "Disabled",
+  "hypervisor_present": false,
+  "vmms_present": false,
+  "vmcompute_present": false,
+  "virtualization_firmware_enabled": false,
+  "vm_monitor_mode_extensions": true,
+  "second_level_address_translation": true,
+  "total_physical_memory_bytes": 17085890560,
+  "total_visible_memory_kib": 16685440,
+  "free_physical_memory_kib": 7874608,
+  "free_physical_memory_gib": 7.51,
+  "d_free_bytes": 286653485056,
+  "d_free_gib": 266.97,
+  "d_used_bytes": 498469568512,
+  "d_total_gib": 731.2,
+  "logical_processors": 12,
+  "physical_cores": 6,
+  "smb_share_names": [
+    "ADMIN$",
+    "C$",
+    "D$",
+    "IPC$",
+    "Users"
+  ],
+  "smb_mapping_count": 0,
+  "nic_count": 1,
+  "firewall_profiles_enabled": [
+    false,
+    false,
+    false
+  ],
+  "internal_switch_present": false
+}

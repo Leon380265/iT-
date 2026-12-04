@@ -1,0 +1,123 @@
+HOST_PREFLIGHT_RAW
+Generated: 
+2026-12-04 12:02:29 +08:00
+
+--- OS ---
+
+Caption                : Microsoft Windows 11 专业版
+Version                : 10.0.26100
+BuildNumber            : 26100
+OSArchitecture         : 64 位
+LastBootUpTime         : 2026/11/28 16:08:24
+TotalVisibleMemorySize : 16685440
+FreePhysicalMemory     : 7980996
+
+
+--- ComputerSystem ---
+
+Manufacturer              : ASUS
+Model                     : System Product Name
+TotalPhysicalMemory       : 17085890560
+NumberOfLogicalProcessors : 12
+NumberOfProcessors        : 1
+HypervisorPresent         : False
+
+
+--- Processor ---
+
+Name                                            NumberOfCores NumberOfLogicalProcessors MaxClockSpeed LoadPercentage
+----                                            ------------- ------------------------- ------------- --------------
+AMD Ryzen 5 5600 6-Core Processor                           6                        12          3501              2
+
+
+--- LogicalDisk ---
+
+DeviceID DriveType VolumeName         Size    FreeSpace FileSystem
+-------- --------- ----------         ----    --------- ----------
+C:               3            214749409280 121908416512 NTFS
+D:               3 软件       785123053568 286653493248 NTFS
+
+
+--- D: and D:\iT ---
+
+Name : D
+Used : 498469560320
+Free : 286653493248
+Root : D:\
+
+
+
+FullName      : D:\iT
+CreationTime  : 2026/11/13 19:48:47
+LastWriteTime : 2026/12/4 1:16:35
+
+
+--- Hyper-V optional feature ---
+--- Hyper-V services ---
+
+--- Get-VMHost ---
+ERROR: The term 'Get-VMHost' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- VMSwitch ---
+ERROR: The term 'Get-VMSwitch' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- VM list ---
+ERROR: The term 'Get-VM' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- Checkpoints ---
+ERROR: The term 'Get-VM' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- VM network adapters ---
+ERROR: The term 'Get-VM' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- VM hard disks ---
+ERROR: The term 'Get-VM' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- SMB mappings/shares ---
+
+
+Name   Path       Description
+----   ----       -----------
+ADMIN$ C:\Windows 远程管理
+C$     C:\        默认共享
+D$     D:\        默认共享
+IPC$              远程 IPC
+Users  C:\Users   
+
+
+--- Network adapters ---
+
+Name   Status InterfaceDescription               MacAddress        LinkSpeed
+----   ------ --------------------               ----------        ---------
+以太网 Up     Realtek PCIe GbE Family Controller BC-FC-E7-65-D8-D6 1 Gbps
+
+
+--- Net IP config ---
+
+InterfaceAlias     : 以太网
+IPv4Address        : {192.168.1.4}
+IPv4DefaultGateway : {MSFT_NetRoute (InstanceID = ":8:8:8:9:55B55;C?8;@B8;8;55;")}
+DNSServer          : {MSFT_DNSClientServerAddress (Name = "8", CreationClassName = "", SystemCreationClassName = "", SystemName = "23"), MSFT_DNSClientServerAddress (Name = "8", CreationClassName = "", SystemCreationClassName = "", SystemName = "2")}
+
+
+--- Running processes top memory ---
+
+ProcessName    Id         WS      CPU
+-----------    --         --      ---
+Doubao      48176 1004683264 18116.42
+WorkBuddy   27796  355094528    80.58
+Doubao      34480  301469696  3912.56
+WorkBuddy   27052  298803200  1021.36
+Doubao      48152  295329792  1580.22
+AweSun      39716  289153024   972.28
+Doubao      39456  277168128   595.44
+Doubao      30212  224169984   384.53
+WorkBuddy   50412  203374592  2243.55
+explorer    29004  174465024  4218.73
+pwsh        29360  172220416     2.92
+WorkBuddy   44836  165904384     8.64
+Doubao      44484  157581312    22.91
+dwm         34208  156766208  9164.78
+Doubao      39372  136560640     5.97
+
+

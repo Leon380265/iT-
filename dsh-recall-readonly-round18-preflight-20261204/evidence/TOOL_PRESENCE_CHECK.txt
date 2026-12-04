@@ -1,0 +1,8 @@
+TOOL_PRESENCE_CHECK
+Generated: 
+2026-12-04 12:07:29 +08:00
+Checked roots: Stage17, Stage18, D:\Lab
+NO_SOURCE_OR_BINARY_FOUND in Stage17/Stage18
+D:\Lab exists: False
+D:\Lab\Harness exists: False
+D:\Lab\Evidence exists: False

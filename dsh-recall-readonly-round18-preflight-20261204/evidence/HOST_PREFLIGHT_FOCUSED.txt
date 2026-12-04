@@ -1,0 +1,83 @@
+HOST_PREFLIGHT_FOCUSED
+Generated: 
+2026-12-04 12:03:58 +08:00
+
+Feature Microsoft-Hyper-V-All State: Disabled
+Feature Microsoft-Hyper-V-All FeatureName: Microsoft-Hyper-V-All
+--- Hyper-V feature family ---
+
+FeatureName                                State
+-----------                                -----
+Microsoft-Hyper-V                       Disabled
+Microsoft-Hyper-V-All                   Disabled
+Microsoft-Hyper-V-Hypervisor            Disabled
+Microsoft-Hyper-V-Management-Clients    Disabled
+Microsoft-Hyper-V-Management-PowerShell Disabled
+Microsoft-Hyper-V-Services              Disabled
+Microsoft-Hyper-V-Tools-All             Disabled
+
+
+--- Services vmms/vmcompute ---
+NO_SERVICE_OBJECTS (vmms/vmcompute absent)
+--- CPU virtualization ---
+
+Name                                    : AMD Ryzen 5 5600 6-Core Processor              
+VirtualizationFirmwareEnabled           : False
+VMMonitorModeExtensions                 : True
+SecondLevelAddressTranslationExtensions : True
+NumberOfCores                           : 6
+NumberOfLogicalProcessors               : 12
+LoadPercentage                          : 9
+
+
+--- Memory/disk exact ---
+TotalPhysicalMemoryBytes: 17085890560
+TotalVisibleMemoryKiB: 16685440
+FreePhysicalMemoryKiB: 7874608
+DFreeBytes: 286653485056
+DUsedBytes: 498469568512
+DFreeGiB: 266.97
+DTotalGiB: 731.2
+--- Firewall profiles ---
+
+Name    Enabled DefaultInboundAction DefaultOutboundAction
+----    ------- -------------------- ---------------------
+Domain    False        NotConfigured         NotConfigured
+Private   False        NotConfigured         NotConfigured
+Public    False        NotConfigured         NotConfigured
+
+
+--- Connection profiles ---
+
+Name InterfaceAlias NetworkCategory IPv4Connectivity IPv6Connectivity
+---- -------------- --------------- ---------------- ----------------
+网络 以太网                  Public         Internet         Internet
+
+
+--- SMB mappings/shares ---
+
+
+Name   Path       Description
+----   ----       -----------
+ADMIN$ C:\Windows 远程管理
+C$     C:\        默认共享
+D$     D:\        默认共享
+IPC$              远程 IPC
+Users  C:\Users   
+
+
+--- Hardware/OS summary ---
+
+WindowsProductName          : Windows 10 Pro
+WindowsVersion              : 2009
+OsBuildNumber               : 26100
+OsArchitecture              : 64 位
+CsManufacturer              : ASUS
+CsModel                     : System Product Name
+CsNumberOfLogicalProcessors : 12
+CsTotalPhysicalMemory       : 17085890560
+
+
+
+FreePhysicalMemoryGiB: 7.51
+TotalVisibleMemoryGiB: 15.91
