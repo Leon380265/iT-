@@ -1,0 +1,45 @@
+第二十一阶段补充：Watchdog 长任务最小补丁 PRODUCTION_UNCHANGED
+Generated: 2026-12-04 20:25:57 +08:00
+Host: LOCAL_MACHINE
+User: LOCAL_MACHINE\Administrator
+
+RESULT: PASS
+SCOPE: production files, ACL, registry, start entries and services; excludes this patch work directory
+
+[FILE HASHES vs ROUND21 BASELINE]
+index.js | Exists=True | Bytes=978578 | Match=True | Path=D:\iT\dsh-im-bridge\index.js | SHA256=865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+importance-index.js | Exists=True | Bytes=8126 | Match=True | Path=D:\iT\dsh-im-bridge\importance-index.js | SHA256=1FB9BFCD569EA93BB2963430B182A191A53FB228C505054407C8E2A42F651DBB
+agent-isolation.js | Exists=True | Bytes=8104 | Match=True | Path=D:\iT\dsh-im-bridge\agent-isolation.js | SHA256=FC7C483597529AB46F9122CD3618813D612579268AE9A4E457D6E8E9F802597E
+expression-learning.js | Exists=True | Bytes=9658 | Match=True | Path=D:\iT\dsh-im-bridge\expression-learning.js | SHA256=32C0FE29687C18F1C0C77A5B508A0D61A1404DB99BE648FDDA831DAD5078142C
+soul.js | Exists=True | Bytes=9861 | Match=True | Path=D:\iT\dsh-im-bridge\soul.js | SHA256=C05CAC53B277481832235367256589B3B5BEC21ABEE0071B2901CFC2D35577E1
+launcher.ps1 | Exists=True | Bytes=22127 | Match=True | Path=D:\iT\launcher\launcher.ps1 | SHA256=E71EFFCFCAACC7E07293E9D6884F78AD9CD9870B994D90D9691CD1FCED7F3882
+launcher.json | Exists=True | Bytes=1279 | Match=True | Path=D:\iT\launcher\launcher.json | SHA256=E0369098691030D708AE3B5AAD2776D06D3BA2B0B5D3AADFB0EE0E3839ABFE79
+settings.json | Exists=True | Bytes=12868 | Match=True | Path=D:\iT\dsh-home\im-bridge\settings.json | SHA256=1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B
+panel.bat | Exists=True | Bytes=68 | Match=True | Path=D:\iT\launcher\panel.bat | SHA256=4F3FA91BA85FABBB81C67DD162EB5539D70201F6B1FB9624CAC82DB9EECA97B6
+启动iT.vbs | Exists=True | Bytes=510 | Match=True | Path=D:\iT\launcher\启动iT.vbs | SHA256=0FB0BEFBBD48BA37549F4C152E888F16640005C02B2E411C53D8DFFFA7FADB76
+DeepSeek Harness.exe | Exists=True | Bytes=246341104 | Match=True | Path=C:\Users\[LOCAL_USER]\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe | SHA256=96062A66A78BAA8A4E8DDBF16F21057F9719043C37C8DE8C05D04FA062D3029A
+
+[ADDITIONAL READ-ONLY HASHES - NO PRIOR BASELINE, RECORDED FOR FUTURE]
+D:\iT\dsh-im-bridge\bridge-features.js | Bytes=34739 | SHA256=6DAA820BF94513A12ED21A32D61342DED173E312F6A4F21E80519E32D2BAFDB7
+D:\iT\dsh-im-bridge\package.json | Bytes=9666 | SHA256=5C119DAF70F1C9A07C96F58CBD67C53BCBA97E64633D4E8CC8824DC0C8E52EEA
+
+[RUNTIME - READ ONLY]
+DSH_PROCESS_COUNT=0
+PORT_8777_LISTEN=0
+PORT_8787_LISTEN=0
+
+[PATCH OPERATIONS]
+Set-Acl calls: 0
+icacls /reset|/remove|/grant: 0
+owner changes: 0
+user account create/delete: 0
+registry writes: 0
+writes to production files: 0
+DSH start/stop/restart: 0
+8777/8787/NapCat/panel/ComfyUI start/stop: 0
+production runs/dumps created: 0
+
+[NOTE]
+Only PATCHED_INDEX.js and the report files in this work directory were written.
+D:\iT\dsh-im-bridge\index.js was read-only; the patched candidate lives in D:\iT\dsh-watchdog-longtask-fix-20261204.
+No deployment, no file replacement, no service restart.
