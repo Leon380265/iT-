@@ -1,0 +1,13 @@
+SETTINGS_SWITCHES_AND_HASH
+Generated: 
+2026-12-04T12:31:14.8522881+08:00
+Only selected boolean switches are read; settings body is not copied.
+FILE=D:\iT\dsh-home\im-bridge\settings.json SIZE=12868 MTIME=2026-11-27T19:47:40.7600224+08:00 SHA256=1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B
+agentIsolation=ABSENT
+handoffMemo=ABSENT
+soulDistill=ABSENT
+importanceIndex=ABSENT
+importanceFilter=ABSENT
+unhandledGuard=ABSENT
+localChat.enabled=False
+voice.enabled=False

@@ -1,0 +1,69 @@
+# 生产未变更核验
+
+- 核验时间：2026-12-04（主机本地 UTC+08）
+- 核验方式：只读 `Get-Item` / `Get-FileHash` / `Get-Acl` / `Get-CimInstance`
+- 基线来源：第十七、十八阶段交付目录中的生产基线（`PRODUCTION_BASELINE_HASHES.txt`、Stage17 哈希清单）
+- 结论：**关键生产文件哈希与基线一致；未写入生产源码/配置/settings/ACL/launcher；本阶段未启停任何服务。**
+
+## 1. 五个生产文件
+
+| 文件 | 当前大小 | 当前 SHA256 | 基线 SHA256 | 结果 |
+|---|---:|---|---|---|
+| `D:\iT\dsh-im-bridge\index.js` | 978,578 B | `865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A` | `865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A` | PASS |
+| `D:\iT\dsh-im-bridge\importance-index.js` | 8,126 B | `1FB9BFCD569EA93BB2963430B182A191A53FB228C505054407C8E2A42F651DBB` | 同左 | PASS |
+| `D:\iT\dsh-im-bridge\agent-isolation.js` | 8,104 B | `FC7C483597529AB46F9122CD3618813D612579268AE9A4E457D6E8E9F802597E` | 同左 | PASS |
+| `D:\iT\dsh-im-bridge\expression-learning.js` | 9,658 B | `32C0FE29687C18F1C0C77A5B508A0D61A1404DB99BE648FDDA831DAD5078142C` | 同左 | PASS |
+| `D:\iT\dsh-im-bridge\soul.js` | 9,861 B | `C05CAC53B277481832235367256589B3B5BEC21ABEE0071B2901CFC2D35577E1` | 同左 | PASS |
+
+> `expression-learning.js` 没有 12-02 直接前备份；这里的“基线一致”指当前 12-04 哈希与 Stage17/18 当前生产基线一致，不是“12-02 前基线一致”。
+
+## 2. launcher / 配置 / 入口
+
+| 文件 | 当前大小 | 当前 SHA256 | 基线 | 结果 |
+|---|---:|---|---|---|
+| `D:\iT\launcher\launcher.ps1` | 22,127 B | `E71EFFCFCAACC7E07293E9D6884F78AD9CD9870B994D90D9691CD1FCED7F3882` | 同左 | PASS |
+| `D:\iT\dsh-home\im-bridge\settings.json` | 12,868 B | `1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B` | 同左 | PASS |
+| `D:\iT\launcher\panel.bat` | 68 B | `4F3FA91BA85FABBB81C67DD162EB5539D70201F6B1FB9624CAC82DB9EECA97B6` | 同左 | PASS |
+| `D:\iT\launcher\启动iT.vbs` | 510 B | `0FB0BEFBBD48BA37549F4C152E888F16640005C02B2E411C53D8DFFFA7FADB76` | 同左 | PASS |
+| `C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe` | 246,341,104 B | `96062A66A78BAA8A4E8DDBF16F21057F9719043C37C8DE8C05D04FA062D3029A` | 同左 | PASS |
+
+## 3. ACL
+
+| 对象 | 当前 | 基线 | 结果 |
+|---|---|---|---|
+| `D:\iT` Owner | `BUILTIN\Administrators` | 同左 | PASS |
+| `D:\iT` Protected | False | 同左 | PASS |
+| `D:\iT` 继承 ACE 数 | 8 | 同左 | PASS |
+| `D:\iT` `Authenticated Users` | `Modify, Synchronize`，含 DELETE | 同左 | PASS |
+| `D:\iT` `BUILTIN\Users` | `ReadAndExecute` | 同左 | PASS |
+
+本阶段**没有**修改 ACL、Owner、继承、DACL；没有创建新用户/组；没有改 launcher/settings。
+
+## 4. 服务状态
+
+| 对象 | 当前状态 | 说明 |
+|---|---|---|
+| `DeepSeek Harness.exe` | 0 | 未启动/未停止 |
+| `local-model-server.mjs` | 0 | 未启动/未停止 |
+| 8777 listener | 0 | 未启动/未停止 |
+| 8787 listener | 0 | 未启动/未停止 |
+| NapCat | 未启动/未操作 | 本阶段只读 |
+| panel / ComfyUI / 模型 / 语音 | 未操作 | 本阶段只读 |
+| Windows 重启 | 无 | 本阶段未重启 |
+
+## 5. 只读合规声明
+
+- 未修改生产源码、配置、`settings.json`、ACL、launcher、VBS、panel.bat；
+- 未启停 DSH/8777/NapCat/panel/ComfyUI/模型/语音；
+- 未重启 Windows；
+- 未制造内存压力；
+- 未运行部署/回滚/v3 装配器；
+- 未安装/升级/降级插件、依赖、运行时；
+- 未修改 Crashpad 配置；
+- 未创建 VM、未启用 Hyper-V、未改 BIOS；
+- 未读取记忆正文、会话正文、Cookie、Token、私钥。
+
+## 6. 结论
+
+**J = YES，K = NO。**  
+生产文件保持原样；本阶段没有启停任何生产服务。`PRODUCTION_UNCHANGED.txt` 仅记录只读核验结果，不构成部署批准。

@@ -1,0 +1,19 @@
+hypothesis_id,hypothesis,category,status,supporting_evidence,contradicting_or_missing,causal_strength,next_test,confidence,note
+H01,DSH desktop host 发生未捕获的 Node/native 致命异常,process exception,高度怀疑,host crash log 记录 desktop host 退出 0xFFFF7003；Crashpad 在退出前 not connected；无 Application Error/WER,无原始异常栈/异常码/faulting module；无 dump；无法确认 48212 是 host,strong direct path but original error unknown,受控启动 + uncaughtException/unhandledRejection + dump,HIGH,0xFFFF7003 是次生终止码，不是原始异常
+H02,系统提交内存/原生分配失败触发 DSH host 崩溃,system resource,有可能,15:47:45 System 26 虚拟内存不足；15:48:54 launcher 内存不足；15:53/15:56 WMI E_OUTOFMEMORY,无 15:47 逐进程 Commit/Private Bytes；页面文件峰值 2490 MB 远低于上限；无 dump,contextual not proven,逐进程 Commit/Working Set + 系统 Commit Limit 采样,MEDIUM,资源压力真实存在，但不能归因到 DSH
+H03,Node/V8 JS heap OOM,V8 heap,证据不足,无 FATAL ERROR/heap out of memory 日志；无 V8 heap 统计,无 dump；无 process.memoryUsage 历史,weak,受控启动采集 process.memoryUsage / V8 heap,LOW,不能因“没看到”就排除，但当前无证据
+H04,Crashpad 无法连接 handler 是崩溃原始原因,crashpad,已排除（作为原始原因）,not connected 已证实；0xFFFF7003 是 kTerminationCodeNotConnectedToHandler,它只能解释无 dump 和退出码；不能解释为何触发 DumpAndCrash,secondary only,检查原始异常与 handler 身份,HIGH,它是“结果路径”，不是“根因”
+H05,8777 helper 资源叠加导致压力,child process,证据不足（低）,33672 疑似 8777；15:13:10 启动；窗口内 local-ai.log 0 行,无 8777 内存/句柄/线程数据；无命令行/父 PID；无多实例证据,weak,受控启动记录 8777 PID/资源/健康检查,LOW,只能算低置信度叠加项
+H06,五个生产文件直接导致崩溃,source change,证据不足,12-02 13:33-13:36 修改并在 15:13 加载；有静态风险（soul 全量物化、importance 同步全量写、bridge_context 权限回归）,窗口内无 bridge_context/soul/handoff/importance 日志；改动多为收紧；同类崩溃在修改前已出现,weak,给五文件入口加只读计数/耗时日志 + 资源曲线,LOW,不能把时间相邻当因果
+H07,launcher Job Object 关闭杀死 DSH,launcher,已排除,launcher.ps1:478 KILL_ON_JOB_CLOSE；Job 关闭会杀进程,launcher 46448 在 15:53/15:56/17:05 仍存活；DSH 15:49 已退出,excluded,核对 Job 归属/关闭时点,HIGH,Job 不是本次直接杀手
+H08,外部 TerminateProcess/Job kill 杀死 DSH,external,已排除,退出码是 Crashpad 次生码；launcher 仍存活,无外部终止记录；无 4688/4689,excluded,无,HIGH,退出码不支持外部强杀
+H09,organ getPromptContext 警告导致崩溃,plugin,已排除（直接）,6 份历史 host log 都有该警告，退出码各异,警告在多次崩溃中都有，不能区分本次；无本次堆栈,weak,无,HIGH,共同噪声，不是本次根因
+H10,Windows 服务 7009/7000 导致 DSH 崩溃,system service,已排除（直接）,15:49:04 服务超时/失败,发生在 DSH host 退出前 14 秒，属下游症状；无服务与 DSH 交互证据,weak,无,HIGH,时间上在崩溃之后，不能当原因
+H11,过热/电源/BSOD/内核崩溃,hardware/kernel,已排除,无 BugCheck、Kernel-Power 41、MEMORY.DMP,无内核转储,excluded,无,HIGH,不是蓝屏/断电
+H12,Paged/Nonpaged Pool 耗尽,system pool,证据不足,无 Pool 历史数据；System 26 可能存在,无计数器；无 pool tag,unknown,受控启动采集 Pool Paged/Nonpaged Bytes,UNKNOWN,不能确认也不能排除
+H13,Handle/Thread 耗尽,system/process,证据不足,无句柄/线程历史数据,无逐进程采样,unknown,受控启动采集 HandleCount/ThreadCount,UNKNOWN,同上
+H14,Electron/Chromium 原生崩溃,process native,有可能,DSH 是 Electron 44.7.0；host 退出；无 dump,无 faulting module/栈,plausible subset of H01,受控启动 + WER LocalDumps/ProcDump,MEDIUM,与 H01 不是互斥关系
+H15,插件异常/异步任务积压导致 unhandled rejection,plugin async,有可能,unhandledGuard 默认 false；当前无 reliability.unhandledGuard,无 unhandledRejection 日志；无队列长度/内存曲线,unknown,启用只读 unhandledRejection 记录（不改业务）,LOW-MEDIUM,需要运行时证据
+H16,Crashpad 未连接 handler 导致无 dump,crashpad,已证实,debug.log 15:49:17.942 not connected；无 DSH dump/WER,无 handler 身份/pipe 名,proven,检查 handler 身份,HIGH,这是“无 dump”的原因
+H17,0xFFFF7003 是原始异常码,wrong interpretation,已排除,Crashpad 文档定义 kTerminationCodeNotConnectedToHandler,与原始异常无关,excluded,无,HIGH,必须与原始异常分开
+H18,五个文件与 8777/系统压力组合导致崩溃,combined,证据不足,时间相邻；均有静态/生命周期风险,无组合调用链/资源曲线/dump,unknown,受控启动全链路采样,LOW,组合假设不能替代单点证据

@@ -1,0 +1,171 @@
+HOST_CRASH_LOG_INDEX
+Generated: 
+2026-12-04T12:25:43.1773274+08:00
+Only header/error lines; user-memory/session lines intentionally excluded.
+HOST_CRASH_LOG_COUNT=6
+===== crash-2026-11-22T11-09-35-318Z-host.log | 28296 B | 2026-11-22T19:09:35.3807525+08:00 | SHA256=CBFEBCB98541BB5D934BECD6D129C1DFCE47BBE3813E0CCF7DDBE6D5385A4141 =====
+LINES=51
+1: time: 2026-11-22T11:09:35.318Z
+2: source: host
+3: phase: running
+4: app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+5: platform: win32 x64
+6: electron: 44.7.0
+7: node: 24.21.0
+8: locale: zh-CN
+9: shell pid: 63328
+10: 
+11: --- error ---
+12: Error: dsh desktop host exited with 1073807364: [1122/172207.339:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+13: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+14: [33m[organ:energy-stipend] getPromptContext 异常：def.getPromptContext is not a function[0m
+--- matching technical lines ---
+app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+electron: 44.7.0
+node: 24.21.0
+shell pid: 63328
+Error: dsh desktop host exited with 1073807364: [1122/172207.339:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+
+===== crash-2026-11-23T04-04-54-668Z-host.log | 49406 B | 2026-11-23T12:04:54.7117775+08:00 | SHA256=B50CCDF7C290F066BB977C8A633462E7F134D50335D023EA0E55783394F1D396 =====
+LINES=207
+1: time: 2026-11-23T04:04:54.668Z
+2: source: host
+3: phase: running
+4: app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+5: platform: win32 x64
+6: electron: 44.7.0
+7: node: 24.21.0
+8: locale: zh-CN
+9: shell pid: 54984
+10: 
+11: --- error ---
+12: Error: dsh desktop host exited with 1: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+13: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+14: [33m[organ:energy-stipend] getPromptContext 异常：def.getPromptContext is not a function[0m
+--- matching technical lines ---
+app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+electron: 44.7.0
+node: 24.21.0
+shell pid: 54984
+Error: dsh desktop host exited with 1: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+dsh-app://app/plugins/??@deepseek-ai/dsh-api-gateway/client.js,@deepseek-ai/dsh-client-ui-file-actions/client.js,@deepseek-ai/dsh-client-ui-context-menu/client.js,@deepseek-ai/dsh-client-ui-open-in-app/client.js,@deepseek-ai/dsh-api-job-controller/client.js,@deepseek-ai/dsh-api-terminal-controller/client.js,@deepseek-ai/dsh-api-workspace-files/client.js,@deepseek-ai/dsh-client-ui-settings-account/client.js,@deepseek-ai/dsh-client-ui-account-notifications/client.js,@deepseek-ai/dsh-client-hmr/client.js,@deepseek-ai/dsh-cordis-client-runner/client.js,@deepseek-ai/dsh-client-ui-theme/client.js,@deepseek-ai/dsh-client-locale/client.js,@deepseek-ai/dsh-client-shortcuts/client.js,@deepseek-ai/dsh-client-ui-shortcuts/client.js,@deepseek-ai/dsh-client-ui-layout/client.js,@deepseek-ai/dsh-client-ui-renderer/client.js,@deepseek-ai/dsh-client-ui-session/client.js,@deepseek-ai/dsh-client-resources/client.js,@deepseek-ai/dsh-client-ui-sidebar/client.js,@deepseek-ai/dsh-client-ui-sidebar-right/client.js,@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client.js,@deepseek-ai/dsh-client-ui-sidebar-browser/client.js,@deepseek-ai/dsh-client-ui-sidebar-terminal/client.js,@deepseek-ai/dsh-client-ui-sidebar-files/client.js,@deepseek-ai/dsh-client-ui-settings/client.js,@deepseek-ai/dsh-client-ui-settings-general/client.js,@deepseek-ai/dsh-client-ui-settings-models/client.js,@deepseek-ai/dsh-client-ui-plugin-manager/client.js,@deepseek-ai/dsh-client-ui-settings-plugin-inventory/client.js,@deepseek-ai/dsh-client-ui-conversation/client.js,@deepseek-ai/dsh-client-ui-approval/client.js,@deepseek-ai/dsh-message-quotes/client.js,@deepseek-ai/dsh-client-ui-chat/client.js,@deepseek-ai/dsh-client-ui-brand-official/client.js,@deepseek-ai/dsh-client-ui-attachment/client.js,@deepseek-ai/dsh-client-ui-file-drag/client.js,@deepseek-ai/dsh-client-ui-tool/client.js,@deepseek-ai/dsh-client-ui-cordis/client.js,@deepseek-ai/dsh-client-ui-workspace/client.js,@deepseek-ai/dsh-client-ui-workflow-run/client.js,@deepseek-ai/dsh-client-ui-input-trigger/client.js,@deepseek-ai/dsh-client-ui-commands/client.js,@deepseek-ai/dsh-client-ui-skill/client.js,@deepseek-ai/dsh-client-ui-agent-team/client.js,@deepseek-ai/dsh-client-ui-subagent/client.js,@deepseek-ai/dsh-client-ui-reference/client.js,@deepseek-ai/dsh-client-ui-secret-mask/client.js,@deepseek-ai/dsh-client-ui-jobs/client.js,@deepseek-ai/dsh-client-ui-schedule/client.js,@deepseek-ai/dsh-client-ui-goal/client.js,@deepseek-ai/dsh-client-ui-message-feedback/client.js,@deepseek-ai/dsh-client-ui-model-selection/client.js,@deepseek-ai/dsh-client-ui-permission-presets/client.js,@deepseek-ai/dsh-client-ui-agent-preset/client.js,@deepseek-ai/dsh-client-ui-entry-customization/client.js,@deepseek-ai/dsh-client-ui-settings-session-log/client.js&rev=28aa45a74fd8:26 [deepseek-account] notification read failed; retaining cards and retrying on the next poll
+
+===== crash-2026-11-25T08-15-38-028Z-host.log | 28111 B | 2026-11-25T16:15:38.0926143+08:00 | SHA256=8F1E0D32A19CABD7EA2E1A3DE5C01F708FD25D3B4113C9CACD1F0F5C2F4D0575 =====
+LINES=47
+1: time: 2026-11-25T08:15:38.028Z
+2: source: host
+3: phase: running
+4: app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+5: platform: win32 x64
+6: electron: 44.7.0
+7: node: 24.21.0
+8: locale: zh-CN
+9: shell pid: 59240
+10: 
+11: --- error ---
+12: Error: dsh desktop host exited with 4294967295: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+13: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+14: [33m[organ:energy-stipend] getPromptContext 异常：def.getPromptContext is not a function[0m
+--- matching technical lines ---
+app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+electron: 44.7.0
+node: 24.21.0
+shell pid: 59240
+Error: dsh desktop host exited with 4294967295: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+
+===== crash-2026-11-25T09-09-31-702Z-host.log | 28820 B | 2026-11-25T17:09:31.7505024+08:00 | SHA256=35F95BEB870D542AAE5946947B68FF71EB321A74F8DDBBE4D1D47011D0B9E449 =====
+LINES=50
+1: time: 2026-11-25T09:09:31.702Z
+2: source: host
+3: phase: running
+4: app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+5: platform: win32 x64
+6: electron: 44.7.0
+7: node: 24.21.0
+8: locale: zh-CN
+9: shell pid: 65864
+10: 
+11: --- error ---
+12: Error: dsh desktop host exited with 4294967295: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+13: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+14: [33m[organ:energy-stipend] getPromptContext 异常：def.getPromptContext is not a function[0m
+--- matching technical lines ---
+app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+electron: 44.7.0
+node: 24.21.0
+shell pid: 65864
+Error: dsh desktop host exited with 4294967295: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+
+===== crash-2026-11-25T09-45-56-769Z-host.log | 27928 B | 2026-11-25T17:45:56.8265895+08:00 | SHA256=0F3B89C9599178B10B51920C5B0AE7BEDD52EEBF37BAD999140C3D04CAE2D7DB =====
+LINES=44
+1: time: 2026-11-25T09:45:56.769Z
+2: source: host
+3: phase: running
+4: app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+5: platform: win32 x64
+6: electron: 44.7.0
+7: node: 24.21.0
+8: locale: zh-CN
+9: shell pid: 51220
+10: 
+11: --- error ---
+12: Error: dsh desktop host exited with 4294967295: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+13: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+14: [33m[organ:energy-stipend] getPromptContext 异常：def.getPromptContext is not a function[0m
+--- matching technical lines ---
+app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+electron: 44.7.0
+node: 24.21.0
+shell pid: 51220
+Error: dsh desktop host exited with 4294967295: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+
+===== crash-2026-12-02T07-49-18-027Z-host.log | 27277 B | 2026-12-02T15:49:18.2582089+08:00 | SHA256=71C55949EA6BD0D3664647AB3A4AB10DE4505D8C92221823BD0C6A1633BFAA2E =====
+LINES=41
+1: time: 2026-12-02T07:49:18.027Z
+2: source: host
+3: phase: running
+4: app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+5: platform: win32 x64
+6: electron: 44.7.0
+7: node: 24.21.0
+8: locale: zh-CN
+9: shell pid: 43432
+10: 
+11: --- error ---
+12: Error: dsh desktop host exited with 4294930435: [1202/151259.781:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+13: [33m[life-os] 基因组：没有找到 genome.json（已尝试 5 个位置），使用内置默认人格[0m
+14: [llm-deepseek-account] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
+--- matching technical lines ---
+app: @deepseek-ai/dsh-desktop 0.2.2-rc.5
+electron: 44.7.0
+node: 24.21.0
+shell pid: 43432
+Error: dsh desktop host exited with 4294930435: [1202/151259.781:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154917.942:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:514:28)
+    at maybeClose (node:internal/child_process:1141:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+

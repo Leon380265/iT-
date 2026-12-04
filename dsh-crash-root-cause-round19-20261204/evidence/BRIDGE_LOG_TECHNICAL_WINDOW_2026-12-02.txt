@@ -1,0 +1,19 @@
+BRIDGE_LOG_TECHNICAL_WINDOW_2026-12-02
+Only selected technical lines; message text omitted.
+
+9636: [2026-12-02T07:47:17.214Z] [p2-capture] candidates=1 tool=bridge_life_artifact
+9637: [2026-12-02T07:47:17.214Z] [p2-capture] hit D:\iT\dsh-home\im-bridge\drawings\3115ff6f446fedd81bd102ef\5ff215bc-50b7-4844-a440-65b6c0b453bc.png total=1
+9638: [2026-12-02T07:47:17.355Z] tools/result: tool=bridge_life_artifact len=124
+9639: [2026-12-02T07:47:21.614Z] [hb] diag chatByKey=1 turnOwner=0 busy=1 turns[private:<redacted>:1 ]
+9640: [2026-12-02T07:47:25.141Z] tools/result: tool=bridge_capabilities len=29156
+9641: [2026-12-02T07:47:25.302Z] tools/result: tool=organ_memory_v2_remember len=230
+9642: [2026-12-02T07:47:33.408Z] tools/result: tool=organ_memory_v2_remember len=237
+9643: [2026-12-02T07:47:33.468Z] [p2-capture] candidates=1 tool=pwsh
+9644: [2026-12-02T07:47:34.430Z] tools/result: tool=pwsh len=2051
+9645: [2026-12-02T07:47:45.207Z] [p2-capture] candidates=1 tool=bridge_life_share
+9646: [2026-12-02T07:47:45.891Z] tools/result: tool=bridge_life_share len=782
+9647: [2026-12-02T07:47:46.376Z] settings.json hot-reloaded from disk
+9648: [2026-12-02T07:47:53.610Z] tools/result: tool=bridge_life_share len=3464
+9654: [2026-12-02T07:48:22.843Z] [hb] diag chatByKey=1 turnOwner=0 busy=0 turns[private:<redacted>:0 ]
+9657: [2026-12-03T04:04:31.997Z] apply: ws=ws://127.0.0.1:3001 users=[] groups=[] cwd=D:\iT\dsh-home\profiles\desktop
+

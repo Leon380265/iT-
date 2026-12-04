@@ -1,0 +1,10 @@
+POST_CRASH_RESOURCE_SNAPSHOT
+Generated: 2026-12-04T12:25:15+08:00 (post-crash current state; NOT the 2026-12-02 15:47 instant)
+TotalVisibleMemoryBytes=17085890560
+FreePhysicalMemoryBytes=7319269376
+CommitLimitBytes=33192017920
+CommitAvailableBytes=16568967168
+PageFile=C:\pagefile.sys AllocatedBaseSizeMB=15360 CurrentUsageMB=694 PeakUsageMB=2490
+CurrentDSHProcessCount=0
+Current8777_8787_ListenerCount=0
+Interpretation=Current baseline only. Do not back-project to 15:47 OOM event.

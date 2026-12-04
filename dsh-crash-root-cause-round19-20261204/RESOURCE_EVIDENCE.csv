@@ -1,0 +1,28 @@
+evidence_id,time_local_utc8,scope,metric,value,unit,source,record,class,confidence,note
+RE01,2026-12-02 15:47:45.742,system,virtual memory low message,Windows - virtual memory insufficient,,System event 26,RecordId 14527,DIRECT,HIGH,crash window; no culprit process
+RE02,2026-12-02 15:48:54.879,launcher,memory allocation failure,"主进程查询失败，状态不重置: 内存不足",,launcher.log,L606,DIRECT,HIGH,launcher 46448 still alive later
+RE03,2026-12-02 15:53:19.075,system/WMI,WMI ResultCode,0x8007000E E_OUTOFMEMORY,,WMI-Activity Operational 5858,RecordId 19397,DIRECT,HIGH,client 46448 queries Win32_Process
+RE04,2026-12-02 15:56:11.866,system/WMI,WMI ResultCode,0x8007000E E_OUTOFMEMORY,,WMI-Activity Operational 5858,RecordId 19398,DIRECT,HIGH,repeat of same query
+RE05,2026-12-02 15:40-16:00,system,Application Error 1000,ABSENCE,,Application/System WER query,,ABSENCE,MEDIUM,absence is data gap not proof
+RE06,2026-12-02 15:40-16:00,system,WER 1001,ABSENCE,,System WER query,,ABSENCE,MEDIUM,no WER system error report
+RE07,2026-12-02 15:40-16:00,system,BugCheck/0x124 or equivalent,ABSENCE,,System event query,,ABSENCE,MEDIUM,no BugCheck event found
+RE08,2026-12-02 15:40-16:00,system,Kernel-Power 41,ABSENCE,,System event query,,ABSENCE,MEDIUM,no unexpected shutdown event
+RE09,2026-12-02 15:40-16:00,system,Resource-Exhaustion-Detector 2004,ABSENCE,,Microsoft-Windows-Resource-Exhaustion-Detector/Operational,,ABSENCE,MEDIUM,log has no matching event
+RE10,2026-12-02 15:49:04.605,system,service timeout,Microsoft Account Sign-in Assistant 7009/7000,,System event 14528/14529,,DIRECT,HIGH,secondary symptom; not DSH causal proof
+RE11,2026-12-02 15:32:54,DSH,process count,7,,probe-hourly-20261202-153254.json,,DIRECT,HIGH,PIDs 32372;33672;34724;38664;43432;46876;48212
+RE12,2026-12-02 16:05:02,DSH,process count,6,,probe-hourly-20261202-160502.json,,DIRECT,HIGH,48212 absent; 33672 present
+RE13,2026-12-02 17:05:02,DSH,process count,6,,probe-hourly-20261202-170502.json,,DIRECT,HIGH,launcher 46448 present
+RE14,2026-12-02 18:05:02,DSH,process count,0,,probe-hourly-20261202-180502.json,,DIRECT,HIGH,launcher also absent
+RE15,2026-12-04 12:25,system,TotalVisibleMemory,17085890560,B,Win32_OperatingSystem,,POST_CRASH,HIGH,post-crash baseline; not 15:47 evidence
+RE16,2026-12-04 12:25,system,FreePhysicalMemory,7319269376,B,Win32_OperatingSystem,,POST_CRASH,HIGH,post-crash baseline
+RE17,2026-12-04 12:25,system,CommitLimit,33192017920,B,Win32_OperatingSystem,,POST_CRASH,HIGH,post-crash baseline
+RE18,2026-12-04 12:25,system,CommitAvailable,16568967168,B,Win32_OperatingSystem,,POST_CRASH,HIGH,post-crash baseline
+RE19,2026-12-04 12:25,system,PagefileAllocated,15360,MB,Win32_PageFileUsage,,POST_CRASH,HIGH,system managed
+RE20,2026-12-04 12:25,system,PagefilePeak,2490,MB,Win32_PageFileUsage,,POST_CRASH,HIGH,peak far below allocated; not 15:47 value
+RE21,2026-12-02 15:47,DSH,WorkingSet per PID,UNKNOWN,,no 15:47 snapshot,,UNKNOWN,UNKNOWN,no historical data
+RE22,2026-12-02 15:47,DSH,Private Bytes per PID,UNKNOWN,,no 15:47 snapshot,,UNKNOWN,UNKNOWN,no historical data
+RE23,2026-12-02 15:47,DSH,Commit per PID,UNKNOWN,,no 15:47 snapshot,,UNKNOWN,UNKNOWN,no historical data
+RE24,2026-12-02 15:47,system,Paged Pool,UNKNOWN,,no performance history,,UNKNOWN,UNKNOWN,no counter data
+RE25,2026-12-02 15:47,system,Nonpaged Pool,UNKNOWN,,no performance history,,UNKNOWN,UNKNOWN,no counter data
+RE26,2026-12-02 15:47,DSH,HandleCount/ThreadCount,UNKNOWN,,no per-process snapshot,,UNKNOWN,UNKNOWN,no historical data
+RE27,2026-12-02 15:13-15:48,8777,local task activity,0 lines in 07:13-07:48 UTC window,,C:\Users\Administrator\AppData\Local\local-ai.log,,DIRECT,HIGH,log last at 13:50 local; idle in window

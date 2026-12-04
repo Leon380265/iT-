@@ -1,0 +1,39 @@
+seq,time_local_utc8,time_utc,event_id,pid,process,event,source,record,class,confidence,note
+1,2026-12-02 13:33:53.548,2026-12-02T05:33:53.548Z,,,importance-index.js,production file mtime D:\iT\dsh-im-bridge\importance-index.js,FILE_STAT,,DIRECT,HIGH,8126 B
+2,2026-12-02 13:34:01.345,2026-12-02T05:34:01.345Z,,,agent-isolation.js,production file mtime,FILE_STAT,,DIRECT,HIGH,8104 B
+3,2026-12-02 13:34:20.196,2026-12-02T05:34:20.196Z,,,expression-learning.js,production file mtime,FILE_STAT,,DIRECT,HIGH,9658 B
+4,2026-12-02 13:35:44.640,2026-12-02T05:35:44.640Z,,,soul.js,production file mtime,FILE_STAT,,DIRECT,HIGH,9861 B
+5,2026-12-02 13:36:54.069,2026-12-02T05:36:54.069Z,,,index.js,production file mtime and SHA256,FILE_STAT,,DIRECT,HIGH,978578 B SHA256 865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+6,2026-12-02 15:12:51.084,2026-12-02T07:12:51.084Z,,46448,launcher.ps1,Launcher start,launcher.log,L597,DIRECT,HIGH,Job object created 33 ms later
+7,2026-12-02 15:12:51.117,2026-12-02T07:12:51.117Z,,46448,launcher.ps1,Job Object KILL_ON_JOB_CLOSE,launcher.log,L598 / launcher.ps1 L478,DIRECT,HIGH,Job object is lifecycle fallback
+8,2026-12-02 15:12:58.789,2026-12-02T07:12:58.789Z,,43432,DeepSeek Harness,DSH shell started/nannied,launcher.log,L603-604,DIRECT,HIGH,host log line 9 also says shell pid 43432
+9,2026-12-02 15:12:59.470,2026-12-02T07:12:59.470Z,,,DSH child,Crashpad 0xEA,debug.log 2026-12-02 snapshot,,DIRECT,HIGH,TransactNamedPipe ERROR_MORE_DATA
+10,2026-12-02 15:13:08.818,2026-12-02T07:13:08.818Z,,43432,bridge,apply with cwd D:\iT\dsh-home\profiles\desktop,bridge.log,L9299,DIRECT,HIGH,plugin loaded after host start
+11,2026-12-02 15:13:10.520,2026-12-02T07:13:10.520Z,,33672,DeepSeek Harness,process created,probe-hourly-153254.json,,DIRECT,HIGH,likely 8777 helper but not confirmed
+12,2026-12-02 15:13:10.536,2026-12-02T07:13:10.536Z,,,bridge/8777,local model gateway started http://127.0.0.1:8777/v1,bridge.log,L9306,DIRECT,HIGH,16 ms after PID 33672 creation
+13,2026-12-02 15:13:10.561,2026-12-02T07:13:10.561Z,,,DSH child,Crashpad 0xEA,debug.log snapshot,,DIRECT,HIGH,25 ms after gateway log
+14,2026-12-02 15:32:54.000,2026-12-02T07:32:54.000Z,,32372;33672;34724;38664;43432;46876;48212,DeepSeek Harness,7 DSH processes present,probe-hourly-153254.json,,DIRECT,HIGH,launcher 46448 also present
+15,2026-12-02 15:47:02.748,2026-12-02T07:47:02.748Z,,,DSH child,Crashpad 0xEA,debug.log snapshot,,DIRECT,HIGH,near resource pressure window
+16,2026-12-02 15:47:25.302,2026-12-02T07:47:25.302Z,,,bridge,organ_memory_v2_remember result 230 B,bridge.log,L9641,DIRECT,HIGH,memory tool activity
+17,2026-12-02 15:47:33.408,2026-12-02T07:47:33.408Z,,,bridge,organ_memory_v2_remember result 237 B,bridge.log,L9642,DIRECT,HIGH,memory tool activity
+18,2026-12-02 15:47:33.468,2026-12-02T07:47:33.468Z,,,bridge,pwsh tool candidate,bridge.log,L9643,DIRECT,HIGH,external PowerShell tool
+19,2026-12-02 15:47:33.547,2026-12-02T07:47:33.547Z,,,DSH child,Crashpad 0xEA,debug.log snapshot,,DIRECT,HIGH,second 0xEA at 15:47:33
+20,2026-12-02 15:47:34.430,2026-12-02T07:47:34.430Z,,,bridge,pwsh tool result 2051 B,bridge.log,L9644,DIRECT,HIGH,no error line
+21,2026-12-02 15:47:45.207,2026-12-02T07:47:45.207Z,,,bridge,bridge_life_share candidate,bridge.log,L9645,DIRECT,HIGH,535 ms before System 26
+22,2026-12-02 15:47:45.742,2026-12-02T07:47:45.742Z,26,820,Application Popup Windows virtual memory low,System event record 14527,EVENT_LOG_CRASH_WINDOW.txt,R14527,DIRECT,HIGH,does not identify culprit process
+23,2026-12-02 15:47:45.891,2026-12-02T07:47:45.891Z,,,bridge,bridge_life_share result 782 B,bridge.log,L9646,DIRECT,HIGH,148 ms after System 26
+24,2026-12-02 15:47:46.376,2026-12-02T07:47:46.376Z,,,bridge,settings.json hot-reloaded from disk,bridge.log,L9647,DIRECT,HIGH,empty reload clue; no mtime change claim in this table
+25,2026-12-02 15:47:53.610,2026-12-02T07:47:53.610Z,,,bridge,bridge_life_share result 3464 B,bridge.log,L9648,DIRECT,HIGH,no error line
+26,2026-12-02 15:48:23.253,2026-12-02T07:48:23.253Z,,,bridge,last visible bridge record,bridge.log,L9656,DIRECT,HIGH,tool activity ceases
+27,2026-12-02 15:48:54.879,2026-12-02T07:48:54.879Z,,46448,launcher.ps1,WMI query failed out of memory,launcher.log,L606,DIRECT,HIGH,launcher process still present later
+28,2026-12-02 15:49:04.605,2026-12-02T07:49:04.605Z,7009;7000,992,Service Control Manager,Microsoft Account Sign-in Assistant timeout/start failure,System records 14528 and 14529,R14528;R14529,DIRECT,HIGH,secondary system symptom
+29,2026-12-02 15:49:17.942,2026-12-02T07:49:17.942Z,,,DSH crash child,Crashpad not connected,debug.log snapshot line 298,,DIRECT,HIGH,last Crashpad line
+30,2026-12-02 15:49:18.027,2026-12-02T07:49:18.027Z,4294930435,43432,DSH desktop host,host crash log; exit 0xFFFF7003,crash-2026-12-02T07-49-18-027Z-host.log,L1/L9/L12,DIRECT/INFERENCE,HIGH/MED-HIGH,child PID inferred 48212 from disappearance; not command-level confirmed
+31,2026-12-02 15:53:19.075,2026-12-02T07:53:19.075Z,5858,46448,launcher WMI query,0x8007000E E_OUTOFMEMORY,WMI record 19397,R19397,DIRECT,HIGH,query SELECT * FROM Win32_Process WHERE Name=DeepSeek Harness.exe
+32,2026-12-02 15:56:11.866,2026-12-02T07:56:11.866Z,5858,46448,launcher WMI query,0x8007000E E_OUTOFMEMORY,WMI record 19398,R19398,DIRECT,HIGH,repeat of same query
+33,2026-12-02 16:05:02.000,2026-12-02T08:05:02.000Z,,32372;33672;34724;38664;43432;46876,DeepSeek Harness,6 DSH processes; 48212 absent,probe-hourly-160502.json,,DIRECT,HIGH,launcher 46448 remains
+34,2026-12-02 17:05:02.000,2026-12-02T09:05:02.000Z,,32372;33672;34724;38664;43432;46876,DeepSeek Harness,6 DSH processes; 48212 absent,probe-hourly-170502.json,,DIRECT,HIGH,launcher 46448 remains
+35,2026-12-02 18:05:02.000,2026-12-02T10:05:02.000Z,,,DSH and launcher,0 DSH and launcher 46448 absent,probe-hourly-180502.json,,DIRECT/UNKNOWN,HIGH/UNKNOWN,no exit log; reason unknown
+36,2026-12-03 12:02:16.885,2026-12-03T04:02:16.885Z,,,launcher,launcher restarted,launcher.log,L607,DIRECT,HIGH,recovery
+37,2026-12-03 12:04:31.997,2026-12-03T04:04:31.997Z,,,bridge,bridge apply after restart,bridge.log,L9657,DIRECT,HIGH,DSH 7 processes at 12:05 probe
+38,2026-12-02 15:40:00-16:00:00,2026-12-02T07:40:00Z-08:00:00Z,1000;1001;41;2004,None,None,No Application Error/WER1001/BugCheck/Kernel-Power41/Resource-Exhaustion events in window,EVENT_LOG_CRASH_WINDOW.txt,,ABSENCE,MEDIUM,absence is a data gap not proof no exception occurred

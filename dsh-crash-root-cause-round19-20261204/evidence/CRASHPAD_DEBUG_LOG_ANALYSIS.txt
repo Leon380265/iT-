@@ -1,0 +1,35 @@
+CRASHPAD_DEBUG_LOG_ANALYSIS
+Generated: 
+2026-12-04T12:25:35.1543259+08:00
+FILE=D:\iT\dsh-crash-review-20261202-phase4-complete\source\crashpad\debug.log
+SIZE=43761 MTIME=2026-12-02T15:49:17.9436881+08:00 LINES=298 SHA256=E933DA898D25170DB01A4570E6B472DB764DCBFC680E3905BDE8DCCD41015083
+0xEA_COUNT=297 NOT_CONNECTED_COUNT=1
+--- 2026-12-02 lines ---
+[1202/151259.470:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151259.781:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151310.561:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151410.377:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151459.437:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151810.634:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151919.333:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154702.748:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154733.547:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154733.709:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154917.942:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected
+
+FILE=C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\debug.log
+SIZE=47730 MTIME=2026-12-03T12:41:05.8912076+08:00 LINES=325 SHA256=46FF670DF401AF4DAF871C5749AB13AA87E65D72FB15F0CE8635F11AA3B53D96
+0xEA_COUNT=324 NOT_CONNECTED_COUNT=1
+--- 2026-12-02 lines ---
+[1202/151259.470:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151259.781:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151310.561:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151410.377:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151459.437:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151810.634:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/151919.333:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154702.748:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154733.547:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154733.709:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+[1202/154917.942:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected
+

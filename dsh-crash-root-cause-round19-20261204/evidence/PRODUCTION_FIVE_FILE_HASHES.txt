@@ -1,0 +1,127 @@
+PRODUCTION_FIVE_FILE_HASHES
+Generated: 
+2026-12-04T12:29:20.7761979+08:00
+D:\iT\dsh-im-bridge\index.js|978578|2026-12-02T13:36:54.0698962+08:00|865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+D:\iT\dsh-im-bridge\importance-index.js|8126|2026-12-02T13:33:53.5483261+08:00|1FB9BFCD569EA93BB2963430B182A191A53FB228C505054407C8E2A42F651DBB
+D:\iT\dsh-im-bridge\agent-isolation.js|8104|2026-12-02T13:34:01.3451440+08:00|FC7C483597529AB46F9122CD3618813D612579268AE9A4E457D6E8E9F802597E
+D:\iT\dsh-im-bridge\expression-learning.js|9658|2026-12-02T13:34:20.1965785+08:00|32C0FE29687C18F1C0C77A5B508A0D61A1404DB99BE648FDDA831DAD5078142C
+D:\iT\dsh-im-bridge\soul.js|9861|2026-12-02T13:35:44.6401778+08:00|C05CAC53B277481832235367256589B3B5BEC21ABEE0071B2901CFC2D35577E1
+--- backups ---
+
+Name                                                  Length LastWriteTime
+----                                                  ------ -------------
+agent-capabilities.js.bak_20261122_drawfix             35107 2026/11/6 23:46:42
+agent-isolation.js.bak-before-claude-20261202           7430 2026/12/2 11:25:11
+agent-isolation.js.bak-before-final-20261202            8094 2026/12/2 13:15:45
+agent-isolation.js.bak-before-review-handoff-20261202   6136 2026/12/2 11:07:23
+agent-isolation.js.bak-before-ultimate-20261202         7430 2026/12/2 11:25:11
+bridge-features.js.bak-before-agent-20261202           34572 2026/11/6 23:46:42
+comfyui-runtime.js.bak_comfyui_20261121                30725 2026/11/6 23:46:42
+console.html.original                                 615875 2026/11/6 23:46:42
+context-demand.js.bak-before-memoryrules-20261202       5067 2026/11/6 23:46:42
+drawing-studio.js.bak_20261122_drawfix                  6242 2026/11/6 23:46:42
+execution-runtime.js.bak_20261122                       7548 2026/11/14 15:29:09
+execution-runtime.js.bak-before-agent-20261202          9971 2026/11/28 20:15:40
+handoff-memo.js.bak-before-claude-20261202              6862 2026/12/2 12:47:49
+handoff-memo.js.bak-before-epochfix-20261202            5717 2026/12/2 11:22:28
+handoff-memo.js.bak-before-final-20261202               6862 2026/12/2 12:47:49
+handoff-memo.js.bak-before-ultimate-20261202            6418 2026/12/2 12:33:57
+importance-index.js.bak-before-claude-20261202          7797 2026/12/2 10:22:53
+importance-index.js.bak-before-final-20261202           7797 2026/12/2 10:22:53
+importance-index.js.bak-before-ultimate-20261202        7797 2026/12/2 10:22:53
+index.js.bak                                          898286 2026/11/18 17:30:57
+index.js.bak_20261120                                 899355 2026/11/20 18:36:57
+index.js.bak_20261122                                 900137 2026/11/21 18:12:04
+index.js.bak_20261122_toolcap                         900695 2026/11/22 10:55:41
+index.js.bak_20261122_valuecap                        902438 2026/11/22 11:28:28
+index.js.bak_20261122_valuecap2                       903663 2026/11/22 12:03:29
+index.js.bak_20261122_valuecap3                       904006 2026/11/22 12:16:53
+index.js.bak_comfyui_20261121                         900009 2026/11/20 22:15:05
+index.js.bak-20261123                                 904190 2026/11/22 20:59:06
+index.js.bak-abortdeliver-20261126                    931311 2026/11/25 22:17:59
+index.js.bak-before-agent-20261202                    959515 2026/12/2 10:43:59
+index.js.bak-before-claude-20261202                   975707 2026/12/2 12:50:51
+index.js.bak-before-epochfix-20261202                 971813 2026/12/2 11:49:56
+index.js.bak-before-final-20261202                    976526 2026/12/2 13:19:37
+index.js.bak-before-handoff-20261201                  956813 2026/12/1 23:35:48
+index.js.bak-before-importance-20261202               958610 2026/12/1 23:42:42
+index.js.bak-before-memoryrules-20261202              959281 2026/12/2 10:23:11
+index.js.bak-before-phase1-20261201                   955193 2026/11/30 10:26:15
+index.js.bak-before-review-handoff-20261202           960946 2026/12/2 11:10:49
+index.js.bak-before-soul-20261202                     968932 2026/12/2 11:34:09
+index.js.bak-before-step2-20261201                    955193 2026/11/30 10:26:15
+index.js.bak-before-step3-20261201                    955434 2026/12/1 23:13:14
+index.js.bak-before-ultimate-20261202                 973958 2026/12/2 12:32:25
+index.js.bak-exec-stale-20261124215011                909001 2026/11/24 20:51:33
+index.js.bak-fix2                                     904692 2026/11/23 12:13:45
+index.js.bak-guard-20261125                           929202 2026/11/25 18:59:39
+index.js.bak-hb-20261125                              926992 2026/11/25 18:01:17
+index.js.bak-hb2-20261125                             928384 2026/11/25 18:12:03
+index.js.bak-hb3-20261125                             929204 2026/11/25 18:24:44
+index.js.bak-hb4-20261125                             929470 2026/11/25 18:36:29
+index.js.bak-hbcalm-20261125                          930850 2026/11/25 20:06:06
+index.js.bak-hbgate-20261126                          937327 2026/11/26 18:52:00
+index.js.bak-host-tool-timeout-20261124               907523 2026/11/24 18:46:16
+index.js.bak-late-result-20261124224504               909474 2026/11/24 21:50:11
+index.js.bak-localimg-20261125                        925659 2026/11/25 15:00:40
+index.js.bak-p1stall-20261126                         932538 2026/11/26 6:33:14
+index.js.bak-p2log-20261126                           937133 2026/11/26 17:42:39
+index.js.bak-p2salvage-20261126                       935506 2026/11/26 12:37:21
+index.js.bak-proactive-20261125                       931215 2026/11/25 21:41:57
+index.js.bak-proactive2-20261125                      931215 2026/11/25 21:41:57
+index.js.bak-queue-20261125-125327                    924365 2026/11/25 12:34:28
+index.js.bak-repair-20261125-082507                   912285 2026/11/25 8:23:02
+index.js.bak-rot25-20261125                           926992 2026/11/25 17:59:25
+index.js.bak-rotate-20261125-082147                   911895 2026/11/25 6:48:52
+index.js.bak-rotate-20261125-082302                   911895 2026/11/25 6:48:52
+index.js.bak-rotreg-20261125-142515                   924232 2026/11/25 12:53:27
+index.js.bak-route-20261125                           930957 2026/11/25 20:16:22
+index.js.bak-token-20261125                           926992 2026/11/25 17:06:37
+index.js.bak-token2-20261125                          926992 2026/11/25 17:06:37
+index.js.bak-turn-timeout-20261124                    905772 2026/11/24 17:19:27
+index.js.bak-watchdog-send-20261124205133             908696 2026/11/24 19:56:56
+index.js.bak-wdqueue-20261125-150040                  925453 2026/11/25 14:25:15
+index.js.bak-wsheal-20261125-123428                   912283 2026/11/25 8:25:08
+index.js.bak-zzz                                      910681 2026/11/24 22:45:04
+index.js.bak.20261118                                 898286 2026/11/18 17:30:57
+index.js.bak2_20261120                                899354 2026/11/20 18:37:23
+learning-memory.js.bak-before-claude-20261202          29049 2026/12/2 12:30:02
+learning-memory.js.bak-before-epochfix-20261202        28995 2026/11/6 23:46:42
+learning-memory.js.bak-before-final-20261202           29049 2026/12/2 12:30:02
+learning-memory.js.bak-before-ultimate-20261202        29049 2026/12/2 12:30:02
+life-execution.js.bak_20261122                         24124 2026/11/6 23:46:42
+life-memory.js.bak-before-final-20261202               55843 2026/11/28 13:59:29
+life-memory.js.bak-before-ultimate-20261202            55843 2026/11/28 13:59:29
+meme-knowledge.js.bak-before-final-20261202             5327 2026/11/6 23:46:42
+meme-knowledge.js.bak-before-ultimate-20261202          5327 2026/11/6 23:46:42
+memory-hub.js.bak-before-agent-20261202                36031 2026/12/2 10:23:05
+memory-hub.js.bak-before-claude-20261202               39066 2026/12/2 11:25:34
+memory-hub.js.bak-before-epochfix-20261202             39066 2026/12/2 11:25:34
+memory-hub.js.bak-before-final-20261202                39066 2026/12/2 11:25:34
+memory-hub.js.bak-before-importance-20261202           34173 2026/12/1 23:13:10
+memory-hub.js.bak-before-review-handoff-20261202       38424 2026/12/2 11:11:22
+memory-hub.js.bak-before-step2-20261201                32022 2026/11/6 23:46:42
+memory-hub.js.bak-before-ultimate-20261202             39066 2026/12/2 11:25:34
+operation-policy.js.bak-before-agent-20261202          11248 2026/11/6 23:46:42
+operation-policy.js.bak-before-claude-20261202         11668 2026/12/2 11:08:30
+operation-policy.js.bak-before-final-20261202          11868 2026/12/2 13:15:54
+operation-policy.js.bak-before-ultimate-20261202       11668 2026/12/2 11:08:30
+package.json.bak-before-claude-20261202                 9666 2026/12/2 12:34:21
+package.json.bak-before-epochfix-20261202               9448 2026/11/6 23:46:42
+package.json.bak-before-final-20261202                  9666 2026/12/2 12:34:21
+package.json.bak-before-ultimate-20261202               9666 2026/12/2 12:34:21
+persona-growth.js.bak-before-final-20261202            16338 2026/12/1 23:35:32
+persona-growth.js.bak-before-phase1-20261201           14788 2026/11/6 23:46:42
+persona-growth.js.bak-before-step3-20261201            16298 2026/12/1 22:20:44
+persona-growth.js.bak-before-ultimate-20261202         16338 2026/12/1 23:35:32
+soul.js.bak-before-claude-20261202                      9458 2026/12/2 12:49:45
+soul.js.bak-before-epochfix-20261202                    8928 2026/12/2 11:37:00
+soul.js.bak-before-final-20261202                       9529 2026/12/2 13:19:48
+soul.js.bak-before-ultimate-20261202                    9283 2026/12/2 12:30:46
+
+
+--- prior package backup hashes ---
+D:\iT\dsh-crash-review-20261202-phase4-complete\source\bridge-backups\agent-isolation.js.bak-before-final-20261202|8094|2026-12-02T13:15:45.2411442+08:00|2BFC636B7994598C067D557946902A62F464AFB0D7AA8032B2129C6EB917C46A
+D:\iT\dsh-crash-review-20261202-phase4-complete\source\bridge-backups\importance-index.js.bak-before-final-20261202|7797|2026-12-02T10:22:53.9980796+08:00|CEDD2D0CA300F72CFB0C04358E2E380CA35DE7F5452BADF2093B18A80CAF0653
+D:\iT\dsh-crash-review-20261202-phase4-complete\source\bridge-backups\index.js.bak-before-final-20261202|976526|2026-12-02T13:19:37.3327030+08:00|BACFE988631C9EE74B2B4F71EFE887E20D8800467F267574A1971C850D6BE5E9
+D:\iT\dsh-crash-review-20261202-phase4-complete\source\bridge-backups\soul.js.bak-before-final-20261202|9529|2026-12-02T13:19:48.6260538+08:00|54BFA8B5E99476E686FAF51B1373F5253B6DD2F298EA73C4FBDFE5B2B9EC9553

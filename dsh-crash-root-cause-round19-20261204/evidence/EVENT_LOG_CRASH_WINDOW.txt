@@ -1,0 +1,44 @@
+EVENT_LOG_CRASH_WINDOW
+Generated: 
+2026-12-04 12:21:54 +08:00
+Window: 
+2026-12-02 15:00:00
+ to 
+2026-12-02 16:10:00
+ (host local)
+
+===== System =====
+2026-12-02 15:49:04.605|7000|Service Control Manager|错误|992|14529|由于下列错误，Microsoft Account Sign-in Assistant 服务启动失败:  | 服务没有及时响应启动或控制请求。
+2026-12-02 15:49:04.605|7009|Service Control Manager|错误|992|14528|等待 Microsoft Account Sign-in Assistant 服务的连接超时(30000 毫秒)。
+2026-12-02 15:47:45.742|26|Application Popup|信息|820|14527|弹出应用程序: Windows - 虚拟内存不足: 你的系统虚拟内存不足。要确保 Windows 运行正常，请增加虚拟内存分页文件的大小。有关详细信息，请参阅“帮助”。 
+
+===== Application =====
+2026-12-02 15:38:47.047|16384|Microsoft-Windows-Security-SPP|信息|30852|17130|安排软件保护服务在 2126-11-08T07:38:47Z 时重新启动成功。原因: RulesEngine。
+2026-12-02 15:38:16.782|16394|Microsoft-Windows-Security-SPP|信息|30852|17129|脱机下级迁移成功。
+
+===== Microsoft-Windows-WMI-Activity/Operational =====
+2026-12-02 15:56:11.866|5858|Microsoft-Windows-WMI-Activity|错误|3732|19398|Id = {A4302144-7F0F-000A-E27E-51A50F7FDD01}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 46448；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - root\cimv2 : SELECT * FROM Win32_Process WHERE Name='DeepSeek Harness.exe'；ResultCode = 0x8007000E；PossibleCause = Unknown
+2026-12-02 15:53:19.075|5858|Microsoft-Windows-WMI-Activity|错误|3732|19397|Id = {A4302144-7F0F-0006-7730-68A50F7FDD01}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 46448；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - root\cimv2 : SELECT * FROM Win32_Process WHERE Name='DeepSeek Harness.exe'；ResultCode = 0x8007000E；PossibleCause = Unknown
+2026-12-02 15:51:49.387|5858|Microsoft-Windows-WMI-Activity|错误|3732|19396|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown
+2026-12-02 15:41:49.247|5858|Microsoft-Windows-WMI-Activity|错误|3732|19395|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown
+2026-12-02 15:32:53.985|5857|Microsoft-Windows-WMI-Activity|信息|35500|19394|ScheduledTaskProv 提供程序已启动，结果代码 0x0。HostProcess = wmiprvse.exe；ProcessID = 35500；ProviderPath = %SYSTEMROOT%\System32\wbem\schedprov.dll
+2026-12-02 15:31:49.164|5858|Microsoft-Windows-WMI-Activity|错误|3732|19393|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown
+2026-12-02 15:21:49.097|5858|Microsoft-Windows-WMI-Activity|错误|3732|19392|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown
+2026-12-02 15:13:50.425|5857|Microsoft-Windows-WMI-Activity|信息|35500|19391|ScheduledTaskProv 提供程序已启动，结果代码 0x0。HostProcess = wmiprvse.exe；ProcessID = 35500；ProviderPath = %SYSTEMROOT%\System32\wbem\schedprov.dll
+2026-12-02 15:12:55.406|5858|Microsoft-Windows-WMI-Activity|错误|3732|19390|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 48668；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT * FROM Win32_PhysicalMemory；ResultCode = 0x80041032；PossibleCause = Unknown
+2026-12-02 15:12:55.404|5858|Microsoft-Windows-WMI-Activity|错误|3732|19389|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 48668；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT * FROM Win32_SoundDevice；ResultCode = 0x80041032；PossibleCause = Unknown
+2026-12-02 15:12:55.397|5858|Microsoft-Windows-WMI-Activity|错误|3732|19388|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 48668；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT * FROM Win32_VideoController；ResultCode = 0x80041032；PossibleCause = Unknown
+2026-12-02 15:12:49.203|5857|Microsoft-Windows-WMI-Activity|信息|35500|19387|nettcpip 提供程序已启动，结果代码 0x0。HostProcess = wmiprvse.exe；ProcessID = 35500；ProviderPath = %systemroot%\system32\wbem\NetTCPIP.dll
+2026-12-02 15:11:49.130|5858|Microsoft-Windows-WMI-Activity|错误|3732|19386|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown
+2026-12-02 15:11:49.033|5858|Microsoft-Windows-WMI-Activity|错误|3732|19385|Id = {00000000-0000-0000-0000-000000000000}；ClientMachine = SK-20260803JBVI；用户 = SK-20260803JBVI\Administrator；ClientProcessId = 30876；组件 = Unknown；操作 = Start IWbemServices::ExecQuery - ROOT\CIMV2 : SELECT UUID FROM Win32_BaseBoard ；ResultCode = 0x80041017；PossibleCause = Unknown
+2026-12-02 15:08:41.910|5857|Microsoft-Windows-WMI-Activity|信息|35500|19384|ScheduledTaskProv 提供程序已启动，结果代码 0x0。HostProcess = wmiprvse.exe；ProcessID = 35500；ProviderPath = %SYSTEMROOT%\System32\wbem\schedprov.dll
+
+===== Microsoft-Windows-Resource-Exhaustion-Detector/Operational =====
+ERROR: No events were found that match the specified selection criteria.
+
+===== Microsoft-Windows-WER-SystemErrorReporting/Operational =====
+ERROR: There is not an event log on the localhost computer that matches "Microsoft-Windows-WER-SystemErrorReporting/Operational".
+
+===== Windows PowerShell =====
+ERROR: No events were found that match the specified selection criteria.
+

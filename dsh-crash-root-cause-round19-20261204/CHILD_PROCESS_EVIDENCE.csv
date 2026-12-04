@@ -1,0 +1,12 @@
+pid,process_name,role_guess,observed_local_times_utc8,created_local,parent_pid,command_line,exit_or_restart,evidence_source,evidence_class,confidence,notes
+46448,powershell.exe,launcher,15:12:48;15:32:54;15:53:19;15:56:11;16:05:02;17:05:02,15:12:48,unknown,unknown,absent at 18:05; no exit log,launcher.log L597; WMI 19397/19398; probe 160502/170502/180502,DIRECT/UNKNOWN,HIGH/UNKNOWN,launcher still alive after DSH host exit
+45524,NapCat,launcher child,15:12:52.873,unknown,46448 (inferred),unknown,unknown,launcher.log L599,DIRECT/INFERENCE,HIGH/UNKNOWN,no later probe role confirmation
+43436,cmd.exe,panel,15:12:57.178,unknown,46448 (inferred),unknown,unknown,launcher.log L601,DIRECT/INFERENCE,HIGH/UNKNOWN,panel cmd
+43432,DeepSeek Harness.exe,DSH shell,15:12:58.789;15:32:54;16:05:02;17:05:02,15:12:58.789,launcher 46448 (inferred),unknown,still present 17:05; absent 18:05,launcher.log L603-604; host log L9; probe 160502/170502/180502,DIRECT,HIGH,host log line 9 says shell pid 43432
+33672,DeepSeek Harness.exe,8777 helper (likely),15:13:10.520;15:32:54;16:05:02;17:05:02,15:13:10.520,unknown,empty,absent 18:05; no restart log,probe 153254/160502/170502/180502,DIRECT/INFERENCE,HIGH/MED-HIGH,16 ms before gateway log; not command-level confirmed
+32372,DeepSeek Harness.exe,DSH child unknown,15:32:54;16:05:02;17:05:02,unknown,unknown,empty,absent 18:05,probe 153254/160502/170502/180502,DIRECT,HIGH,unknown role
+34724,DeepSeek Harness.exe,DSH child unknown,15:32:54;16:05:02;17:05:02,unknown,unknown,empty,absent 18:05,probe 153254/160502/170502/180502,DIRECT,HIGH,unknown role
+38664,DeepSeek Harness.exe,DSH child unknown,15:32:54;16:05:02;17:05:02,unknown,unknown,empty,absent 18:05,probe 153254/160502/170502/180502,DIRECT,HIGH,unknown role
+46876,DeepSeek Harness.exe,DSH child unknown,15:32:54;16:05:02;17:05:02,unknown,unknown,empty,absent 18:05,probe 153254/160502/170502/180502,DIRECT,HIGH,unknown role
+48212,DeepSeek Harness.exe,desktop host (likely),15:32:54 only,unknown,unknown,empty,absent 16:05; host exit 15:49:18,probe 153254/160502; host crash log,DIRECT/INFERENCE,HIGH/MED-HIGH,only non-shell DSH PID that disappears after crash; child PID not recorded
+8777,local-model-server.mjs,local model gateway,15:13:10.536 log; 15:32-17:05 likely 33672,unknown,unknown,unknown,no listener current; 18:05 absent,index.js 1281-1287; bridge.log L9306; probe,INFERENCE,HIGH,no PID/exit/error/close/cleanup in code

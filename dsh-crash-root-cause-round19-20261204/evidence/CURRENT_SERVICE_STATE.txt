@@ -1,0 +1,7 @@
+CURRENT_SERVICE_STATE
+Generated: 
+2026-12-04T12:36:18.9350064+08:00
+DeepSeek Harness ProcessCount=0
+local-model-server ProcessCount=0
+8777ListenerCount=0
+8787ListenerCount=0

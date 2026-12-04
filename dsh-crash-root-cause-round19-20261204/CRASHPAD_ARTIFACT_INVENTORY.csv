@@ -1,0 +1,23 @@
+artifact_id,category,path,exists,size_bytes,sha256,last_write_utc8,evidence_class,note
+CP01,debug log,C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\debug.log,true,43761,E933DA898D25170DB01A4570E6B472DB764DCBFC680E3905BDE8DCCD41015083,2026-12-02T15:49:17.9436881+08:00,DIRECT,2026-12-02 snapshot; 298 lines; 297 0xEA; 1 not connected
+CP02,debug log current,C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\debug.log,true,47730,46FF670DF401AF4DAF871C5749AB13AA87E65D72FB15F0CE8635F11AA3B53D96,2026-12-03T18:09:13.631+08:00,DIRECT,current 325 lines; 324 0xEA; 1 not connected
+CP03,host crash log,D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-12-02T07-49-18-027Z-host.log,true,27277,unknown,2026-12-02T15:49:18.027+08:00,DIRECT,exit 4294930435 0xFFFF7003; shell pid 43432
+CP04,host crash log,D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-11-22T06-45-20-065Z-host.log,true,unknown,unknown,2026-11-22T14:45:20.065+08:00,DIRECT,exit 1073807364 0x40010004; has 0xEA
+CP05,host crash log,D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-11-23T16-44-15-361Z-host.log,true,unknown,unknown,2026-11-23T16:44:15.361+08:00,DIRECT,exit 1
+CP06,host crash log,D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-11-25T10-01-42-234Z-host.log,true,unknown,unknown,2026-11-25T10:01:42.234+08:00,DIRECT,exit 4294967295 0xFFFFFFFF
+CP07,host crash log,D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-11-25T14-20-18-151Z-host.log,true,unknown,unknown,2026-11-25T14:20:18.151+08:00,DIRECT,exit 4294967295 0xFFFFFFFF
+CP08,host crash log,D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-11-25T14-41-58-997Z-host.log,true,unknown,unknown,2026-11-25T14:41:58.997+08:00,DIRECT,exit 4294967295 0xFFFFFFFF
+CP09,install tree,D:\iT\dsh-runtime\node_modules\@deepseek-ai\dsh-desktop,true,unknown,unknown,,DIRECT,no crashpad_handler.exe filename match
+CP10,install tree,D:\iT\dsh-runtime\node_modules\electron\dist,true,unknown,unknown,,DIRECT,no standalone dsh crashpad handler; Electron distribution checked by name only
+CP11,DSH cache,D:\iT\dsh-cache,true,unknown,unknown,,ABSENCE,no Crashpad database or minidump found
+CP12,DSH home,D:\iT\dsh-home,true,unknown,unknown,,ABSENCE,no Crashpad database or minidump found
+CP13,WER, C:\ProgramData\Microsoft\Windows\WER\ReportArchive,true,unknown,unknown,,ABSENCE,no DSH 2026-12-02 report
+CP14,WER,C:\ProgramData\Microsoft\Windows\WER\ReportQueue,true,unknown,unknown,,ABSENCE,no DSH 2026-12-02 report
+CP15,minidump,C:\Windows\Minidump,true,unknown,unknown,,ABSENCE,no 2026-12-02 DSH dump
+CP16,LiveKernelReports,C:\Windows\LiveKernelReports,true,unknown,unknown,,ABSENCE,no 2026-12-02 DSH dump
+CP17,kernel dump,C:\Windows\MEMORY.DMP,false,0,,,ABSENCE,file does not exist
+CP18,crash dumps,C:\Users\Administrator\AppData\Local\CrashDumps,true,unknown,unknown,,ABSENCE,no 2026-12-02 DSH dump
+CP19,Doubao Crashpad,C:\Users\Administrator\AppData\Local\Doubao\User Data\Crashpad,true,unknown,unknown,,DIRECT,current handler database; no 2026-12-02 DSH metadata
+CP20,current pipe env,CURRENT PROCESS ENV,true,unknown,unknown,,DIRECT,CHROME_CRASHPAD_PIPE_NAME points to crashpad_48152_redacted; owner 48152 handler 49056 Doubao
+CP21,current env snapshot,D:\iT\dsh-crash-root-cause-round19-20261204\evidence\CURRENT_CRASHPAD_ENV_SNAPSHOT.txt,true,692,unknown,2026-12-04,DIRECT,redacted current environment; not 2026-12-02 DSH env
+CP22,crashpad analysis,D:\iT\dsh-crash-root-cause-round19-20261204\evidence\CRASHPAD_DEBUG_LOG_ANALYSIS.txt,true,3802,unknown,2026-12-04,DIRECT,counts and hashes of snapshot

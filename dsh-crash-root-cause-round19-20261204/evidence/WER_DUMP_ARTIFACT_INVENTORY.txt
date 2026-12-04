@@ -1,0 +1,20 @@
+WER_DUMP_ARTIFACT_INVENTORY
+Generated: 2026-12-04T12:30:38+08:00
+Scope: Windows WER, Minidump, LiveKernelReports, CrashDumps, DSH cache/home/program, Doubao Crashpad reports.
+Method: filename/date metadata only; dump contents were not read.
+
+C:\Windows\Minidump|directory|NO_MATCHING_FILES
+C:\Windows\LiveKernelReports|directory|NO_MATCHING_FILES
+C:\Windows\MEMORY.DMP|file|MISSING
+C:\ProgramData\Microsoft\Windows\WER\ReportArchive|directory|NO_MATCHING_FILES_2026-12-02_OR_DSH
+C:\ProgramData\Microsoft\Windows\WER\ReportQueue|directory|NO_MATCHING_FILES_2026-12-02_OR_DSH
+C:\ProgramData\Microsoft\Windows\WER\Temp|directory|NO_MATCHING_FILES_2026-12-02_OR_DSH
+C:\Users\Administrator\AppData\Local\CrashDumps|directory|NO_MATCHING_FILES_2026-12-02_OR_DSH
+C:\Users\Administrator\AppData\Local\Microsoft\Windows\WER|directory|MISSING
+D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop\logs\crash-2026-12-02T07-49-18-027Z-host.log|file|PRESENT_27277_B_MTIME_2026-12-02T15:49:18+08:00
+D:\iT\dsh-cache\roaming\@deepseek-ai\dsh-desktop|directory|NO_CRASHPAD_DATABASE_DIR
+D:\iT\dsh-home|directory|NO_DSH_MINIDUMP_MATCH
+D:\iT\dsh-im-bridge|directory|NO_DSH_MINIDUMP_MATCH
+C:\Users\Administrator\AppData\Local\Doubao\User Data\Crashpad|directory|NO_12-02_REPORT_METADATA
+
+ABSENCE_NOTE=No DSH minidump/WER report was found. This is not proof that no crash occurred; it is a dump-availability gap.
