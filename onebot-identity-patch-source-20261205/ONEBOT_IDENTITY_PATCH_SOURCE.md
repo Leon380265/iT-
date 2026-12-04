@@ -1831,4 +1831,4 @@ export function apply(ctx, rawConfig) {
 
 > 该地址指向本文件当前 main 分支版本；若后续 main 有更新，以最新提交为准。
 
-上传前安全扫描结果见 9.1；Raw 地址将在上传成功后回填到本节。
+上传前安全扫描结果见 9.1；Raw 地址已回填，GitHub 提交见仓库历史。
