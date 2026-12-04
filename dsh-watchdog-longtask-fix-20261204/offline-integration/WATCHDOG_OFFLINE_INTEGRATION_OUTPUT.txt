@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: A1 源码固定与真实片段提取
+ok 1 - A1 源码固定与真实片段提取
+  ---
+  duration_ms: 2.2249
+  type: 'test'
+  ...
+# Subtest: A2 setInterval 实际注册：唯一、10000ms、回调即真实 watchdogSweep、effect 可清除
+ok 2 - A2 setInterval 实际注册：唯一、10000ms、回调即真实 watchdogSweep、effect 可清除
+  ---
+  duration_ms: 1.805
+  type: 'test'
+  ...
+# Subtest: A3 stopped=true 时定时器回调不执行清理
+ok 3 - A3 stopped=true 时定时器回调不执行清理
+  ---
+  duration_ms: 11.873
+  type: 'test'
+  ...
+# Subtest: B 长任务跨 3m/20m01/25m/80m01/5h 全周期受保护，完成后原恢复路径可用
+ok 4 - B 长任务跨 3m/20m01/25m/80m01/5h 全周期受保护，完成后原恢复路径可用
+  ---
+  duration_ms: 82.9055
+  type: 'test'
+  ...
+# Subtest: B2 80m01s 后登记未被删除且无内存状态变更
+ok 5 - B2 80m01s 后登记未被删除且无内存状态变更
+  ---
+  duration_ms: 19.6797
+  type: 'test'
+  ...
+# Subtest: C1 rawHost resolve：登记释放，恢复路径接管
+ok 6 - C1 rawHost resolve：登记释放，恢复路径接管
+  ---
+  duration_ms: 4.0461
+  type: 'test'
+  ...
+# Subtest: C2 rawHost reject：登记释放，恢复路径接管
+ok 7 - C2 rawHost reject：登记释放，恢复路径接管
+  ---
+  duration_ms: 3.4515
+  type: 'test'
+  ...
+# Subtest: D1-D3 AbortSignal 与不同 chat 边界
+ok 8 - D1-D3 AbortSignal 与不同 chat 边界
+  ---
+  duration_ms: 0.9925
+  type: 'test'
+  ...
+# Subtest: D4-D5 同一 chat 两个活跃工具，逐个完成才解除保护
+ok 9 - D4-D5 同一 chat 两个活跃工具，逐个完成才解除保护
+  ---
+  duration_ms: 4.5158
+  type: 'test'
+  ...
+# Subtest: D6 已 abort 的登记不阻止 Watchdog 清理
+ok 10 - D6 已 abort 的登记不阻止 Watchdog 清理
+  ---
+  duration_ms: 3.3845
+  type: 'test'
+  ...
+# Subtest: E1-E2 localTurns 超过 20/80 分钟仍受保护
+ok 11 - E1-E2 localTurns 超过 20/80 分钟仍受保护
+  ---
+  duration_ms: 15.9694
+  type: 'test'
+  ...
+# Subtest: E3-E4 localTurns abort 或 finally 删除后保护解除
+ok 12 - E3-E4 localTurns abort 或 finally 删除后保护解除
+  ---
+  duration_ms: 1.0664
+  type: 'test'
+  ...
+# Subtest: E5 本地任务 900000ms 独立超时边界未被本补丁修改
+ok 13 - E5 本地任务 900000ms 独立超时边界未被本补丁修改
+  ---
+  duration_ms: 0.3966
+  type: 'test'
+  ...
+# Subtest: F1 队列 5 分钟 stale 清理仍可用
+ok 14 - F1 队列 5 分钟 stale 清理仍可用
+  ---
+  duration_ms: 2.2194
+  type: 'test'
+  ...
+# Subtest: F2 无活跃工具时 4 分钟无进度恢复路径仍可用
+ok 15 - F2 无活跃工具时 4 分钟无进度恢复路径仍可用
+  ---
+  duration_ms: 2.7776
+  type: 'test'
+  ...
+# Subtest: F3 等长内容变化可被哈希指纹识别，不误清
+ok 16 - F3 等长内容变化可被哈希指纹识别，不误清
+  ---
+  duration_ms: 3.2912
+  type: 'test'
+  ...
+# Subtest: F4 内容完全未变不得伪造进度
+ok 17 - F4 内容完全未变不得伪造进度
+  ---
+  duration_ms: 4.5441
+  type: 'test'
+  ...
+# Subtest: F5 pendingCalls / turns 只在应恢复的路径被清理
+ok 18 - F5 pendingCalls / turns 只在应恢复的路径被清理
+  ---
+  duration_ms: 7.9436
+  type: 'test'
+  ...
+# Subtest: ZZ 写测试结果 JSON 与测试元数据
+ok 19 - ZZ 写测试结果 JSON 与测试元数据
+  ---
+  duration_ms: 3.7439
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 361.0424
