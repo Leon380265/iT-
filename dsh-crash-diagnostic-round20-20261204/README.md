@@ -88,7 +88,7 @@
 | `DIAGNOSTIC_RISK_REVIEW.md` | 风险、隐私、磁盘、性能与回滚审查 |
 | `ROUND20_REMAINING_BLOCKERS.md` | 下一阶段阻塞项清单 |
 | `EVIDENCE_INDEX.md` | 证据文件索引与支持关系 |
-| `RAW_READBACK.csv` | GitHub Raw 回读记录（当前 `NOT_EXECUTED`，待上传后回填） |
+| `RAW_READBACK.csv` | GitHub Raw 逐文件回读记录（18 个上传文件 MATCH；RAW 自身 SELF_REFERENTIAL；15 个原始证据 LOCAL_ONLY） |
 | `SHA256SUMS.txt` | 内容文件 SHA256 |
 | `FILE_MANIFEST.csv` | 文件清单、大小、角色、SHA256 |
 | `PRODUCTION_UNCHANGED.txt` | 生产未变更核验 |
@@ -105,7 +105,8 @@
 
 - 生产文件未改：见 `PRODUCTION_UNCHANGED.txt`
 - 服务未启停：见 `HOST_DIAGNOSTIC_PREFLIGHT.md`
-- GitHub 上传与 Raw 回读：**尚未执行**；待授权后上传，再生成 `RAW_READBACK.csv`。当前 README 不声称已完成。
+- GitHub 上传与 Raw 回读：**已执行**；目录 `dsh-crash-diagnostic-round20-20261204`；逐文件 commit/URL 与 SHA 见 `RAW_READBACK.csv`；15 份原始证据保持 `LOCAL_ONLY`。
+
 
 
 
