@@ -1,0 +1,7 @@
+case,monitor_host,target_type,command_path,exit_code,csv_rows,csv_columns,meta_end_status,last_line_meta_end,duplicate_header,bad_column_rows,target_alive_after,result,evidence,notes
+PS51_MAXSAMPLES,Windows PowerShell 5.1,dummy TEST_TARGET.ps1,MaxSamples=2,0,8,38,COMPLETED,true,0,0,true,PASS,offline-tests/results/PS51_MAXSAMPLES.csv,"normal completion; independent target"
+PS7_MAXSAMPLES,PowerShell 7.6.4 Core,dummy TEST_TARGET.ps1,MaxSamples=2,0,8,38,COMPLETED,true,0,0,true,PASS,offline-tests/results/PS7_MAXSAMPLES.csv,"normal completion; independent target"
+PS51_STOPFILE,Windows PowerShell 5.1,dummy TEST_TARGET.ps1,StopFile,0,2,38,STOP_FILE,true,0,0,true,PASS,offline-tests/results/PS51_STOPFILE.csv,"graceful stop via monitor.stop"
+PS7_STOPFILE,PowerShell 7.6.4 Core,dummy TEST_TARGET.ps1,StopFile,0,2,38,STOP_FILE,true,0,0,true,PASS,offline-tests/results/PS7_STOPFILE.csv,"graceful stop via monitor.stop"
+PS51_CTRL_C,Windows PowerShell 5.1,dummy TEST_TARGET.ps1,CreateProcess+AttachConsole+GenerateConsoleCtrlEvent,1,478,38,NONE,false,0,0,true,NOT_VERIFIED,offline-tests/results/CTRL_PS51.csv,"AttachConsole failed ERROR_INVALID_HANDLE=6; NO Ctrl+C delivered; monitor continued and was force-terminated; no META_END"
+PS7_CTRL_C,PowerShell 7.6.4 Core,dummy TEST_TARGET.ps1,CreateProcess+AttachConsole+GenerateConsoleCtrlEvent,1,0,0,NONE,false,0,0,true,NOT_VERIFIED,offline-tests/CTRL_PS7_ATTEMPT.txt,"helper exited 1 without result/CSV; no Ctrl+C delivered; target remained alive"

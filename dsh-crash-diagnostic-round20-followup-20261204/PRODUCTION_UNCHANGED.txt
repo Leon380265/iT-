@@ -1,0 +1,51 @@
+# PRODUCTION_UNCHANGED（第二十阶段补充审查）
+
+## 1. 结论
+
+**10/10 内容哈希与第十九/二十阶段基线一致。**
+
+- 复验时间：2026-12-04（本机 Windows 时间）
+- 方法：`Get-FileHash -Algorithm SHA256`、`Get-Item`、`Get-Process`、`Get-NetTCPConnection`，全部只读
+- 结果：10 个对象全部 `MATCH`，无 `MISSING`，无 `MISMATCH`
+- 本轮没有启动、停止、重启任何生产服务；没有启动 DSH、NapCat、panel、ComfyUI、模型、语音
+- 限制：哈希一致只证明文件内容未变，不证明未被读取、未被映射/执行、内存未被修改；本文件不替代 ACL 审计、EDR 或文件审计
+
+## 2. 生产内容基线
+
+| # | 对象 | 路径 | 大小（B） | SHA256 | 结果 |
+|---|---|---|---|---|---|
+| 1 | index.js | `D:\iT\dsh-im-bridge\index.js` | 978,578 | `865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A` | MATCH |
+| 2 | importance-index.js | `D:\iT\dsh-im-bridge\importance-index.js` | 8,126 | `1FB9BFCD569EA93BB2963430B182A191A53FB228C505054407C8E2A42F651DBB` | MATCH |
+| 3 | agent-isolation.js | `D:\iT\dsh-im-bridge\agent-isolation.js` | 8,104 | `FC7C483597529AB46F9122CD3618813D612579268AE9A4E457D6E8E9F802597E` | MATCH |
+| 4 | expression-learning.js | `D:\iT\dsh-im-bridge\expression-learning.js` | 9,658 | `32C0FE29687C18F1C0C77A5B508A0D61A1404DB99BE648FDDA831DAD5078142C` | MATCH |
+| 5 | soul.js | `D:\iT\dsh-im-bridge\soul.js` | 9,861 | `C05CAC53B277481832235367256589B3B5BEC21ABEE0071B2901CFC2D35577E1` | MATCH |
+| 6 | launcher.ps1 | `D:\iT\launcher\launcher.ps1` | 22,127 | `E71EFFCFCAACC7E07293E9D6884F78AD9CD9870B994D90D9691CD1FCED7F3882` | MATCH |
+| 7 | settings.json | `D:\iT\dsh-home\im-bridge\settings.json` | 12,868 | `1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B` | MATCH |
+| 8 | panel.bat | `D:\iT\launcher\panel.bat` | 68 | `4F3FA91BA85FABBB81C67DD162EB5539D70201F6B1FB9624CAC82DB9EECA97B6` | MATCH |
+| 9 | 启动iT.vbs | `D:\iT\launcher\启动iT.vbs` | 510 | `0FB0BEFBBD48BA37549F4C152E888F16640005C02B2E411C53D8DFFFA7FADB76` | MATCH |
+| 10 | DSH 可执行文件 | `C:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe` | 246,341,104 | `96062A66A78BAA8A4E8DDBF16F21057F9719043C37C8DE8C05D04FA062D3029A` | MATCH |
+
+## 3. 运行时状态（只读采样）
+
+| 项目 | 结果 |
+|---|---|
+| DSH 进程数 | 0 |
+| local-model-server 进程数 | 0 |
+| 8777 监听 socket 数 | 0 |
+| 8787 监听 socket 数 | 0 |
+| WER `LocalDumps\DeepSeek Harness.exe` 子键 | 不存在 |
+| ProcDump 命令 | 不存在 |
+| WerSvc | `Stopped / Manual` |
+
+## 4. 额外记录（不属于原 10 项基线）
+
+| 对象 | 大小 | SHA256 |
+|---|---|---|
+| `D:\iT\launcher\launcher.json` | 1,279 B | `E0369098691030D708AE3B5AAD2776D06D3BA2B0B5D3AADFB0EE0E3839ABFE79` |
+
+## 5. 未纳入
+
+- 未对注册表、ACL、服务配置、Crashpad 配置做内容哈希
+- 未对 DSH 数据目录、日志、缓存做全量哈希；它们会随运行变化
+- 未启动/停止任何服务或进程
+- 本文件只证明内容基线；**不证明 ACL 安全**。ACL 结论见 `ELEVATED_ENTRY_SECURITY_REVIEW.md`，当前为 **NO-GO**。
