@@ -1,0 +1,63 @@
+第二十一阶段 PRODUCTION_UNCHANGED
+Generated: 2026-12-04 18:26:28 +08:00
+Host: LOCAL_MACHINE
+User: LOCAL_MACHINE\Administrator
+
+RESULT: PASS
+SCOPE: production files/settings/ACL/registry/start entries/services; excludes this design output directory
+
+[FILE HASHES]
+index.js | Exists=True | Bytes=978578 | Match=True | Path=D:\iT\dsh-im-bridge\index.js | SHA256=865B23D1DD48BF0ACBCEDF9DECBCA242607A113EC569FCD3270E4312D7AB086A
+importance-index.js | Exists=True | Bytes=8126 | Match=True | Path=D:\iT\dsh-im-bridge\importance-index.js | SHA256=1FB9BFCD569EA93BB2963430B182A191A53FB228C505054407C8E2A42F651DBB
+agent-isolation.js | Exists=True | Bytes=8104 | Match=True | Path=D:\iT\dsh-im-bridge\agent-isolation.js | SHA256=FC7C483597529AB46F9122CD3618813D612579268AE9A4E457D6E8E9F802597E
+expression-learning.js | Exists=True | Bytes=9658 | Match=True | Path=D:\iT\dsh-im-bridge\expression-learning.js | SHA256=32C0FE29687C18F1C0C77A5B508A0D61A1404DB99BE648FDDA831DAD5078142C
+soul.js | Exists=True | Bytes=9861 | Match=True | Path=D:\iT\dsh-im-bridge\soul.js | SHA256=C05CAC53B277481832235367256589B3B5BEC21ABEE0071B2901CFC2D35577E1
+launcher.ps1 | Exists=True | Bytes=22127 | Match=True | Path=D:\iT\launcher\launcher.ps1 | SHA256=E71EFFCFCAACC7E07293E9D6884F78AD9CD9870B994D90D9691CD1FCED7F3882
+launcher.json | Exists=True | Bytes=1279 | Match=True | Path=D:\iT\launcher\launcher.json | SHA256=E0369098691030D708AE3B5AAD2776D06D3BA2B0B5D3AADFB0EE0E3839ABFE79
+settings.json | Exists=True | Bytes=12868 | Match=True | Path=D:\iT\dsh-home\im-bridge\settings.json | SHA256=1B509BE59883D48CADCA4FD6045CFCA9DB7A6322B047A34C8235165D8962515B
+panel.bat | Exists=True | Bytes=68 | Match=True | Path=D:\iT\launcher\panel.bat | SHA256=4F3FA91BA85FABBB81C67DD162EB5539D70201F6B1FB9624CAC82DB9EECA97B6
+启动iT.vbs | Exists=True | Bytes=510 | Match=True | Path=D:\iT\launcher\启动iT.vbs | SHA256=0FB0BEFBBD48BA37549F4C152E888F16640005C02B2E411C53D8DFFFA7FADB76
+DeepSeek Harness.exe | Exists=True | Bytes=246341104 | Match=True | Path=C:\Users\[LOCAL_USER]\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe | SHA256=96062A66A78BAA8A4E8DDBF16F21057F9719043C37C8DE8C05D04FA062D3029A
+
+[ACL OBSERVED - NO WRITES PERFORMED]
+D:\ | Owner=NT AUTHORITY\SYSTEM | Protected=False | AceCount=8 | SddlSHA256=57F7A41468AEE1B4E1A0CC9415A05D816781F6D7EDBB26CAF8B3DA59B4CD17D9
+D:\iT | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\launcher | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\dsh-im-bridge | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\dsh-home | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\digital-life-core | Owner=LOCAL_MACHINE\Administrator | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\digital-life-state | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\agent-memory | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\comfyui | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+D:\iT\NapCat.52230.Shell | Owner=BUILTIN\Administrators | Protected=False | AceCount=8 | SddlSHA256=60870330D17B77A8E3340CCB7F01E427DD3176D1CE390449692A0E5B9E54A07F
+
+[RUNTIME]
+DSH_PROCESS_COUNT=0
+LOCAL_MODEL_PROCESS_COUNT=0
+PORT_8777_LISTEN=0
+PORT_8787_LISTEN=0
+WER_LOCALDUMPS_DSH_KEY=False
+WERSVC=Stopped/Manual
+PROCDUMP_PRESENT=False
+
+[ACL_WRITE_OPERATIONS]
+Set-Acl calls: 0
+icacls /reset: 0
+icacls /remove: 0
+icacls /grant: 0
+owner changes: 0
+user account create/delete: 0
+registry writes: 0
+
+[SERVICE_ACTIONS]
+DSH start/stop: 0
+8777 start/stop: 0
+8787 start/stop: 0
+NapCat start/stop: 0
+panel start/stop: 0
+ComfyUI start/stop: 0
+model/voice start/stop: 0
+
+[NOTE]
+No production file, settings, ACL, owner, registry, VBS, launcher, panel.bat, memory data or startup entry was modified by round21.
+This file is generated from read-only checks; see EVIDENCE_INDEX.md and ACL_RAW.json for raw local evidence.
