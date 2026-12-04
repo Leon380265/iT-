@@ -1,0 +1,36 @@
+name: import-onebot-source
+
+on:
+  push:
+    paths:
+      - .github/workflows/onebot-import.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify
+        env:
+          SOURCE_URL: https://aka.doubaocdn.com/s/t8P72SwaUB
+          EXPECTED_SHA256: FE887C043EACA3F0C4B73C74C1E0FCF1D508EC57DF87D39D1D82B2481F4589F8
+        run: |
+          mkdir -p onebot-identity-patch-source-20261205
+          curl -fsSL "$SOURCE_URL" -o onebot-identity-patch-source-20261205/ONEBOT_IDENTITY_PATCH_SOURCE.md
+          actual=$(sha256sum onebot-identity-patch-source-20261205/ONEBOT_IDENTITY_PATCH_SOURCE.md | awk '{print toupper($1)}')
+          echo "downloaded sha256: $actual"
+          test "$actual" = "$EXPECTED_SHA256"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add onebot-identity-patch-source-20261205/ONEBOT_IDENTITY_PATCH_SOURCE.md
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update OneBot identity patch source"
+          git push
