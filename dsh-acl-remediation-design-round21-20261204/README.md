@@ -69,9 +69,9 @@
 14. `BLOCKERS_AND_NO_GO.md` — 阻塞项与 NO-GO
 15. `PRODUCTION_UNCHANGED.txt` — 生产不变复核
 16. `EVIDENCE_INDEX.md` — 证据索引
-17. `RAW_READBACK.csv` — GitHub Raw 回读记录（上传后填写）
-18. `SHA256SUMS.txt` — 交付哈希
-19. `FILE_MANIFEST.csv` — 文件清单与大小/类别
+17. `RAW_READBACK.csv` — GitHub Raw 回读记录（16 内容 MATCH、2 元数据 FINAL_METADATA、1 SELF；最终字节级复核 19/19 MATCH）
+18. `SHA256SUMS.txt` — 运行哈希（17 条：16 内容 + `RAW_READBACK.csv`；两个元数据哈希见 `FILE_MANIFEST.csv`）
+19. `FILE_MANIFEST.csv` — 19 文件清单、大小/类别与逐文件哈希（自身为 SELF）
 
 `evidence\ACL_RAW.json`、`ACL_BASELINE_SDDL.csv` 的原始完整 Owner/SID 版本只保留在本地，不公开上传。公开版已将用户 SID 替换为 `S-1-REDACTED`，并将本机名替换为 `LOCAL_MACHINE`。
 
@@ -89,4 +89,5 @@
 - 不在本轮选择或实施方案 A/B
 
 **最终判断：CRITICAL / NO-GO。**
+
 

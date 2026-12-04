@@ -22,9 +22,9 @@
 | `BLOCKERS_AND_NO_GO.md` | 报告 | 阻塞项与 NO-GO | 无凭据内容 |
 | `PRODUCTION_UNCHANGED.txt` | 证据 | 生产文件/ACL/服务不变复核 | 本机名=`LOCAL_MACHINE`；用户目录=`[LOCAL_USER]` |
 | `EVIDENCE_INDEX.md` | 索引 | 本文件 | 已脱敏 |
-| `RAW_READBACK.csv` | 证据 | GitHub Raw 回读结果 | 上传后填写 |
-| `SHA256SUMS.txt` | 证据 | 19 文件哈希 | 已脱敏 |
-| `FILE_MANIFEST.csv` | 索引 | 文件清单/大小/类别 | 已脱敏 |
+| `RAW_READBACK.csv` | 证据 | GitHub Raw 回读结果：16 内容 MATCH、2 元数据 FINAL_METADATA、1 SELF | 已脱敏 |
+| `SHA256SUMS.txt` | 证据 | 17 条运行哈希（16 内容 + RAW_READBACK）；元数据哈希见 FILE_MANIFEST | 已脱敏 |
+| `FILE_MANIFEST.csv` | 索引 | 19 文件清单/大小/类别/逐文件哈希；自身为 SELF | 已脱敏 |
 
 ## 2. 本地证据（不上传）
 
@@ -94,4 +94,5 @@
 8. `BLOCKERS_AND_NO_GO.md` → 为什么 NO-GO。
 9. `PRODUCTION_UNCHANGED.txt` → 生产不变。
 10. `RAW_READBACK.csv` / `SHA256SUMS.txt` → 上传后完整性。
+
 
