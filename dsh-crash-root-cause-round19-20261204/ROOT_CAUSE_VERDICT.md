@@ -124,8 +124,8 @@ Crashpad 不是原始原因；它只解释无 dump/次生终止码。
 
 ### L. GitHub Raw 回读和 SHA256 是否全部通过
 
-**待上传后验证；目标全部 PASS。**  
-上传完成后填写 `RAW_READBACK.csv`，逐文件 Raw 下载 + SHA256 对比；`SHA256SUMS.txt` 覆盖全部交付文件。
+**PASS 46/46。**  
+`RAW_READBACK.csv` 记录 46 个已上传文件的 Raw 下载：HTTP 200、字节数一致、SHA256 一致；全部 `Result=PASS`。
 
 ## 6. 结论使用限制
 

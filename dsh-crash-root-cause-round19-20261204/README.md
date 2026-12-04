@@ -24,7 +24,7 @@
 | I | 下一步最重要工作 | **在受控下一次启动中抓原始异常与资源曲线** | 需要批准：父/子进程环境、Crashpad handler/pipe、WER LocalDumps/ProcDump、逐进程 Working Set/Private Bytes/Commit/句柄、`uncaughtException`/`unhandledRejection` |
 | J | 生产文件是否保持原样 | **是** | 关键文件哈希与 Stage17/18 基线一致；未写生产文件 |
 | K | 是否启停过任何生产服务 | **否** | 未启动/停止 DSH、8777、NapCat、panel、ComfyUI、模型或语音；未重启 Windows |
-| L | GitHub Raw 回读和 SHA256 是否全部通过 | **待上传后填写；目标为全部 PASS** | 见 `RAW_READBACK.csv` 与 `SHA256SUMS.txt` |
+| L | GitHub Raw 回读和 SHA256 是否全部通过 | **PASS 46/46** | 见 `RAW_READBACK.csv`：46 个已上传文件逐一下载，HTTP 200 + SHA256 全部一致 |
 
 ## 最重要的证据链
 
