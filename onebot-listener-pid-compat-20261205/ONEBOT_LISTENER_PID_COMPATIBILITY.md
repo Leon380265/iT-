@@ -226,7 +226,7 @@ if (
 
 ### 4.3 一个容易误解的点
 
-V4 并不要求 `record.pid` 等于 `NapCatWinBootMain.exe` 的 PID；它要求等于 **实际监听 OneBot 端口的那个进程** 的 PID。也就是说，`rememberProcess()` 记录的 `child.pid`（启动器）不是 V4 直接比较的对象；V4 比较的是 `record.pid` 与 PowerShell 查出的 `listenerPid`。当前记录算法恰好记录的是启动器的直接 QQ 子进程，所以问题不是“启动器 PID 与记录 PID 不一致”，而是“记录 PID 与监听 PID 不一致”。
+V4 并不要求 `record.pid` 等于 `NapCatWinBootMain.exe` 的 PID；它要求等于 **实际监听 OneBot 端口的那个进程** 的 PID。`rememberProcess()` 的输入 `child.pid`（启动器 PID）不是记录字段；记录里的 `record.pid` 是启动器的直接 QQ 子进程 `6084`，也不是 V4 要比较的启动器 PID。当前记录算法恰好记录的是启动器的直接 QQ 子进程，所以问题不是“启动器 PID 与记录 PID 不一致”，而是“记录 PID（6084）与监听 PID（预测 21092）不一致”。
 
 ## 5. 兼容性核对
 
