@@ -51,3 +51,11 @@
 - 上述 33 个文件是固定源码提交内的完整交付包；`SHA256SUMS.txt` 自身也在这 33 个文件中，其本地/ Raw 哈希均为 `2D69F54B0DDFC7C883CF7DF31BBBC5ABADCD2705E9714C04CD6F090DE13CBE7E`。
 - `SHA256SUMS.txt` 的清单覆盖提交内除自身之外的 32 个文件；`RAW_LINKS.md` 与 `UPLOAD_VERIFICATION.md` 是上传后生成的记录文件，不在该清单中。
 - 本次验证没有重新采集运行态、没有重新扫码、没有重启/停止服务、没有修改生产代码/配置/身份记录/白名单。
+
+## 最终敏感扫描（35 个文件）
+
+- 实际 QQ 账号明文：**0**
+- WebUI token 明文：**0**
+- GitHub PAT 形态：**0**
+- `password:` / `Authorization: Bearer` 模式：**2 处**，均在 `source/INDEX_JS_CURRENT.js` 的 L11551、L12085；人工核对为代码中的布尔/属性表达式，不是凭据值。
+- 结论：包内未发现生产凭据；源文件中的两处命中属于误报。
