@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: login client rereads the active NapCat directory after device switch
+ok 1 - login client rereads the active NapCat directory after device switch
+  ---
+  duration_ms: 3.0892
+  type: 'test'
+  ...
+# Subtest: older pending authentication cannot overwrite the new directory cache
+ok 2 - older pending authentication cannot overwrite the new directory cache
+  ---
+  duration_ms: 1.8657
+  type: 'test'
+  ...
+# Subtest: accepts one real listener tied to the current NapCat and QQ process ancestry
+ok 3 - accepts one real listener tied to the current NapCat and QQ process ancestry
+  ---
+  duration_ms: 2.8678
+  type: 'test'
+  ...
+# Subtest: rejects a listener that cannot be tied to the current NapCat instance
+ok 4 - rejects a listener that cannot be tied to the current NapCat instance
+  ---
+  duration_ms: 0.9292
+  type: 'test'
+  ...
+# Subtest: rejects a different QQ account in the process ancestry result
+ok 5 - rejects a different QQ account in the process ancestry result
+  ---
+  duration_ms: 0.6939
+  type: 'test'
+  ...
+# Subtest: rejects a TCP four-tuple that does not match the current WebSocket
+ok 6 - rejects a TCP four-tuple that does not match the current WebSocket
+  ---
+  duration_ms: 0.7232
+  type: 'test'
+  ...
+# Subtest: rejects more than one matching server connection
+ok 7 - rejects more than one matching server connection
+  ---
+  duration_ms: 0.8139
+  type: 'test'
+  ...
+# Subtest: rejects a WebSocket object replaced during identity verification
+ok 8 - rejects a WebSocket object replaced during identity verification
+  ---
+  duration_ms: 1.3804
+  type: 'test'
+  ...
+# Subtest: open permission removes proactive opt-out only within enabled allowlist
+ok 9 - open permission removes proactive opt-out only within enabled allowlist
+  ---
+  duration_ms: 1.7789
+  type: 'test'
+  ...
+# Subtest: login reads the live local account before the bridge is connected, even when paused and no account was configured
+ok 10 - login reads the live local account before the bridge is connected, even when paused and no account was configured
+  ---
+  duration_ms: 1.7064
+  type: 'test'
+  ...
+# Subtest: a live account different from the configured bot is not silently adopted
+ok 11 - a live account different from the configured bot is not silently adopted
+  ---
+  duration_ms: 0.9388
+  type: 'test'
+  ...
+# Subtest: first QR login can reuse an already running NapCat without a configured account, never restarts an unidentified QQ process
+ok 12 - first QR login can reuse an already running NapCat without a configured account, never restarts an unidentified QQ process
+  ---
+  duration_ms: 0.7521
+  type: 'test'
+  ...
+# Subtest: NapCat login info uses authenticated read-only endpoint and validates account identifiers
+ok 13 - NapCat login info uses authenticated read-only endpoint and validates account identifiers
+  ---
+  duration_ms: 1.9858
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172.2515
+
+PATCH_RESULT=PASS
+INDEX_OLD_SHA256=24AFE88AF7685C12DC04A7A653D75801DD5BF3D4A5D16AC74FFB61B0DE047679
+INDEX_NEW_SHA256=9F6B8C8CB13B0120F0B7092412ECDF892499C1F61794A7FDF322E04A80C76F32
+LOGIN_OLD_SHA256=19EB9BA9D7E654A02A7A9573CD7B887678BCB5AA3D6528431B4E27268A676929
+LOGIN_NEW_SHA256=5831895EB19AB63321B7042D4C4902DB3351F3B10A9A8783E439A8F1E171D7B2
+BACKUP_DIR=D:\iT\NAPCAT_V4_REPAIR_SOURCE_20261205\PATCH_BACKUP_20261205_194023
+IDENTITY_RECORD_JSON=NO_LONGER_USED_BY_V4
+ALLOWLIST_CHANGED=NO
+NAPCAT_CONFIG_CHANGED=NO
+PRODUCTION_RESTARTED=NO
+QQ_MESSAGE_SENT=NO
+BACKLOG_RECOVERED=NO

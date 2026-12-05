@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-05 19:40:18",
+  "taskbook": {
+    "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\V4_MINIMAL_PATCH_TASKBOOK.md",
+    "bytes": 47569,
+    "lines": 1271,
+    "sha256": "5B78C54B130CEA087A13373EA20089C66C20D7E9A99BBCC49817732413FC2EFA",
+    "mtime": "2026-12-05 19:37:19"
+  },
+  "execution_order": {
+    "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\V4_FINAL_EXECUTION_ORDER.md",
+    "bytes": 3946,
+    "lines": 116,
+    "sha256": "58A7ED4855A46ACE92406DEC0359943000DE17B10454479CA2596B124AE67AE0",
+    "mtime": "2026-12-05 19:38:27"
+  },
+  "stage": {
+    "napcat-login-client.js": {
+      "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\PATCH_STAGE\\napcat-login-client.js",
+      "bytes": 13368,
+      "lines": 372,
+      "sha256": "5831895EB19AB63321B7042D4C4902DB3351F3B10A9A8783E439A8F1E171D7B2",
+      "mtime": "2026-12-05 19:37:38"
+    },
+    "napcat-login-dynamic-dir.test.js": {
+      "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\PATCH_STAGE\\napcat-login-dynamic-dir.test.js",
+      "bytes": 3755,
+      "lines": 128,
+      "sha256": "9605225FAD2EFED8D092A41B6539ED099BD7177B95FEBC541C53CFFB426A6A45",
+      "mtime": "2026-12-05 19:37:38"
+    },
+    "onebot-listener-identity.test.js": {
+      "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\PATCH_STAGE\\onebot-listener-identity.test.js",
+      "bytes": 5650,
+      "lines": 191,
+      "sha256": "4ACCBC8A02AF1A4D0413D282768844E8BF9519BE321650E0E63118891FBC77C0",
+      "mtime": "2026-12-05 19:37:38"
+    },
+    "verifyDesktopOneBotListenerProcess.js": {
+      "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\PATCH_STAGE\\verifyDesktopOneBotListenerProcess.js",
+      "bytes": 11390,
+      "lines": 219,
+      "sha256": "508AE449FECB4C82DEC527DAB8552F52ADE1F7CD6853734F70EB3B2E3CC58075",
+      "mtime": "2026-12-05 19:37:49"
+    }
+  },
+  "baseline": {
+    "index.js": {
+      "path": "D:\\iT\\dsh-im-bridge\\index.js",
+      "bytes": 993682,
+      "lines": 12772,
+      "sha256": "24AFE88AF7685C12DC04A7A653D75801DD5BF3D4A5D16AC74FFB61B0DE047679",
+      "mtime": "2026-12-05 14:05:02"
+    },
+    "napcat-login-client.js": {
+      "path": "D:\\iT\\dsh-im-bridge\\napcat-login-client.js",
+      "bytes": 10072,
+      "lines": 146,
+      "sha256": "19EB9BA9D7E654A02A7A9573CD7B887678BCB5AA3D6528431B4E27268A676929",
+      "mtime": "2026-11-06 23:46:42"
+    }
+  },
+  "tests_dir_actual": "D:\\iT\\dsh-im-bridge\\test",
+  "original_tests_present": {
+    "open-contacts.test.js": true,
+    "qq-login-state.test.js": true
+  },
+  "new_test_targets": {
+    "napcat-login-dynamic-dir.test.js": false,
+    "onebot-listener-identity.test.js": false
+  },
+  "path_adaptation": "taskbook says tests; actual repo uses test and package.json is node --test test/*.test.js; deployment uses test"
+}

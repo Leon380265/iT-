@@ -1,0 +1,101 @@
+{
+  "final": {
+    "index.js": {
+      "path": "D:\\iT\\dsh-im-bridge\\index.js",
+      "bytes": 999217,
+      "lines": 12849,
+      "sha256": "D987E55522C24CE91364DA6A0DD8CD40DC8C0ACF75A4AAB7E4888572A7DF9B98",
+      "mtime": "2026-12-05 19:43:09"
+    },
+    "napcat-login-client.js": {
+      "path": "D:\\iT\\dsh-im-bridge\\napcat-login-client.js",
+      "bytes": 13368,
+      "lines": 372,
+      "sha256": "5831895EB19AB63321B7042D4C4902DB3351F3B10A9A8783E439A8F1E171D7B2",
+      "mtime": "2026-12-05 19:37:38"
+    }
+  },
+  "baseline_backups": {
+    "index.js.original": {
+      "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\PATCH_BACKUP_20261205_194023\\index.js.original",
+      "bytes": 993682,
+      "lines": 12772,
+      "sha256": "24AFE88AF7685C12DC04A7A653D75801DD5BF3D4A5D16AC74FFB61B0DE047679",
+      "mtime": "2026-12-05 14:05:02"
+    },
+    "napcat-login-client.js.original": {
+      "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\PATCH_BACKUP_20261205_194023\\napcat-login-client.js.original",
+      "bytes": 10072,
+      "lines": 146,
+      "sha256": "19EB9BA9D7E654A02A7A9573CD7B887678BCB5AA3D6528431B4E27268A676929",
+      "mtime": "2026-11-06 23:46:42"
+    }
+  },
+  "step2_backup": {
+    "path": "D:\\iT\\NAPCAT_V4_REPAIR_SOURCE_20261205\\PATCH_BACKUP_STEP2_20261205_194328\\index.js.before-step2",
+    "bytes": 998743,
+    "lines": 12832,
+    "sha256": "9F6B8C8CB13B0120F0B7092412ECDF892499C1F61794A7FDF322E04A80C76F32",
+    "mtime": "2026-12-05 19:40:23"
+  },
+  "installed_tests": {
+    "napcat-login-dynamic-dir.test.js": {
+      "path": "D:\\iT\\dsh-im-bridge\\test\\napcat-login-dynamic-dir.test.js",
+      "bytes": 3755,
+      "lines": 128,
+      "sha256": "9605225FAD2EFED8D092A41B6539ED099BD7177B95FEBC541C53CFFB426A6A45",
+      "mtime": "2026-12-05 19:37:38"
+    },
+    "onebot-listener-identity.test.js": {
+      "path": "D:\\iT\\dsh-im-bridge\\test\\onebot-listener-identity.test.js",
+      "bytes": 5650,
+      "lines": 191,
+      "sha256": "4ACCBC8A02AF1A4D0413D282768844E8BF9519BE321650E0E63118891FBC77C0",
+      "mtime": "2026-12-05 19:37:38"
+    }
+  },
+  "markers": {
+    "identity_function": 1,
+    "old_compare_pid": 0,
+    "listenerIdentityFields": 1,
+    "some_compare": 1,
+    "new_compare_error": 1,
+    "account_fixed": 1,
+    "account_old": 0,
+    "login_new": 1,
+    "login_old": 0,
+    "desktop_record_ref": 0
+  },
+  "fields_present": {
+    "pid": true,
+    "exe": true,
+    "createdTicks": true,
+    "napcatPid": true,
+    "napcatExe": true,
+    "napcatCreatedTicks": true,
+    "qqRootPid": true,
+    "qqRootExe": true,
+    "qqRootCreatedTicks": true,
+    "account": true,
+    "clientLocalAddress": true,
+    "clientLocalPort": true,
+    "clientRemoteAddress": true,
+    "clientRemotePort": true
+  },
+  "untouched_candidates": {
+    "desktop-napcat.js": {
+      "path": "D:\\iT\\dsh-im-bridge\\desktop-napcat.js",
+      "bytes": 7764,
+      "lines": 58,
+      "sha256": "7E21510F3BB9C4755CE2F0E858BEE90B2CA520C4B54A51A1D68A85D4FBE2E7A9",
+      "mtime": "2026-11-06 23:46:42"
+    },
+    "package.json": {
+      "path": "D:\\iT\\dsh-im-bridge\\package.json",
+      "bytes": 9666,
+      "lines": 236,
+      "sha256": "5C119DAF70F1C9A07C96F58CBD67C53BCBA97E64633D4E8CC8824DC0C8E52EEA",
+      "mtime": "2026-12-02 12:34:21"
+    }
+  }
+}

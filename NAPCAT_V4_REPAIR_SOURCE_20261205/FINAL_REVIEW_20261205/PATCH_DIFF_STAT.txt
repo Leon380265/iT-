@@ -1,0 +1,5 @@
+ {before => after}/index.js                         | 189 ++++++++----
+ {before => after}/napcat-login-client.js           | 342 +++++++++++++++++----
+ .../test/napcat-login-dynamic-dir.test.js          | 128 ++++++++
+ .../test/onebot-listener-identity.test.js          | 191 ++++++++++++
+ 4 files changed, 736 insertions(+), 114 deletions(-)

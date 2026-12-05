@@ -1,0 +1,1038 @@
+diff --git a/before/index.js b/after/index.js
+index d48964e..a222442 100644
+--- a/before/index.js
++++ b/after/index.js
+@@ -5624,6 +5624,10 @@ async function zzzSleepyPing(key) {
+     if (!/^\d{5,12}$/.test(account)) {
+       throw Error('无法确定需要核验的本机QQ账号');
+     }
++    const napcatDir = String(cfg.napcat?.dir || '').trim();
++    if (!napcatDir) {
++      throw Error('当前NapCat安装目录尚未确定');
++    }
+     let endpoint;
+     try {
+       endpoint = new URL(cfg.wsUrl);
+@@ -5641,7 +5645,7 @@ async function zzzSleepyPing(key) {
+     if (!Number.isInteger(port) || port < 1 || port > 65535) {
+       throw Error('OneBot监听端口无效');
+     }
+-    // 必须核验当前这条 WebSocket 的真实 TCP 连接。
++    // 必须核验当前这条WebSocket的真实TCP连接。
+     const transport = client?.socket;
+     if (
+       !client?.ready ||
+@@ -5665,45 +5669,59 @@ async function zzzSleepyPing(key) {
+     ) {
+       throw Error('当前WebSocket TCP端点不符合本机OneBot连接');
+     }
+-    const recordPath = join(
+-      cfg.dataDir,
+-      'desktop-qq-process.json'
+-    );
+-    let record;
+-    try {
+-      record = JSON.parse(readFileSync(recordPath, 'utf8'));
+-    } catch {
+-      throw Error('缺少NapCat启动进程记录，拒绝信任本机OneBot');
+-    }
+-    const recordPid = Number(record?.pid);
+-    const recordExe = String(record?.exe || '');
+-    const recordTicks = String(record?.createdTicks || '');
+-    if (
+-      String(record?.qq || '') !== account ||
+-      !Number.isSafeInteger(recordPid) ||
+-      recordPid <= 0 ||
+-      basename(recordExe).toLowerCase() !== 'qq.exe' ||
+-      !/^\d+$/.test(recordTicks)
+-    ) {
+-      throw Error('NapCat启动记录与当前QQ账号不匹配');
+-    }
+-    // 同时读取监听者和当前 TCP 连接在服务端一侧的归属。
+-    // Windows 服务端连接的 localPort 是 OneBot 端口，
+-    // remotePort 是当前 DSH WebSocket 客户端的临时端口。
++    const psQuote = value =>
++      "'" + String(value).replace(/'/g, "''") + "'";
+     const script = [
+       "$ErrorActionPreference='Stop'",
+       `$port=${port}`,
+       `$clientPort=${clientLocalPort}`,
+-      "$listeners=@(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction Stop | Select-Object -ExpandProperty OwningProcess -Unique)",
+-      "if($listeners.Count -ne 1){throw 'OneBot监听端口没有唯一进程归属'}",
+-      "$listenerPid=[int]$listeners[0]",
+-      "$rows=@(Get-NetTCPConnection -State Established -LocalPort $port -RemotePort $clientPort -ErrorAction Stop | Select-Object OwningProcess,LocalAddress,LocalPort,RemoteAddress,RemotePort,State)",
+-      "if($rows.Count -lt 1){throw '没有找到当前WebSocket对应的服务端TCP连接'}",
+-      "$proc=Get-CimInstance -ClassName Win32_Process -Filter \"ProcessId = $listenerPid\" -ErrorAction Stop",
+-      "if($null -eq $proc -or $null -eq $proc.CreationDate){throw '无法读取OneBot监听进程'}",
+-      "$createdTicks=$proc.CreationDate.ToUniversalTime().Ticks.ToString()",
+-      "$connections=@($rows | ForEach-Object { [pscustomobject]@{pid=[int]$_.OwningProcess;localAddress=[string]$_.LocalAddress;localPort=[int]$_.LocalPort;remoteAddress=[string]$_.RemoteAddress;remotePort=[int]$_.RemotePort;state=[string]$_.State} })",
+-      "[pscustomobject]@{listenerPid=$listenerPid;name=[string]$proc.Name;exe=[string]$proc.ExecutablePath;createdTicks=$createdTicks;connections=$connections}|ConvertTo-Json -Depth 4 -Compress"
++      `$account=${psQuote(account)}`,
++      `$napcatDir=[System.IO.Path]::GetFullPath(${psQuote(napcatDir)}).TrimEnd([char[]]@('\\','/'))`,
++      "function Test-PathInside([string]$candidate,[string]$root){if([string]::IsNullOrWhiteSpace($candidate)){return $false};$full=[System.IO.Path]::GetFullPath($candidate);$base=[System.IO.Path]::GetFullPath($root).TrimEnd([char[]]@('\\','/'));return ($full.Equals($base,[StringComparison]::OrdinalIgnoreCase) -or $full.StartsWith($base+[System.IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) -or $full.StartsWith($base+[System.IO.Path]::AltDirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase))}",
++      "$processes=@(Get-CimInstance -ClassName Win32_Process -ErrorAction Stop | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine,CreationDate)",
++      "$byId=@{}",
++      "foreach($p in $processes){$byId[[int]$p.ProcessId]=$p}",
++      "$listenRows=@(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction Stop)",
++      "$listenerPids=@($listenRows | Select-Object -ExpandProperty OwningProcess -Unique)",
++      "if($listenerPids.Count -ne 1){throw 'OneBot监听端口没有唯一进程归属'}",
++      "$listenerPid=[int]$listenerPids[0]",
++      "$listenerProc=$byId[$listenerPid]",
++      "if($null -eq $listenerProc -or $listenerProc.Name -ine 'QQ.exe'){throw 'OneBot监听者不是NapCat目录中的QQ进程'}",
++      "if(-not (Test-PathInside $listenerProc.ExecutablePath $napcatDir)){throw 'OneBot监听进程不属于当前NapCat安装目录'}",
++      "if($null -eq $listenerProc.CreationDate){throw '无法读取OneBot监听进程创建时间'}",
++      "$chain=New-Object 'System.Collections.Generic.List[object]'",
++      "$seen=@{}",
++      "$current=$listenerProc",
++      "for($depth=0;$depth -lt 24 -and $null -ne $current;$depth++){",
++      "  $currentId=[int]$current.ProcessId",
++      "  if($seen.ContainsKey($currentId)){throw 'NapCat进程父链出现循环'}",
++      "  $seen[$currentId]=$true",
++      "  $chain.Add($current)",
++      "  if($current.Name -ieq 'NapCatWinBootMain.exe'){break}",
++      "  $parentId=[int]$current.ParentProcessId",
++      "  if($byId.ContainsKey($parentId)){$current=$byId[$parentId]}else{$current=$null}",
++      "}",
++      "$napcatRoots=@($chain | Where-Object {$_.Name -ieq 'NapCatWinBootMain.exe'})",
++      "if($napcatRoots.Count -ne 1){throw '无法将OneBot监听进程唯一关联到当前NapCat启动器'}",
++      "$napcatRoot=$napcatRoots[0]",
++      "if(-not (Test-PathInside $napcatRoot.ExecutablePath $napcatDir)){throw 'NapCat启动器路径与当前安装目录不一致'}",
++      "if($null -eq $napcatRoot.CreationDate){throw '无法读取NapCat启动器创建时间'}",
++      "$expectedNapcatExe=[System.IO.Path]::GetFullPath((Join-Path $napcatDir 'NapCatWinBootMain.exe'))",
++      "if(-not ([System.IO.Path]::GetFullPath($napcatRoot.ExecutablePath).Equals($expectedNapcatExe,[StringComparison]::OrdinalIgnoreCase))){throw '当前NapCat启动器不是目标安装目录中的实例'}",
++      "$qqRootCandidates=@($chain | Where-Object {$_.Name -ieq 'QQ.exe' -and [int]$_.ParentProcessId -eq [int]$napcatRoot.ProcessId})",
++      "if($qqRootCandidates.Count -ne 1){throw '无法唯一识别当前NapCat实例的QQ根进程'}",
++      "$qqRoot=$qqRootCandidates[0]",
++      "if(-not (Test-PathInside $qqRoot.ExecutablePath $napcatDir)){throw 'QQ根进程不属于当前NapCat安装目录'}",
++      "if($null -eq $qqRoot.CreationDate){throw '无法读取QQ根进程创建时间'}",
++      "$accountPattern='(?<![0-9])'+[regex]::Escape($account)+'(?![0-9])'",
++      "if([string]$qqRoot.CommandLine -notmatch $accountPattern){throw 'QQ根进程启动账号与NapCat登录账号不一致'}",
++      "$listenerExe=[System.IO.Path]::GetFullPath($listenerProc.ExecutablePath)",
++      "$qqRootExe=[System.IO.Path]::GetFullPath($qqRoot.ExecutablePath)",
++      "if(-not $listenerExe.Equals($qqRootExe,[StringComparison]::OrdinalIgnoreCase)){throw 'OneBot监听进程与QQ根进程可执行文件不一致'}",
++      "$rows=@(Get-NetTCPConnection -State Established -LocalPort $port -RemotePort $clientPort -ErrorAction Stop | Where-Object {[int]$_.OwningProcess -eq $listenerPid} | Select-Object OwningProcess,LocalAddress,LocalPort,RemoteAddress,RemotePort,State)",
++      "if($rows.Count -ne 1){throw '当前WebSocket无法唯一绑定到OneBot服务端TCP连接'}",
++      "$connections=@($rows | ForEach-Object {[pscustomobject]@{pid=[int]$_.OwningProcess;localAddress=[string]$_.LocalAddress;localPort=[int]$_.LocalPort;remoteAddress=[string]$_.RemoteAddress;remotePort=[int]$_.RemotePort;state=[string]$_.State}})",
++      "[pscustomobject]@{listenerPid=$listenerPid;name=[string]$listenerProc.Name;exe=$listenerExe;createdTicks=$listenerProc.CreationDate.ToUniversalTime().Ticks.ToString();napcatPid=[int]$napcatRoot.ProcessId;napcatName=[string]$napcatRoot.Name;napcatExe=[System.IO.Path]::GetFullPath($napcatRoot.ExecutablePath);napcatCreatedTicks=$napcatRoot.CreationDate.ToUniversalTime().Ticks.ToString();qqRootPid=[int]$qqRoot.ProcessId;qqRootName=[string]$qqRoot.Name;qqRootExe=$qqRootExe;qqRootCreatedTicks=$qqRoot.CreationDate.ToUniversalTime().Ticks.ToString();account=$account;connections=$connections}|ConvertTo-Json -Depth 6 -Compress"
+     ].join(';');
+     const result = spawnSync(
+       'powershell.exe',
+@@ -5721,7 +5739,7 @@ async function zzzSleepyPing(key) {
+       }
+     );
+     if (result.error || result.status !== 0) {
+-      throw Error('无法读取OneBot监听进程或当前TCP连接归属');
++      throw Error('无法确认OneBot监听进程属于当前NapCat实例');
+     }
+     let live;
+     try {
+@@ -5729,26 +5747,59 @@ async function zzzSleepyPing(key) {
+     } catch {
+       throw Error('OneBot进程及TCP连接信息无效');
+     }
++    const listenerPid = Number(live?.listenerPid);
++    const napcatPid = Number(live?.napcatPid);
++    const qqRootPid = Number(live?.qqRootPid);
+     const liveExe = String(live?.exe || '');
+-    const sameExecutable =
+-      liveExe !== '' &&
+-      resolve(liveExe).toLowerCase() ===
+-      resolve(recordExe).toLowerCase();
++    const napcatExe = String(live?.napcatExe || '');
++    const qqRootExe = String(live?.qqRootExe || '');
++    const createdTicks = String(live?.createdTicks || '');
++    const napcatCreatedTicks = String(live?.napcatCreatedTicks || '');
++    const qqRootCreatedTicks = String(live?.qqRootCreatedTicks || '');
+     if (
+-      Number(live?.listenerPid) !== recordPid ||
++      !Number.isSafeInteger(listenerPid) ||
++      listenerPid <= 0 ||
++      !Number.isSafeInteger(napcatPid) ||
++      napcatPid <= 0 ||
++      !Number.isSafeInteger(qqRootPid) ||
++      qqRootPid <= 0 ||
+       String(live?.name || '').toLowerCase() !== 'qq.exe' ||
+-      !sameExecutable ||
+-      String(live?.createdTicks || '') !== recordTicks
++      String(live?.napcatName || '').toLowerCase() !== 'napcatwinbootmain.exe' ||
++      String(live?.qqRootName || '').toLowerCase() !== 'qq.exe' ||
++      String(live?.account || '') !== account ||
++      !liveExe ||
++      !napcatExe ||
++      !qqRootExe ||
++      !/^\d+$/.test(createdTicks) ||
++      !/^\d+$/.test(napcatCreatedTicks) ||
++      !/^\d+$/.test(qqRootCreatedTicks)
+     ) {
+-      throw Error('OneBot监听进程与NapCat启动记录不一致');
++      throw Error('OneBot监听进程身份字段无效');
+     }
+-    const rows = Array.isArray(live?.connections)
++    if (
++      resolve(napcatExe).toLowerCase() !==
++      resolve(napcatDir, 'NapCatWinBootMain.exe').toLowerCase()
++    ) {
++      throw Error('NapCat启动器路径与当前配置不一致');
++    }
++    const rootPrefix = resolve(napcatDir).replace(/[\\/]+$/, '').toLowerCase() + '\\';
++    const isInsideNapCat = value => resolve(value).toLowerCase().startsWith(rootPrefix);
++    if (
++      !isInsideNapCat(liveExe) ||
++      !isInsideNapCat(qqRootExe) ||
++      basename(liveExe).toLowerCase() !== 'qq.exe' ||
++      basename(qqRootExe).toLowerCase() !== 'qq.exe' ||
++      resolve(liveExe).toLowerCase() !== resolve(qqRootExe).toLowerCase()
++    ) {
++      throw Error('OneBot监听进程不属于当前NapCat目录中的QQ实例');
++    }
++    const rows = Array.isArray(live.connections)
+       ? live.connections
+       : live?.connections
+         ? [live.connections]
+         : [];
+     const matchingConnections = rows.filter(row =>
+-      Number(row?.pid) === recordPid &&
++      Number(row?.pid) === listenerPid &&
+       Number(row?.localPort) === port &&
+       Number(row?.remotePort) === clientLocalPort &&
+       String(row?.state || '').toLowerCase() === 'established' &&
+@@ -5770,9 +5821,15 @@ async function zzzSleepyPing(key) {
+       throw Error('身份核验期间当前WebSocket连接发生变化');
+     }
+     return {
+-      pid: recordPid,
+-      exe: resolve(recordExe).toLowerCase(),
+-      createdTicks: recordTicks,
++      pid: listenerPid,
++      exe: resolve(liveExe).toLowerCase(),
++      createdTicks,
++      napcatPid,
++      napcatExe: resolve(napcatExe).toLowerCase(),
++      napcatCreatedTicks,
++      qqRootPid,
++      qqRootExe: resolve(qqRootExe).toLowerCase(),
++      qqRootCreatedTicks,
+       account,
+       clientLocalAddress,
+       clientLocalPort,
+@@ -5780,7 +5837,6 @@ async function zzzSleepyPing(key) {
+       clientRemotePort
+     };
+   }
+-
+   // Kept as an internal compatibility alias; never terminates all NapCat processes.
+   function killNapCatProcesses() {
+     localLoginAccount(true);
+@@ -5940,17 +5996,34 @@ async function zzzSleepyPing(key) {
+               // 第四层：再检查一次监听进程，防止核验期间发生进程替换。
+               const listenerAfter =
+                 verifyDesktopOneBotListenerProcess(localUin, client);
++              const listenerIdentityFields = [
++                'pid',
++                'exe',
++                'createdTicks',
++                'napcatPid',
++                'napcatExe',
++                'napcatCreatedTicks',
++                'qqRootPid',
++                'qqRootExe',
++                'qqRootCreatedTicks',
++                'account',
++                'clientLocalAddress',
++                'clientLocalPort',
++                'clientRemoteAddress',
++                'clientRemotePort'
++              ];
+               if (
+                 listenerBefore &&
+                 (
+                   !listenerAfter ||
+-                  listenerBefore.pid !== listenerAfter.pid ||
+-                  listenerBefore.exe !== listenerAfter.exe ||
+-                  listenerBefore.createdTicks !== listenerAfter.createdTicks
++                  listenerIdentityFields.some(
++                    key => listenerBefore[key] !== listenerAfter[key]
++                  )
+                 )
+               ) {
+-                throw Error('身份核验期间OneBot监听进程发生变化');
++                throw Error('身份核验期间OneBot监听进程或TCP连接发生变化');
+               }
++
+               verifiedUin = localUin;
+             } else {
+               // 远程OneBot保留原有连接方式。
+@@ -9498,7 +9571,11 @@ async function zzzSleepyPing(key) {
+ 
+ 
+   saveFeatures();
+-  const loginClient = createNapCatLoginClient({ napcatDir: cfg.napcat.dir, workDir: process.env.NAPCAT_WORKDIR || cfg.napcat.dir });
++  const loginClient = createNapCatLoginClient({
++    napcatDir: cfg.napcat.dir,
++    getNapcatDir: () => cfg.napcat.dir,
++    getWorkDir: () => process.env.NAPCAT_WORKDIR || cfg.napcat.dir,
++  });
+   let loginSnapshot = null;
+   let loginSnapshotAt = 0;
+   let loginSnapshotPending = null;
+diff --git a/before/napcat-login-client.js b/after/napcat-login-client.js
+index e7d88c9..6e1175d 100644
+--- a/before/napcat-login-client.js
++++ b/after/napcat-login-client.js
+@@ -1,16 +1,13 @@
+ import { readFileSync, existsSync } from 'node:fs';
+-import { join } from 'node:path';
++import { join, resolve } from 'node:path';
+ import { createHash } from 'node:crypto';
+ import http from 'node:http';
+ import https from 'node:https';
+-
+ const digest = value => createHash('sha256').update(value).digest('hex');
+ const phases = new Set(['waiting_qrcode', 'generating_qrcode', 'qrcode_scanned', 'initializing', 'ready', 'reconnecting', 'offline']);
+-
+ export class NapCatLoginError extends Error {
+   constructor(code, message) { super(message); this.name = 'NapCatLoginError'; this.code = code; }
+ }
+-
+ function error(code, message) { return new NapCatLoginError(code, message); }
+ function address(host) {
+   const raw = String(host || '::').trim().toLowerCase().replace(/^\[|\]$/g, '');
+@@ -20,7 +17,12 @@ function address(host) {
+ }
+ function qrUrl(value) {
+   if (typeof value !== 'string' || !value || value.length > 8192) return '';
+-  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? value : ''; } catch { return ''; }
++  try {
++    const url = new URL(value);
++    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? value : '';
++  } catch {
++    return '';
++  }
+ }
+ function businessError(value) {
+   const message = String(value || '');
+@@ -31,107 +33,315 @@ function businessError(value) {
+   if (/QRCode Get Error/i.test(message)) return error('QR_NOT_READY', 'QQ 尚未生成二维码，请先启动 NapCat 并稍后重试。');
+   return error('API_REJECTED', 'NapCat 未接受登录请求，请在 NapCat 中检查登录状态。');
+ }
+-
+ export function localJsonRequest({ url, body, headers, timeoutMs, tls }) {
+-  return new Promise((resolve, reject) => {
++  return new Promise((resolvePromise, reject) => {
+     const parsed = new URL(url);
+     if (!['127.0.0.1', '[::1]'].includes(parsed.hostname) || !['http:', 'https:'].includes(parsed.protocol)) {
+-      reject(error('REMOTE_WEBUI', '拒绝向非本机地址发送 NapCat 登录信息。')); return;
++      reject(error('REMOTE_WEBUI', '拒绝向非本机地址发送 NapCat 登录信息。'));
++      return;
+     }
+     const data = Buffer.from(JSON.stringify(body || {}));
+     let settled = false;
+     let request;
+     const finish = (err, value) => {
+-      if (settled) return; settled = true; clearTimeout(timer);
+-      if (err) { request?.destroy(); reject(err); } else resolve(value);
++      if (settled) return;
++      settled = true;
++      clearTimeout(timer);
++      if (err) {
++        request?.destroy();
++        reject(err);
++      } else {
++        resolvePromise(value);
++      }
+     };
+-    const timer = setTimeout(() => finish(error('WEBUI_TIMEOUT', 'NapCat WebUI 响应超时，请检查登录进程。')), timeoutMs);
++    const timer = setTimeout(
++      () => finish(error('WEBUI_TIMEOUT', 'NapCat WebUI 响应超时，请检查登录进程。')),
++      timeoutMs
++    );
+     timer.unref?.();
+     try {
+       request = (parsed.protocol === 'https:' ? https : http).request(parsed, {
+-        method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': data.length, ...headers },
+-        // Trust only the local certificate. Its host name may identify a LAN domain;
+-        // the request is fixed to a loopback IP and is never redirected.
++        method: 'POST',
++        headers: {
++          'Content-Type': 'application/json',
++          'Content-Length': data.length,
++          ...headers
++        },
+         ...(tls?.ca ? { ca: tls.ca, checkServerIdentity: () => undefined } : {}),
+       }, response => {
+-        if (response.statusCode !== 200) { response.resume(); finish(error('WEBUI_HTTP', 'NapCat WebUI 返回异常状态。')); return; }
+-        let size = 0; const chunks = [];
+-        response.on('data', chunk => { size += chunk.length; if (size > 262144) finish(error('WEBUI_RESPONSE_SIZE', 'NapCat WebUI 响应过大。')); else chunks.push(chunk); });
++        if (response.statusCode !== 200) {
++          response.resume();
++          finish(error('WEBUI_HTTP', 'NapCat WebUI 返回异常状态。'));
++          return;
++        }
++        let size = 0;
++        const chunks = [];
++        response.on('data', chunk => {
++          size += chunk.length;
++          if (size > 262144) {
++            finish(error('WEBUI_RESPONSE_SIZE', 'NapCat WebUI 响应过大。'));
++          } else {
++            chunks.push(chunk);
++          }
++        });
+         response.on('error', () => finish(error('WEBUI_UNAVAILABLE', '无法读取 NapCat WebUI 响应。')));
+         response.on('end', () => {
+           if (settled) return;
+-          try { finish(null, JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+-          catch { finish(error('WEBUI_JSON', 'NapCat WebUI 返回了无效数据。')); }
++          try {
++            finish(null, JSON.parse(Buffer.concat(chunks).toString('utf8')));
++          } catch {
++            finish(error('WEBUI_JSON', 'NapCat WebUI 返回了无效数据。'));
++          }
+         });
+       });
+       request.once('error', () => finish(error('WEBUI_UNAVAILABLE', '无法连接本机 NapCat WebUI，请先启动 NapCat。')));
+       request.end(data);
+-    } catch { finish(error('WEBUI_UNAVAILABLE', '无法连接本机 NapCat WebUI，请先启动 NapCat。')); }
++    } catch {
++      finish(error('WEBUI_UNAVAILABLE', '无法连接本机 NapCat WebUI，请先启动 NapCat。'));
++    }
+   });
+ }
+-
+-/** No network or configuration is touched until a public method is invoked.
+- * Credentials are kept in this closure only, never returned or written to disk.
+- * Tests can inject every filesystem, time and network dependency.
++/**
++ * Credentials are kept in this closure only.
++ *
++ * The active NapCat and work directories are resolved for every operation.
++ * A directory or WebUI configuration change invalidates old authentication
++ * state. An older asynchronous authentication result cannot overwrite the
++ * cache belonging to a newer configuration.
+  */
+-export function createNapCatLoginClient({ napcatDir, workDir = napcatDir, readFile = readFileSync, exists = existsSync, transport = localJsonRequest, now = Date.now } = {}) {
+-  if (!napcatDir || !workDir) throw new TypeError('napcatDir is required');
++export function createNapCatLoginClient({
++  napcatDir,
++  workDir,
++  getNapcatDir,
++  getWorkDir,
++  readFile = readFileSync,
++  exists = existsSync,
++  transport = localJsonRequest,
++  now = Date.now
++} = {}) {
++  if (!getNapcatDir && !napcatDir) {
++    throw new TypeError('napcatDir is required');
++  }
++  let activeDirectoryKey = '';
++  let activeConfigKey = '';
++  let generation = 0;
+   let cached = null;
+   let pending = null;
++  const readDirectories = () => {
++    const napcatValue = getNapcatDir ? getNapcatDir() : napcatDir;
++    const workValue = getWorkDir
++      ? getWorkDir()
++      : (workDir || napcatValue);
++    const napcatText = String(napcatValue || '').trim();
++    const workText = String(workValue || '').trim();
++    if (!napcatText || !workText) {
++      throw error('WEBUI_CONFIG', '当前 NapCat 安装目录尚未确定。');
++    }
++    const currentNapcatDir = resolve(napcatText);
++    const currentWorkDir = resolve(workText);
++    const pathKey = value => process.platform === 'win32'
++      ? value.toLowerCase()
++      : value;
++    return {
++      napcatDir: currentNapcatDir,
++      workDir: currentWorkDir,
++      key: pathKey(currentNapcatDir) + '|' + pathKey(currentWorkDir)
++    };
++  };
++  const invalidate = () => {
++    generation++;
++    cached = null;
++    pending = null;
++  };
+   const load = () => {
++    const directories = readDirectories();
++    if (directories.key !== activeDirectoryKey) {
++      activeDirectoryKey = directories.key;
++      activeConfigKey = '';
++      invalidate();
++    }
+     let settings;
+-    try { settings = JSON.parse(String(readFile(join(workDir, 'config', 'webui.json'), 'utf8'))); }
+-    catch { throw error('WEBUI_CONFIG', '无法读取本机 NapCat WebUI 配置，请检查安装目录。'); }
+-    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw error('WEBUI_CONFIG', 'NapCat WebUI 配置格式无效。');
+-    if (settings.disableWebUI === true) throw error('WEBUI_DISABLED', 'NapCat WebUI 已关闭，无法在插件中刷新二维码。');
++    try {
++      settings = JSON.parse(String(
++        readFile(join(directories.workDir, 'config', 'webui.json'), 'utf8')
++      ));
++    } catch {
++      throw error('WEBUI_CONFIG', '无法读取本机 NapCat WebUI 配置，请检查当前安装目录。');
++    }
++    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
++      throw error('WEBUI_CONFIG', 'NapCat WebUI 配置格式无效。');
++    }
++    if (settings.disableWebUI === true) {
++      throw error('WEBUI_DISABLED', 'NapCat WebUI 已关闭，无法在插件中刷新二维码。');
++    }
+     const host = address(settings.host);
+     const port = Number(settings.port ?? 6099);
+-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw error('WEBUI_CONFIG', 'NapCat WebUI 端口无效。');
+-    const cert = join(workDir, 'config', 'cert.pem');
+-    const secure = exists(cert) && exists(join(workDir, 'config', 'key.pem'));
++    if (!Number.isInteger(port) || port < 1 || port > 65535) {
++      throw error('WEBUI_CONFIG', 'NapCat WebUI 端口无效。');
++    }
++    const cert = join(directories.workDir, 'config', 'cert.pem');
++    const secure = exists(cert) && exists(join(directories.workDir, 'config', 'key.pem'));
+     const base = (secure ? 'https://' : 'http://') + host + ':' + port;
+     const token = typeof settings.token === 'string' ? settings.token : '';
+-    if (!token) throw error('WEBUI_TOKEN', 'NapCat WebUI 未配置登录令牌。');
+-    if (settings.enable2FA === true) throw error('WEBUI_2FA', 'NapCat WebUI 启用了双因素验证，请打开 NapCat WebUI 完成验证后扫码。');
++    if (!token) {
++      throw error('WEBUI_TOKEN', 'NapCat WebUI 未配置登录令牌。');
++    }
++    if (settings.enable2FA === true) {
++      throw error('WEBUI_2FA', 'NapCat WebUI 启用了双因素验证，请打开 NapCat WebUI 完成验证后扫码。');
++    }
+     let ca;
+-    if (secure) { try { ca = readFile(cert); } catch { throw error('WEBUI_CERT', '无法读取本机 NapCat WebUI 证书。'); } }
+-    return { base, hash: digest(token + '.napcat'), tls: secure ? { ca } : undefined };
++    if (secure) {
++      try {
++        ca = readFile(cert);
++      } catch {
++        throw error('WEBUI_CERT', '无法读取本机 NapCat WebUI 证书。');
++      }
++    }
++    const hash = digest(token + '.napcat');
++    const configKey = directories.key + '|' + base + '|' + hash;
++    if (configKey !== activeConfigKey) {
++      activeConfigKey = configKey;
++      invalidate();
++    }
++    return {
++      base,
++      hash,
++      tls: secure ? { ca } : undefined,
++      key: configKey,
++      generation,
++    };
++  };
++  const assertCurrent = settings => {
++    const current = load();
++    if (
++      current.key !== settings.key ||
++      current.generation !== settings.generation
++    ) {
++      throw error(
++        'WEBUI_CONFIG_CHANGED',
++        'NapCat安装目录或WebUI凭据已变化，本次读取已取消，请重新读取登录状态。'
++      );
++    }
+   };
+   const invoke = async (settings, route, body, credential, timeoutMs) => {
+     let reply;
+-    try { reply = await transport({ url: settings.base + '/api/' + route, body, headers: credential ? { Authorization: 'Bearer ' + credential } : {}, timeoutMs, tls: settings.tls }); }
+-    catch (err) { if (err instanceof NapCatLoginError) throw err; throw error('WEBUI_UNAVAILABLE', '无法连接本机 NapCat WebUI，请先启动 NapCat。'); }
+-    if (!reply || typeof reply !== 'object' || reply.code !== 0) throw businessError(reply?.message);
++    try {
++      reply = await transport({
++        url: settings.base + '/api/' + route,
++        body,
++        headers: credential ? { Authorization: 'Bearer ' + credential } : {},
++        timeoutMs,
++        tls: settings.tls
++      });
++    } catch (err) {
++      if (err instanceof NapCatLoginError) throw err;
++      throw error('WEBUI_UNAVAILABLE', '无法连接本机 NapCat WebUI，请先启动 NapCat。');
++    }
++    if (!reply || typeof reply !== 'object' || reply.code !== 0) {
++      throw businessError(reply?.message);
++    }
+     return reply.data;
+   };
+   const authenticate = async settings => {
+-    const key = settings.base + '|' + settings.hash;
+-    if (cached?.key === key && cached.expires > now()) return cached.credential;
+-    if (pending?.key === key) return pending.promise;
+-    const promise = invoke(settings, 'auth/login', { hash: settings.hash }, '', 4500).then(data => {
+-      if (data?.require2FA) throw error('WEBUI_2FA', 'NapCat WebUI 需要双因素验证，请在 NapCat WebUI 完成验证。');
+-      if (typeof data?.Credential !== 'string' || !data.Credential || data.Credential.length > 32768) throw error('WEBUI_AUTH', 'NapCat WebUI 未返回有效登录凭证。');
+-      cached = { key, credential: data.Credential, expires: now() + 50 * 60000 };
++    if (cached?.key === settings.key && cached.expires > now()) {
++      return cached.credential;
++    }
++    if (
++      pending?.key === settings.key &&
++      pending.generation === settings.generation
++    ) {
++      return pending.promise;
++    }
++    const promise = invoke(
++      settings,
++      'auth/login',
++      { hash: settings.hash },
++      '',
++      4500
++    ).then(data => {
++      if (data?.require2FA) {
++        throw error('WEBUI_2FA', 'NapCat WebUI 需要双因素验证，请在 NapCat WebUI 完成验证。');
++      }
++      if (
++        typeof data?.Credential !== 'string' ||
++        !data.Credential ||
++        data.Credential.length > 32768
++      ) {
++        throw error('WEBUI_AUTH', 'NapCat WebUI 未返回有效登录凭证。');
++      }
++      if (
++        activeConfigKey === settings.key &&
++        generation === settings.generation
++      ) {
++        cached = {
++          key: settings.key,
++          credential: data.Credential,
++          expires: now() + 50 * 60000
++        };
++      }
+       return data.Credential;
+-    }).finally(() => { if (pending?.promise === promise) pending = null; });
+-    pending = { key, promise }; return promise;
++    }).finally(() => {
++      if (pending?.promise === promise) pending = null;
++    });
++    pending = {
++      key: settings.key,
++      generation: settings.generation,
++      promise
++    };
++    return promise;
+   };
+   const call = async (route, body = {}, timeoutMs = 4500) => {
+     const settings = load();
+     for (let attempt = 0; attempt < 2; attempt++) {
+       const credential = await authenticate(settings);
+-      try { return await invoke(settings, 'QQLogin/' + route, body, credential, timeoutMs); }
+-      catch (err) { if (err.code !== 'AUTH_EXPIRED' || attempt) throw err; cached = null; }
++      assertCurrent(settings);
++      try {
++        const result = await invoke(
++          settings,
++          'QQLogin/' + route,
++          body,
++          credential,
++          timeoutMs
++        );
++        assertCurrent(settings);
++        return result;
++      } catch (err) {
++        if (err.code !== 'AUTH_EXPIRED' || attempt) throw err;
++        if (cached?.key === settings.key) cached = null;
++        assertCurrent(settings);
++      }
+     }
+   };
+   return Object.freeze({
+     async getStatus() {
+       const data = await call('CheckLoginStatus');
+-      if (!data || typeof data.isLogin !== 'boolean') throw error('WEBUI_STATUS', 'NapCat 返回了无效登录状态。');
+-      return { isLogin: data.isLogin, isOffline: data.isOffline === true, loginPhase: phases.has(data.loginPhase) ? data.loginPhase : 'offline', qrLoginAccepted: data.qrLoginAccepted === true, coreReady: data.coreReady === true, qrcodeurl: qrUrl(data.qrcodeurl), hasLoginError: !!data.loginError };
++      if (!data || typeof data.isLogin !== 'boolean') {
++        throw error('WEBUI_STATUS', 'NapCat 返回了无效登录状态。');
++      }
++      return {
++        isLogin: data.isLogin,
++        isOffline: data.isOffline === true,
++        loginPhase: phases.has(data.loginPhase) ? data.loginPhase : 'offline',
++        qrLoginAccepted: data.qrLoginAccepted === true,
++        coreReady: data.coreReady === true,
++        qrcodeurl: qrUrl(data.qrcodeurl),
++        hasLoginError: !!data.loginError
++      };
++    },
++    async getLoginInfo() {
++      const data = await call('GetQQLoginInfo');
++      const uin = String(data?.uin || data?.user_id || '');
++      if (!/^\d{5,12}$/.test(uin)) {
++        throw error('ACCOUNT_UNKNOWN', 'QQ 尚未返回已登录账号');
++      }
++      return { uin, online: data.online === true };
++    },
++    async getQRCode() {
++      const data = await call('GetQQLoginQrcode');
++      const url = qrUrl(data?.qrcode);
++      if (!url) throw error('QR_NOT_READY', 'QQ 尚未生成有效二维码。');
++      return { qrcodeurl: url };
+     },
+-    async getLoginInfo() { const data=await call('GetQQLoginInfo'); const uin=String(data?.uin||data?.user_id||''); if(!/^\d{5,12}$/.test(uin))throw error('ACCOUNT_UNKNOWN','QQ 尚未返回已登录账号'); return {uin,online:data.online===true}; },
+-    async getQRCode() { const data = await call('GetQQLoginQrcode'); const url = qrUrl(data?.qrcode); if (!url) throw error('QR_NOT_READY', 'QQ 尚未生成有效二维码。'); return { qrcodeurl: url }; },
+     async refreshQR() {
+       const data = await call('RefreshQRcode', {}, 14500);
+       if (data?.restarting === true) return { qrcodeurl: '', restarting: true };
+@@ -139,8 +349,24 @@ export function createNapCatLoginClient({ napcatDir, workDir = napcatDir, readFi
+       if (!url) throw error('QR_NOT_READY', 'QQ 尚未返回新的二维码。');
+       return { qrcodeurl: url, restarting: false };
+     },
+-    async getQuickLoginList() { const data = await call('GetQuickLoginList'); return Array.isArray(data) ? data.map(String).filter(x => /^\d{5,12}$/.test(x)).slice(0, 30) : []; },
+-    async setQuickLogin(uin) { const id = String(uin || ''); if (!/^\d{5,12}$/.test(id)) throw error('ACCOUNT_INVALID', 'QQ 账号格式无效。'); await call('SetQuickLogin', { uin: id }, 14500); return { requested: true }; },
+-    clear() { cached = null; },
++    async getQuickLoginList() {
++      const data = await call('GetQuickLoginList');
++      return Array.isArray(data)
++        ? data.map(String).filter(x => /^\d{5,12}$/.test(x)).slice(0, 30)
++        : [];
++    },
++    async setQuickLogin(uin) {
++      const id = String(uin || '');
++      if (!/^\d{5,12}$/.test(id)) {
++        throw error('ACCOUNT_INVALID', 'QQ 账号格式无效。');
++      }
++      await call('SetQuickLogin', { uin: id }, 14500);
++      return { requested: true };
++    },
++    clear() {
++      activeDirectoryKey = '';
++      activeConfigKey = '';
++      invalidate();
++    },
+   });
+ }
+diff --git a/after/test/napcat-login-dynamic-dir.test.js b/after/test/napcat-login-dynamic-dir.test.js
+new file mode 100644
+index 0000000..ab4778b
+--- /dev/null
++++ b/after/test/napcat-login-dynamic-dir.test.js
+@@ -0,0 +1,128 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { join, resolve } from 'node:path';
++import { createNapCatLoginClient } from '../napcat-login-client.js';
++function makeHarness({ transport }) {
++  const dirs = {
++    A: resolve('NapCat-A'),
++    B: resolve('NapCat-B')
++  };
++  const configs = new Map([
++    [
++      join(dirs.A, 'config', 'webui.json'),
++      JSON.stringify({ host: '127.0.0.1', port: 6099, token: 'token-A' })
++    ],
++    [
++      join(dirs.B, 'config', 'webui.json'),
++      JSON.stringify({ host: '127.0.0.1', port: 6099, token: 'token-B' })
++    ]
++  ]);
++  let current = 'A';
++  const reads = [];
++  const client = createNapCatLoginClient({
++    napcatDir: dirs.A,
++    getNapcatDir: () => dirs[current],
++    getWorkDir: () => dirs[current],
++    readFile: file => {
++      const key = resolve(file);
++      reads.push(key);
++      if (!configs.has(key)) throw new Error('missing test file');
++      return configs.get(key);
++    },
++    exists: () => false,
++    transport
++  });
++  return {
++    client,
++    dirs,
++    reads,
++    select(value) {
++      current = value;
++    }
++  };
++}
++test('login client rereads the active NapCat directory after device switch', async () => {
++  const authCalls = [];
++  const harness = makeHarness({
++    transport: async request => {
++      if (request.url.endsWith('/api/auth/login')) {
++        authCalls.push(request.body.hash);
++        return {
++          code: 0,
++          data: { Credential: 'credential-' + authCalls.length }
++        };
++      }
++      if (request.url.endsWith('/api/QQLogin/GetQQLoginInfo')) {
++        return { code: 0, data: { uin: '12345678', online: true } };
++      }
++      throw new Error('unexpected route');
++    }
++  });
++  assert.deepEqual(await harness.client.getLoginInfo(), {
++    uin: '12345678',
++    online: true
++  });
++  harness.select('B');
++  assert.deepEqual(await harness.client.getLoginInfo(), {
++    uin: '12345678',
++    online: true
++  });
++  assert.equal(authCalls.length, 2);
++  assert.ok(harness.reads.some(file => file.startsWith(harness.dirs.A)));
++  assert.ok(harness.reads.some(file => file.startsWith(harness.dirs.B)));
++});
++test('older pending authentication cannot overwrite the new directory cache', async () => {
++  let releaseFirstAuth;
++  let announceFirstAuth;
++  const firstStarted = new Promise(resolvePromise => {
++    announceFirstAuth = resolvePromise;
++  });
++  const firstAuth = new Promise(resolvePromise => {
++    releaseFirstAuth = resolvePromise;
++  });
++  let authCalls = 0;
++  let loginInfoCalls = 0;
++  const harness = makeHarness({
++    transport: async request => {
++      if (request.url.endsWith('/api/auth/login')) {
++        authCalls++;
++        if (authCalls === 1) {
++          announceFirstAuth();
++          return firstAuth;
++        }
++        return {
++          code: 0,
++          data: { Credential: 'credential-B' }
++        };
++      }
++      if (request.url.endsWith('/api/QQLogin/GetQQLoginInfo')) {
++        loginInfoCalls++;
++        assert.equal(request.headers.Authorization, 'Bearer credential-B');
++        return { code: 0, data: { uin: '12345678', online: true } };
++      }
++      throw new Error('unexpected route');
++    }
++  });
++  const oldRequest = harness.client.getLoginInfo();
++  await firstStarted;
++  harness.select('B');
++  assert.deepEqual(await harness.client.getLoginInfo(), {
++    uin: '12345678',
++    online: true
++  });
++  releaseFirstAuth({
++    code: 0,
++    data: { Credential: 'credential-A' }
++  });
++  await assert.rejects(
++    oldRequest,
++    error => error?.code === 'WEBUI_CONFIG_CHANGED'
++  );
++  // The stale A result must not replace B's still-valid cache.
++  assert.deepEqual(await harness.client.getLoginInfo(), {
++    uin: '12345678',
++    online: true
++  });
++  assert.equal(authCalls, 2);
++  assert.equal(loginInfoCalls, 2);
++});
+diff --git a/after/test/onebot-listener-identity.test.js b/after/test/onebot-listener-identity.test.js
+new file mode 100644
+index 0000000..21c9bce
+--- /dev/null
++++ b/after/test/onebot-listener-identity.test.js
+@@ -0,0 +1,191 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import vm from 'node:vm';
++import { readFileSync } from 'node:fs';
++import { basename, resolve } from 'node:path';
++const source = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
++const start = source.indexOf(
++  '  function verifyDesktopOneBotListenerProcess(expectedUin, client) {'
++);
++const end = source.indexOf(
++  '\n  // Kept as an internal compatibility alias',
++  start
++);
++assert.ok(start >= 0, 'identity function start marker missing');
++assert.ok(end > start, 'identity function end marker missing');
++const functionSource = source.slice(start, end);
++function normalizedIpAddress(value) {
++  return String(value || '')
++    .trim()
++    .toLowerCase()
++    .replace(/^::ffff:/, '')
++    .replace(/^\[|\]$/g, '');
++}
++function isLoopbackIpAddress(value) {
++  const address = normalizedIpAddress(value);
++  return address === '127.0.0.1' || address === '::1';
++}
++function makeLive(overrides = {}) {
++  const dir = resolve('D:\\iT\\NapCat.52230.Shell');
++  return {
++    listenerPid: 24680,
++    name: 'QQ.exe',
++    exe: resolve(dir, 'QQ.exe'),
++    createdTicks: '639320477040937410',
++    napcatPid: 25156,
++    napcatName: 'NapCatWinBootMain.exe',
++    napcatExe: resolve(dir, 'NapCatWinBootMain.exe'),
++    napcatCreatedTicks: '639320477010000000',
++    qqRootPid: 2116,
++    qqRootName: 'QQ.exe',
++    qqRootExe: resolve(dir, 'QQ.exe'),
++    qqRootCreatedTicks: '639320477020501880',
++    account: '3200319984',
++    connections: [{
++      pid: 24680,
++      localAddress: '127.0.0.1',
++      localPort: 3001,
++      remoteAddress: '127.0.0.1',
++      remotePort: 51000,
++      state: 'Established'
++    }],
++    ...overrides
++  };
++}
++function makeHarness({ live = makeLive(), spawnOverride } = {}) {
++  const client = {
++    ready: true,
++    socket: {
++      localAddress: '127.0.0.1',
++      localPort: 51000,
++      remoteAddress: '127.0.0.1',
++      remotePort: 3001,
++      destroyed: false,
++      connecting: false
++    }
++  };
++  let capturedScript = '';
++  const spawnSync = (file, args) => {
++    const commandIndex = args.indexOf('-Command');
++    capturedScript = commandIndex >= 0 ? args[commandIndex + 1] : '';
++    if (spawnOverride) return spawnOverride({ client, live, capturedScript });
++    return {
++      error: null,
++      status: 0,
++      stdout: JSON.stringify(live)
++    };
++  };
++  const scope = {
++    isDesktop: true,
++    cfg: {
++      wsUrl: 'ws://127.0.0.1:3001',
++      napcat: { dir: resolve('D:\\iT\\NapCat.52230.Shell') }
++    },
++    URL,
++    resolve,
++    basename,
++    spawnSync,
++    isLocalOneBotUrl: () => true,
++    normalizedIpAddress,
++    isLoopbackIpAddress
++  };
++  vm.createContext(scope);
++  vm.runInContext(
++    functionSource + '\nthis.verifyDesktopOneBotListenerProcess = verifyDesktopOneBotListenerProcess;',
++    scope
++  );
++  return {
++    client,
++    verify: () => scope.verifyDesktopOneBotListenerProcess('3200319984', client),
++    get script() {
++      return capturedScript;
++    }
++  };
++}
++test('accepts one real listener tied to the current NapCat and QQ process ancestry', () => {
++  const harness = makeHarness();
++  const result = harness.verify();
++  assert.equal(result.pid, 24680);
++  assert.equal(result.napcatPid, 25156);
++  assert.equal(result.qqRootPid, 2116);
++  assert.equal(result.account, '3200319984');
++  assert.match(harness.script, /Get-NetTCPConnection -State Listen/);
++  assert.match(harness.script, /Get-NetTCPConnection -State Established/);
++  assert.match(harness.script, /ParentProcessId/);
++  assert.match(harness.script, /NapCatWinBootMain\.exe/);
++  assert.match(harness.script, /OneBot监听端口没有唯一进程归属/);
++  assert.doesNotMatch(harness.script, /desktop-qq-process\.json/);
++});
++test('rejects a listener that cannot be tied to the current NapCat instance', () => {
++  const harness = makeHarness({
++    spawnOverride: () => ({
++      error: null,
++      status: 1,
++      stdout: '',
++      stderr: 'NapCat ancestry mismatch'
++    })
++  });
++  assert.throws(
++    () => harness.verify(),
++    /无法确认OneBot监听进程属于当前NapCat实例/
++  );
++});
++test('rejects a different QQ account in the process ancestry result', () => {
++  const harness = makeHarness({
++    live: makeLive({ account: '99999999' })
++  });
++  assert.throws(
++    () => harness.verify(),
++    /OneBot监听进程身份字段无效/
++  );
++});
++test('rejects a TCP four-tuple that does not match the current WebSocket', () => {
++  const bad = makeLive({
++    connections: [{
++      pid: 24680,
++      localAddress: '127.0.0.1',
++      localPort: 3001,
++      remoteAddress: '127.0.0.1',
++      remotePort: 51001,
++      state: 'Established'
++    }]
++  });
++  const harness = makeHarness({ live: bad });
++  assert.throws(
++    () => harness.verify(),
++    /当前WebSocket连接无法唯一绑定/
++  );
++});
++test('rejects more than one matching server connection', () => {
++  const one = makeLive().connections[0];
++  const harness = makeHarness({
++    live: makeLive({ connections: [one, { ...one }] })
++  });
++  assert.throws(
++    () => harness.verify(),
++    /当前WebSocket连接无法唯一绑定/
++  );
++});
++test('rejects a WebSocket object replaced during identity verification', () => {
++  const harness = makeHarness({
++    spawnOverride: ({ client, live }) => {
++      client.socket = {
++        localAddress: '127.0.0.1',
++        localPort: 51001,
++        remoteAddress: '127.0.0.1',
++        remotePort: 3001,
++        destroyed: false,
++        connecting: false
++      };
++      return {
++        error: null,
++        status: 0,
++        stdout: JSON.stringify(live)
++      };
++    }
++  });
++  assert.throws(
++    () => harness.verify(),
++    /身份核验期间当前WebSocket连接发生变化/
++  );
++});
