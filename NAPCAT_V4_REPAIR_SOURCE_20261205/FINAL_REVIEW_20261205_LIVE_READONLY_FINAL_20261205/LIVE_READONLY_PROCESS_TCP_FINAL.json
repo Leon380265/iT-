@@ -1,0 +1,93 @@
+{
+  "collectedAt": "2026-12-05T20:25:01.1913719+08:00",
+  "scriptExecution": {
+    "completed": true
+  },
+  "establishedQueryEmpty": true,
+  "establishedCount": 0,
+  "runtimeSocketIdentityVerified": false,
+  "listenerPid": 24680,
+  "napcatRootPid": 25156,
+  "qqRootPid": 2116,
+  "qqRootAccountMatched": true,
+  "processChain": [
+    {
+      "pid": 24680,
+      "parentPid": 2116,
+      "name": "QQ.exe",
+      "exe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+      "createdTicks": "639320586828792790",
+      "expectedAccountArgumentMatched": false
+    },
+    {
+      "pid": 2116,
+      "parentPid": 25156,
+      "name": "QQ.exe",
+      "exe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+      "createdTicks": "639320586823405120",
+      "expectedAccountArgumentMatched": true
+    },
+    {
+      "pid": 25156,
+      "parentPid": 5144,
+      "name": "NapCatWinBootMain.exe",
+      "exe": "D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe",
+      "createdTicks": "639320586822843580",
+      "expectedAccountArgumentMatched": false
+    }
+  ],
+  "establishedConnections": [],
+  "napcatDir": "D:\\iT\\NapCat.52230.Shell",
+  "expectedAccount": "3200319984",
+  "port": 3001,
+  "listenerCount": 1,
+  "listenRows": [
+    {
+      "pid": 24680,
+      "localAddress": "127.0.0.1",
+      "localPort": 3001,
+      "state": "Listen"
+    }
+  ],
+  "listenerResults": [
+    {
+      "listenerPid": 24680,
+      "listenerName": "QQ.exe",
+      "listenerExe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+      "listenerCreatedTicks": "639320586828792790",
+      "napcatRootCount": 1,
+      "napcatRootPid": 25156,
+      "qqRootCount": 1,
+      "qqRootPid": 2116,
+      "qqRootAccountMatched": true,
+      "processChain": [
+        {
+          "pid": 24680,
+          "parentPid": 2116,
+          "name": "QQ.exe",
+          "exe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+          "createdTicks": "639320586828792790",
+          "expectedAccountArgumentMatched": false
+        },
+        {
+          "pid": 2116,
+          "parentPid": 25156,
+          "name": "QQ.exe",
+          "exe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+          "createdTicks": "639320586823405120",
+          "expectedAccountArgumentMatched": true
+        },
+        {
+          "pid": 25156,
+          "parentPid": 5144,
+          "name": "NapCatWinBootMain.exe",
+          "exe": "D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe",
+          "createdTicks": "639320586822843580",
+          "expectedAccountArgumentMatched": false
+        }
+      ],
+      "establishedConnections": []
+    }
+  ],
+  "unfilteredEstablishedRows": []
+}
