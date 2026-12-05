@@ -1,0 +1,15 @@
+{
+  "sourcePath": "D:\\iT\\NapCat.52230.Shell\\config\\webui.json",
+  "sourceSize": 14207,
+  "sourceSha256": "643C5163E124C61B5CF9B542F48DA6CFB4FB9488DC81CAF725F1ABBD39B3D1A5",
+  "host": "::",
+  "port": 6099,
+  "disableWebUI": false,
+  "enable2FA": false,
+  "tokenPresent": true,
+  "tokenLength": 12,
+  "tokenSha256": "2CA62F0C8037421BA284E4ED8B32EE19D8054486C26D83CFB809EF6485031CEE",
+  "certPemExists": false,
+  "keyPemExists": false,
+  "topLevelKeys": "host,port,token,loginRate,autoLoginAccount,theme,disableWebUI,accessControlMode,ipWhitelist,ipBlacklist,enableXForwardedFor,enable2FA,totpSecret"
+}

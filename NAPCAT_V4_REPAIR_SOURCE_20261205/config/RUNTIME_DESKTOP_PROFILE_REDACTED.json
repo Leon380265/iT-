@@ -1,0 +1,8 @@
+{
+  "wsUrl": "ws://127.0.0.1:3001",
+  "accessToken": "",
+  "napcatDir": "D:\\iT\\NapCat.52230.Shell",
+  "launcher": "D:\\iT\\NapCat.52230.Shell\\napcat.bat",
+  "configured": true,
+  "tokenConfigured": true
+}

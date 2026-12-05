@@ -1,0 +1,10 @@
+- insert:
+    - id: im-bridge
+      name: 'dsh-im-bridge'
+      config:
+        wsUrl: 'ws://127.0.0.1:3001'
+        accessToken: ''
+        allowUsers: []
+        allowGroups: []
+        groupRequireAt: true
+        selfTest: false
