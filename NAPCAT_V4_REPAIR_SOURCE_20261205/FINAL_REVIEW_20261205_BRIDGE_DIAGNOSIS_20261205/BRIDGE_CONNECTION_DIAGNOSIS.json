@@ -1,0 +1,495 @@
+{
+  "report": "OneBot V4 bridge connection diagnosis",
+  "version": 1,
+  "collectedAt": "2026-12-05T20:45:27.8348567+08:00",
+  "host": {
+    "computerName": "SK-20260803JBVI",
+    "os": "Windows",
+    "powershell": "7.6.4",
+    "timezone": "Asia/Singapore (+08:00)"
+  },
+  "collectionGuarantees": {
+    "readOnly": true,
+    "oneBotApiRequestsSent": false,
+    "oneBotWebSocketOpenedByCollector": false,
+    "napcatWebuiReadOnlyStatusQueried": true,
+    "servicesStartedStoppedRestarted": false,
+    "sourceOrConfigModified": false,
+    "qqMessagesSent": false,
+    "fishTasksTriggered": false,
+    "historyRestored": false,
+    "credentialsOutput": false
+  },
+  "bridgeProcesses": [
+    {
+      "pid": 1492,
+      "parentPid": 7088,
+      "name": "DeepSeek Harness.exe",
+      "executablePath": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+      "creationTime": "2026-12-05T17:13:26.3931490+08:00",
+      "commandLine": "\"C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe\" --expose-internals \"C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\index.js\" \"C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar\\dsh\" D:\\iT\\dsh-home\\profiles\\desktop \"C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\" \"C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\pnpm\\bin\\pnpm.mjs\" \"C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\bin\"",
+      "role": "DSH desktop host; actual dsh-im-bridge plugin host",
+      "isOneBotBridgeHost": true,
+      "identificationBasis": "Bridge log apply cwd equals D:\\iT\\dsh-home\\profiles\\desktop, which is the profile argument of this process; dsh-im-bridge is linked into that profile node_modules; only one apply line exists."
+    },
+    {
+      "pid": 17768,
+      "parentPid": 22364,
+      "name": "node.exe",
+      "executablePath": "C:\\Program Files\\nodejs\\node.exe",
+      "creationTime": "2026-12-05T17:13:24.9562040+08:00",
+      "commandLine": "node  server/bridge.mjs",
+      "role": "Life-OS web-ui read-only bridge (port 8787); not the OneBot bridge",
+      "isOneBotBridgeHost": false,
+      "identificationBasis": "Command line is node server/bridge.mjs; source header describes a read-only Life-OS data bridge; listener is 127.0.0.1:8787."
+    },
+    {
+      "pid": 15004,
+      "parentPid": 1492,
+      "name": "DeepSeek Harness.exe",
+      "executablePath": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+      "creationTime": "2026-12-05T17:13:32.9464090+08:00",
+      "commandLine": "\"C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe\" D:\\iT\\dsh-im-bridge\\local-model-server.mjs",
+      "role": "DSH local model server (port 8777); not the OneBot plugin host",
+      "isOneBotBridgeHost": false,
+      "identificationBasis": "Command line runs D:\\iT\\dsh-im-bridge\\local-model-server.mjs; listener is 127.0.0.1:8777."
+    }
+  ],
+  "bridgeProcessChain": [
+    {
+      "pid": 12552,
+      "parentPid": 3952,
+      "name": "node.exe",
+      "executablePath": "C:\\Program Files\\nodejs\\node.exe",
+      "creationTime": "2026-12-05T17:13:24.4236500+08:00",
+      "commandLine": "\"C:\\Program Files\\nodejs\\\\node.exe\"  \"C:\\Program Files\\nodejs\\\\node_modules\\npm\\bin\\npm-cli.js\" run dev:all",
+      "exists": true,
+      "responding": true,
+      "processStartTime": "2026-12-05T17:13:24.4236505+08:00",
+      "cpuSeconds": 0.172,
+      "workingSetMB": 19.4
+    },
+    {
+      "pid": 14736,
+      "parentPid": 12552,
+      "name": "cmd.exe",
+      "executablePath": "C:\\Windows\\system32\\cmd.exe",
+      "creationTime": "2026-12-05T17:13:24.5654900+08:00",
+      "commandLine": "C:\\Windows\\system32\\cmd.exe /d /s /c concurrently -n bridge,web -c yellow,cyan \"npm:bridge\" \"npm:dev\"",
+      "exists": true,
+      "responding": true,
+      "processStartTime": "2026-12-05T17:13:24.5654904+08:00",
+      "cpuSeconds": 0.016,
+      "workingSetMB": 4.5
+    },
+    {
+      "pid": 14000,
+      "parentPid": 14736,
+      "name": "node.exe",
+      "executablePath": "C:\\Program Files\\nodejs\\node.exe",
+      "creationTime": "2026-12-05T17:13:24.5840850+08:00",
+      "commandLine": "\"node\"   \"D:\\iT\\digital-life-core\\web-ui\\node_modules\\.bin\\\\..\\concurrently\\dist\\bin\\concurrently.js\" -n bridge,web -c yellow,cyan \"npm:bridge\" \"npm:dev\"",
+      "exists": true,
+      "responding": true,
+      "processStartTime": "2026-12-05T17:13:24.5840854+08:00",
+      "cpuSeconds": 0.188,
+      "workingSetMB": 17.6
+    },
+    {
+      "pid": 2804,
+      "parentPid": 14000,
+      "name": "cmd.exe",
+      "executablePath": "C:\\Windows\\system32\\cmd.exe",
+      "creationTime": "2026-12-05T17:13:24.7389860+08:00",
+      "commandLine": "cmd.exe /s /c \"npm run bridge\"",
+      "exists": true,
+      "responding": true,
+      "processStartTime": "2026-12-05T17:13:24.7389860+08:00",
+      "cpuSeconds": 0.016,
+      "workingSetMB": 4.3
+    },
+    {
+      "pid": 13240,
+      "parentPid": 2804,
+      "name": "node.exe",
+      "executablePath": "C:\\Program Files\\nodejs\\node.exe",
+      "creationTime": "2026-12-05T17:13:24.8348510+08:00",
+      "commandLine": "\"C:\\Program Files\\nodejs\\\\node.exe\"  \"C:\\Program Files\\nodejs\\\\node_modules\\npm\\bin\\npm-cli.js\" run bridge",
+      "exists": true,
+      "responding": true,
+      "processStartTime": "2026-12-05T17:13:24.8348516+08:00",
+      "cpuSeconds": 0.156,
+      "workingSetMB": 18.4
+    },
+    {
+      "pid": 22364,
+      "parentPid": 13240,
+      "name": "cmd.exe",
+      "executablePath": "C:\\Windows\\system32\\cmd.exe",
+      "creationTime": "2026-12-05T17:13:24.9504200+08:00",
+      "commandLine": "C:\\Windows\\system32\\cmd.exe /d /s /c node server/bridge.mjs",
+      "exists": true,
+      "responding": true,
+      "processStartTime": "2026-12-05T17:13:24.9504209+08:00",
+      "cpuSeconds": 0.0,
+      "workingSetMB": 2.4
+    }
+  ],
+  "bridgeLogPath": "D:\\iT\\dsh-home\\im-bridge\\bridge.log",
+  "bridgeLogLastWriteTime": "2026-12-05T20:45:27.5887317+08:00",
+  "bridgeLogSHA256": "3BA019DC4152F97D796290A283274CDD6E57225B60D1250A0B3BA10D37A8F7BC",
+  "bridgeLogSizeBytes": 1362105,
+  "bridgeLogLineCount": 16467,
+  "bridgeLogHashNote": "SHA256 is of the live bridge.log byte snapshot taken at hashedAt. The log is append-only and continues to grow, so a later hash will differ. This hash is not a stable build artifact hash.",
+  "bridgeLogHashedAt": "2026-12-05T20:45:27.8474226+08:00",
+  "relevantLogLines": [
+    {
+      "line": 14546,
+      "timestamp": "2026-12-05T09:13:31.897Z",
+      "text": "[2026-12-05T09:13:31.897Z] apply: ws=ws://127.0.0.1:3001 users=[] groups=[] cwd=D:\\iT\\dsh-home\\profiles\\desktop",
+      "significance": "Bridge plugin apply; ws URL and process cwd. This is the only apply line, so no hot reload occurred."
+    },
+    {
+      "line": 14554,
+      "timestamp": "2026-12-05T09:13:32.956Z",
+      "text": "[2026-12-05T09:13:32.956Z] onebot websocket closed: connect ECONNREFUSED 127.0.0.1:3001; retrying in 1000ms",
+      "significance": "First visible ECONNREFUSED after startup; NapCat listener was not yet up."
+    },
+    {
+      "line": 14675,
+      "timestamp": "2026-12-05T09:35:48.794Z",
+      "text": "[2026-12-05T09:35:48.794Z] onebot websocket closed: connect ECONNREFUSED 127.0.0.1:3001; retrying in 15000ms",
+      "significance": "Last ECONNREFUSED before the listener appeared at 17:36:01 +08."
+    },
+    {
+      "line": 14676,
+      "timestamp": "2026-12-05T09:36:03.800Z",
+      "text": "[2026-12-05T09:36:03.800Z] onebot identity verification failed: 无法读取本机 NapCat WebUI 配置，请检查安装目录。",
+      "significance": "First identity-verification failure immediately after 3001 became reachable."
+    },
+    {
+      "line": 14677,
+      "timestamp": "2026-12-05T09:36:03.801Z",
+      "text": "[2026-12-05T09:36:03.801Z] onebot websocket closed: OneBot identity verification failed; retrying in 15000ms",
+      "significance": "First close caused by identity verification failure."
+    },
+    {
+      "line": 16422,
+      "timestamp": "2026-12-05T12:40:37.659Z",
+      "text": "[2026-12-05T12:40:37.659Z] napcat automatic restart skipped: account is unconfirmed or remote; websocket reconnection remains active",
+      "significance": "Automatic NapCat restart was skipped; websocket reconnect remained active."
+    },
+    {
+      "line": 16466,
+      "timestamp": "2026-12-05T12:45:27.588Z",
+      "text": "[2026-12-05T12:45:27.588Z] onebot identity verification failed: 无法读取本机 NapCat WebUI 配置，请检查安装目录。",
+      "significance": "Latest identity-verification failure at snapshot time."
+    },
+    {
+      "line": 16467,
+      "timestamp": "2026-12-05T12:45:27.588Z",
+      "text": "[2026-12-05T12:45:27.588Z] onebot websocket closed: OneBot identity verification failed; retrying in 15000ms",
+      "significance": "Latest close caused by identity verification failure at snapshot time."
+    }
+  ],
+  "recent500Summary": {
+    "reviewedLines": 500,
+    "identityErrorLines": 207,
+    "identityCloseLines": 208,
+    "firstLine": "[2026-12-05T11:53:40.672Z] onebot websocket closed: OneBot identity verification failed; retrying in 15000ms",
+    "lastLine": "[2026-12-05T12:45:27.588Z] onebot websocket closed: OneBot identity verification failed; retrying in 15000ms",
+    "lastLogTimestamp": "2026-12-05T12:45:27.588Z"
+  },
+  "activeConfigSummary": {
+    "appliedProfile": "desktop",
+    "profileSelection": "device-profile-view.json editingDevice=desktop",
+    "configFile": "D:\\iT\\dsh-home\\im-bridge\\device-sync\\profiles\\runtime-desktop.json",
+    "configFileLastWriteTime": "2026-11-13T19:58:09.0242288+08:00",
+    "configFileSHA256": "013282A9E3B9BAFAC7DDC78C583195356AF1EAEE33CA5E4477DFA5246542897E",
+    "wsUrl": "ws://127.0.0.1:3001",
+    "wsUrlSource": "runtime-desktop.json",
+    "napcatDir": "D:\\iT\\NapCat.52230.Shell",
+    "napcatDirSource": "runtime-desktop.json",
+    "napcatDirConfigured": true,
+    "launcher": "D:\\iT\\NapCat.52230.Shell\\napcat.bat",
+    "accessTokenEmpty": true,
+    "accessTokenValue": "<not captured>",
+    "activeAccountId": "",
+    "runtimeAccount": "3200319984",
+    "runtimeAccountSource": "NapCat WebUI GetQQLoginInfo and QQ root process 2116",
+    "allowUsersCount": 2,
+    "allowGroupsCount": 0,
+    "pluginVersion": "1.59.1",
+    "rawPatchDefaults": {
+      "wsUrl": "ws://127.0.0.1:3001",
+      "accessTokenEmpty": true,
+      "napcatDirConfigured": false,
+      "note": "cordis.patch.yml has no napcat.dir override; runtime profile supplies the actual directory."
+    },
+    "currentConfigIsCorrect": true,
+    "runtimeUsesCurrentConfig": false,
+    "runtimeUsesCurrentConfigReason": "DSH PID 1492 started at 17:13:26 +08 before the patched login client and index were written at 19:37:38 and 19:43:09; no second apply/hot reload line exists."
+  },
+  "napcatLoginState": {
+    "collectedAt": "2026-12-05T12:43:22.006Z",
+    "source": "NapCat WebUI read-only API: /api/QQLogin/CheckLoginStatus and /api/QQLogin/GetQQLoginInfo",
+    "oneBotApiUsed": false,
+    "webuiConfigPath": "D:\\iT\\NapCat.52230.Shell\\config\\webui.json",
+    "webuiConfigReadable": true,
+    "webuiHost": "::",
+    "webuiPort": 6099,
+    "webuiDisabled": false,
+    "webuiTokenPresent": true,
+    "webui2FA": false,
+    "isLogin": true,
+    "isOffline": false,
+    "loginPhase": "ready",
+    "coreReady": true,
+    "qrLoginAccepted": false,
+    "hasLoginError": false,
+    "getLoginInfo": {
+      "uin": "3200319984",
+      "online": true
+    }
+  },
+  "port3001State": {
+    "collectedAt": "2026-12-05T20:45:27.8348567+08:00",
+    "listenerCount": 1,
+    "establishedCount": 0,
+    "establishedQueryEmpty": true,
+    "listeners": [
+      {
+        "state": "Listen",
+        "localAddress": "127.0.0.1",
+        "localPort": 3001,
+        "remoteAddress": "0.0.0.0",
+        "remotePort": 0,
+        "owningProcess": 24680,
+        "processName": "QQ.exe",
+        "processPath": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+        "processCreated": "2026-12-05T17:11:22.8792790+08:00",
+        "socketCreationTime": "2026-12-05T17:36:01.0000000+08:00"
+      }
+    ],
+    "establishedConnections": [],
+    "listenerPid": 24680,
+    "listenerProcessPath": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+    "listenerSocketCreationTime": "2026-12-05T17:36:01.0000000+08:00",
+    "listenerProcessChain": [
+      {
+        "pid": 24680,
+        "parentPid": 2116,
+        "name": "QQ.exe",
+        "executablePath": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+        "creationTime": "2026-12-05T17:11:22.8792790+08:00",
+        "commandLine": "\"D:\\iT\\NapCat.52230.Shell\\QQ.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --user-data-dir=\"C:\\Users\\Administrator\\AppData\\Roaming\\QQ\" --field-trial-handle=1924,i,11460344544315182352,8594669793734948947,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=2588 /prefetch:14",
+        "exists": true,
+        "responding": true,
+        "processStartTime": "2026-12-05T17:11:22.8792793+08:00",
+        "cpuSeconds": 40.938,
+        "workingSetMB": 287.1
+      },
+      {
+        "pid": 2116,
+        "parentPid": 25156,
+        "name": "QQ.exe",
+        "executablePath": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+        "creationTime": "2026-12-05T17:11:22.3405120+08:00",
+        "commandLine": "\"D:\\iT\\NapCat.52230.Shell\\QQ.exe\" --enable-logging -q 3200319984",
+        "exists": true,
+        "responding": true,
+        "processStartTime": "2026-12-05T17:11:22.3405127+08:00",
+        "cpuSeconds": 27.094,
+        "workingSetMB": 48.5
+      },
+      {
+        "pid": 25156,
+        "parentPid": 5144,
+        "name": "NapCatWinBootMain.exe",
+        "executablePath": "D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe",
+        "creationTime": "2026-12-05T17:11:22.2843580+08:00",
+        "commandLine": "\"D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe\" 3200319984 ",
+        "exists": true,
+        "responding": true,
+        "processStartTime": "2026-12-05T17:11:22.2843582+08:00",
+        "cpuSeconds": 0.0,
+        "workingSetMB": 2.5
+      }
+    ],
+    "note": "Established is a point-in-time sample. Each failed OneBot connection is closed immediately after identity verification, so a zero count does not mean no connection was attempted."
+  },
+  "bridgeLiveStatus": {
+    "available": true,
+    "error": "",
+    "data": {
+      "queriedAt": "2026-12-05T20:45:31.2494657+08:00",
+      "url": "http://127.0.0.1:56111/im-bridge/status",
+      "method": "GET",
+      "connected": false,
+      "selfId": "",
+      "activeAccountId": "",
+      "logFile": "D:\\iT\\dsh-home\\im-bridge\\bridge.log",
+      "version": "1.59.1",
+      "allowUsersCount": 2,
+      "allowGroupsCount": 0
+    }
+  },
+  "runtimeSocketIdentityVerified": false,
+  "defaultNapcatDir": "C:\\Users\\Administrator\\NapCat",
+  "defaultNapcatDirExists": false,
+  "actualNapcatDir": "D:\\iT\\NapCat.52230.Shell",
+  "actualNapcatDirExists": true,
+  "actualWebuiConfigExists": true,
+  "diagnosis": {
+    "classification": "D",
+    "classificationLabel": "WebSocket established; V4 identity verification failed and closed the connection",
+    "confidence": "high",
+    "currentState": true,
+    "runtimeSocketIdentityVerified": false,
+    "rootCauseCode": "STALE_LOADED_MODULE_CAPTURED_DEFAULT_NAPCAT_DIR",
+    "rootCause": "The running DSH process started before the patched files were written and still runs the pre-patch login client. That version captured cfg.napcat.dir once at construction, before deviceProfiles applied the desktop runtime profile. It therefore kept workDir=C:\\Users\\Administrator\\NapCat, which has no config\\webui.json. Every WebSocket that reaches identity verification throws WEBUI_CONFIG and is closed. The current source on disk uses getters and reads D:\\iT\\NapCat.52230.Shell correctly, but the running process has not loaded it.",
+    "timeline": [
+      {
+        "at": "2026-12-05T17:13:26.393+08:00",
+        "event": "DSH host PID 1492 started with profile D:\\iT\\dsh-home\\profiles\\desktop."
+      },
+      {
+        "at": "2026-12-05T17:13:31.897+08:00",
+        "event": "Bridge apply: ws=ws://127.0.0.1:3001; cwd=D:\\iT\\dsh-home\\profiles\\desktop. This is the only apply line."
+      },
+      {
+        "at": "2026-12-05T17:13:32.956+08:00",
+        "event": "First ECONNREFUSED because NapCat 3001 was not listening yet."
+      },
+      {
+        "at": "2026-12-05T17:36:01+08:00",
+        "event": "NapCat QQ.exe PID 24680 created the 127.0.0.1:3001 listener."
+      },
+      {
+        "at": "2026-12-05T17:36:03.800+08:00",
+        "event": "First identity-verification failure: cannot read local NapCat WebUI config."
+      },
+      {
+        "at": "2026-12-05T17:36:03.801+08:00",
+        "event": "Bridge closed the WebSocket and scheduled a 15s retry."
+      },
+      {
+        "at": "2026-12-05T19:37:38+08:00",
+        "event": "Patched napcat-login-client.js written to disk; process still running old module."
+      },
+      {
+        "at": "2026-12-05T19:43:09+08:00",
+        "event": "Patched index.js written to disk; process still running old module."
+      },
+      {
+        "at": "2026-12-05T12:45:27.588Z",
+        "event": "Latest snapshot shows the same identity failure/close loop every 15s."
+      }
+    ],
+    "whyEstablishedCountIsZero": "The connection is short-lived: it reaches WebSocket/identity verification, fails, and is closed before the next sample. The log transition from ECONNREFUSED to identity failure proves connection attempts progressed past TCP/WebSocket establishment.",
+    "alternatives": {
+      "A": {
+        "supported": false,
+        "reason": "PID 1492 is running; bridge.log is being appended; live status endpoint responds. Bridge did not fail to run."
+      },
+      "B": {
+        "supported": false,
+        "reason": "Logs show repeated connection attempts and closes, not an idle bridge."
+      },
+      "C": {
+        "supported": false,
+        "reason": "C was true only before 17:36:01 (ECONNREFUSED). After the listener appeared, there are no further ECONNREFUSED lines; the close reason is identity verification."
+      },
+      "D": {
+        "supported": true,
+        "reason": "After 17:36:03 the log repeatedly shows identity verification failed followed immediately by websocket closed. The failing read is the pre-patch fixed workDir."
+      },
+      "E": {
+        "supported": false,
+        "reason": "No other close reason appears after 17:36:03; the close text explicitly names OneBot identity verification failure."
+      },
+      "F": {
+        "supported": false,
+        "reason": "Process, config, login state, port state and log evidence are sufficient to determine D."
+      }
+    },
+    "whyNotC": "Before 17:36:01 the bridge did get ECONNREFUSED. That was transient and ended when the 3001 listener appeared. Current failures are not handshake failures.",
+    "whyNotE": "The close reason is not generic; it is exactly \"OneBot identity verification failed\"."
+  },
+  "evidence": [
+    {
+      "id": "EV-01",
+      "claim": "Actual OneBot bridge host is DSH PID 1492.",
+      "source": "Win32_Process + bridge.log",
+      "detail": "PID 1492 command line contains dsh-desktop-host and profile D:\\iT\\dsh-home\\profiles\\desktop; bridge.log apply cwd is the same profile; dsh-im-bridge is symlinked into that profile node_modules."
+    },
+    {
+      "id": "EV-02",
+      "claim": "Bridge starts with the correct runtime ws URL.",
+      "source": "bridge.log line 14546",
+      "detail": "apply: ws=ws://127.0.0.1:3001 users=[] groups=[] cwd=D:\\iT\\dsh-home\\profiles\\desktop."
+    },
+    {
+      "id": "EV-03",
+      "claim": "Current desktop runtime config has the correct NapCat directory.",
+      "source": "D:\\iT\\dsh-home\\im-bridge\\device-sync\\profiles\\runtime-desktop.json",
+      "detail": "wsUrl=ws://127.0.0.1:3001; napcatDir=D:\\iT\\NapCat.52230.Shell; accessToken empty=true; configured=true."
+    },
+    {
+      "id": "EV-04",
+      "claim": "Running process predates the patch.",
+      "source": "Win32_Process + file metadata",
+      "detail": "PID 1492 start=2026-12-05T17:13:26.393+08:00; napcat-login-client.js mtime=2026-12-05T19:37:38+08:00; index.js mtime=2026-12-05T19:43:09+08:00."
+    },
+    {
+      "id": "EV-05",
+      "claim": "The running module is the old version.",
+      "source": "bridge.log line 14676 vs napcat-login-client.js line 169",
+      "detail": "Log says \"无法读取本机 NapCat WebUI 配置，请检查安装目录。\" Current source says \"请检查当前安装目录。\" The log wording matches the pre-patch version."
+    },
+    {
+      "id": "EV-06",
+      "claim": "The patch replaced a fixed workDir with getters.",
+      "source": "PATCH_FULL.diff line 269 and current index.js line 9574",
+      "detail": "Old: createNapCatLoginClient({ napcatDir: cfg.napcat.dir, workDir: process.env.NAPCAT_WORKDIR || cfg.napcat.dir }). New: getNapcatDir/getWorkDir getters resolve cfg.napcat.dir on every operation."
+    },
+    {
+      "id": "EV-07",
+      "claim": "The stale fixed path does not contain webui.json.",
+      "source": "filesystem",
+      "detail": "Default napcatDir C:\\Users\\Administrator\\NapCat exists=false; actual D:\\iT\\NapCat.52230.Shell\\config\\webui.json exists=true."
+    },
+    {
+      "id": "EV-08",
+      "claim": "NapCat itself is logged in and ready.",
+      "source": "NapCat WebUI read-only API",
+      "detail": "isLogin=true; loginPhase=ready; coreReady=true; getLoginInfo.uin=3200319984; online=true."
+    },
+    {
+      "id": "EV-09",
+      "claim": "3001 is listening but has no Established connection at sample time.",
+      "source": "Get-NetTCPConnection",
+      "detail": "Listen 127.0.0.1:3001 PID 24680 QQ.exe; Established count=0."
+    },
+    {
+      "id": "EV-10",
+      "claim": "Bridge live status reports no active OneBot session.",
+      "source": "http://127.0.0.1:56111/im-bridge/status",
+      "detail": "connected=false; selfId=\"\"; activeAccountId=\"\"; version=1.59.1."
+    },
+    {
+      "id": "EV-11",
+      "claim": "The failure is a continuous 15s reconnect loop.",
+      "source": "bridge.log",
+      "detail": "Identity failure + close repeats from 17:36:03 to snapshot time; last restart-skip line says websocket reconnection remains active."
+    }
+  ],
+  "limitations": [
+    "bridge.log is live and append-only. bridgeLogSHA256 is a time-bound snapshot hash, not a stable artifact hash.",
+    "The bridge host identification is based on profile cwd, start time, bundle symlink and the single apply line; no process handle table or module memory dump was taken.",
+    "No OneBot API or OneBot WebSocket was used. NapCat login state was read via the local NapCat WebUI API, which is not the OneBot API.",
+    "Established=0 is an instantaneous sample. Short-lived connections that fail identity verification may not appear as Established at the sampling instant.",
+    "The stale-module conclusion is based on the old error wording, file mtimes, the absence of a second apply/hot-reload line, and the patch diff; it is not based on runtime module introspection.",
+    "The current on-disk source is patched and would resolve the fixed-workDir bug on a clean process restart, but no restart was performed in this read-only task."
+  ]
+}
