@@ -1,0 +1,21 @@
+diff --git a/PATCHED_INDEX.js b/PATCHED_INDEX.js
+--- a/PATCHED_INDEX.js
++++ b/PATCHED_INDEX.js
+@@ -5596,7 +5596,8 @@ async function zzzSleepyPing(key) {
+     try {
+       const host = new URL(cfg.wsUrl).hostname
+         .replace(/^\[|\]$/g, '')
+-        .toLowerCase();
++        .toLowerCase()
++        .replace(/\.$/, '');
+       return host === 'localhost' || isLoopbackIpAddress(host);
+     } catch {
+       return false;
+@@ -5751,6 +5752,7 @@ async function zzzSleepyPing(key) {
+       Number(row?.localPort) === port &&
+       Number(row?.remotePort) === clientLocalPort &&
+       String(row?.state || '').toLowerCase() === 'established' &&
++      normalizedIpAddress(row?.localAddress) === clientRemoteAddress &&
+       normalizedIpAddress(row?.remoteAddress) === clientLocalAddress
+     );
+     if (matchingConnections.length !== 1) {
