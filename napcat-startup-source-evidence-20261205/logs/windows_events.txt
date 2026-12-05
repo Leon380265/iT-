@@ -1,0 +1,4 @@
+=== WINDOWS EVENT LOG QUERY 2026-12-05 14:00-14:35 ===
+Filter: Application/System messages matching NapCat|QQ|node|OneBot|3001|3000
+ApplicationMatches=0
+SystemQueryError=No events were found that match the specified selection criteria.

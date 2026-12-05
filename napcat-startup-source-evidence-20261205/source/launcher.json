@@ -1,0 +1,36 @@
+{
+  "mutexName": "Local\\iT_Launcher_Singleton",
+  "logFile": "D:\\iT\\launcher\\launcher.log",
+  "dsh": {
+    "exe": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "lnk": "C:\\Users\\Administrator\\Desktop\\DeepSeek Harness.lnk",
+    "workDir": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DeepSeek Harness",
+    "processName": "DeepSeek Harness",
+    "mainExcludePattern": "--type=|--expose-internals|local-model-server",
+    "startupGraceSec": 8
+  },
+  "napcat": {
+    "exe": "D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe",
+    "args": "3200319984",
+    "workDir": "D:\\iT\\NapCat.52230.Shell",
+    "readyPorts": [6099, 3000, 3001],
+    "processNames": ["NapCatWinBootMain", "QQ"]
+  },
+  "panel": {
+    "bat": "D:\\iT\\launcher\\panel.bat",
+    "workDir": "D:\\iT\\digital-life-core\\web-ui",
+    "ports": [8787, 5173],
+    "healthUrl": "http://127.0.0.1:8787/health",
+    "stdoutLog": "D:\\iT\\launcher\\panel-stdout.log",
+    "stderrLog": "D:\\iT\\launcher\\panel-stderr.log"
+  },
+  "portsToCleanOnStart": [8787, 8777, 5173, 6099, 3000, 3001],
+  "timing": {
+    "portReadyTimeoutSec": 60,
+    "pollMs": 500,
+    "shutdownConfirmSec": 5,
+    "graceSec": 6,
+    "finalVerifySec": 3
+  },
+  "openBrowser": false
+}

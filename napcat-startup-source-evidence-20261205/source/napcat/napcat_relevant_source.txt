@@ -1,0 +1,460 @@
+=== NapCat napcat.mjs exact relevant source ranges (line numbers are original) ===
+SOURCE=D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\napcat.mjs
+SOURCE_SHA256=7967149B1C4F3D30E0506C842F84B7B925C2D361E3C9C75EBF0D4FF24DBDEDAA
+SOURCE_BYTES=3344922
+SOURCE_LINES=88183
+
+===== L36141-L36167 =====
+ 36141:   async initCore() {
+ 36142:     if (this.NapCatDataPath = ge.join(this.dataPath, "NapCat"), Ie.mkdirSync(this.NapCatDataPath, { recursive: !0 }), this.NapCatTempPath = ge.join(this.NapCatDataPath, "temp"), Ie.existsSync(this.NapCatTempPath) || Ie.mkdirSync(this.NapCatTempPath, { recursive: !0 }), process.env.NAPCAT_DISABLE_TIME_SYNC === "1" || !this.configLoader.configData.autoTimeSync)
+ 36143:       this.context.logger.log("[ServerTime] 自动对时已禁用");
+ 36144:     else {
+ 36145:       const e = () => {
+ 36146:         try {
+ 36147:           const n = ude(() => this.context.session.getMSFService().getServerTime());
+ 36148:           Math.abs(n) > 5e3 ? this.context.logger.logWarn(`[ServerTime] 本地时间与服务器时间偏差 ${(n / 1e3).toFixed(1)}s，已自动矫正`) : this.context.logger.log(`[ServerTime] 时间同步完成，偏差 ${n}ms`);
+ 36149:         } catch (n) {
+ 36150:           this.context.logger.logError("[ServerTime] 时间矫正失败", n);
+ 36151:         }
+ 36152:       };
+ 36153:       e(), setInterval(e, 36e5).unref();
+ 36154:     }
+ 36155:     for (const e in this.apis) {
+ 36156:       const r = this.apis[e];
+ 36157:       "initApi" in r && typeof r.initApi == "function" && await r.initApi();
+ 36158:     }
+ 36159:     this.initNapCatCoreListeners().then().catch((e) => this.context.logger.logError(e)), this.context.logger.setFileLogEnabled(
+ 36160:       this.configLoader.configData.fileLog
+ 36161:     ), this.context.logger.setConsoleLogEnabled(
+ 36162:       this.configLoader.configData.consoleLog
+ 36163:     ), this.context.logger.setFileAndConsoleLogLevel(
+ 36164:       this.configLoader.configData.fileLogLevel,
+ 36165:       this.configLoader.configData.consoleLogLevel
+ 36166:     );
+ 36167:   }
+
+===== L44995-L45004 =====
+ 44995: }, en = (t) => t == null || t === "", Mpe = (t, e) => {
+ 44996:   if (!de.getQQLoginStatus())
+ 44997:     return te(e, "Not Login");
+ 44998:   const n = de.getQQLoginUin(), i = Br(lt.configPath, `./onebot11_${n}.json`);
+ 44999:   try {
+ 45000:     const o = xr(i) ? ts(i).toString() : ts(Br(lt.configPath, "./onebot11.json")).toString(), s = uU(Gn.parse(o));
+ 45001:     return he(e, s);
+ 45002:   } catch {
+ 45003:     return te(e, "Config Get Error");
+ 45004:   }
+
+===== L65600-L65612 =====
+ 65600: class mye {
+ 65601:   constructor(e) {
+ 65602:     this._conoutPipeName = e;
+ 65603:     const r = { conoutPipeName: e }, n = Rl(n1(import.meta.url));
+ 65604:     this._worker = new Wj(TF(n, "worker/conoutSocketWorker.mjs"), { workerData: r }), this._worker.on("message", (i) => {
+ 65605:       switch (i) {
+ 65606:         case Kj.READY:
+ 65607:           this._onReady.fire();
+ 65608:           return;
+ 65609:         default:
+ 65610:           console.warn("Unexpected ConoutWorkerMessage", i);
+ 65611:       }
+ 65612:     });
+
+===== L68309-L68334 =====
+ 68309:   initializeServer() {
+ 68310:     this.app = zu(), this.server = ru.createServer(this.app), this.config.enableWebsocket && (this.wsServer = new $p({ server: this.server }), this.createWSServer(this.wsServer)), this.app.use(Jbe()), this.app.use(zu.urlencoded({ extended: !0, limit: "5000mb" })), this.app.use((e, r, n) => {
+ 68311:       if (tve.isFinished(e)) {
+ 68312:         n();
+ 68313:         return;
+ 68314:       }
+ 68315:       if (!nve.hasBody(e)) {
+ 68316:         n();
+ 68317:         return;
+ 68318:       }
+ 68319:       e.headers["content-type"] = "application/json";
+ 68320:       let i = "";
+ 68321:       e.on("data", (o) => {
+ 68322:         i += o;
+ 68323:       }), e.on("end", () => {
+ 68324:         try {
+ 68325:           e.body = { ...Gn.parse(i || "{}"), ...e.body }, n();
+ 68326:         } catch {
+ 68327:           r.status(400).send("Invalid JSON");
+ 68328:         }
+ 68329:       }), e.on("error", () => r.status(400).send("Invalid JSON"));
+ 68330:     }), this.app.use((e, r, n) => this.authorize(this.config.token, e, r, n)), this.app.use(async (e, r) => {
+ 68331:       await this.handleRequest(e, r);
+ 68332:     }), this.server.listen(this.config.port, this.config.host, () => {
+ 68333:       this.core.context.logger.log(`[OneBot] [HTTP Server Adapter] Start On ${this.config.host}:${this.config.port}`);
+ 68334:     });
+
+===== L68456-L68470 =====
+ 68456: class bO extends vd {
+ 68457:   wsServer;
+ 68458:   wsClients = [];
+ 68459:   heartbeatIntervalId = null;
+ 68460:   wsClientWithEvent = [];
+ 68461:   get isActive() {
+ 68462:     return this.isEnable && this.wsClientWithEvent.length > 0;
+ 68463:   }
+ 68464:   constructor(e, r, n, i, o) {
+ 68465:     super(e, r, n, i, o), this.wsServer = new $p({
+ 68466:       port: this.config.port,
+ 68467:       host: this.config.host === "0.0.0.0" ? "" : this.config.host,
+ 68468:       maxPayload: 50 * 1024 * 1024
+ 68469:       // 50 MB
+ 68470:     }), this.createServer(this.wsServer);
+
+===== L68505-L68512 =====
+ 68505:   open() {
+ 68506:     if (this.isEnable) {
+ 68507:       this.logger.logError("[OneBot] [WebSocket Server] Cannot open a opened WebSocket server");
+ 68508:       return;
+ 68509:     }
+ 68510:     const e = this.wsServer?.address();
+ 68511:     this.logger.log("[OneBot] [WebSocket Server] Server Started", typeof e == "string" ? e : e?.address + ":" + e?.port), this.isEnable = !0;
+ 68512:   }
+
+===== L68572-L68574 =====
+ 68572:   async openAllAdapters() {
+ 68573:     return Promise.all(Array.from(this.adapters.values()).map((e) => e.open()));
+ 68574:   }
+
+===== L86046-L86137 =====
+ 86046:   async creatOneBotLog(e) {
+ 86047:     let r = `[network] 配置加载
+ 86048: `;
+ 86049:     for (const n of e.network.httpServers)
+ 86050:       r += `HTTP服务: ${n.host}:${n.port}, : ${n.enable ? "已启动" : "未启动"}
+ 86051: `;
+ 86052:     for (const n of e.network.httpSseServers)
+ 86053:       r += `HTTP-SSE服务: ${n.host}:${n.port}, : ${n.enable ? "已启动" : "未启动"}
+ 86054: `;
+ 86055:     for (const n of e.network.httpClients)
+ 86056:       r += `HTTP上报服务: ${n.url}, : ${n.enable ? "已启动" : "未启动"}
+ 86057: `;
+ 86058:     for (const n of e.network.websocketServers)
+ 86059:       r += `WebSocket服务: ${n.host}:${n.port}, : ${n.enable ? "已启动" : "未启动"}
+ 86060: `;
+ 86061:     for (const n of e.network.websocketClients)
+ 86062:       r += `WebSocket反向服务: ${n.url}, : ${n.enable ? "已启动" : "未启动"}
+ 86063: `;
+ 86064:     return r;
+ 86065:   }
+ 86066:   async InitOneBot() {
+ 86067:     const e = this.core.selfInfo, r = this.configLoader.configData;
+ 86068:     this.core.apis.UserApi.getUserDetailInfo(e.uid, !1).then(async (i) => {
+ 86069:       if (e.nick = i.nick, this.context.logger.setLogSelfInfo(e), HE) {
+ 86070:         this.context.logger.log("[NapCat] [OneBot] 🔐 检测到待发送的WebUI Token，开始发送");
+ 86071:         try {
+ 86072:           await this.core.apis.MsgApi.sendMsg(
+ 86073:             { chatType: Te.KCHATTYPEC2C, peerUid: e.uid, guildId: "" },
+ 86074:             [{
+ 86075:               elementType: Ee.TEXT,
+ 86076:               elementId: "",
+ 86077:               textElement: {
+ 86078:                 content: `[NapCat] 温馨提示:
+ 86079: WebUI密码为默认密码，已进行强制修改
+ 86080: 新密码: ` + HE,
+ 86081:                 atType: Xn.ATTYPEUNKNOWN,
+ 86082:                 atUid: "",
+ 86083:                 atTinyId: "",
+ 86084:                 atNtUid: ""
+ 86085:               }
+ 86086:             }],
+ 86087:             5e3
+ 86088:           ), this.context.logger.log("[NapCat] [OneBot] ✅ WebUI Token 消息发送成功");
+ 86089:         } catch (o) {
+ 86090:           this.context.logger.logError("[NapCat] [OneBot] ❌ WebUI Token 消息发送失败:", o);
+ 86091:         }
+ 86092:       }
+ 86093:       de.getQQLoginCallback()(!0);
+ 86094:     }).catch((i) => this.context.logger.logError(i));
+ 86095:     const n = await this.creatOneBotLog(r);
+ 86096:     this.context.logger.log(`[Notice] [OneBot11] ${n}`), xr(this.context.pathWrapper.pluginPath) && (this.context.logger.log("[Plugins] 插件目录存在，开始加载插件"), this.networkManager.registerAdapter(
+ 86097:       new bQ("plugin_manager", this.core, this, this.actions)
+ 86098:     ));
+ 86099:     for (const i of r.network.httpServers)
+ 86100:       i.enable && this.networkManager.registerAdapter(
+ 86101:         new $E(i.name, i, this.core, this, this.actions)
+ 86102:       );
+ 86103:     for (const i of r.network.httpSseServers)
+ 86104:       i.enable && this.networkManager.registerAdapter(
+ 86105:         new EF(i.name, i, this.core, this, this.actions)
+ 86106:       );
+ 86107:     for (const i of r.network.httpClients)
+ 86108:       i.enable && this.networkManager.registerAdapter(
+ 86109:         new dO(i.name, i, this.core, this, this.actions)
+ 86110:       );
+ 86111:     for (const i of r.network.websocketServers)
+ 86112:       i.enable && this.networkManager.registerAdapter(
+ 86113:         new bO(
+ 86114:           i.name,
+ 86115:           i,
+ 86116:           this.core,
+ 86117:           this,
+ 86118:           this.actions
+ 86119:         )
+ 86120:       );
+ 86121:     for (const i of r.network.websocketClients)
+ 86122:       i.enable && this.networkManager.registerAdapter(
+ 86123:         new pO(
+ 86124:           i.name,
+ 86125:           i,
+ 86126:           this.core,
+ 86127:           this,
+ 86128:           this.actions
+ 86129:         )
+ 86130:       );
+ 86131:     await this.networkManager.openAllAdapters(), this.initMsgListener(), this.initBuddyListener(), this.initGroupListener(), de.setQQVersion(this.core.context.basicInfoWrapper.getFullQQVersion()), de.setQQLoginInfo(e), de.setQQLoginStatus(!0), de.setOnOB11ConfigChanged(async (i) => {
+ 86132:       const o = this.configLoader.configData;
+ 86133:       this.configLoader.save(i), await this.reloadNetwork(o, i);
+ 86134:     }), this.apis.GroupApi.registerParseGroupReactEventByCore().catch(
+ 86135:       (i) => this.context.logger.logError("注册群消息反应表情失败", i)
+ 86136:     );
+ 86137:   }
+
+===== L86675-L86688 =====
+ 86675:   name = "onebot11";
+ 86676:   adapter;
+ 86677:   constructor(e) {
+ 86678:     this.adapter = e;
+ 86679:   }
+ 86680:   get enabled() {
+ 86681:     return !0;
+ 86682:   }
+ 86683:   async init() {
+ 86684:     await this.adapter.InitOneBot();
+ 86685:   }
+ 86686:   async close() {
+ 86687:     await this.adapter.networkManager.closeAllAdapters();
+ 86688:   }
+
+===== L86725-L86739 =====
+ 86725:   async initAdapters() {
+ 86726:     this.context.logger.log("[AdapterManager] 开始初始化协议适配器...");
+ 86727:     try {
+ 86728:       const e = new K6e(this.core, this.context, this.pathWrapper);
+ 86729:       this.onebotAdapter = new cke(e), this.adapters.set("onebot11", this.onebotAdapter), await this.onebotAdapter.init(), this.context.logger.log("[AdapterManager] OneBot11 适配器初始化完成");
+ 86730:     } catch (e) {
+ 86731:       this.context.logger.logError("[AdapterManager] OneBot11 适配器初始化失败:", e);
+ 86732:     }
+ 86733:     try {
+ 86734:       const e = new ake(this.core, this.context, this.pathWrapper);
+ 86735:       this.napcatProtocolAdapter = new uke(e), this.adapters.set("napcat-protocol", this.napcatProtocolAdapter), this.napcatProtocolAdapter.enabled ? (await this.napcatProtocolAdapter.init(), this.context.logger.log("[AdapterManager] NapCat Protocol 适配器初始化完成")) : this.context.logger.log("[AdapterManager] NapCat Protocol 适配器未启用，跳过初始化");
+ 86736:     } catch (e) {
+ 86737:       this.context.logger.logError("[AdapterManager] NapCat Protocol 适配器初始化失败:", e);
+ 86738:     }
+ 86739:     this.context.logger.log(`[AdapterManager] 协议适配器初始化完成，已加载 ${this.adapters.size} 个适配器`);
+
+===== L87455-L87514 =====
+ 87455: async function Ake(t, e, r, n, i) {
+ 87456:   const o = { isLogined: !1, loginFlowInitialized: !1 };
+ 87457:   let s;
+ 87458:   const a = new Promise((u) => {
+ 87459:     s = u;
+ 87460:   }), c = new nde();
+ 87461:   return c.onUserLoggedIn = (u) => {
+ 87462:     const d = `当前账号(${u})已登录,无法重复登录`;
+ 87463:     e.logError(d), de.setQQLoginError(d);
+ 87464:   }, c.onQRCodeLoginSucceed = async (u) => {
+ 87465:     o.isLogined = !0, de.setQQLoginStatus(!0), de.setQQLoginError("");
+ 87466:     const d = de.getOneBotContext();
+ 87467:     d?.core?.selfInfo ? (d.core.selfInfo.online = !0, de.setQQLoginPhase("ready")) : de.setQQLoginPhase("initializing"), s({
+ 87468:       uid: u.uid,
+ 87469:       uin: u.uin,
+ 87470:       nick: "",
+ 87471:       online: !0
+ 87472:     });
+ 87473:   }, c.onLoginDisConnected = () => {
+ 87474:     o.isLogined = !1, de.setQQLoginStatus(!1), de.setQQLoginPhase("offline"), e.logWarn("[Core] [Login] 登录服务已断开，将允许重新获取二维码");
+ 87475:   }, c.onLogoutSucceed = () => {
+ 87476:     o.isLogined = !1, de.setQQLoginStatus(!1), de.setQQLoginPhase("offline");
+ 87477:   }, c.onLoginConnected = () => {
+ 87478:     Tke(t, e).then(async () => {
+ 87479:       if (!o.loginFlowInitialized) {
+ 87480:         o.loginFlowInitialized = !0, await Ike(o, e, t, n, i);
+ 87481:         return;
+ 87482:       }
+ 87483:       if (!o.isLogined) {
+ 87484:         de.setQQLoginPhase("generating_qrcode");
+ 87485:         const u = t.getQRCodePicture();
+ 87486:         e.logWarn("[Core] [Login] 登录服务重连完成，正在获取二维码", { requested: u, msfStatus: t.getMsfStatus() });
+ 87487:       }
+ 87488:     }).catch((u) => e.logError(u));
+ 87489:   }, c.onQRCodeGetPicture = ({ pngBase64QrcodeData: u, qrcodeUrl: d }) => {
+ 87490:     de.setQQLoginQrcodeURL(d), de.setQQLoginError(""), de.setQQLoginPhase("waiting_qrcode");
+ 87491:     const p = u.replace(/^data:image\/\w+;base64,/, ""), f = Buffer.from(p, "base64");
+ 87492:     e.logWarn("请扫描下面的二维码，然后在手Q上授权登录：");
+ 87493:     const h = xe.join(r.cachePath, "qrcode.png");
+ 87494:     Gde.generate(d, { small: !0 }, (m) => {
+ 87495:       e.logWarn([
+ 87496:         `
+ 87497: `,
+ 87498:         m,
+ 87499:         "二维码解码URL: " + d,
+ 87500:         "如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。"
+ 87501:       ].join(`
+ 87502: `)), fe.writeFile(h, f, {}, () => {
+ 87503:         e.logWarn("二维码已保存到", h);
+ 87504:       });
+ 87505:     });
+ 87506:   }, c.onQRCodeSessionUserScaned = () => {
+ 87507:     de.setQQLoginPhase("qrcode_scanned"), e.log("[Core] [Login] 二维码已被扫描，等待确认...");
+ 87508:   }, c.onQRCodeSessionFailed = (u, d) => {
+ 87509:     o.isLogined || (e.logError("[Core] [Login] Login Error,ErrType: ", u, " ErrCode:", d), u === 1 && d === 3 && (de.setQQLoginError("二维码已过期，请刷新"), t.getQRCodePicture()));
+ 87510:   }, c.onLoginFailed = (...u) => {
+ 87511:     const d = JSON.stringify(u);
+ 87512:     e.logError("[Core] [Login] Login Error , ErrInfo: ", d), de.setQQLoginError(`登录失败: ${d}`);
+ 87513:   }, t.addKernelLoginListener(Xu(c, e)), t.connect(), await a;
+ 87514: }
+
+===== L87761-L87765 =====
+ 87761: async function ZQ() {
+ 87762:   console.log("NapCat Shell App Loading...");
+ 87763:   const t = new OB(), e = new iB(t.logsPath);
+ 87764:   process.env.NAPCAT_WORKER_PROCESS !== "1" && process.env.NAPCAT_DISABLE_MULTI_PROCESS !== "1" && process.env.NAPCAT_DISABLE_MULTIPROCESSING !== "1" && e.setFileLogEnabled(!1), wke(e), await Vbe(t, e);
+ 87765:   const r = new dde({ logger: e }), n = new fke({ logger: e }), i = new hke({ logger: e });
+
+===== L87800-L87846 =====
+ 87800:   vke(h, m, e), de.setQQDataPath(h);
+ 87801:   const y = _ke();
+ 87802:   if (!r.QQVersionAppid || !r.QQVersionQua) throw new Error("QQVersionAppid or QQVersionQua  is not defined");
+ 87803:   await Ske(u, r, m, y, Zg), await Eke(d, r, m, Zg, FB), kke(p, e);
+ 87804:   let x;
+ 87805:   try {
+ 87806:     const z = process.argv, G = z.findIndex((X) => X === "-q" || X === "--qq");
+ 87807:     G !== -1 && G + 1 < z.length && (x = z[G + 1]);
+ 87808:   } catch (z) {
+ 87809:     e.logWarn("解析命令行参数失败，无法使用快速登录功能", z);
+ 87810:   }
+ 87811:   const g = (await d.getLoginList()).LocalLoginInfoList, b = (/* @__PURE__ */ new Date()).getTime().toString();
+ 87812:   c.reportAmgomWeather("login", "a1", [b, "0", "0"]);
+ 87813:   const _ = await Ake(d, e, t, x, g);
+ 87814:   typeof process.send == "function" && (process.send({ type: "login-success" }), e.log("[NapCat] 已通知主进程登录成功"));
+ 87815:   const E = "eb1fd6ac257461580dc7438eb099f23aae04ca679f4d88f53072dc56e3bb1129";
+ 87816:   c.setAmgomDataPiece(r.QQVersionAppid, new Uint8Array(Buffer.from(E, "hex")));
+ 87817:   let A = d.getMachineGuid();
+ 87818:   A = A.slice(0, 8) + "-" + A.slice(8, 12) + "-" + A.slice(12, 16) + "-" + A.slice(16, 20) + "-" + A.slice(20), c.reportAmgomWeather("login", "a6", [b, "184", "329"]);
+ 87819:   const U = await hde(
+ 87820:     A,
+ 87821:     r.QQVersionAppid,
+ 87822:     r.getFullQQVersion(),
+ 87823:     _.uin,
+ 87824:     _.uid,
+ 87825:     h
+ 87826:   );
+ 87827:   await Cke(p, U, f);
+ 87828:   const q = xe.resolve(h, "./NapCat/data");
+ 87829:   if (h !== "/" && /^[a-zA-Z]:\\$/.test(h) === !1)
+ 87830:     try {
+ 87831:       fe.mkdirSync(q, { recursive: !0 });
+ 87832:     } catch (z) {
+ 87833:       e.logError("创建accountDataPath失败", z);
+ 87834:     }
+ 87835:   e.logDebug("本账号数据/缓存目录：", q);
+ 87836:   const V = new Nke(
+ 87837:     o,
+ 87838:     p,
+ 87839:     e,
+ 87840:     _,
+ 87841:     r,
+ 87842:     t,
+ 87843:     n,
+ 87844:     i
+ 87845:   );
+ 87846:   a && (V.core.dbPassphrase = a), await V.InitNapCat();
+
+===== L87863-L87890 =====
+ 87863:   async InitNapCat() {
+ 87864:     await this.core.initCore();
+ 87865:     const e = mke({
+ 87866:       isOnline: () => this.core.selfInfo.online === !0,
+ 87867:       onOffline: (i) => {
+ 87868:         de.setQQLoginStatus(!1), de.setQQLoginQrcodeURL(""), de.setQQLoginError(i), de.setQQLoginPhase("reconnecting");
+ 87869:       },
+ 87870:       onRecovered: () => {
+ 87871:         de.setQQLoginStatus(!0), de.setQQLoginError(""), de.setQQLoginPhase("ready");
+ 87872:       },
+ 87873:       restart: async (i) => {
+ 87874:         try {
+ 87875:           const o = await de.requestRestartProcess();
+ 87876:           if (this.context.logger.logWarn("[Core] [Login] 账号已离线，正在重启 Worker 以重新创建 QQ 登录服务", o), o.result) return !0;
+ 87877:           de.setQQLoginPhase("offline"), de.setQQLoginError(`${i}
+ 87878: 登录服务重启失败：${o.message}`);
+ 87879:         } catch (o) {
+ 87880:           de.setQQLoginPhase("offline"), de.setQQLoginError(`${i}
+ 87881: 登录服务重启失败：${o.message}`);
+ 87882:         }
+ 87883:         return !1;
+ 87884:       }
+ 87885:     });
+ 87886:     this.core.event.on("KickedOffLine", (i) => e(i, !1)), this.core.event.on("SelfOffline", (i) => e(i, !0));
+ 87887:     const r = new lke(this.core, this.context, this.context.pathWrapper);
+ 87888:     await r.initAdapters().catch((i) => this.context.logger.logError("初始化协议适配器失败", i));
+ 87889:     const n = r.getOneBotAdapter();
+ 87890:     n && (de.setOneBotContext(n), de.getQQLoginStatus() && de.setQQLoginPhase("ready"));
+
+===== L88078-L88138 =====
+ 88078: async function t1(t = !0, e, r) {
+ 88079:   if (!tl)
+ 88080:     throw new Error("进程管理器未初始化");
+ 88081:   const n = Rke(), i = Mke(), o = [];
+ 88082:   if (t) {
+ 88083:     const a = process.argv.slice(2), c = a.findIndex((u) => u === "-q" || u === "--qq");
+ 88084:     if (c !== -1 && c + 1 < a.length) {
+ 88085:       const u = a[c], d = a[c + 1];
+ 88086:       u && d && o.push(u, d);
+ 88087:     }
+ 88088:   }
+ 88089:   const s = tl.createWorker(n, o, {
+ 88090:     env: {
+ 88091:       ...process.env,
+ 88092:       NAPCAT_WORKER_PROCESS: "1",
+ 88093:       ...e ? { NAPCAT_WEBUI_JWT_SECRET_KEY: e } : {},
+ 88094:       ...r ? { NAPCAT_WEBUI_PREFERRED_PORT: String(r) } : {}
+ 88095:     },
+ 88096:     stdio: Nh ? "pipe" : ["inherit", "pipe", "pipe", "ipc"]
+ 88097:   });
+ 88098:   Li = s, s.stdout && s.stdout.on("data", (a) => {
+ 88099:     process.stdout.write(a);
+ 88100:   }), s.stderr && s.stderr.on("data", (a) => {
+ 88101:     process.stderr.write(a);
+ 88102:   }), s.on("message", (a) => {
+ 88103:     if (typeof a == "object" && a !== null && "type" in a) {
+ 88104:       const c = a;
+ 88105:       c.type === "restart" ? Lke(c.secretKey, c.port).catch((u) => {
+ 88106:         or.logError(`[NapCat] [${i}] 重启Worker进程失败:`, u);
+ 88107:       }) : c.type === "login-success" && or.log(`[NapCat] [${i}] Worker进程已登录成功，切换到正常重试策略`);
+ 88108:     }
+ 88109:   }), s.on("exit", (a) => {
+ 88110:     const c = typeof a == "number" ? a : 0;
+ 88111:     if (c !== 0 && or.logError(`[NapCat] [${i}] Worker进程退出，退出码: ${c}`), !Og && !tj) {
+ 88112:       const u = Date.now();
+ 88113:       for (; ku.length > 0 && u - ku[0] > CF; )
+ 88114:         ku.shift();
+ 88115:       ku.push(u), ku.length >= vS && (or.logError(`[NapCat] [${i}] Worker进程在 ${CF / 1e3} 秒内异常退出 ${vS} 次，主进程退出`), process.exit(1)), or.logWarn(`[NapCat] [${i}] Worker进程意外退出 (${ku.length}/${vS})，正在尝试重新拉起...`), t1(!0).catch((d) => {
+ 88116:         or.logError(`[NapCat] [${i}] 重新拉起Worker进程失败:`, d);
+ 88117:       });
+ 88118:     }
+ 88119:   }), await new Promise((a, c) => {
+ 88120:     const u = () => {
+ 88121:       s.off("error", d), a();
+ 88122:     }, d = (...p) => {
+ 88123:       const f = p[0];
+ 88124:       or.logError(`[NapCat] [${i}] Worker进程启动失败:`, f), s.off("spawn", u), c(f);
+ 88125:     };
+ 88126:     s.once("spawn", u), s.once("error", d);
+ 88127:   });
+ 88128: }
+ 88129: async function Qke() {
+ 88130:   Ef.isPipeDisabled || await JQ(or).catch(
+ 88131:     (e) => or.logError("命名管道连接失败", e)
+ 88132:   ), await t1();
+ 88133:   const t = () => {
+ 88134:     tj = !0, Li ? (Li.postMessage({ type: "shutdown" }), setTimeout(() => {
+ 88135:       Li?.kill(), process.exit(0);
+ 88136:     }, 1e3)) : process.exit(0);
+ 88137:   };
+ 88138:   process.on("SIGINT", () => t()), process.on("SIGTERM", () => t());
+

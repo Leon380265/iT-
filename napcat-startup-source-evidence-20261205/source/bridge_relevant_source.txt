@@ -1,0 +1,220 @@
+=== DSH bridge index.js exact relevant source ranges ===
+SOURCE=D:\iT\dsh-im-bridge\index.js
+SOURCE_SHA256=24AFE88AF7685C12DC04A7A653D75801DD5BF3D4A5D16AC74FFB61B0DE047679
+SOURCE_BYTES=993682
+SOURCE_LINES=12772
+
+===== L330-L333 =====
+   330:     napcat: {
+   331:       dir: str(config.napcat?.dir, platform.napcatDir),
+   332:       qq: str(config.napcat?.qq, ''),
+   333:       launcher: str(config.napcat?.launcher, ''),
+
+===== L5621-L5677 =====
+  5621:   function verifyDesktopOneBotListenerProcess(expectedUin, client) {
+  5622:     if (!isDesktop) return null;
+  5623:     const account = String(expectedUin || '').trim();
+  5624:     if (!/^\d{5,12}$/.test(account)) {
+  5625:       throw Error('无法确定需要核验的本机QQ账号');
+  5626:     }
+  5627:     let endpoint;
+  5628:     try {
+  5629:       endpoint = new URL(cfg.wsUrl);
+  5630:     } catch {
+  5631:       throw Error('本机OneBot地址无效');
+  5632:     }
+  5633:     if (
+  5634:       !['ws:', 'wss:'].includes(endpoint.protocol) ||
+  5635:       !isLocalOneBotUrl()
+  5636:     ) {
+  5637:       throw Error('拒绝核验非本机OneBot连接');
+  5638:     }
+  5639:     const port = Number(endpoint.port) ||
+  5640:       (endpoint.protocol === 'wss:' ? 443 : 80);
+  5641:     if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  5642:       throw Error('OneBot监听端口无效');
+  5643:     }
+  5644:     // 必须核验当前这条 WebSocket 的真实 TCP 连接。
+  5645:     const transport = client?.socket;
+  5646:     if (
+  5647:       !client?.ready ||
+  5648:       !transport ||
+  5649:       transport.destroyed ||
+  5650:       transport.connecting
+  5651:     ) {
+  5652:       throw Error('当前OneBot WebSocket底层连接不可用');
+  5653:     }
+  5654:     const clientLocalAddress = normalizedIpAddress(transport.localAddress);
+  5655:     const clientRemoteAddress = normalizedIpAddress(transport.remoteAddress);
+  5656:     const clientLocalPort = Number(transport.localPort);
+  5657:     const clientRemotePort = Number(transport.remotePort);
+  5658:     if (
+  5659:       !isLoopbackIpAddress(clientLocalAddress) ||
+  5660:       !isLoopbackIpAddress(clientRemoteAddress) ||
+  5661:       !Number.isInteger(clientLocalPort) ||
+  5662:       clientLocalPort < 1 ||
+  5663:       clientLocalPort > 65535 ||
+  5664:       clientRemotePort !== port
+  5665:     ) {
+  5666:       throw Error('当前WebSocket TCP端点不符合本机OneBot连接');
+  5667:     }
+  5668:     const recordPath = join(
+  5669:       cfg.dataDir,
+  5670:       'desktop-qq-process.json'
+  5671:     );
+  5672:     let record;
+  5673:     try {
+  5674:       record = JSON.parse(readFileSync(recordPath, 'utf8'));
+  5675:     } catch {
+  5676:       throw Error('缺少NapCat启动进程记录，拒绝信任本机OneBot');
+  5677:     }
+
+===== L5790-L5794 =====
+  5790:   function repairLocalOneBotBinding(){
+  5791:     const binding=localOneBotBinding({wsUrl:cfg.wsUrl,napcatDir:cfg.napcat.dir,qq:lastSelfId||cfg.napcat.qq});
+  5792:     if(!binding||binding.token===cfg.accessToken)return false;
+  5793:     cfg.accessToken=binding.token;const account=settings.accounts.find(a=>a.id===settings.activeAccountId);if(account)account.token=binding.token;
+  5794:     saveSettings();log('local OneBot connection credential refreshed from the matching account configuration');return true;
+
+===== L5797-L5833 =====
+  5797:   /**
+  5798:    * 自愈：先把残留的 NapCat/它拉起的 QQ 清掉，再重新拉起一次。
+  5799:    * 手动重启与看门狗仅停止身份已确认的当前账号进程。
+  5800:    */
+  5801:   function recoverNapCat(reason, force = false) {
+  5802:     if (stopped || (accountPaused && !force)) return false;
+  5803:     const config = { autoRecover: true, maxPerHour: 3, ...(settings.login ?? {}) };
+  5804:     const now = Date.now();
+  5805:     try {
+  5806:       const qr = join(cfg.napcat.dir, 'cache', 'qrcode.png');
+  5807:       if (!force && existsSync(qr) && now - statSync(qr).mtimeMs < 150000) return false;
+  5808:     } catch { /* The file may not exist while a QR is being generated. */ }
+  5809:     if (!force) {
+  5810:       const guard = guardConfig();
+  5811:       if (now - lastRecoverAt < Math.max(60000, guard.recoverCooldownMs ?? 300000)) return false;
+  5812:       if (now - recoverWindowStart > 3600000) { recoverWindowStart = now; recoverCount = 0; }
+  5813:       if (recoverCount >= (guard.maxRecoverPerHour ?? config.maxPerHour ?? 3)) return false;
+  5814:     }
+  5815:     try { localLoginAccount(true); } catch (error) {
+  5816:       if (force) throw error;
+  5817:       // An unconfirmed identity must never trigger a destructive process restart.
+  5818:       lastRecoverAt = now;
+  5819:       log('napcat automatic restart skipped: account is unconfirmed or remote; websocket reconnection remains active');
+  5820:       return false;
+  5821:     }
+  5822:     killNapCatProcesses();
+  5823:     lastRecoverAt = now;
+  5824:     recoverCount += 1;
+  5825:     if (recoveryLaunchTimer !== null) clearTimeout(recoveryLaunchTimer);
+  5826:     recoveryLaunchTimer = setTimeout(() => {
+  5827:       recoveryLaunchTimer = null;
+  5828:       if (stopped || accountPaused) return;
+  5829:       void startNapCatLauncher().then(() => log('napcat recovery: launcher request submitted')).catch(error => log('napcat recovery launch failed: ' + String(error?.message || error)));
+  5830:     }, 1800);
+  5831:     log('napcat restart scheduled (' + reason + '); waiting for platform connection');
+  5832:     return true;
+  5833:   }
+
+===== L5896-L5953 =====
+  5896:           identityCheckPending = (async () => {
+  5897:             let verifiedUin = '';
+  5898:             if (isLocalOneBotUrl()) {
+  5899:               // 第一层：通过独立NapCat WebUI确认本机登录状态。
+  5900:               const localStatus = await loginClient.getStatus();
+  5901:               if (
+  5902:                 !localStatus ||
+  5903:                 localStatus.isLogin !== true ||
+  5904:                 localStatus.isOffline === true
+  5905:               ) {
+  5906:                 throw Error('本机NapCat尚未处于已登录状态');
+  5907:               }
+  5908:               // 第二层：读取NapCat实际登录账号。
+  5909:               const localInfo = await loginClient.getLoginInfo();
+  5910:               const localUin = String(localInfo?.uin ?? '').trim();
+  5911:               if (!/^\d{5,12}$/.test(localUin)) {
+  5912:                 throw Error('本机NapCat未返回有效登录账号');
+  5913:               }
+  5914:               // 配置账号或此前已核验账号存在时，必须一致。
+  5915:               const expectedUin = String(
+  5916:                 cfg.napcat.qq || lastSelfId || ''
+  5917:               ).trim();
+  5918:               if (
+  5919:                 expectedUin &&
+  5920:                 expectedUin !== localUin
+  5921:               ) {
+  5922:                 throw Error('本机NapCat登录账号与配置账号不一致');
+  5923:               }
+  5924:               // 第三层：核对OneBot监听端口的真实Windows进程归属。
+  5925:               // 必须对应NapCat自己记录的QQ.exe PID、路径和创建时间。
+  5926:               const listenerBefore =
+  5927:                 verifyDesktopOneBotListenerProcess(localUin, client);
+  5928:               // 只有进程归属核验通过后，才向OneBot查询账号。
+  5929:               const peerInfo = await request(
+  5930:                 'get_login_info',
+  5931:                 {},
+  5932:                 10000
+  5933:               );
+  5934:               const peerUin = String(
+  5935:                 peerInfo?.user_id ?? ''
+  5936:               ).trim();
+  5937:               if (peerUin !== localUin) {
+  5938:                 throw Error('OneBot账号与本机NapCat登录账号不一致');
+  5939:               }
+  5940:               // 第四层：再检查一次监听进程，防止核验期间发生进程替换。
+  5941:               const listenerAfter =
+  5942:                 verifyDesktopOneBotListenerProcess(localUin, client);
+  5943:               if (
+  5944:                 listenerBefore &&
+  5945:                 (
+  5946:                   !listenerAfter ||
+  5947:                   listenerBefore.pid !== listenerAfter.pid ||
+  5948:                   listenerBefore.exe !== listenerAfter.exe ||
+  5949:                   listenerBefore.createdTicks !== listenerAfter.createdTicks
+  5950:                 )
+  5951:               ) {
+  5952:                 throw Error('身份核验期间OneBot监听进程发生变化');
+  5953:               }
+
+===== L12590-L12630 =====
+ 12590:   }}));
+ 12591:   deviceSync=createDeviceSync({
+ 12592:     dataDir:cfg.dataDir,sourceDir:dirname(fileURLToPath(import.meta.url)),
+ 12593:     roots:()=>({cache:cacheRoot,memory:dirname(memoryFile),persona:personaImageDir,humanism:join(cfg.dataDir,'humanism'),workspace:chatWorkspaceRoot}),
+ 12594:     status:()=>({version:PLUGIN_VERSION,mediaModules:MEDIA_MODULE_STATUS,device:isDesktop?'desktop':'phone',apiOnly:!isDesktop,modelMode:settings.localChat?.enabled?'local':'api',uiEdition:'separate-device-shells',approvalPolicy:'payment-only',socialVoiceRevision:'20261105-contextual-v2',qzoneSessionRevision:'20261105-linked-login-v1',deliveryRevision:'20261106-background-readback-v2',qqCapabilitiesRevision:'20261106-merged-forward-vision-v2',mobileDialogueRevision:'20261106-compact-equivalent-v2',pokeRevision:'20261106-notice-context-v1',socialImageRevision:'20261106-persona-four-sources-v2',socialExpressionRevision:'20261106-public-opinions-v1',availabilityRevision:'20261106-natural-rest-v1',qzone:qzoneConnectionStatus(),memoryEnabled:settings.memory.enabled,lifeEnabled:settings.life.enabled,connectionAdapterSupported:serviceConnections?.adapterSupported?.()===true,paused:accountPaused,connected:socket?.ready===true,records:messages.length}),
+ 12595:     flush:async()=>{flushGroupCalendar('',true);await flushGroupLearning(null,true);saveSettings();saveState();saveFeatures();writeAtomic(messagesFile,messages);},
+ 12596:     pause:async()=>{accountPaused=true;saveState();socket?.close();if(reconnectTimer)clearTimeout(reconnectTimer);reconnectTimer=null;cancelFeatureWork('切换运行设备，旧任务已停止');for(const chat of chats.values()){clearSilenceTimer(chat);clearAfterTimer(chat);try{await ctx.sessionController.cancel({sessionId:chat.sessionId});}catch{}}refreshInitiativeTimers();},
+ 12597:     resume:async({explicit=false}={})=>{repairLocalOneBotBinding();if(settings.autoStart||explicit){const live=await readLoginState(true);if(!live.webuiReachable)await localNapCat.start();}if(explicit)skipCatchUpOnce=true;accountPaused=false;state.manuallyLoggedOut=false;saveState();refreshInitiativeTimers();connectSocket();},
+ 12598:     reload:async()=>{profilesReloading=true;try{const loaded=loadSettings();for(const name of Object.keys(settings))delete settings[name];Object.assign(settings,loaded);saveSettings();usage=loadUsage();stickerNotes=loadStickerNotes();try{personaImages=JSON.parse(readFileSync(personaImageManifest,'utf8'));}catch{personaImages=Object.create(null);}cfg.silence=settings.toggles.silence===false?null:defaults.silence;cfg.afterthought=settings.toggles.afterthought===false?null:defaults.afterthought;wallet?.invalidate();messages=existsSync(messagesFile)?JSON.parse(readFileSync(messagesFile,'utf8')):[];const loadedState=loadState(cfg.stateFile,log);for(const name of Object.keys(state))delete state[name];Object.assign(state,loadedState,{accountPaused:true,chats:{}});chats.clear();panelChats.clear();saveState();const loadedFeatures=JSON.parse(readFileSync(featureFile,'utf8'));for(const name of Object.keys(featureState))delete featureState[name];Object.assign(featureState,loadedFeatures);featureState.generation=(featureState.generation||0)+1;for(const job of featureState.outbox||[])if(['queued','sending'].includes(job.status)){job.status='cancelled';job.error='设备同步后取消旧待发任务';}for(const job of featureState.inbox||[])if(['queued','processing'].includes(job.status)){job.status='cancelled';job.error='设备同步后取消旧输入任务';}saveFeatures();lifeMemory?.reload();learningMemory?.reload();websiteReader?.reload();personaGrowth?.reload();configuredModels.clear();const a=settings.accounts.find(x=>x.id===settings.activeAccountId);if(a){cfg.wsUrl=a.wsUrl;cfg.accessToken=a.token;}deviceProfiles?.reload();}finally{profilesReloading=false;}},
+ 12599:     credential:async(value)=>{const credentials=ctx.get('credentials');if(value!==undefined){if(value)await credentials?.set?.('DEEPSEEK_API_KEY',value);return;}return (await credentials?.resolve?.('DEEPSEEK_API_KEY'))?.value||'';},
+ 12600:     phone:async body=>{
+ 12601:       if(body.action==='qzone-verification-probe'){assertSpaceAccess();const key=panelOperationKey(String(body.key||''));if(!recordsAllowed(key)||!settings.owners.includes(key.replace(/^private:/,'')))throw Error('空间核对只限当前号主');const c=socialContext({panel:true,key,accountId:settings.activeAccountId||'',personaId:activePersona(key).id}),rows=qzone().status(c).entries.filter(r=>r.kind==='reply'&&['accepted','unknown'].includes(r.status)).slice(0,4),results=[];for(const row of rows)results.push({id:row.id,verification:await qzone().verifyEntry(row.id,c)});return {ok:true,version:PLUGIN_VERSION,results,readOnly:true,messageSent:false,modelCalled:false};}
+ 12602:       if(body.action==='delivery-read-probe'){const key=panelOperationKey(String(body.key||''));if(!recordsAllowed(key)||!settings.owners.includes(key.replace(/^private:/,'')))throw Error('发送诊断只读取当前号主会话');const jobs=featureState.outbox.filter(j=>j.chat===key&&j.accountId===(settings.activeAccountId||'')&&j.personaId===activePersona(key).id&&j.messageId&&['sent','unknown'].includes(j.status)).slice(-4),results=[];for(const job of jobs)results.push({id:job.id,verification:await checkOutgoingDelivery(job,{force:true})});return {ok:true,version:PLUGIN_VERSION,results,modelCalled:false,messageSent:false};}
+ 12603:       if(body.action==='qzone-read-probe'){assertSpaceAccess();
+ 12604:         const key=panelOperationKey(String(body.key||''));
+ 12605:         if(!recordsAllowed(key)||!settings.owners.includes(key.replace(/^private:/,'')))throw Error('空间诊断只读取当前号主允许的会话');
+ 12606:         const c=socialContext({panel:true,key,accountId:settings.activeAccountId||'',personaId:activePersona(key).id}),snapshot=qzone().status(c);
+ 12607:         const posts=snapshot.entries.filter(r=>r.kind==='publish'&&r.status==='accepted'&&r.owner&&r.itemId&&(!body.tid||r.itemId===String(body.tid))).slice(0,8),results=[];
+ 12608:         for(const post of posts){try{const value=await qzone().comments({tid:post.itemId,uin:post.owner},c);results.push({entry:post.id,ok:true,source:value.source,comments:value.comments.length});}catch(error){results.push({entry:post.id,ok:false,code:String(error.code||'QZONE_READ_FAILED'),message:'该动态的评论读取未完成'});}}
+ 12609:         const result={ok:results.some(r=>r.ok),version:PLUGIN_VERSION,readOnly:true,readerRevision:'20261106-live-comment-read-v2',scope:textHash(JSON.stringify([c.accountId,c.personaId])),observedPosts:posts.length,comments:results.reduce((n,r)=>n+(r.comments||0),0),results,modelCalled:false,messageSent:false};
+ 12610:         recordInvocation({id:'qzone-read-probe:'+randomUUID(),tool:'qq.qzone.comments',kind:'tool',status:result.ok?'returned':'failed',arguments:{readOnlyProbe:true},result,error:result.ok?'':'当前会话没有读到有效动态，或评论接口返回失败'},{...invocationScope(key),backend:settings.localChat?.enabled?'local':'api'});
+ 12611:         return result;
+ 12612:       }
+ 12613:       if(body.action==='video-status')return {ok:true,modules:MEDIA_MODULE_STATUS,video:videoReader.status()};
+ 12614:       if(body.action==='video-probe'){
+ 12615:         const key=panelOperationKey(String(body.key||''));
+ 12616:         if(!recordsAllowed(key)||!settings.owners.includes(key.replace(/^private:/,''))||!isBiliVideoLink(body.url))throw Error('视频诊断只读取号主允许对话中的B站视频链接');
+ 12617:         const content=[],notes=[],ok=await addVideoContent({web:true,url:body.url,start:body.start,window:body.window},content,notes,key);
+ 12618:         return {ok,modules:MEDIA_MODULE_STATUS,video:videoReader.status(),notes,evidence:content.videoEvidence||[],frameCount:content.lastVideoSample?.frames?.length||0,frameProof:(content.lastVideoSample?.frames||[]).slice(0,1).map(f=>({at:f.at,mediaType:f.part.mediaType,bytes:Buffer.from(f.part.data,'base64').length,jpeg:Buffer.from(f.part.data,'base64').subarray(0,2).toString('hex')==='ffd8'})),modelCalled:false,messageSent:false};
+ 12619:       }
+ 12620:       if(settings.agency.phone===false&&!['status','cancel'].includes(body.action))throw Error('本机手机操作权限已关闭');const result=await phoneController.act(body,{usbPeer:true,panel:true,generation:featureState.generation||0,accountId:settings.activeAccountId||''});if(result?.file&&existsSync(result.file)){const root=resolvePathForCapture(cacheRoot),file=resolvePathForCapture(result.file);if(file.startsWith(root+'/')){const bytes=readFileSync(result.file);if(bytes.length<=8*1024*1024&&bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a')return {...result,imageTransfer:{data:bytes.toString('base64'),mediaType:'image/png'}};}}return result;},
+ 12621:     register:route=>ctx.effect(()=>{if(webServer?.register)return webServer.register(route);return()=>{};}),log:()=>{},
+ 12622:   });
+ 12623:   ctx.effect(()=>{void deviceSync.start().catch(()=>log('设备同步服务启动失败，请检查设备与同步页'));return()=>deviceSync.close();});
+ 12624:   repairLocalOneBotBinding();
+ 12625:   if(settings.autoStart&&!accountPaused)void localNapCat.start().catch(()=>log('本机QQ服务启动未完成，请在连接页检查'));
+ 12626:   connectSocket();
+ 12627:   if (cfg.selfTest) void runSelfTest();
+ 12628: 
+ 12629:   // 看门狗：掉线超过两分钟后尝试恢复；身份未确认时只重连，不停止进程。
+ 12630:   const recoverTimer = setInterval(() => {
+

@@ -1,0 +1,72 @@
+RUNTIME_SNAPSHOT_UTC=2026-12-05T06:33:57.2952159Z
+RUNTIME_SNAPSHOT_LOCAL=2026-12-05 14:33:57.298 +08:00
+
+=== PROCESSES ===
+PID=6084 PPID=23976 NAME=QQ.exe CREATED=2026/12/5 14:08:22
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --enable-logging -q 3200319984
+PID=16492 PPID=22656 NAME=powershell.exe CREATED=2026/12/5 14:08:16
+CMD="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "D:\iT\launcher\launcher.ps1"
+PID=21092 PPID=6084 NAME=QQ.exe CREATED=2026/12/5 14:08:24
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --field-trial-handle=1916,i,307070885979468505,10308009609354985593,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=2340 /prefetch:14
+PID=22516 PPID=6084 NAME=QQ.exe CREATED=2026/12/5 14:08:24
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=gpu-process --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --gpu-preferences=SAAAAAAAAADgAAAEAAAAAAAAAAAAAGAAAQAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --field-trial-handle=1916,i,307070885979468505,10308009609354985593,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708988185955192 --mojo-platform-channel-handle=1920 /prefetch:2
+PID=23468 PPID=6084 NAME=QQ.exe CREATED=2026/12/5 14:08:24
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=none --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --field-trial-handle=1916,i,307070885979468505,10308009609354985593,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2204 /prefetch:11
+PID=23976 PPID=16492 NAME=NapCatWinBootMain.exe CREATED=2026/12/5 14:08:21
+CMD="D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe" 3200319984 
+PID=24616 PPID=3012 NAME=node.exe CREATED=2026/12/5 14:10:27
+CMD=node  server/bridge.mjs
+
+=== TCP LISTENERS 3000/3001/6099/8787 ===
+LOCAL=:::6099 PID=21092 STATE=Listen
+LOCAL=127.0.0.1:8787 PID=24616 STATE=Listen
+
+=== TCP ESTABLISHED INVOLVING 3000/3001 ===
+NONE
+
+=== DESKTOP PROCESS RECORD CANDIDATES ===
+PATH=D:\iT\dsh-home\im-bridge\desktop-qq-process.json EXISTS=False
+PATH=D:\iT\dsh-im-bridge\desktop-qq-process.json EXISTS=False
+
+=== QR CODE METADATA (NOT READ) ===
+PATH=D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\cache\qrcode.png BYTES=598 MTIME=2026-12-05T14:32:47.2201307+08:00
+
+=== NAPCAT LOG INVENTORY ===
+DIR=D:\iT\NapCat.52230.Shell\logs EXISTS=False
+DIR=D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\logs EXISTS=True
+DIR=C:\Users\Administrator\AppData\Roaming\QQ\log EXISTS=True
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\updater.log BYTES=131518 MTIME=2026-11-29T00:51:50.7792981+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261128.log BYTES=765 MTIME=2026-11-28T20:51:02.9491909+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261127.log BYTES=765 MTIME=2026-11-27T20:22:54.2198553+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261115.log BYTES=6120 MTIME=2026-11-15T18:29:20.4892387+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\CompatibilityCheck.log BYTES=12040 MTIME=2026-11-15T16:51:08.1141784+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261114.log BYTES=765 MTIME=2026-11-14T09:18:38.7088438+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261113.log BYTES=1530 MTIME=2026-11-13T18:55:46.2648891+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261112.log BYTES=2295 MTIME=2026-11-12T21:20:04.7014200+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261108.log BYTES=3028 MTIME=2026-11-08T18:39:39.9855953+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261107.log BYTES=2271 MTIME=2026-11-07T10:08:37.2633761+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261106.log BYTES=757 MTIME=2026-11-06T08:14:12.8217404+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261105.log BYTES=757 MTIME=2026-11-05T07:47:46.9594505+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261104.log BYTES=3078 MTIME=2026-11-04T16:38:34.6119713+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261101.log BYTES=2346 MTIME=2026-11-01T18:35:23.7146450+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261031.log BYTES=1580 MTIME=2026-10-31T19:01:55.9327802+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261030.log BYTES=3950 MTIME=2026-10-30T19:37:18.3965062+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261025.log BYTES=790 MTIME=2026-10-25T10:12:56.2945071+08:00
+  FILE=C:\Users\Administrator\AppData\Roaming\QQ\log\app_launcher-20261024.log BYTES=5530 MTIME=2026-10-24T18:02:35.1619581+08:00
+
+=== NAPCAT CONFIG LOG FLAGS ===
+fileLog=False consoleLog=True fileLogLevel=debug consoleLogLevel=info
+
+=== NAPCAT ENV ===
+PROCESS_NAPCAT_WORKDIR=
+MACHINE_NAPCAT_KEYS=
+USER_NAPCAT_KEYS=
+
+=== BRIDGE SETTINGS RELEVANT ===
+autoStart=False
+default_napcat_dir_from_index.js=C:\Users\Administrator\NapCat EXISTS=False
+actual_napcat_dir=D:\iT\NapCat.52230.Shell EXISTS=True
+
+=== ONEBOT CONFIG (TOKEN REDACTED) ===
+HTTP name=http-server enable=True host=127.0.0.1 port=3000 tokenPresent=False
+WS name=websocket-server enable=True host=127.0.0.1 port=3001 tokenPresent=False

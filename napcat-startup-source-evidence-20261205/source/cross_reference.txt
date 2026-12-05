@@ -1,0 +1,26 @@
+=== CROSS-REFERENCE: desktop-qq-process / rememberProcess / createDesktopNapCat ===
+ROOTS: D:\iT\launcher and D:\iT\dsh-im-bridge
+
+### PATTERN: desktop-qq-process
+D:\iT\dsh-im-bridge\desktop-napcat.js:23:  const recordFile=path.join(options.getDataDir(),'desktop-qq-process.json');
+D:\iT\dsh-im-bridge\index.js:5670:       'desktop-qq-process.json'
+
+### PATTERN: rememberProcess
+D:\iT\dsh-im-bridge\desktop-napcat.js:41:   child.unref();rememberProcess(child.pid);hideConsoles();return{scheduled:true,started:false,via:'windows-hidden-native',message:'已在后台启动本机QQ桥接服务，登录和连接状态以实际回执为准。'};
+D:\iT\dsh-im-bridge\desktop-napcat.js:44:  function rememberProcess(parent){
+
+### PATTERN: createDesktopNapCat
+D:\iT\dsh-im-bridge\desktop-napcat.js:21: export function createDesktopNapCat(options){
+D:\iT\dsh-im-bridge\device-platform.js:5: import {createDesktopNapCat} from './desktop-napcat.js';
+D:\iT\dsh-im-bridge\device-platform.js:22: export function createPlatformNapCat(options){return isDesktop?createDesktopNapCat(options):createLocalNapCat(options);}
+
+### PATTERN: desktop-napcat
+D:\iT\dsh-im-bridge\device-platform.js:5: import {createDesktopNapCat} from './desktop-napcat.js';
+D:\iT\dsh-im-bridge\package.json:75:     "desktop-napcat.js",
+
+### PATTERN: NAPCAT_LOAD_PATH
+D:\iT\dsh-im-bridge\desktop-napcat.js:11:  const common={cwd:dir,windowsHide:true,detached:false,env:{...env,NAPCAT_PATCH_PACKAGE:path.join(dir,'qqnt.json'),NAPCAT_LOAD_PATH:path.join(dir,'loadNapCat.js'),NAPCAT_INJECT_PATH:hook,NAPCAT_LAUNCHER_PATH:native,NAPCAT_MAIN_PATH:path.join(dir,'napcat.mjs')}};
+
+### PATTERN: NAPCAT_INJECT_PATH
+D:\iT\dsh-im-bridge\desktop-napcat.js:11:  const common={cwd:dir,windowsHide:true,detached:false,env:{...env,NAPCAT_PATCH_PACKAGE:path.join(dir,'qqnt.json'),NAPCAT_LOAD_PATH:path.join(dir,'loadNapCat.js'),NAPCAT_INJECT_PATH:hook,NAPCAT_LAUNCHER_PATH:native,NAPCAT_MAIN_PATH:path.join(dir,'napcat.mjs')}};
+

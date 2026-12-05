@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-05T06:33:37.841Z",
+  "source": "D:/iT/NapCat.52230.Shell/config/webui.json",
+  "endpoint": "http://127.0.0.1:6099/api/QQLogin/CheckLoginStatus",
+  "readOnly": true,
+  "status": {
+    "isLogin": false,
+    "isOffline": false,
+    "loginPhase": "waiting_qrcode",
+    "qrLoginAccepted": false,
+    "coreReady": false,
+    "hasQrcodeUrl": true,
+    "qrcodeUrlLength": 68,
+    "hasLoginError": false
+  },
+  "loginInfo": null,
+  "errors": [
+    "LOGIN_INFO:ACCOUNT_UNKNOWN:QQ 尚未返回已登录账号"
+  ]
+}

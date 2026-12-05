@@ -1,0 +1,8 @@
+=== NapCat WebUI metadata (secret values intentionally omitted) ===
+host=::
+port=6099
+disableWebUI=False
+enable2FA=False
+tokenPresent=True
+totpSecretPresent=False
+note=webui.json itself is not copied or uploaded because it contains authentication material.

@@ -1,0 +1,50 @@
+=== desktop-napcat.js exact relevant source ranges ===
+SOURCE=D:\iT\dsh-im-bridge\desktop-napcat.js
+SOURCE_SHA256=7E21510F3BB9C4755CE2F0E858BEE90B2CA520C4B54A51A1D68A85D4FBE2E7A9
+SOURCE_BYTES=7764
+SOURCE_LINES=58
+
+===== L6-L18 =====
+     6: export function desktopLaunchPlan({dir,qq,custom='',qqPath,env=process.env},exists=fs.existsSync){
+     7:  if(!/^\d{5,12}$/.test(String(qq)))throw Error('请先配置本机QQ账号');
+     8:  const native=path.join(dir,'NapCatWinBootMain.exe'),hook=path.join(dir,'NapCatWinBootHook.dll');
+     9:  const file=custom||(exists(native)?native:exists(path.join(dir,'launcher-user.bat'))?path.join(dir,'launcher-user.bat'):path.join(dir,'launcher.bat'));
+    10:  if(!exists(file))throw Error('没有找到电脑NapCat启动器');
+    11:  const common={cwd:dir,windowsHide:true,detached:false,env:{...env,NAPCAT_PATCH_PACKAGE:path.join(dir,'qqnt.json'),NAPCAT_LOAD_PATH:path.join(dir,'loadNapCat.js'),NAPCAT_INJECT_PATH:hook,NAPCAT_LAUNCHER_PATH:native,NAPCAT_MAIN_PATH:path.join(dir,'napcat.mjs')}};
+    12:  if(path.basename(file).toLowerCase()==='napcatwinbootmain.exe'){
+    13:   if(!qqPath||!exists(qqPath)||!exists(hook))throw Error('没有找到本机QQ程序或NapCat注入组件');
+    14:   return{file,args:[qqPath,hook,'-q',String(qq)],options:common};
+    15:  }
+    16:  if(/\.(?:bat|cmd)$/i.test(file))return{file:'cmd.exe',args:['/d','/s','/c','""'+file+'" -q '+qq+' < nul"'],options:{...common,windowsVerbatimArguments:true}};
+    17:  if(/\.ps1$/i.test(file))return{file:'powershell.exe',args:['-NoLogo','-NoProfile','-NonInteractive','-WindowStyle','Hidden','-File',file,'-q',String(qq)],options:common};
+    18:  return{file,args:['-q',String(qq)],options:common};
+
+===== L21-L47 =====
+    21: export function createDesktopNapCat(options){
+    22:  const io=options.fs||fs,launch=options.spawnImpl||spawn,run=options.spawnSyncImpl||spawnSync;
+    23:  const recordFile=path.join(options.getDataDir(),'desktop-qq-process.json');
+    24:  let starting=null;
+    25:  const account=()=>{const qq=String(options.getAccount()||'');if(!/^\d{5,12}$/.test(qq))throw Error('无法确定当前机器人账号');return qq;};
+    26:  const launcher=()=>{const custom=options.getLauncher?.();if(custom)return custom;const dir=options.getDir(),native=path.join(dir,'NapCatWinBootMain.exe');return io.existsSync(native)?native:io.existsSync(path.join(dir,'launcher-user.bat'))?path.join(dir,'launcher-user.bat'):path.join(dir,'launcher.bat');};
+    27:  function qqPath(){
+    28:   const candidates=[options.getQQPath?.(),path.join(process.env.ProgramFiles||'C:/Program Files','Tencent','QQNT','QQ.exe'),path.join(process.env['ProgramFiles(x86)']||'C:/Program Files (x86)','Tencent','QQNT','QQ.exe')].filter(Boolean);
+    29:   for(const p of candidates)if(io.existsSync(p))return p;
+    30:   const r=run('reg.exe',['query','HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\QQ','/v','UninstallString'],{windowsHide:true,encoding:'utf8',timeout:5000});
+    31:   const raw=String(r.stdout||'').match(/REG_(?:EXPAND_)?SZ\s+(.+)/)?.[1]?.trim(),uninstall=raw?.match(/^"([^"]+\.exe)"|^(.+?\.exe)(?:\s|$)/i);
+    32:   const file=uninstall&&path.join(path.dirname(uninstall[1]||uninstall[2]),'QQ.exe');if(file&&io.existsSync(file))return file;
+    33:   throw Error('没有找到本机QQ安装路径');
+    34:  }
+    35:  async function startOnce(){
+    36:   const dir=options.getDir(),qq=account(),file=launcher(),native=/NapCatWinBootMain\.exe$/i.test(file);
+    37:   const plan=desktopLaunchPlan({dir,qq,custom:options.getLauncher?.()||'',qqPath:native?qqPath():undefined},p=>io.existsSync(p));
+    38:   const log=path.join(options.getCacheDir?.()||options.getDataDir(),'napcat-desktop.log');io.mkdirSync(path.dirname(log),{recursive:true});
+    39:   const fd=io.openSync(log,'a',0o600);let child;try{child=launch(plan.file,plan.args,{...plan.options,stdio:['ignore',fd,fd]});}finally{io.closeSync(fd);}
+    40:   await new Promise((resolve,reject)=>{let timer=null,done=false;const finish=error=>{if(done)return;done=true;if(timer)clearTimeout(timer);error?reject(error):resolve();};child.once('error',()=>finish(Error('电脑QQ启动请求失败，请检查本机启动日志')));child.once('exit',code=>finish(code===0?null:Error('电脑QQ启动器提前退出，请在连接页检查状态')));child.once('spawn',()=>{timer=setTimeout(()=>finish(),1800);});});
+    41:   child.unref();rememberProcess(child.pid);hideConsoles();return{scheduled:true,started:false,via:'windows-hidden-native',message:'已在后台启动本机QQ桥接服务，登录和连接状态以实际回执为准。'};
+    42:  }
+    43:  function start(){if(!starting)starting=startOnce().finally(()=>{starting=null;});return starting;}
+    44:  function rememberProcess(parent){
+    45:   if(!Number.isSafeInteger(parent)||parent<=0)return;
+    46:   const script=`Get-CimInstance Win32_Process -Filter "Name='QQ.exe'" | Where-Object { $_.ParentProcessId -eq ${parent} } | ForEach-Object { [pscustomobject]@{pid=$_.ProcessId;createdTicks=$_.CreationDate.ToUniversalTime().Ticks.ToString();exe=$_.ExecutablePath} } | ConvertTo-Json -Compress`;
+    47:   try{const r=run('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,encoding:'utf8',timeout:10000}),v=JSON.parse(r.stdout||'[]'),rows=Array.isArray(v)?v:[v],root=rows.find(p=>p.pid&&p.exe&&path.basename(p.exe).toLowerCase()==='qq.exe');if(root){io.mkdirSync(path.dirname(recordFile),{recursive:true});io.writeFileSync(recordFile,JSON.stringify({...root,qq:account()}),{mode:0o600});}}catch{}
+
