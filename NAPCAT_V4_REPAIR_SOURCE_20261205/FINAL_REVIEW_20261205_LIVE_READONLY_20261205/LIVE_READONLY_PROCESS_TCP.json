@@ -1,0 +1,69 @@
+{
+  "collectedAt": "2026-12-05T20:19:32.8333994+08:00",
+  "napcatDir": "D:\\iT\\NapCat.52230.Shell",
+  "expectedAccount": "3200319984",
+  "port": 3001,
+  "listenerCount": 1,
+  "establishedCount": 0,
+  "listenRows": [
+    {
+      "pid": 24680,
+      "localAddress": "127.0.0.1",
+      "localPort": 3001,
+      "state": "Listen"
+    }
+  ],
+  "listenerResults": [
+    {
+      "listenerPid": 24680,
+      "listenerName": "QQ.exe",
+      "listenerExe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+      "listenerCreatedTicks": "639320586828792790",
+      "listenerSocketCreationTime": "2026-12-05T17:36:01.0000000+08:00",
+      "napcatRootCount": 1,
+      "napcatRootPid": 25156,
+      "qqRootCount": 1,
+      "qqRootPid": 2116,
+      "qqRootAccountMatched": true,
+      "processChain": [
+        {
+          "pid": 24680,
+          "parentPid": 2116,
+          "name": "QQ.exe",
+          "exe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+          "createdTicks": "639320586828792790",
+          "expectedAccountArgumentMatched": false
+        },
+        {
+          "pid": 2116,
+          "parentPid": 25156,
+          "name": "QQ.exe",
+          "exe": "D:\\iT\\NapCat.52230.Shell\\QQ.exe",
+          "createdTicks": "639320586823405120",
+          "expectedAccountArgumentMatched": true
+        },
+        {
+          "pid": 25156,
+          "parentPid": 5144,
+          "name": "NapCatWinBootMain.exe",
+          "exe": "D:\\iT\\NapCat.52230.Shell\\NapCatWinBootMain.exe",
+          "createdTicks": "639320586822843580",
+          "expectedAccountArgumentMatched": false
+        }
+      ],
+      "establishedConnections": []
+    }
+  ],
+  "unfilteredEstablishedRows": [],
+  "scriptExecution": {
+    "completed": false,
+    "failedCommand": "Get-NetTCPConnection -State Established -LocalPort 3001 -ErrorAction Stop",
+    "error": {
+      "Message": "No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 3001)) AND ((State = 5)). Verify query parameters and retry.",
+      "FullyQualifiedErrorId": "CmdletizationQuery_NotFound,Get-NetTCPConnection",
+      "Category": "ObjectNotFound",
+      "TargetName": "MSFT_NetTCPConnection"
+    },
+    "note": "Exact provided script aborted at the Established query because zero matching connections. This file is a read-only failure capture; identity fields are preserved; no production change was made."
+  }
+}
