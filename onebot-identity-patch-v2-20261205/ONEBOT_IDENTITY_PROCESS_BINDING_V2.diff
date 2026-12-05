@@ -1,0 +1,239 @@
+diff --git a/PATCHED_INDEX.js b/PATCHED_INDEX.js
+index 0a39a8a..529c722 100644
+--- a/PATCHED_INDEX.js
++++ b/PATCHED_INDEX.js
+@@ -2963,11 +2963,33 @@ export function apply(ctx, rawConfig) {
+   /* ---------------- onebot transport ---------------- */
+ 
+   function action(name, params) {
+-    if (name === 'send_msg') { const kind = params.message_type === 'group' ? 'group' : 'private'; return !!queueOutgoing({ kind, chatId: String(kind === 'group' ? params.group_id : params.user_id) }, params.message || []); }
++    if (name === 'send_msg') {
++      const kind = params.message_type === 'group' ? 'group' : 'private';
++      return !!queueOutgoing({
++        kind,
++        chatId: String(kind === 'group' ? params.group_id : params.user_id)
++      }, params.message || []);
++    }
+     if (!socket || !socket.ready) return false;
++    // 防止未来新增调用者绕过统一request()身份门。
++    if (
++      isLocalOneBotUrl() &&
++      verifiedOneBotSocket !== socket
++    ) {
++      return false;
++    }
+     const echo = `${onebotEchoPrefix}b${(echoSeq += 1)}`;
+-    const evidence=beginQqAction(name,qqActionTarget(params)),accepted=socket.send(JSON.stringify({ action: name, params, echo }));
+-    finishQqAction(evidence,{status:accepted?'unknown':'failed',verified:false,coverage:accepted?'已发送操作，未要求回执，结果未知':'操作未送出'});
++    const evidence = beginQqAction(name, qqActionTarget(params));
++    const accepted = socket.send(
++      JSON.stringify({ action: name, params, echo })
++    );
++    finishQqAction(evidence, {
++      status: accepted ? 'unknown' : 'failed',
++      verified: false,
++      coverage: accepted
++        ? '已发送操作，未要求回执，结果未知'
++        : '操作未送出'
++    });
+     return accepted;
+   }
+ 
+@@ -5563,6 +5585,110 @@ async function zzzSleepyPing(key) {
+     return qq;
+   }
+ 
++  function verifyDesktopOneBotListenerProcess(expectedUin) {
++    // 当前生产目标为 Windows 桌面版 NapCat。
++    // 其他平台不使用 Windows 进程记录。
++    if (!isDesktop) return null;
++    const account = String(expectedUin || '').trim();
++    if (!/^\d{5,12}$/.test(account)) {
++      throw Error('无法确定需要核验的本机QQ账号');
++    }
++    let endpoint;
++    try {
++      endpoint = new URL(cfg.wsUrl);
++    } catch {
++      throw Error('本机OneBot地址无效');
++    }
++    if (
++      !['ws:', 'wss:'].includes(endpoint.protocol) ||
++      !isLocalOneBotUrl()
++    ) {
++      throw Error('拒绝核验非本机OneBot连接');
++    }
++    const port = Number(endpoint.port) ||
++      (endpoint.protocol === 'wss:' ? 443 : 80);
++    if (!Number.isInteger(port) || port < 1 || port > 65535) {
++      throw Error('OneBot监听端口无效');
++    }
++    const recordPath = join(
++      cfg.dataDir,
++      'desktop-qq-process.json'
++    );
++    let record;
++    try {
++      record = JSON.parse(readFileSync(recordPath, 'utf8'));
++    } catch {
++      throw Error('缺少NapCat启动进程记录，拒绝信任本机OneBot');
++    }
++    const recordPid = Number(record?.pid);
++    const recordExe = String(record?.exe || '');
++    const recordTicks = String(record?.createdTicks || '');
++    if (
++      String(record?.qq || '') !== account ||
++      !Number.isSafeInteger(recordPid) ||
++      recordPid <= 0 ||
++      basename(recordExe).toLowerCase() !== 'qq.exe' ||
++      !/^\d+$/.test(recordTicks)
++    ) {
++      throw Error('NapCat启动记录与当前QQ账号不匹配');
++    }
++    // 读取真正监听OneBot端口的Windows进程。
++    // 查询失败、没有监听者或出现多个不同PID时一律拒绝。
++    const script = [
++      "$ErrorActionPreference='Stop'",
++      `$owners=@(Get-NetTCPConnection -State Listen -LocalPort ${port} -ErrorAction Stop | Select-Object -ExpandProperty OwningProcess -Unique)`,
++      "if($owners.Count -ne 1){throw 'OneBot监听端口没有唯一进程归属'}",
++      "$ownerPid=[int]$owners[0]",
++      "$proc=Get-CimInstance -ClassName Win32_Process -Filter \"ProcessId = $ownerPid\" -ErrorAction Stop",
++      "if($null -eq $proc -or $null -eq $proc.CreationDate){throw '无法读取OneBot监听进程'}",
++      "$createdTicks=$proc.CreationDate.ToUniversalTime().Ticks.ToString()",
++      "[pscustomobject]@{pid=[int]$proc.ProcessId;name=[string]$proc.Name;exe=[string]$proc.ExecutablePath;createdTicks=$createdTicks}|ConvertTo-Json -Compress"
++    ].join(';');
++    const result = spawnSync(
++      'powershell.exe',
++      [
++        '-NoLogo',
++        '-NoProfile',
++        '-NonInteractive',
++        '-Command',
++        script
++      ],
++      {
++        windowsHide: true,
++        encoding: 'utf8',
++        timeout: 10000
++      }
++    );
++    if (result.error || result.status !== 0) {
++      throw Error('无法读取OneBot监听进程归属');
++    }
++    let live;
++    try {
++      live = JSON.parse(String(result.stdout || '').trim());
++    } catch {
++      throw Error('OneBot监听进程信息无效');
++    }
++    const liveExe = String(live?.exe || '');
++    const sameExecutable =
++      liveExe !== '' &&
++      resolve(liveExe).toLowerCase() ===
++      resolve(recordExe).toLowerCase();
++    if (
++      Number(live?.pid) !== recordPid ||
++      String(live?.name || '').toLowerCase() !== 'qq.exe' ||
++      !sameExecutable ||
++      String(live?.createdTicks || '') !== recordTicks
++    ) {
++      throw Error('OneBot监听进程与NapCat启动记录不一致');
++    }
++    return {
++      pid: recordPid,
++      exe: resolve(recordExe).toLowerCase(),
++      createdTicks: recordTicks,
++      account
++    };
++  }
++
+   // Kept as an internal compatibility alias; never terminates all NapCat processes.
+   function killNapCatProcesses() {
+     localLoginAccount(true);
+@@ -5678,48 +5804,74 @@ async function zzzSleepyPing(key) {
+           identityCheckPending = (async () => {
+             let verifiedUin = '';
+             if (isLocalOneBotUrl()) {
+-              // 第一层：通过独立的本机 NapCat 登录接口读取实际登录账号。
++              // 第一层：通过独立NapCat WebUI确认本机登录状态。
+               const localStatus = await loginClient.getStatus();
+               if (
+                 !localStatus ||
+                 localStatus.isLogin !== true ||
+                 localStatus.isOffline === true
+               ) {
+-                throw Error('本机 NapCat 尚未处于已登录状态');
++                throw Error('本机NapCat尚未处于已登录状态');
+               }
++              // 第二层：读取NapCat实际登录账号。
+               const localInfo = await loginClient.getLoginInfo();
+               const localUin = String(localInfo?.uin ?? '').trim();
+               if (!/^\d{5,12}$/.test(localUin)) {
+-                throw Error('本机 NapCat 未返回有效登录账号');
++                throw Error('本机NapCat未返回有效登录账号');
+               }
+-              // 配置账号或此前可信账号存在时，必须保持一致。
++              // 配置账号或此前已核验账号存在时，必须一致。
+               const expectedUin = String(
+                 cfg.napcat.qq || lastSelfId || ''
+               ).trim();
+-              if (expectedUin && expectedUin !== localUin) {
+-                throw Error('本机 NapCat 登录账号与配置账号不一致');
++              if (
++                expectedUin &&
++                expectedUin !== localUin
++              ) {
++                throw Error('本机NapCat登录账号与配置账号不一致');
+               }
+-              // 第二层：再核对 OneBot WebSocket 报告的账号。
++              // 第三层：核对OneBot监听端口的真实Windows进程归属。
++              // 必须对应NapCat自己记录的QQ.exe PID、路径和创建时间。
++              const listenerBefore =
++                verifyDesktopOneBotListenerProcess(localUin);
++              // 只有进程归属核验通过后，才向OneBot查询账号。
+               const peerInfo = await request(
+                 'get_login_info',
+                 {},
+                 10000
+               );
+-              const peerUin = String(peerInfo?.user_id ?? '').trim();
++              const peerUin = String(
++                peerInfo?.user_id ?? ''
++              ).trim();
+               if (peerUin !== localUin) {
+-                throw Error('OneBot账号与本机 NapCat 登录账号不一致');
++                throw Error('OneBot账号与本机NapCat登录账号不一致');
++              }
++              // 第四层：再检查一次监听进程，防止核验期间发生进程替换。
++              const listenerAfter =
++                verifyDesktopOneBotListenerProcess(localUin);
++              if (
++                listenerBefore &&
++                (
++                  !listenerAfter ||
++                  listenerBefore.pid !== listenerAfter.pid ||
++                  listenerBefore.exe !== listenerAfter.exe ||
++                  listenerBefore.createdTicks !== listenerAfter.createdTicks
++                )
++              ) {
++                throw Error('身份核验期间OneBot监听进程发生变化');
+               }
+               verifiedUin = localUin;
+             } else {
+-              // 远程 OneBot 保留原有连接方式和账号格式兼容性。
++              // 远程OneBot保留原有连接方式。
+               const peerInfo = await request(
+                 'get_login_info',
+                 {},
+                 10000
+               );
+-              verifiedUin = String(peerInfo?.user_id ?? '').trim();
++              verifiedUin = String(
++                peerInfo?.user_id ?? ''
++              ).trim();
+               if (!/^\d{5,20}$/.test(verifiedUin)) {
+-                throw Error('远程 OneBot 未返回有效账号');
++                throw Error('远程OneBot未返回有效账号');
+               }
+             }
+             if (socket !== client || !client.ready) return false;
