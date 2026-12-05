@@ -1,0 +1,366 @@
+diff --git a/index.js b/index.js
+index 142af0e..0a39a8a 100644
+--- a/index.js
++++ b/index.js
+@@ -1055,6 +1055,8 @@ export function apply(ctx, rawConfig) {
+   const quietReloadFile=join(cfg.dataDir,'quiet-reload.once');
+   if(existsSync(quietReloadFile))unlinkSync(quietReloadFile);
+   let lastSelfId = '';
++  let verifiedLocalAccountId = '';
++  let verifiedOneBotSocket = null;
+   let accountPaused = state.accountPaused === true;
+   let deviceSync=null;
+   const actualCaptures=new Map();
+@@ -2971,6 +2973,22 @@ export function apply(ctx, rawConfig) {
+ 
+   /** 需要回包的调用：改签名、拿 cookie 这类必须先知道成功没有。 */
+   function request(name, params, timeoutMs = 15000) {
++    if (
++      isLocalOneBotUrl() &&
++      socket?.ready === true &&
++      verifiedOneBotSocket !== socket &&
++      !['get_login_info', 'get_status'].includes(String(name))
++    ) {
++      return Promise.reject(Object.assign(
++        new Error('本机 OneBot 身份尚未核验，拒绝执行 API'),
++        {
++          code: 'ONEBOT_IDENTITY_UNVERIFIED',
++          submitted: false,
++          retryable: false,
++          deliveryUnknown: false
++        }
++      ));
++    }
+     if(['send_msg','send_private_msg','send_group_msg'].includes(name)){
+       const kind=name==='send_private_msg'?'private':name==='send_group_msg'?'group':params?.message_type;
+       const target=String(kind==='private'?params?.user_id:params?.group_id),key=kind+':'+target;
+@@ -5520,7 +5538,30 @@ async function zzzSleepyPing(key) {
+   let recoveryLaunchTimer = null;
+ 
+   /** 只杀 NapCat 拉起来的那个 QQ（命令行带 -q 机器人号），不碰用户自己的 QQ。 */
+-  function localLoginAccount(required=true){let host;try{host=new URL(cfg.wsUrl).hostname.replace(/^\[|\]$/g,'').toLowerCase();}catch{throw Error('本机QQ连接地址无效');}if(!['127.0.0.1','localhost','::1'].includes(host))throw Error('请使用当前设备本机的QQ服务');const qq=String(lastSelfId||cfg.napcat.qq||'');if(required&&!/^\d{5,12}$/.test(qq))throw Error('请先配置本机机器人账号');return qq;}
++  function isLocalOneBotUrl() {
++    try {
++      const host = new URL(cfg.wsUrl).hostname
++        .replace(/^\[|\]$/g, '')
++        .toLowerCase();
++      return ['127.0.0.1', 'localhost', '::1'].includes(host);
++    } catch {
++      return false;
++    }
++  }
++  function localLoginAccount(required = true) {
++    if (!isLocalOneBotUrl()) {
++      throw Error('请使用当前设备本机的QQ服务');
++    }
++    const qq = String(
++      required
++        ? verifiedLocalAccountId
++        : (lastSelfId || cfg.napcat.qq) || ''
++    );
++    if (required && !/^\d{5,12}$/.test(qq)) {
++      throw Error('本机QQ账号尚未通过独立身份核验');
++    }
++    return qq;
++  }
+ 
+   // Kept as an internal compatibility alias; never terminates all NapCat processes.
+   function killNapCatProcesses() {
+@@ -5578,62 +5619,253 @@ async function zzzSleepyPing(key) {
+   function stopCurrentBotProcesses(){return localNapCat.stop();}
+ 
+   function connectSocket() {
+-    if(deviceSync&&!deviceSync.allowRun()){accountPaused=true;saveState();return;}
++    if (deviceSync && !deviceSync.allowRun()) {
++      accountPaused = true;
++      saveState();
++      return;
++    }
+     if (stopped || accountPaused) return;
+     reconnectTimer = null;
+     const client = new MiniWebSocket(cfg.wsUrl, {
+       token: cfg.accessToken,
+       onOpen: () => {
+-        reconnectDelay = 1000;
+-        lastDisconnectAt = 0;
+-        log('onebot websocket connected');void request('get_login_info',{},10000).then(info=>{if(socket===client&&/^\d{5,20}$/.test(String(info?.user_id||''))){lastSelfId=String(info.user_id);armDeliveryVerification();}}).catch(()=>{});armDeliveryVerification();
+-        qzoneConnectionRevision++;qzoneSessionManager?.invalidate('qq-reconnected');clearTimeout(qzoneWarmTimer);qzoneWarmTimer=setTimeout(()=>{void maintainQzoneSession().then(()=>resumeSocialReadbacks()).catch(()=>{});},2500);qzoneWarmTimer.unref?.();
+-        void flushOutbox();
+-        void (async()=>{
+-          recoverUncertainInbox();
+-          resumeQueuedInbox();
+-          if(skipCatchUpOnce)skipCatchUpOnce=false;else await catchUpMissedMessages();
+-        })().catch(error=>log('startup catch-up failed: '+(error?.message??error)));
++        if (socket !== client) return;
+         client.lastAlive = Date.now();
++        let identityCheckPending = null;
++        const activateVerifiedSocket = () => {
++          if (
++            socket !== client ||
++            !client.ready ||
++            verifiedOneBotSocket !== client ||
++            client.activated
++          ) return;
++          client.activated = true;
++          reconnectDelay = 1000;
++          lastDisconnectAt = 0;
++          log('onebot websocket identity verified');
++          armDeliveryVerification();
++          qzoneConnectionRevision++;
++          qzoneSessionManager?.invalidate('qq-reconnected');
++          clearTimeout(qzoneWarmTimer);
++          qzoneWarmTimer = setTimeout(() => {
++            void maintainQzoneSession()
++              .then(() => resumeSocialReadbacks())
++              .catch(() => {});
++          }, 2500);
++          qzoneWarmTimer.unref?.();
++          void flushOutbox();
++          void (async () => {
++            recoverUncertainInbox();
++            resumeQueuedInbox();
++            if (skipCatchUpOnce) {
++              skipCatchUpOnce = false;
++            } else {
++              await catchUpMissedMessages();
++            }
++          })().catch(error =>
++            log('startup catch-up failed: ' + (error?.message ?? error))
++          );
++        };
++        const verifySocketIdentity = () => {
++          if (socket !== client || !client.ready) {
++            return Promise.resolve(false);
++          }
++          if (verifiedOneBotSocket === client) {
++            activateVerifiedSocket();
++            return Promise.resolve(true);
++          }
++          if (identityCheckPending) return identityCheckPending;
++          identityCheckPending = (async () => {
++            let verifiedUin = '';
++            if (isLocalOneBotUrl()) {
++              // 第一层：通过独立的本机 NapCat 登录接口读取实际登录账号。
++              const localStatus = await loginClient.getStatus();
++              if (
++                !localStatus ||
++                localStatus.isLogin !== true ||
++                localStatus.isOffline === true
++              ) {
++                throw Error('本机 NapCat 尚未处于已登录状态');
++              }
++              const localInfo = await loginClient.getLoginInfo();
++              const localUin = String(localInfo?.uin ?? '').trim();
++              if (!/^\d{5,12}$/.test(localUin)) {
++                throw Error('本机 NapCat 未返回有效登录账号');
++              }
++              // 配置账号或此前可信账号存在时，必须保持一致。
++              const expectedUin = String(
++                cfg.napcat.qq || lastSelfId || ''
++              ).trim();
++              if (expectedUin && expectedUin !== localUin) {
++                throw Error('本机 NapCat 登录账号与配置账号不一致');
++              }
++              // 第二层：再核对 OneBot WebSocket 报告的账号。
++              const peerInfo = await request(
++                'get_login_info',
++                {},
++                10000
++              );
++              const peerUin = String(peerInfo?.user_id ?? '').trim();
++              if (peerUin !== localUin) {
++                throw Error('OneBot账号与本机 NapCat 登录账号不一致');
++              }
++              verifiedUin = localUin;
++            } else {
++              // 远程 OneBot 保留原有连接方式和账号格式兼容性。
++              const peerInfo = await request(
++                'get_login_info',
++                {},
++                10000
++              );
++              verifiedUin = String(peerInfo?.user_id ?? '').trim();
++              if (!/^\d{5,20}$/.test(verifiedUin)) {
++                throw Error('远程 OneBot 未返回有效账号');
++              }
++            }
++            if (socket !== client || !client.ready) return false;
++            if (isLocalOneBotUrl()) {
++              verifiedLocalAccountId = verifiedUin;
++            }
++            lastSelfId = verifiedUin;
++            verifiedOneBotSocket = client;
++            activateVerifiedSocket();
++            return true;
++          })()
++            .catch(error => {
++              if (socket === client && client.ready) {
++                log(
++                  'onebot identity verification failed: ' +
++                  String(error?.message || error).slice(0, 200)
++                );
++                client.fail(
++                  new Error('OneBot identity verification failed')
++                );
++              }
++              return false;
++            })
++            .finally(() => {
++              identityCheckPending = null;
++            });
++          return identityCheckPending;
++        };
++        void verifySocketIdentity();
+         heartbeat = setInterval(() => {
+           if (socket !== client) return;
+-          if (!client.ready) { if (!reconnectTimer) { log('ws guard: socket not ready and no reconnect pending, reconnecting'); connectSocket(); } return; }
++          if (!client.ready) {
++            if (!reconnectTimer) {
++              log('ws guard: socket not ready and no reconnect pending, reconnecting');
++              connectSocket();
++            }
++            return;
++          }
+           const silentMs = Date.now() - (Number(client.lastAlive) || 0);
+-          if (silentMs > 120000) { log('ws guard: no inbound frame for '+Math.round(silentMs/1000)+'s, forcing reconnect'); client.lastAlive = Date.now(); try { client.fail(new Error('OneBot silent 120s')); } catch {} return; }
+-          void request('get_status',{},10000).catch(()=>{if(client.ready)client.fail(new Error('OneBot heartbeat timed out'));});
++          if (silentMs > 120000) {
++            log(
++              'ws guard: no inbound frame for ' +
++              Math.round(silentMs / 1000) +
++              's, forcing reconnect'
++            );
++            client.lastAlive = Date.now();
++            try {
++              client.fail(new Error('OneBot silent 120s'));
++            } catch {}
++            return;
++          }
++          // 未核验连接只能继续核验，不能进入业务处理。
++          if (verifiedOneBotSocket !== client) {
++            void verifySocketIdentity();
++            return;
++          }
++          void request('get_status', {}, 10000)
++            .catch(() => {
++              if (client.ready) {
++                client.fail(new Error('OneBot heartbeat timed out'));
++              }
++            });
+         }, 20000);
+       },
+       onMessage: (text) => {
+-        if(socket!==client)return;
++        if (socket !== client) return;
+         client.lastAlive = Date.now();
+         try {
+           const payload = JSON.parse(text);
+-          // OneBot 的 API 回包带 echo，先在待办里认领。
+-          if (typeof payload?.echo === 'string' && pendingCalls.has(payload.echo)) {
++          // RPC 回包必须先由本桥生成的 echo 认领。
++          if (
++            typeof payload?.echo === 'string' &&
++            pendingCalls.has(payload.echo)
++          ) {
+             const entry = pendingCalls.get(payload.echo);
+             pendingCalls.delete(payload.echo);
+             clearTimeout(entry.timer);
+-            if (payload.status === 'ok' || payload.retcode === 0) entry.resolve(payload.data);
+-            else { const error = new Error(`${entry.name}: ${payload.message ?? payload.wording ?? payload.retcode}`); error.retcode = payload.retcode; error.deliveryUnknown = payload.status === 'async' || payload.retcode === 1; entry.reject(error); }
++            if (payload.status === 'ok' || payload.retcode === 0) {
++              entry.resolve(payload.data);
++            } else {
++              const error = new Error(
++                `${entry.name}: ${payload.message ?? payload.wording ?? payload.retcode}`
++              );
++              error.retcode = payload.retcode;
++              error.deliveryUnknown =
++                payload.status === 'async' || payload.retcode === 1;
++              entry.reject(error);
++            }
+             return;
+           }
+-          if(payload.post_type==='message_sent'){observeOwnMessage(payload);return;}
+-          observeRecipientReply(payload);handlePayload(payload);
++          // 身份核验前，禁止任何事件进入业务层。
++          if (verifiedOneBotSocket !== client) return;
++          // 本机 OneBot 事件必须携带与核验账号一致的 self_id。
++          if (
++            isLocalOneBotUrl() &&
++            (
++              payload?.self_id === undefined ||
++              String(payload.self_id) !== String(lastSelfId)
++            )
++          ) {
++            log('rejected local OneBot event: missing or mismatched self_id');
++            return;
++          }
++          if (payload.post_type === 'message_sent') {
++            observeOwnMessage(payload);
++            return;
++          }
++          observeRecipientReply(payload);
++          handlePayload(payload);
+         } catch (error) {
+           log(`bad onebot payload: ${error?.message ?? error}`);
+         }
+       },
+       onClose: (error) => {
+-        if(socket!==client)return;
+-        if(socket===client){qzoneConnectionRevision++;qzoneSessionManager?.offline();clearTimeout(qzoneWarmTimer);}
+-        for (const entry of pendingCalls.values()) { clearTimeout(entry.timer); entry.reject(Object.assign(new Error('连接已断开，操作结果未确认'), { deliveryUnknown: true,submitted:true,retryable:false })); }
++        if (socket !== client) return;
++        if (verifiedOneBotSocket === client) {
++          verifiedOneBotSocket = null;
++        }
++        if (socket === client) {
++          qzoneConnectionRevision++;
++          qzoneSessionManager?.offline();
++          clearTimeout(qzoneWarmTimer);
++        }
++        for (const entry of pendingCalls.values()) {
++          clearTimeout(entry.timer);
++          entry.reject(
++            Object.assign(
++              new Error('连接已断开，操作结果未确认'),
++              {
++                deliveryUnknown: true,
++                submitted: true,
++                retryable: false
++              }
++            )
++          );
++        }
+         pendingCalls.clear();
+         if (heartbeat) clearInterval(heartbeat);
+         heartbeat = null;
+         if (stopped || accountPaused) return;
+-        // 只在第一次断开时记时间：后面的失败重连不刷新它，否则看门狗永远等不到 45 秒。
+-        if (lastDisconnectAt === 0) lastDisconnectAt = Date.now();
+-        log(`onebot websocket closed: ${error?.message ?? error}; retrying in ${reconnectDelay}ms`);
++        if (lastDisconnectAt === 0) {
++          lastDisconnectAt = Date.now();
++        }
++        log(
++          `onebot websocket closed: ${error?.message ?? error}; retrying in ${reconnectDelay}ms`
++        );
+         reconnectTimer = setTimeout(connectSocket, reconnectDelay);
+         reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+       },
+@@ -6389,7 +6621,6 @@ async function zzzSleepyPing(key) {
+   async function handlePayloadCore(payload) {
+     if (!payload || typeof payload !== 'object') return;
+     if(payload.post_type==='message'&&sleepingPayload(payload))return;
+-    if (payload.self_id !== undefined) lastSelfId = String(payload.self_id);
+     // 临时排障：把收到的原始 payload 完整落一行，用来确认真实卡片结构。
+   if (settings.diag?.rawPayload === true && payload.post_type === 'message') {
+     try {
+@@ -9478,6 +9709,8 @@ async function zzzSleepyPing(key) {
+                   cfg.wsUrl = account.wsUrl;
+                   cfg.accessToken = account.token;
+                   lastSelfId = "";
++                  verifiedLocalAccountId = "";
++                  verifiedOneBotSocket = null;
+                   accountPaused = false;
+                   state.manuallyLoggedOut = false;
+                   saveState();
