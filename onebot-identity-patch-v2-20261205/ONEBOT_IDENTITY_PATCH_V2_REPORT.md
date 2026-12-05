@@ -58,7 +58,7 @@
 | 7. 失败时不会设置 `verifiedOneBotSocket` | 通过 | `verifiedOneBotSocket = client` 仅 1 处，位于身份块完成后；抛错路径不会执行到该赋值 |
 | 8. `action()` 未核验时不会直接发送 | 通过 | 本机且 `verifiedOneBotSocket !== socket` 时在 `socket.send()` 前返回 `false` |
 | 9. `recoverNapCat()` 仍只允许已核验账号 | 通过 | L5723 `try { localLoginAccount(true); }` 仍在清理进程之前；失败时拒绝自动重启 |
-| 10. 旧候选 Watchdog 代码未变化 | 通过 | 旧 L6930–L7090、新 L7082–L7242 区域均为 162 行，SHA256 均为 `7C38CAC95765A00EB3C9DC68220C34357A87EBD447F902760638E206B4C1D789` |
+| 10. 旧候选 Watchdog 代码未变化 | 通过 | 区域（含与 `admit` 之间的分隔空行）旧 L6930–L7091、新 L7082–L7243，均为 162 行；SHA256 均为 `7C38CAC95765A00EB3C9DC68220C34357A87EBD447F902760638E206B4C1D789` |
 
 ### 代码块指纹
 
