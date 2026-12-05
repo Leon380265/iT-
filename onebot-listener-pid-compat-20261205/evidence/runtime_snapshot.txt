@@ -1,0 +1,89 @@
+ONEBOT_LISTENER_PID_COMPATIBILITY_RUNTIME_SNAPSHOT
+CAPTURED_UTC=2026-12-05T07:14:18.9813739Z
+CAPTURED_LOCAL=2026-12-05T15:14:18.9855201+08:00
+QQ_ACCOUNT_MASKED_FOR_PUBLICATION=YES
+
+=== RELEVANT PROCESSES (raw) ===
+PID=23976 PPID=16492 NAME=NapCatWinBootMain.exe CREATED_LOCAL=2026-12-05T14:08:21.9916890+08:00 CREATED_UTC_TICKS=639320477019916890 EXE=D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe
+CMD="D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe" 3200*****84 
+PID=1456 PPID=13552 NAME=node.exe CREATED_LOCAL=2026-12-05T14:10:27.2835170+08:00 CREATED_UTC_TICKS=639320478272835170 EXE=C:\Program Files\nodejs\node.exe
+CMD="C:\Program Files\nodejs\\node.exe"  "C:\Program Files\nodejs\\node_modules\npm\bin\npm-cli.js" run bridge
+PID=2956 PPID=12824 NAME=node.exe CREATED_LOCAL=2026-12-05T14:10:26.4428200+08:00 CREATED_UTC_TICKS=639320478264428200 EXE=C:\Program Files\nodejs\node.exe
+CMD="C:\Program Files\nodejs\\node.exe"  "C:\Program Files\nodejs\\node_modules\npm\bin\npm-cli.js" run dev:all
+PID=7552 PPID=19548 NAME=node.exe CREATED_LOCAL=2026-12-05T14:10:26.9523110+08:00 CREATED_UTC_TICKS=639320478269523110 EXE=C:\Program Files\nodejs\node.exe
+CMD="node"   "D:\iT\digital-life-core\web-ui\node_modules\.bin\\..\concurrently\dist\bin\concurrently.js" -n bridge,web -c yellow,cyan "npm:bridge" "npm:dev"
+PID=8580 PPID=14744 NAME=node.exe CREATED_LOCAL=2026-12-05T11:38:01.6256320+08:00 CREATED_UTC_TICKS=639320386816256320 EXE=C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe
+CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe" C:\Users\Administrator\AppData\Local\JianyingHubMCP\runtime-builds\5f6c52d71e21908da142451613ec3c5cdca1463d3ccfdf47bf613a2961c027c7\gateway.mjs
+PID=9840 PPID=18508 NAME=node.exe CREATED_LOCAL=2026-12-05T11:38:00.7587540+08:00 CREATED_UTC_TICKS=639320386807587540 EXE=C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe
+CMD="node"   "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\.cache\node\npm-cache\_npx\bc6b2a5cc8972d39\node_modules\.bin\\..\@capcut\jianying-mcp\bin\jianying-mcp.cjs" 
+PID=9948 PPID=24772 NAME=node.exe CREATED_LOCAL=2026-12-05T14:10:27.2835150+08:00 CREATED_UTC_TICKS=639320478272835150 EXE=C:\Program Files\nodejs\node.exe
+CMD="C:\Program Files\nodejs\\node.exe"  "C:\Program Files\nodejs\\node_modules\npm\bin\npm-cli.js" run dev
+PID=10248 PPID=21340 NAME=node.exe CREATED_LOCAL=2026-12-05T14:10:35.4788110+08:00 CREATED_UTC_TICKS=639320478354788110 EXE=C:\Program Files\nodejs\node.exe
+CMD=node D:\iT\dsh-home\profiles\desktop\node_modules\esbuild-wasm\bin\esbuild --service=0.28.2 --ping
+PID=14744 PPID=5612 NAME=node.exe CREATED_LOCAL=2026-12-05T11:38:01.4735750+08:00 CREATED_UTC_TICKS=639320386814735750 EXE=C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe
+CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe" "C:\Users\Administrator\AppData\Local\JianyingHubMCP\runtime-builds\5f6c52d71e21908da142451613ec3c5cdca1463d3ccfdf47bf613a2961c027c7\server.mjs" "--standalone" "--shared-backend"
+PID=15136 PPID=9840 NAME=node.exe CREATED_LOCAL=2026-12-05T11:38:00.8171570+08:00 CREATED_UTC_TICKS=639320386808171570 EXE=C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe
+CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe" "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\.cache\node\npm-cache\_npx\bc6b2a5cc8972d39\node_modules\@capcut\jianying-mcp\runtime\server.mjs" --standalone
+PID=22152 PPID=1468 NAME=node.exe CREATED_LOCAL=2026-12-05T14:10:27.4282100+08:00 CREATED_UTC_TICKS=639320478274282100 EXE=C:\Program Files\nodejs\node.exe
+CMD="node"   "D:\iT\digital-life-core\web-ui\node_modules\.bin\\..\vite\bin\vite.js" 
+PID=23340 PPID=24340 NAME=node.exe CREATED_LOCAL=2026-12-05T11:37:56.4857050+08:00 CREATED_UTC_TICKS=639320386764857050 EXE=C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node.exe
+CMD="C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\\node.exe"  "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\node\node_modules\npm\bin\npx-cli.js" --yes "--package=@capcut/jianying-mcp@0.8.96" "--registry=https://registry.npmjs.org/" jianying-mcp
+PID=24204 PPID=7428 NAME=node.exe CREATED_LOCAL=2026-12-05T11:36:50.8254800+08:00 CREATED_UTC_TICKS=639320386108254800 EXE=C:\Users\Administrator\.workbuddy\binaries\node\versions\22.23.4-6\node.exe
+CMD=C:\Users\Administrator\.workbuddy\binaries\node\versions\22.23.4-6\node.exe --disable-warning=ExperimentalWarning --experimental-async-context-frame --max-semi-space-size=2 --disable-warning=ExperimentalWarning D:\wenjian\WorkBuddy\versions\5.12.3\resources\app.asar.unpacked\main\preload\fork-preload.cjs D:\wenjian\WorkBuddy\versions\5.12.3\resources\app.asar.unpacked\resources\extensions\edge-sync\server\index.cjs
+PID=24616 PPID=3012 NAME=node.exe CREATED_LOCAL=2026-12-05T14:10:27.4209130+08:00 CREATED_UTC_TICKS=639320478274209130 EXE=C:\Program Files\nodejs\node.exe
+CMD=node  server/bridge.mjs
+PID=25008 PPID=14596 NAME=node.exe CREATED_LOCAL=2026-12-05T12:39:00.0929880+08:00 CREATED_UTC_TICKS=639320423400929880 EXE=C:\Users\Administrator\.workbuddy\binaries\node\versions\22.23.4-6\node.exe
+CMD="C:\Users\Administrator\.workbuddy\binaries\node\versions\22.23.4-6\node.exe"  "C:\Users\Administrator\.workbuddy\plugins\cache\workbuddy-builtin\weixinpay\1.11.107/dist/mcp-server.mjs"
+PID=6084 PPID=23976 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:22.0501880+08:00 CREATED_UTC_TICKS=639320477020501880 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --enable-logging -q 3200*****84
+PID=21092 PPID=6084 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:24.0937410+08:00 CREATED_UTC_TICKS=639320477040937410 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=utility --utility-sub-type=node.mojom.NodeService --lang=zh-CN --service-sandbox-type=none --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --field-trial-handle=1916,i,307070885979468505,10308009609354985593,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=2340 /prefetch:14
+PID=22516 PPID=6084 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:24.0761300+08:00 CREATED_UTC_TICKS=639320477040761300 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=gpu-process --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --gpu-preferences=SAAAAAAAAADgAAAEAAAAAAAAAAAAAGAAAQAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --field-trial-handle=1916,i,307070885979468505,10308009609354985593,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708988185955192 --mojo-platform-channel-handle=1920 /prefetch:2
+PID=23468 PPID=6084 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:24.0850050+08:00 CREATED_UTC_TICKS=639320477040850050 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+CMD="D:\iT\NapCat.52230.Shell\QQ.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=none --user-data-dir="C:\Users\Administrator\AppData\Roaming\QQ" --field-trial-handle=1916,i,307070885979468505,10308009609354985593,262144 --enable-features=EnableTransparentHwndEnlargement,PdfUseShowSaveFilePicker --disable-features=LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2204 /prefetch:11
+
+=== QQ.EXE PARENT CHAINS ===
+QQ_PID=6084
+PID=6084 PPID=23976 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:22.0501880+08:00 TICKS=639320477020501880 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+  PID=23976 PPID=16492 NAME=NapCatWinBootMain.exe CREATED_LOCAL=2026-12-05T14:08:21.9916890+08:00 TICKS=639320477019916890 EXE=D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe
+    PID=16492 PPID=22656 NAME=powershell.exe CREATED_LOCAL=2026-12-05T14:08:16.7229630+08:00 TICKS=639320476967229630 EXE=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      PID=22656 PPID=24016 NAME=explorer.exe CREATED_LOCAL=2026-12-05T11:36:34.7443290+08:00 TICKS=639320385947443290 EXE=C:\Windows\Explorer.EXE
+
+QQ_PID=21092
+PID=21092 PPID=6084 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:24.0937410+08:00 TICKS=639320477040937410 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+  PID=6084 PPID=23976 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:22.0501880+08:00 TICKS=639320477020501880 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+    PID=23976 PPID=16492 NAME=NapCatWinBootMain.exe CREATED_LOCAL=2026-12-05T14:08:21.9916890+08:00 TICKS=639320477019916890 EXE=D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe
+      PID=16492 PPID=22656 NAME=powershell.exe CREATED_LOCAL=2026-12-05T14:08:16.7229630+08:00 TICKS=639320476967229630 EXE=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+        PID=22656 PPID=24016 NAME=explorer.exe CREATED_LOCAL=2026-12-05T11:36:34.7443290+08:00 TICKS=639320385947443290 EXE=C:\Windows\Explorer.EXE
+
+QQ_PID=22516
+PID=22516 PPID=6084 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:24.0761300+08:00 TICKS=639320477040761300 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+  PID=6084 PPID=23976 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:22.0501880+08:00 TICKS=639320477020501880 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+    PID=23976 PPID=16492 NAME=NapCatWinBootMain.exe CREATED_LOCAL=2026-12-05T14:08:21.9916890+08:00 TICKS=639320477019916890 EXE=D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe
+      PID=16492 PPID=22656 NAME=powershell.exe CREATED_LOCAL=2026-12-05T14:08:16.7229630+08:00 TICKS=639320476967229630 EXE=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+        PID=22656 PPID=24016 NAME=explorer.exe CREATED_LOCAL=2026-12-05T11:36:34.7443290+08:00 TICKS=639320385947443290 EXE=C:\Windows\Explorer.EXE
+
+QQ_PID=23468
+PID=23468 PPID=6084 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:24.0850050+08:00 TICKS=639320477040850050 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+  PID=6084 PPID=23976 NAME=QQ.exe CREATED_LOCAL=2026-12-05T14:08:22.0501880+08:00 TICKS=639320477020501880 EXE=D:\iT\NapCat.52230.Shell\QQ.exe
+    PID=23976 PPID=16492 NAME=NapCatWinBootMain.exe CREATED_LOCAL=2026-12-05T14:08:21.9916890+08:00 TICKS=639320477019916890 EXE=D:\iT\NapCat.52230.Shell\NapCatWinBootMain.exe
+      PID=16492 PPID=22656 NAME=powershell.exe CREATED_LOCAL=2026-12-05T14:08:16.7229630+08:00 TICKS=639320476967229630 EXE=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+        PID=22656 PPID=24016 NAME=explorer.exe CREATED_LOCAL=2026-12-05T11:36:34.7443290+08:00 TICKS=639320385947443290 EXE=C:\Windows\Explorer.EXE
+
+=== TCP LISTENERS 3000/3001/6099/8787 ===
+LOCAL=:::6099 PID=21092 STATE=Listen
+LOCAL=127.0.0.1:8787 PID=24616 STATE=Listen
+PORT 3000: NO_LISTENER
+PORT 3001: NO_LISTENER
+
+=== TCP ESTABLISHED INVOLVING 3000/3001 ===
+NONE
+
+=== DESKTOP PROCESS RECORD CANDIDATES ===
+PATH=D:\iT\dsh-home\im-bridge\desktop-qq-process.json EXISTS=False
+PATH=D:\iT\dsh-im-bridge\desktop-qq-process.json EXISTS=False
+
+=== SOURCE FILE HASHES ===
+PATH=D:\iT\dsh-im-bridge\desktop-napcat.js BYTES=7764 LINES=58 SHA256=7E21510F3BB9C4755CE2F0E858BEE90B2CA520C4B54A51A1D68A85D4FBE2E7A9
+PATH=D:\iT\dsh-im-bridge\index.js BYTES=993682 LINES=12772 SHA256=24AFE88AF7685C12DC04A7A653D75801DD5BF3D4A5D16AC74FFB61B0DE047679

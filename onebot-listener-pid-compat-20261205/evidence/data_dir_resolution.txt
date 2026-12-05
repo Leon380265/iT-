@@ -1,0 +1,18 @@
+BRIDGE_DATA_DIR_RESOLUTION
+COLLECTED_AT=2026-12-05T15:14:18+08:00
+DSH_HOME=D:\iT\dsh-home
+SETTINGS_FILE=D:\iT\dsh-home\im-bridge\settings.json
+SETTINGS_DATA_DIR_PRESENT=NO
+SETTINGS_AUTOSTART=false
+
+SOURCE_INDEX_L303=const dataDir = str(config.dataDir, join(process.env.DSH_HOME || join(homedir(), '.dsh'), isDesktop?'im-bridge':'im-bridge-mobile'));
+SOURCE_INDEX_L864=const localNapCat=createLocalNapCat({getDir:()=>cfg.napcat.dir,getLauncher:()=>cfg.napcat.launcher,getAccount:()=>lastSelfId||cfg.napcat.qq,getDataDir:()=>cfg.dataDir,getCacheDir:()=>cacheRoot});
+
+RESOLVED_CFG_DATA_DIR=D:\iT\dsh-home\im-bridge
+RESOLVED_RECORD_PATH=D:\iT\dsh-home\im-bridge\desktop-qq-process.json
+RECORD_EXISTS=NO
+
+DESKTOP_NAPCAT_SOURCE_L23=const recordFile=path.join(options.getDataDir(),'desktop-qq-process.json');
+DESKTOP_NAPCAT_GET_DATA_DIR_SOURCE=index.js L864 passes getDataDir:()=>cfg.dataDir
+V4_RECORD_PATH_SOURCE=index.js L5668-L5671 join(cfg.dataDir,'desktop-qq-process.json')
+PATH_IDENTICAL_BY_SOURCE=YES

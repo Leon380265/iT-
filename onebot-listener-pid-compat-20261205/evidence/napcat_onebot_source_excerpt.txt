@@ -1,0 +1,119 @@
+=== NapCat OneBot adapter source excerpt (same napcat.mjs runtime) ===
+SOURCE=D:\iT\NapCat.52230.Shell\versions\9.9.33-52230\resources\app\napcat\napcat.mjs
+SOURCE_SHA256=7967149B1C4F3D30E0506C842F84B7B925C2D361E3C9C75EBF0D4FF24DBDEDAA
+SOURCE_BYTES=3344922
+SOURCE_LINES=88183
+
+===== L86066-L86131 =====
+ 86066:   async InitOneBot() {
+ 86067:     const e = this.core.selfInfo, r = this.configLoader.configData;
+ 86068:     this.core.apis.UserApi.getUserDetailInfo(e.uid, !1).then(async (i) => {
+ 86069:       if (e.nick = i.nick, this.context.logger.setLogSelfInfo(e), HE) {
+ 86070:         this.context.logger.log("[NapCat] [OneBot] 🔐 检测到待发送的WebUI Token，开始发送");
+ 86071:         try {
+ 86072:           await this.core.apis.MsgApi.sendMsg(
+ 86073:             { chatType: Te.KCHATTYPEC2C, peerUid: e.uid, guildId: "" },
+ 86074:             [{
+ 86075:               elementType: Ee.TEXT,
+ 86076:               elementId: "",
+ 86077:               textElement: {
+ 86078:                 content: `[NapCat] 温馨提示:
+ 86079: WebUI密码为默认密码，已进行强制修改
+ 86080: 新密码: ` + HE,
+ 86081:                 atType: Xn.ATTYPEUNKNOWN,
+ 86082:                 atUid: "",
+ 86083:                 atTinyId: "",
+ 86084:                 atNtUid: ""
+ 86085:               }
+ 86086:             }],
+ 86087:             5e3
+ 86088:           ), this.context.logger.log("[NapCat] [OneBot] ✅ WebUI Token 消息发送成功");
+ 86089:         } catch (o) {
+ 86090:           this.context.logger.logError("[NapCat] [OneBot] ❌ WebUI Token 消息发送失败:", o);
+ 86091:         }
+ 86092:       }
+ 86093:       de.getQQLoginCallback()(!0);
+ 86094:     }).catch((i) => this.context.logger.logError(i));
+ 86095:     const n = await this.creatOneBotLog(r);
+ 86096:     this.context.logger.log(`[Notice] [OneBot11] ${n}`), xr(this.context.pathWrapper.pluginPath) && (this.context.logger.log("[Plugins] 插件目录存在，开始加载插件"), this.networkManager.registerAdapter(
+ 86097:       new bQ("plugin_manager", this.core, this, this.actions)
+ 86098:     ));
+ 86099:     for (const i of r.network.httpServers)
+ 86100:       i.enable && this.networkManager.registerAdapter(
+ 86101:         new $E(i.name, i, this.core, this, this.actions)
+ 86102:       );
+ 86103:     for (const i of r.network.httpSseServers)
+ 86104:       i.enable && this.networkManager.registerAdapter(
+ 86105:         new EF(i.name, i, this.core, this, this.actions)
+ 86106:       );
+ 86107:     for (const i of r.network.httpClients)
+ 86108:       i.enable && this.networkManager.registerAdapter(
+ 86109:         new dO(i.name, i, this.core, this, this.actions)
+ 86110:       );
+ 86111:     for (const i of r.network.websocketServers)
+ 86112:       i.enable && this.networkManager.registerAdapter(
+ 86113:         new bO(
+ 86114:           i.name,
+ 86115:           i,
+ 86116:           this.core,
+ 86117:           this,
+ 86118:           this.actions
+ 86119:         )
+ 86120:       );
+ 86121:     for (const i of r.network.websocketClients)
+ 86122:       i.enable && this.networkManager.registerAdapter(
+ 86123:         new pO(
+ 86124:           i.name,
+ 86125:           i,
+ 86126:           this.core,
+ 86127:           this,
+ 86128:           this.actions
+ 86129:         )
+ 86130:       );
+ 86131:     await this.networkManager.openAllAdapters(), this.initMsgListener(), this.initBuddyListener(), this.initGroupListener(), de.setQQVersion(this.core.context.basicInfoWrapper.getFullQQVersion()), de.setQQLoginInfo(e), de.setQQLoginStatus(!0), de.setOnOB11ConfigChanged(async (i) => {
+
+===== L68309-L68334 =====
+ 68309:   initializeServer() {
+ 68310:     this.app = zu(), this.server = ru.createServer(this.app), this.config.enableWebsocket && (this.wsServer = new $p({ server: this.server }), this.createWSServer(this.wsServer)), this.app.use(Jbe()), this.app.use(zu.urlencoded({ extended: !0, limit: "5000mb" })), this.app.use((e, r, n) => {
+ 68311:       if (tve.isFinished(e)) {
+ 68312:         n();
+ 68313:         return;
+ 68314:       }
+ 68315:       if (!nve.hasBody(e)) {
+ 68316:         n();
+ 68317:         return;
+ 68318:       }
+ 68319:       e.headers["content-type"] = "application/json";
+ 68320:       let i = "";
+ 68321:       e.on("data", (o) => {
+ 68322:         i += o;
+ 68323:       }), e.on("end", () => {
+ 68324:         try {
+ 68325:           e.body = { ...Gn.parse(i || "{}"), ...e.body }, n();
+ 68326:         } catch {
+ 68327:           r.status(400).send("Invalid JSON");
+ 68328:         }
+ 68329:       }), e.on("error", () => r.status(400).send("Invalid JSON"));
+ 68330:     }), this.app.use((e, r, n) => this.authorize(this.config.token, e, r, n)), this.app.use(async (e, r) => {
+ 68331:       await this.handleRequest(e, r);
+ 68332:     }), this.server.listen(this.config.port, this.config.host, () => {
+ 68333:       this.core.context.logger.log(`[OneBot] [HTTP Server Adapter] Start On ${this.config.host}:${this.config.port}`);
+ 68334:     });
+
+===== L68456-L68470 =====
+ 68456: class bO extends vd {
+ 68457:   wsServer;
+ 68458:   wsClients = [];
+ 68459:   heartbeatIntervalId = null;
+ 68460:   wsClientWithEvent = [];
+ 68461:   get isActive() {
+ 68462:     return this.isEnable && this.wsClientWithEvent.length > 0;
+ 68463:   }
+ 68464:   constructor(e, r, n, i, o) {
+ 68465:     super(e, r, n, i, o), this.wsServer = new $p({
+ 68466:       port: this.config.port,
+ 68467:       host: this.config.host === "0.0.0.0" ? "" : this.config.host,
+ 68468:       maxPayload: 50 * 1024 * 1024
+ 68469:       // 50 MB
+ 68470:     }), this.createServer(this.wsServer);
+

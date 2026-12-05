@@ -1,0 +1,169 @@
+=== index.js verifyDesktopOneBotListenerProcess exact source ===
+SOURCE=D:\iT\dsh-im-bridge\index.js
+SOURCE_SHA256=24AFE88AF7685C12DC04A7A653D75801DD5BF3D4A5D16AC74FFB61B0DE047679
+SOURCE_BYTES=993682
+SOURCE_LINES=12772
+
+===== L5621-L5782 =====
+  5621:   function verifyDesktopOneBotListenerProcess(expectedUin, client) {
+  5622:     if (!isDesktop) return null;
+  5623:     const account = String(expectedUin || '').trim();
+  5624:     if (!/^\d{5,12}$/.test(account)) {
+  5625:       throw Error('无法确定需要核验的本机QQ账号');
+  5626:     }
+  5627:     let endpoint;
+  5628:     try {
+  5629:       endpoint = new URL(cfg.wsUrl);
+  5630:     } catch {
+  5631:       throw Error('本机OneBot地址无效');
+  5632:     }
+  5633:     if (
+  5634:       !['ws:', 'wss:'].includes(endpoint.protocol) ||
+  5635:       !isLocalOneBotUrl()
+  5636:     ) {
+  5637:       throw Error('拒绝核验非本机OneBot连接');
+  5638:     }
+  5639:     const port = Number(endpoint.port) ||
+  5640:       (endpoint.protocol === 'wss:' ? 443 : 80);
+  5641:     if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  5642:       throw Error('OneBot监听端口无效');
+  5643:     }
+  5644:     // 必须核验当前这条 WebSocket 的真实 TCP 连接。
+  5645:     const transport = client?.socket;
+  5646:     if (
+  5647:       !client?.ready ||
+  5648:       !transport ||
+  5649:       transport.destroyed ||
+  5650:       transport.connecting
+  5651:     ) {
+  5652:       throw Error('当前OneBot WebSocket底层连接不可用');
+  5653:     }
+  5654:     const clientLocalAddress = normalizedIpAddress(transport.localAddress);
+  5655:     const clientRemoteAddress = normalizedIpAddress(transport.remoteAddress);
+  5656:     const clientLocalPort = Number(transport.localPort);
+  5657:     const clientRemotePort = Number(transport.remotePort);
+  5658:     if (
+  5659:       !isLoopbackIpAddress(clientLocalAddress) ||
+  5660:       !isLoopbackIpAddress(clientRemoteAddress) ||
+  5661:       !Number.isInteger(clientLocalPort) ||
+  5662:       clientLocalPort < 1 ||
+  5663:       clientLocalPort > 65535 ||
+  5664:       clientRemotePort !== port
+  5665:     ) {
+  5666:       throw Error('当前WebSocket TCP端点不符合本机OneBot连接');
+  5667:     }
+  5668:     const recordPath = join(
+  5669:       cfg.dataDir,
+  5670:       'desktop-qq-process.json'
+  5671:     );
+  5672:     let record;
+  5673:     try {
+  5674:       record = JSON.parse(readFileSync(recordPath, 'utf8'));
+  5675:     } catch {
+  5676:       throw Error('缺少NapCat启动进程记录，拒绝信任本机OneBot');
+  5677:     }
+  5678:     const recordPid = Number(record?.pid);
+  5679:     const recordExe = String(record?.exe || '');
+  5680:     const recordTicks = String(record?.createdTicks || '');
+  5681:     if (
+  5682:       String(record?.qq || '') !== account ||
+  5683:       !Number.isSafeInteger(recordPid) ||
+  5684:       recordPid <= 0 ||
+  5685:       basename(recordExe).toLowerCase() !== 'qq.exe' ||
+  5686:       !/^\d+$/.test(recordTicks)
+  5687:     ) {
+  5688:       throw Error('NapCat启动记录与当前QQ账号不匹配');
+  5689:     }
+  5690:     // 同时读取监听者和当前 TCP 连接在服务端一侧的归属。
+  5691:     // Windows 服务端连接的 localPort 是 OneBot 端口，
+  5692:     // remotePort 是当前 DSH WebSocket 客户端的临时端口。
+  5693:     const script = [
+  5694:       "$ErrorActionPreference='Stop'",
+  5695:       `$port=${port}`,
+  5696:       `$clientPort=${clientLocalPort}`,
+  5697:       "$listeners=@(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction Stop | Select-Object -ExpandProperty OwningProcess -Unique)",
+  5698:       "if($listeners.Count -ne 1){throw 'OneBot监听端口没有唯一进程归属'}",
+  5699:       "$listenerPid=[int]$listeners[0]",
+  5700:       "$rows=@(Get-NetTCPConnection -State Established -LocalPort $port -RemotePort $clientPort -ErrorAction Stop | Select-Object OwningProcess,LocalAddress,LocalPort,RemoteAddress,RemotePort,State)",
+  5701:       "if($rows.Count -lt 1){throw '没有找到当前WebSocket对应的服务端TCP连接'}",
+  5702:       "$proc=Get-CimInstance -ClassName Win32_Process -Filter \"ProcessId = $listenerPid\" -ErrorAction Stop",
+  5703:       "if($null -eq $proc -or $null -eq $proc.CreationDate){throw '无法读取OneBot监听进程'}",
+  5704:       "$createdTicks=$proc.CreationDate.ToUniversalTime().Ticks.ToString()",
+  5705:       "$connections=@($rows | ForEach-Object { [pscustomobject]@{pid=[int]$_.OwningProcess;localAddress=[string]$_.LocalAddress;localPort=[int]$_.LocalPort;remoteAddress=[string]$_.RemoteAddress;remotePort=[int]$_.RemotePort;state=[string]$_.State} })",
+  5706:       "[pscustomobject]@{listenerPid=$listenerPid;name=[string]$proc.Name;exe=[string]$proc.ExecutablePath;createdTicks=$createdTicks;connections=$connections}|ConvertTo-Json -Depth 4 -Compress"
+  5707:     ].join(';');
+  5708:     const result = spawnSync(
+  5709:       'powershell.exe',
+  5710:       [
+  5711:         '-NoLogo',
+  5712:         '-NoProfile',
+  5713:         '-NonInteractive',
+  5714:         '-Command',
+  5715:         script
+  5716:       ],
+  5717:       {
+  5718:         windowsHide: true,
+  5719:         encoding: 'utf8',
+  5720:         timeout: 10000
+  5721:       }
+  5722:     );
+  5723:     if (result.error || result.status !== 0) {
+  5724:       throw Error('无法读取OneBot监听进程或当前TCP连接归属');
+  5725:     }
+  5726:     let live;
+  5727:     try {
+  5728:       live = JSON.parse(String(result.stdout || '').trim());
+  5729:     } catch {
+  5730:       throw Error('OneBot进程及TCP连接信息无效');
+  5731:     }
+  5732:     const liveExe = String(live?.exe || '');
+  5733:     const sameExecutable =
+  5734:       liveExe !== '' &&
+  5735:       resolve(liveExe).toLowerCase() ===
+  5736:       resolve(recordExe).toLowerCase();
+  5737:     if (
+  5738:       Number(live?.listenerPid) !== recordPid ||
+  5739:       String(live?.name || '').toLowerCase() !== 'qq.exe' ||
+  5740:       !sameExecutable ||
+  5741:       String(live?.createdTicks || '') !== recordTicks
+  5742:     ) {
+  5743:       throw Error('OneBot监听进程与NapCat启动记录不一致');
+  5744:     }
+  5745:     const rows = Array.isArray(live?.connections)
+  5746:       ? live.connections
+  5747:       : live?.connections
+  5748:         ? [live.connections]
+  5749:         : [];
+  5750:     const matchingConnections = rows.filter(row =>
+  5751:       Number(row?.pid) === recordPid &&
+  5752:       Number(row?.localPort) === port &&
+  5753:       Number(row?.remotePort) === clientLocalPort &&
+  5754:       String(row?.state || '').toLowerCase() === 'established' &&
+  5755:       normalizedIpAddress(row?.localAddress) === clientRemoteAddress &&
+  5756:       normalizedIpAddress(row?.remoteAddress) === clientLocalAddress
+  5757:     );
+  5758:     if (matchingConnections.length !== 1) {
+  5759:       throw Error('当前WebSocket连接无法唯一绑定到NapCat服务端进程');
+  5760:     }
+  5761:     if (
+  5762:       !client?.ready ||
+  5763:       client.socket !== transport ||
+  5764:       transport.destroyed ||
+  5765:       Number(transport.localPort) !== clientLocalPort ||
+  5766:       Number(transport.remotePort) !== clientRemotePort ||
+  5767:       normalizedIpAddress(transport.localAddress) !== clientLocalAddress ||
+  5768:       normalizedIpAddress(transport.remoteAddress) !== clientRemoteAddress
+  5769:     ) {
+  5770:       throw Error('身份核验期间当前WebSocket连接发生变化');
+  5771:     }
+  5772:     return {
+  5773:       pid: recordPid,
+  5774:       exe: resolve(recordExe).toLowerCase(),
+  5775:       createdTicks: recordTicks,
+  5776:       account,
+  5777:       clientLocalAddress,
+  5778:       clientLocalPort,
+  5779:       clientRemoteAddress,
+  5780:       clientRemotePort
+  5781:     };
+  5782:   }

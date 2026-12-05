@@ -1,0 +1,7 @@
+ONEBOT_LISTENER_PID_COMPATIBILITY_SECURITY_SCAN
+SCANNED_AT=2026-12-05T15:20:03.0008366+08:00
+FILES_SCANNED=9
+PATTERN_COUNT=9
+MATCH_COUNT=0
+PATTERNS=-----BEGIN (RSA|OPENSSH|EC|DSA|PGP) PRIVATE KEY----- || ghp_[A-Za-z0-9]{20,} || github_pat_[A-Za-z0-9_]{20,} || xox[baprs]-[A-Za-z0-9-]{10,} || AKIA[0-9A-Z]{16} || sk-[A-Za-z0-9]{20,} || https?://[^/\s:@]+:[^/\s@]+@ || (?i)(password|passwd|secret|api[_-]?key|access[_-]?token)\s*[:=]\s*["'][^"']{8,}["'] || 3200319984
+RESULT=PASS_NO_SECRET_OR_ACCOUNT_MATCHES
